@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import MembershipForm from "@/components/membership/MembershipForm";
+import { SITE_URL, siteUrl } from "@/lib/site";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -13,9 +14,10 @@ export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'membership' });
   return {
-    metadataBase: new URL("https://sy-nl.org"),
+    metadataBase: new URL(SITE_URL),
     title: t('title'),
     description: t('subtitle') + " - Aanmeldingsformulier Syrische Gemeenschap in Nederland",
+    alternates: { canonical: siteUrl(locale === "ar" ? "/join" : `/${locale}/join`) },
   };
 }
 

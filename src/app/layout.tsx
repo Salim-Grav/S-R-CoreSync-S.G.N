@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import AuthProvider from "@/components/auth-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PWARegister } from "@/components/pwa-register";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const almarai = Almarai({
@@ -19,11 +20,11 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sy-nl.org"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "SGN", template: "%s" },
   description: "Syrian Community in the Netherlands — Platform for Syrian expats in the Netherlands",
   icons: { icon: "/logo.png", apple: "/logo.png" },
-  alternates: { canonical: "https://sy-nl.org" },
+  alternates: { canonical: SITE_URL },
   robots: { index: true, follow: true },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "SY-NL" },

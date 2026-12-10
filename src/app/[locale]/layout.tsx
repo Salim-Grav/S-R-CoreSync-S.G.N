@@ -7,6 +7,7 @@ import { ChatWidget } from "@/components/chat-widget";
 import { NotificationToaster } from "@/components/notification-toaster";
 import { RouteProgress } from "@/components/route-progress";
 import AnnouncementBar from "@/components/announcement-bar";
+import { SITE_URL, siteUrl } from "@/lib/site";
 
 const openGraphLocales: Record<string, string> = {
   ar: "ar_AR",
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = t("description");
 
   return {
-    metadataBase: new URL("https://sy-nl.org"),
+    metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s | ${title}` },
     description,
     keywords: t("keywords").split(","),
@@ -32,11 +33,19 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: title,
       title,
       description,
-      url: "https://sy-nl.org",
+      url: SITE_URL,
     },
     twitter: { card: "summary_large_image", title, description },
     icons: { icon: "/logo.png", apple: "/logo.png" },
-    alternates: { canonical: "https://sy-nl.org" },
+    alternates: {
+      canonical: SITE_URL,
+      languages: {
+        ar: SITE_URL,
+        en: siteUrl("/en"),
+        nl: siteUrl("/nl"),
+        "x-default": SITE_URL,
+      },
+    },
     robots: { index: true, follow: true },
     appleWebApp: { capable: true, statusBarStyle: "default", title: t("shortTitle") },
   };
