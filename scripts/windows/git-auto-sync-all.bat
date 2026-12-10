@@ -5,7 +5,7 @@ title SGN - مزامنة Git ونشر Vercel
 
 cd /d "%~dp0..\.."
 set "ROOT=%cd%"
-set "REMOTE_URL=https://github.com/Salim-Grav/SGN.git"
+set "REMOTE_URL=https://github.com/Salim-Grav/S-R-CoreSync-S.G.N.git"
 set "CLIENT_URL=https://sgn-drab.vercel.app"
 
 echo =======================================================
@@ -21,7 +21,7 @@ echo [1/4] التحقق من مستودع Git...
 set "CURRENT_REMOTE="
 for /f "delims=" %%u in ('git remote get-url origin 2^>nul') do set "CURRENT_REMOTE=%%u"
 if /i not "!CURRENT_REMOTE!"=="!REMOTE_URL!" (
-    echo   - تصحيح رابط المستودع إلى Salim-Grav/SGN ...
+    echo   - تصحيح رابط المستودع إلى Salim-Grav/S-R-CoreSync-S.G.N ...
     git remote set-url origin "%REMOTE_URL%"
 ) else (
     echo   - رابط المستودع صحيح.

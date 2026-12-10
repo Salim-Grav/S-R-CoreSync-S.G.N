@@ -14,9 +14,10 @@
 ## 📤 Git Rule (مهم جداً)
 
 **كل تعديل للمشروع على الهارد ديسك لازم:**
-1. ✅ يترفع للمستودع العام الأساسي `https://github.com/Salim-Grav/SGN.git` (عام/Public)
+1. ✅ يترفع للمستودع العام الأساسي `https://github.com/Salim-Grav/S-R-CoreSync-S.G.N.git` (عام/Public)
    > 📌 **تحديث ١٠ كانون الأول ٢٠٢٦:** المستودع السابق `S-R-CoreSync/SR-SGN` ما عاد متاحاً (خاص والحساب مو عضو فيه).
-   > أُعيد رفع المشروع بالكامل إلى `Salim-Grav/SGN` بتاريع نظيف (كوميت واحد) لأن تاريخ المستودع القديم كان يحتوي `.env` فمنع GitHub الرفع (secret scanning).
+   > أُعيد رفع المشروع بالكامل إلى `Salim-Grav/S-R-CoreSync-S.G.N` بتاريع نظيف (كوميت واحد) لأن تاريخ المستودع القديم كان يحتوي `.env` فمنع GitHub الرفع (secret scanning).
+   > 📦 `Salim-Grav/SGN` بقي نسخة احتياطية مطابقة (نفس الكوميتات) — الأساسي هو `S-R-CoreSync-S.G.N`.
    > 🔑 **مطلوب بعد الرفع:** إضافة السرّ `CRON_SECRET` في GitHub → Settings → Secrets → Actions، وربط مشروع Vercel بالمستودع الجديد (Settings → Git).
    > 💾 التاريخ القديم محفوظ محلياً بفرع `legacy-history` (وريموت `legacy-origin`).
 2. ✅ يتحدث رابط الزبون بعد الـ push: `https://sgn-drab.vercel.app`

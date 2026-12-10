@@ -212,11 +212,12 @@ Post.image (مصدر خارجي)
 ## 📦 ملحق — نقل المستودع وإصلاحات ما بعد النشر (١٠ كانون الأول ٢٠٢٦)
 
 ### ١) المستودع الجديد
-- المستودع الأساسي صار **`https://github.com/Salim-Grav/SGN`** (عام) لأن `S-R-CoreSync/SR-SGN` ما عاد متاحاً للحساب.
+- المستودع الأساسي صار **`https://github.com/Salim-Grav/S-R-CoreSync-S.G.N`** (عام) لأن `S-R-CoreSync/SR-SGN` ما عاد متاحاً للحساب.
 - الرفع الأول فشل بسبب **secret scanning**: تاريخ المستودع القديم يحتوي `.env` في كوميتات قديمة. الحل: تاريخ نظيف (أورفان) بكوميت واحد يضم **١٧٨٧ ملف**.
 - التاريخ القديم كامل محفوظ محلياً: فرع `legacy-history` + ريموت `legacy-origin`.
 - `CRON_SECRET` مضبوط على المستودع الجديد عبر API (GitHub Actions → Settings → Secrets).
 - تم ربط مشروع Vercel بـ`Salim-Grav/SGN` (Production Branch: `main`) — النشر التلقائي يعمل الآن، و`vercel[bot]` ينشئ Deployment لكل push.
+- **تحديث:** المستودع الأساسي نُقل إلى `Salim-Grav/S-R-CoreSync-S.G.N` (مطابق تماماً: نفس الـcommit ونفس الـtree)، و`Salim-Grav/SGN` بقي نسخة احتياطية.
 
 ### ٢) أخطاء ظهرت بعد النشر وأُصلحت
 

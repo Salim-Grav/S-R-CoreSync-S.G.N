@@ -124,7 +124,7 @@ npm run set:prod
 
 ## 📡 النشر والإنتاج (Deployment)
 
-* **المستودع العام (GitHub)**: `https://github.com/Salim-Grav/SGN.git`
+* **المستودع العام (GitHub)**: `https://github.com/Salim-Grav/S-R-CoreSync-S.G.N.git`
 * **المنصة الحية (Vercel)**: `https://sgn-drab.vercel.app` (يتم النشر التلقائي فور رفع التعديلات على فرع `main`).
 
 <!-- trigger-deploy: 1794619405523 -->

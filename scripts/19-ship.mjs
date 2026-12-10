@@ -23,7 +23,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
-const REPO = "Salim-Grav/SGN";
+const REPO = "Salim-Grav/S-R-CoreSync-S.G.N";
 const SITE = "https://sgn-drab.vercel.app";
 const args = process.argv.slice(2);
 const flags = args.filter((a) => a.startsWith("--"));
