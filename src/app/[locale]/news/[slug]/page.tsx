@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "المقال غير موجود", robots: { index: false, follow: false } };
   }
 
-  const canonical = siteUrl(canonicalNewsPath(locale, decodedSlug));
+  const canonical = siteUrl(canonicalNewsPath(post.locale || "ar", decodedSlug));
   const image = siteUrl(resolveImage(post.image, post.title, post.category));
 
   // hreflang: نربط نسخ اللغات الثلاث عبر sourceKey (لكل لغة slug مختلف).
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       if (sibling.slug) languages[sibling.locale] = siteUrl(canonicalNewsPath(sibling.locale, sibling.slug));
     }
   }
-  languages[locale] = canonical;
+  languages[post.locale || "ar"] = canonical;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -73,7 +73,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.excerpt || post.title, images: [image] },
     alternates: { canonical, languages },
-    robots: post.membersOnly ? { index: false, follow: true } : undefined,
+    // لغتان مختلفتان (مثال: مقال عربي عبر /en) → لا فهرسة، والـ canonical يشير للنسخة الصحيحة
+    robots:
+      post.membersOnly || (post.locale || "ar") !== locale
+        ? { index: false, follow: true }
+        : undefined,
   };
 }
 
