@@ -52,10 +52,13 @@ export async function POST(req: Request) {
       }
     }
     const session = await getServerSession(authOptions);
+    // منع تعديل بريد العضو بنفسه: إن كان هناك جلسة، يُفرض البريد من حساب الدخول
+    // (email من النموذج قد يرسل بريداً عشوائياً فيُربط العضو بمستخدم آخر بصلاحية ما).
+    const memberEmailForDb = session?.user?.email ? session.user.email : (email || null);
     const last = await prisma.member.findFirst({ orderBy: { memberNumber: "desc" }, select: { memberNumber: true } });
     const memberNumber = (last?.memberNumber ?? 0) + 1;
     const member = await prisma.member.create({
-      data: { memberNumber, nameAr, nameNl, birthYear: parseInt(birthYear), gender, originCity, whatsapp, email: email || null, nlProvincie, nlCity, expNl: expNl || null, expOutside: expOutside || null, educationLevel: educationLevel || null, profession: profession || null, skills: skills || null, maritalStatus: maritalStatus || null, agreed: agreed !== false, userId: session?.user?.id || null },
+      data: { memberNumber, nameAr, nameNl, birthYear: parseInt(birthYear), gender, originCity, whatsapp, email: memberEmailForDb, nlProvincie, nlCity, expNl: expNl || null, expOutside: expOutside || null, educationLevel: educationLevel || null, profession: profession || null, skills: skills || null, maritalStatus: maritalStatus || null, agreed: agreed !== false, userId: session?.user?.id || null },
     });
     // notify all admins (in-app)
     const admins = await prisma.user.findMany({ where: { role: "admin" }, select: { id: true } });
@@ -71,7 +74,7 @@ export async function POST(req: Request) {
     // email notifications (skip if SMTP not configured)
     await sendAdminNotificationEmail(nameAr, nameNl, whatsapp, originCity, locale);
     // use email from form first, fallback to session email
-    const memberEmail = email || session?.user?.email || undefined;
+    const memberEmail = memberEmailForDb || session?.user?.email || undefined;
     if (memberEmail) await sendMemberConfirmationEmail(memberEmail, nameAr, locale);
     // WhatsApp notifications (skip if WHATSAPP_INSTANCE_ID not set)
     await sendMemberConfirmationWhatsApp(whatsapp, nameAr, locale);

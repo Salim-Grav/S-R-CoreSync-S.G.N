@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { safeEqualStrings } from "@/lib/secure-secret";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,10 @@ export async function GET(request: NextRequest) {
   const knownSecrets = [process.env.CRON_SECRET, process.env.SGN_ADMIN_SECRET].filter(
     (s): s is string => !!s && s.length > 0
   );
-  const canSeeDetails = providedSecret.length > 0 && knownSecrets.includes(providedSecret);
+  // المقارنة بتغيير التوقيت (timingSafeEqual) حتى لا يتسرب سرّ كتلة من بيانات الحالة.
+  const canSeeDetails =
+    providedSecret.length > 0 &&
+    knownSecrets.some((s) => safeEqualStrings(providedSecret, s));
 
   const checks: HealthCheckResponse["checks"] = {
     database: {

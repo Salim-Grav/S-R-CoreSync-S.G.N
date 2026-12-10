@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { ollamaGenerate } from "@/lib/ai/ollama";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooMany } from "@/lib/request-guard";
@@ -10,6 +12,12 @@ const polishLimiter = createRateLimiter({ maxRequests: 20, windowMs: 60_000, nam
 export async function POST(req: Request) {
   const limited = tooMany(polishLimiter, clientKey(req));
   if (limited) return limited;
+
+  // هذه المسار مكلف (نموذج لغوي) — لا يسمح للأشخاص غير المسجلين بتنفيذه
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   try {
     const { text, action } = await req.json();

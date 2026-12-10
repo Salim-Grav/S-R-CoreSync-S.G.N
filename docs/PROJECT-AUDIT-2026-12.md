@@ -237,3 +237,13 @@ Post.image (مصدر خارجي)
 - `/api/health` → `ok`، `/api/news` و`/api/news/categories` تعمل بالثلاث لغات.
 - بروكسي الصور `/api/media` يرجّع `image/webp` مع `immutable` كاش.
 - خريطة الموقع تحتوي مسارات اللغات الثلاث + `xhtml:link` للمقالات المترجمة.
+
+---
+
+## 📌 تحديثات خطة التنفيذ الثانية — الأمان أولاً (١٠ كانون الأول ٢٠٢٦)
+
+- **OTP:** توليد الرمز الآن بـ`crypto.randomInt` (بدل `Math.random`)، وإبطال الرمز بعد ٣ محاولات خاطئة (العدّاد في الذاكرة؛ الحل الدائم يستخدم عمود `attempts` على جدول `OtpCode`).
+- **سرّ cron:** مقارنة بتغيير التوقيت (`safeEqualStrings` جديد في `src/lib/secure-secret.ts`) في `/api/cron/audit` و`/api/health` (كانت `/api/sync` و`/api/ai/vision-check` أصبحتا تستخدمان `timingSafeEqual` مسبقاً).
+- **مسارات AI مكلفة:** `/api/gemini/extract-id`، `/api/ai/scan-letter`، `/api/gemini/polish-text`، `/api/documents/generate-ai` الآن تتطلب جلسة (401 بخلافها).
+- **تقليل PII:** `/api/members/directory` أصبحت لا تعيد `birthYear` و`gender`؛ `/api/members/services` أزالت `userId` و`whatsapp` إلا للمسجّلين.
+- **منع تعديل بريد العضو بنفسه:** `PATCH /api/member/me` لا يعدّل `email`، و`POST /api/member` يُفرض البريد من حساب الدخول عند وجود جلسة.

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -31,26 +33,31 @@ export async function GET(req: Request) {
     where.nlProvincie = province;
   }
 
+  // واتساب الشخص غير مدرج إلا للمسجّلين — userId ما يُعاد أبداً.
+  const session = await getServerSession(authOptions);
+  const canSeeWhatsApp = !!session?.user?.id;
+
+  const select: any = {
+    id: true,
+    nameAr: true,
+    nameNl: true,
+    profession: true,
+    skills: true,
+    nlCity: true,
+    serviceDescription: true,
+    avatar: true,
+    isPremiumService: true,
+    serviceReviews: {
+      select: {
+        rating: true,
+      }
+    }
+  };
+  if (canSeeWhatsApp) select.whatsapp = true;
+
   const members = await prisma.member.findMany({
     where,
-    select: {
-      id: true,
-      nameAr: true,
-      nameNl: true,
-      profession: true,
-      skills: true,
-      nlCity: true,
-      serviceDescription: true,
-      avatar: true,
-      whatsapp: true,
-      userId: true,
-      isPremiumService: true,
-      serviceReviews: {
-        select: {
-          rating: true,
-        }
-      }
-    },
+    select,
     orderBy: [
       { isPremiumService: "desc" },
       { createdAt: "desc" }

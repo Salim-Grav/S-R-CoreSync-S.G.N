@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { getApiMessage } from "@/lib/api-messages";
@@ -24,8 +25,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: tReq(req, 'api.otpIdentifierRequired') }, { status: 400 });
     }
 
-    // Generate 6-digit code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate 6-digit code (cryptographically secure)
+    const code = randomInt(100000, 1000000).toString();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
     // Invalidate old codes for this identifier

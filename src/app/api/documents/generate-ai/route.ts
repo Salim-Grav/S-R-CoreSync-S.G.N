@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { generateText } from "@/lib/ai/provider";
 import { SGN_ORGANIZATION_INFO, BOARD_OFFICERS } from "@/lib/documents/templates";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -27,6 +29,12 @@ interface GenerateDocumentRequest {
 export async function POST(req: NextRequest) {
   const limited = tooMany(docsLimiter, clientKey(req));
   if (limited) return limited;
+
+  // توليد المستندات مكلف (نموذج نصي مدفوع) — لا يسمح للأشخاص غير المسجلين بتنفيذه
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   try {
     const body: GenerateDocumentRequest = await req.json();

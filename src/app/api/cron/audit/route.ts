@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatAuditMarkdown, runDuplicateAudit } from "@/lib/audit-duplicates";
 import { sendAuditReportEmail } from "@/lib/email";
+import { safeEqualStrings } from "@/lib/secure-secret";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,10 @@ async function handle(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const header = req.headers.get("x-cron-secret");
   const bearer = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
-  if (!secret || (header !== secret && bearer !== secret)) {
+  // المقارنة بتغيير التوقيت (timingSafeEqual) مما يمنع استنتاج السر من الفروق.
+  const provided = [header, bearer].filter((s): s is string => !!s);
+  const isAuthorized = !!secret && provided.some((p) => safeEqualStrings(p, secret));
+  if (!isAuthorized) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

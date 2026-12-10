@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooMany } from "@/lib/request-guard";
@@ -22,6 +24,12 @@ const KNOWN_AUTHORITIES = [
 export async function POST(req: Request) {
   const limited = tooMany(scanLimiter, clientKey(req));
   if (limited) return limited;
+
+  // هذه المسار مكلف (تحليل محتوى) — لا يسمح للأشخاص غير المسجلين بتنفيذه
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   try {
     const body = await req.json();

@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     prisma.member.findMany({
       where: where as any,
       select: {
-        id: true, nameAr: true, nameNl: true, birthYear: true, gender: true,
+        id: true, nameAr: true, nameNl: true,
         originCity: true, nlProvincie: true, nlCity: true, createdAt: true,
       },
       orderBy: { createdAt: "desc" },

@@ -7,6 +7,9 @@ import { clientKey, tooMany } from "@/lib/request-guard";
 // حماية من تخمين رمز OTP: ١٠ محاولات كل ١٠ دقائق لكل IP + معرّف
 const verifyLimiter = createRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "otp-verify" });
 
+// عدد المحاولات الخاطئة لكل معرّف (الذاكرة فقط؛ الحل الدائم يستخدم عمود `attempts` على جدول OtpCode)
+const otpFailedAttempts = new Map<string, number>();
+
 function tReq(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
   return getApiMessage(locale, key);
@@ -33,6 +36,16 @@ export async function POST(req: Request) {
     });
 
     if (!otp) {
+      // حماية من البروبوكو: بعد ٣ محاولات خاطئة نبطل الرمز دائماً.
+      // ملاحظة: العدّد في الذاكرة؛ الحل الدائم يستخدم عمود `attempts` على جدول OtpCode.
+      const n = (otpFailedAttempts.get(identifier) ?? 0) + 1;
+      otpFailedAttempts.set(identifier, n);
+      if (n >= 3) {
+        await prisma.otpCode.updateMany({
+          where: { identifier, used: false },
+          data: { used: true },
+        });
+      }
       return NextResponse.json({ error: tReq(req, 'api.otpInvalid') }, { status: 400 });
     }
 

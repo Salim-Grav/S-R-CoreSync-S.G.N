@@ -33,7 +33,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: tReq(req, 'api.noApplication') }, { status: 404 });
     }
 
-    const allowed = ["nameAr", "nameNl", "email", "whatsapp", "originCity", "nlProvincie", "nlCity", "expNl", "expOutside", "educationLevel", "profession", "skills", "maritalStatus", "showInPublicProfile", "isCvPublic", "isServiceProvider", "serviceDescription"];
+    // email لا يُعدَّل من هنا (منع تعديل بريد العضو بنفسه — البريد يبقى محققاً من الحساب/الإضافة)
+    const allowed = ["nameAr", "nameNl", "whatsapp", "originCity", "nlProvincie", "nlCity", "expNl", "expOutside", "educationLevel", "profession", "skills", "maritalStatus", "showInPublicProfile", "isCvPublic", "isServiceProvider", "serviceDescription"];
     const updateData: Record<string, any> = {};
     for (const key of allowed) {
       if (body[key] !== undefined) updateData[key] = body[key];
