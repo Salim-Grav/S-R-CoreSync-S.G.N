@@ -205,3 +205,34 @@ Post.image (مصدر خارجي)
 - **أرشفة تلقائية للأخبار القديمة** + صفحات «الأكثر قراءة» مبنية على عدّاد مشاهدات مجمّع (بدل كتابة DB مع كل عرض).
 - **تحسين Core Web Vitals**: قياس LCP/CLS/INP في CI (Lighthouse) مع عتبة تفشل البناء.
 - **تدوير الأسرار**: `ENCRYPTION_SECRET` صريح في `.env`/Vercel بدل الاعتماد على `NEXTAUTH_SECRET`، وتدوير دوري موثّق.
+
+
+---
+
+## 📦 ملحق — نقل المستودع وإصلاحات ما بعد النشر (١٠ كانون الأول ٢٠٢٦)
+
+### ١) المستودع الجديد
+- المستودع الأساسي صار **`https://github.com/Salim-Grav/SGN`** (عام) لأن `S-R-CoreSync/SR-SGN` ما عاد متاحاً للحساب.
+- الرفع الأول فشل بسبب **secret scanning**: تاريخ المستودع القديم يحتوي `.env` في كوميتات قديمة. الحل: تاريخ نظيف (أورفان) بكوميت واحد يضم **١٧٨٧ ملف**.
+- التاريخ القديم كامل محفوظ محلياً: فرع `legacy-history` + ريموت `legacy-origin`.
+- `CRON_SECRET` مضبوط على المستودع الجديد عبر API (GitHub Actions → Settings → Secrets).
+- تم ربط مشروع Vercel بـ`Salim-Grav/SGN` (Production Branch: `main`) — النشر التلقائي يعمل الآن، و`vercel[bot]` ينشئ Deployment لكل push.
+
+### ٢) أخطاء ظهرت بعد النشر وأُصلحت
+
+| المشكلة | الأثر | الإصلاح |
+|---|---|---|
+| `NEXT_PUBLIC_APP_URL=http://localhost:3000` في بيئة الإنتاج | كل `canonical` و`hreflang` و`og:url` و`sitemap` كانت تشير إلى localhost | `src/lib/site.ts` صار ياخد `VERCEL_PROJECT_PRODUCTION_URL` أولاً، ويرفض أي قيمة محلية، ثم يرجع للرابط الرسمي |
+| `metadataBase` مثبّت على `https://sy-nl.org` في `app/layout.tsx` و`[locale]/layout.tsx` و`join/page.tsx` | ودجت الموقع الرسمي تُنسب لمشروع خارجي | استُبدل بـ`SITE_URL` + `alternates.languages` للثلاث لغات |
+| مقال عربي يُفتح عبر `/en/news/<slug>` | نص عربي كامل داخل قوقعة إنجليزية (خرق قاعدة العزل اللغوي) | في `src/proxy.ts`: كشف slug عربي على مسار `/en` أو `/nl` وإرجاع **308** إلى `/news/<slug>` قبل أي بث |
+| `redirect()` داخل الصفحة كان ينتج **Soft Redirect** (`meta refresh` بعد ثانية + HTTP 200) | فهرسة مكررة للنسخة الخطأ، وتجربة مستخدم سيئة | السبب `[locale]/loading.tsx` (Suspense) — ولذلك نُقل الفحص الحاسم إلى الـproxy |
+| `generateMetadata` في صفحة المقال يبني canonical بلغة المسار لا بلغة المقال | canonical خاطئ عند فتح مقال بلغة أخرى | صار canonical و`hreflang` يُبنيان على `post.locale`، مع `robots: noindex` عند عدم التطابق |
+| مفاتيح `dashboardV2.permissions` مسطّحة بنقاط (`news.create`) | next-intl يرمي `INVALID_KEY` ويكسر كل صفحة في وضع التطوير | حُوّلت إلى بنية متداخلة `permissions.news.create` في `messages/*.json` و`mobile/i18n/*.json` |
+
+### ٣) نتيجة التحقق الحي (بعد النشر)
+- `/`, `/en`, `/nl` → 200 مع `canonical` ذاتي و`hreflang` للثلاث لغات + `x-default`.
+- `/en` و`/nl`: صفر حرف عربي في HTML.
+- `/en/news/<ar-slug>` و`/nl/news/<ar-slug>` → **308** إلى `/news/<slug>`؛ `/en/news` (القائمة) يبقى 200.
+- `/api/health` → `ok`، `/api/news` و`/api/news/categories` تعمل بالثلاث لغات.
+- بروكسي الصور `/api/media` يرجّع `image/webp` مع `immutable` كاش.
+- خريطة الموقع تحتوي مسارات اللغات الثلاث + `xhtml:link` للمقالات المترجمة.
