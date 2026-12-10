@@ -3215,51 +3215,83 @@
     "breadcrumbUsers": "Gebruikers en rechten",
     "breadcrumbMedia": "Media",
     "permissions": {
-      "news.create": "Nieuws maken",
-      "news.edit": "Nieuws bewerken",
-      "news.delete": "Nieuws verwijderen",
-      "news.publish": "Nieuws publiceren",
-      "news.feature": "Nieuws uitlichten",
-      "events.create": "Evenementen maken",
-      "events.edit": "Evenementen bewerken",
-      "events.delete": "Evenementen verwijderen",
-      "events.publish": "Evenementen publiceren",
-      "tasks.create": "Taken maken",
-      "tasks.edit": "Taken bewerken",
-      "tasks.delete": "Taken verwijderen",
-      "tasks.assign": "Taken toewijzen",
-      "comments.approve": "Reacties goedkeuren",
-      "comments.delete": "Reacties verwijderen",
-      "comments.manage": "Reacties beheren",
-      "ads.create": "Advertenties maken",
-      "ads.edit": "Advertenties bewerken",
-      "ads.delete": "Advertenties verwijderen",
-      "surveys.create": "Enquetes maken",
-      "surveys.edit": "Enquetes bewerken",
-      "surveys.delete": "Enquetes verwijderen",
-      "surveys.view_results": "Enqueteresultaten bekijken",
-      "media.upload": "Media uploaden",
-      "media.delete": "Media verwijderen",
-      "pages.create": "Pagina's maken",
-      "pages.edit": "Pagina's bewerken",
-      "pages.delete": "Pagina's verwijderen",
-      "pages.publish": "Pagina's publiceren",
-      "users.view": "Gebruikers bekijken",
-      "users.edit_role": "Gebruikersrollen bewerken",
-      "users.delete": "Gebruikers verwijderen",
-      "settings.view": "Instellingen bekijken",
-      "settings.edit": "Instellingen bewerken",
-      "roles.manage": "Rollen beheren",
-      "volunteers.view": "Vrijwilligers bekijken",
-      "volunteers.manage": "Vrijwilligers beheren",
-      "subscribers.view": "Abonnees bekijken",
-      "subscribers.export": "Abonnees exporteren",
-      "landing.create": "Landingspagina's maken",
-      "landing.edit": "Landingspagina's bewerken",
-      "landing.delete": "Landingspagina's verwijderen",
-      "landing.publish": "Landingspagina's publiceren",
-      "regulations.edit": "Reglementen bewerken",
-      "faqs.manage": "Veelgestelde vragen beheren"
+      "news": {
+        "create": "Nieuws maken",
+        "edit": "Nieuws bewerken",
+        "delete": "Nieuws verwijderen",
+        "publish": "Nieuws publiceren",
+        "feature": "Nieuws uitlichten"
+      },
+      "events": {
+        "create": "Evenementen maken",
+        "edit": "Evenementen bewerken",
+        "delete": "Evenementen verwijderen",
+        "publish": "Evenementen publiceren"
+      },
+      "tasks": {
+        "create": "Taken maken",
+        "edit": "Taken bewerken",
+        "delete": "Taken verwijderen",
+        "assign": "Taken toewijzen"
+      },
+      "comments": {
+        "approve": "Reacties goedkeuren",
+        "delete": "Reacties verwijderen",
+        "manage": "Reacties beheren"
+      },
+      "ads": {
+        "create": "Advertenties maken",
+        "edit": "Advertenties bewerken",
+        "delete": "Advertenties verwijderen"
+      },
+      "surveys": {
+        "create": "Enquetes maken",
+        "edit": "Enquetes bewerken",
+        "delete": "Enquetes verwijderen",
+        "view_results": "Enqueteresultaten bekijken"
+      },
+      "media": {
+        "upload": "Media uploaden",
+        "delete": "Media verwijderen"
+      },
+      "pages": {
+        "create": "Pagina's maken",
+        "edit": "Pagina's bewerken",
+        "delete": "Pagina's verwijderen",
+        "publish": "Pagina's publiceren"
+      },
+      "users": {
+        "view": "Gebruikers bekijken",
+        "edit_role": "Gebruikersrollen bewerken",
+        "delete": "Gebruikers verwijderen"
+      },
+      "settings": {
+        "view": "Instellingen bekijken",
+        "edit": "Instellingen bewerken"
+      },
+      "roles": {
+        "manage": "Rollen beheren"
+      },
+      "volunteers": {
+        "view": "Vrijwilligers bekijken",
+        "manage": "Vrijwilligers beheren"
+      },
+      "subscribers": {
+        "view": "Abonnees bekijken",
+        "export": "Abonnees exporteren"
+      },
+      "landing": {
+        "create": "Landingspagina's maken",
+        "edit": "Landingspagina's bewerken",
+        "delete": "Landingspagina's verwijderen",
+        "publish": "Landingspagina's publiceren"
+      },
+      "regulations": {
+        "edit": "Reglementen bewerken"
+      },
+      "faqs": {
+        "manage": "Veelgestelde vragen beheren"
+      }
     },
     "modules": {
       "news": "Nieuws",

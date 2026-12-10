@@ -2265,51 +2265,83 @@
     "breadcrumbUsers": "Users & permissions",
     "breadcrumbMedia": "Media",
     "permissions": {
-      "news.create": "Create news",
-      "news.edit": "Edit news",
-      "news.delete": "Delete news",
-      "news.publish": "Publish news",
-      "news.feature": "Feature news",
-      "events.create": "Create events",
-      "events.edit": "Edit events",
-      "events.delete": "Delete events",
-      "events.publish": "Publish events",
-      "tasks.create": "Create tasks",
-      "tasks.edit": "Edit tasks",
-      "tasks.delete": "Delete tasks",
-      "tasks.assign": "Assign tasks",
-      "comments.approve": "Approve comments",
-      "comments.delete": "Delete comments",
-      "comments.manage": "Manage comments",
-      "ads.create": "Create ads",
-      "ads.edit": "Edit ads",
-      "ads.delete": "Delete ads",
-      "surveys.create": "Create surveys",
-      "surveys.edit": "Edit surveys",
-      "surveys.delete": "Delete surveys",
-      "surveys.view_results": "View survey results",
-      "media.upload": "Upload media",
-      "media.delete": "Delete media",
-      "pages.create": "Create pages",
-      "pages.edit": "Edit pages",
-      "pages.delete": "Delete pages",
-      "pages.publish": "Publish pages",
-      "users.view": "View users",
-      "users.edit_role": "Edit user roles",
-      "users.delete": "Delete users",
-      "settings.view": "View settings",
-      "settings.edit": "Edit settings",
-      "roles.manage": "Manage roles",
-      "volunteers.view": "View volunteers",
-      "volunteers.manage": "Manage volunteers",
-      "subscribers.view": "View subscribers",
-      "subscribers.export": "Export subscribers",
-      "landing.create": "Create landing pages",
-      "landing.edit": "Edit landing pages",
-      "landing.delete": "Delete landing pages",
-      "landing.publish": "Publish landing pages",
-      "regulations.edit": "Edit regulations",
-      "faqs.manage": "Manage FAQs"
+      "news": {
+        "create": "Create news",
+        "edit": "Edit news",
+        "delete": "Delete news",
+        "publish": "Publish news",
+        "feature": "Feature news"
+      },
+      "events": {
+        "create": "Create events",
+        "edit": "Edit events",
+        "delete": "Delete events",
+        "publish": "Publish events"
+      },
+      "tasks": {
+        "create": "Create tasks",
+        "edit": "Edit tasks",
+        "delete": "Delete tasks",
+        "assign": "Assign tasks"
+      },
+      "comments": {
+        "approve": "Approve comments",
+        "delete": "Delete comments",
+        "manage": "Manage comments"
+      },
+      "ads": {
+        "create": "Create ads",
+        "edit": "Edit ads",
+        "delete": "Delete ads"
+      },
+      "surveys": {
+        "create": "Create surveys",
+        "edit": "Edit surveys",
+        "delete": "Delete surveys",
+        "view_results": "View survey results"
+      },
+      "media": {
+        "upload": "Upload media",
+        "delete": "Delete media"
+      },
+      "pages": {
+        "create": "Create pages",
+        "edit": "Edit pages",
+        "delete": "Delete pages",
+        "publish": "Publish pages"
+      },
+      "users": {
+        "view": "View users",
+        "edit_role": "Edit user roles",
+        "delete": "Delete users"
+      },
+      "settings": {
+        "view": "View settings",
+        "edit": "Edit settings"
+      },
+      "roles": {
+        "manage": "Manage roles"
+      },
+      "volunteers": {
+        "view": "View volunteers",
+        "manage": "Manage volunteers"
+      },
+      "subscribers": {
+        "view": "View subscribers",
+        "export": "Export subscribers"
+      },
+      "landing": {
+        "create": "Create landing pages",
+        "edit": "Edit landing pages",
+        "delete": "Delete landing pages",
+        "publish": "Publish landing pages"
+      },
+      "regulations": {
+        "edit": "Edit regulations"
+      },
+      "faqs": {
+        "manage": "Manage FAQs"
+      }
     },
     "modules": {
       "news": "News",

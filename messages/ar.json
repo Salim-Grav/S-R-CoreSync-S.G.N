@@ -3215,51 +3215,83 @@
     "breadcrumbUsers": "المستخدمون والصلاحيات",
     "breadcrumbMedia": "الوسائط",
     "permissions": {
-      "news.create": "إنشاء الأخبار",
-      "news.edit": "تعديل الأخبار",
-      "news.delete": "حذف الأخبار",
-      "news.publish": "نشر الأخبار",
-      "news.feature": "تمييز الأخبار",
-      "events.create": "إنشاء الفعاليات",
-      "events.edit": "تعديل الفعاليات",
-      "events.delete": "حذف الفعاليات",
-      "events.publish": "نشر الفعاليات",
-      "tasks.create": "إنشاء المهام",
-      "tasks.edit": "تعديل المهام",
-      "tasks.delete": "حذف المهام",
-      "tasks.assign": "إسناد المهام",
-      "comments.approve": "اعتماد التعليقات",
-      "comments.delete": "حذف التعليقات",
-      "comments.manage": "إدارة التعليقات",
-      "ads.create": "إنشاء الإعلانات",
-      "ads.edit": "تعديل الإعلانات",
-      "ads.delete": "حذف الإعلانات",
-      "surveys.create": "إنشاء الاستبيانات",
-      "surveys.edit": "تعديل الاستبيانات",
-      "surveys.delete": "حذف الاستبيانات",
-      "surveys.view_results": "عرض نتائج الاستبيانات",
-      "media.upload": "رفع الوسائط",
-      "media.delete": "حذف الوسائط",
-      "pages.create": "إنشاء الصفحات",
-      "pages.edit": "تعديل الصفحات",
-      "pages.delete": "حذف الصفحات",
-      "pages.publish": "نشر الصفحات",
-      "users.view": "عرض المستخدمين",
-      "users.edit_role": "تعديل أدوار المستخدمين",
-      "users.delete": "حذف المستخدمين",
-      "settings.view": "عرض الإعدادات",
-      "settings.edit": "تعديل الإعدادات",
-      "roles.manage": "إدارة الأدوار",
-      "volunteers.view": "عرض المتطوعين",
-      "volunteers.manage": "إدارة المتطوعين",
-      "subscribers.view": "عرض المشتركين",
-      "subscribers.export": "تصدير المشتركين",
-      "landing.create": "إنشاء صفحات الهبوط",
-      "landing.edit": "تعديل صفحات الهبوط",
-      "landing.delete": "حذف صفحات الهبوط",
-      "landing.publish": "نشر صفحات الهبوط",
-      "regulations.edit": "تعديل اللوائح",
-      "faqs.manage": "إدارة الأسئلة الشائعة"
+      "news": {
+        "create": "إنشاء الأخبار",
+        "edit": "تعديل الأخبار",
+        "delete": "حذف الأخبار",
+        "publish": "نشر الأخبار",
+        "feature": "تمييز الأخبار"
+      },
+      "events": {
+        "create": "إنشاء الفعاليات",
+        "edit": "تعديل الفعاليات",
+        "delete": "حذف الفعاليات",
+        "publish": "نشر الفعاليات"
+      },
+      "tasks": {
+        "create": "إنشاء المهام",
+        "edit": "تعديل المهام",
+        "delete": "حذف المهام",
+        "assign": "إسناد المهام"
+      },
+      "comments": {
+        "approve": "اعتماد التعليقات",
+        "delete": "حذف التعليقات",
+        "manage": "إدارة التعليقات"
+      },
+      "ads": {
+        "create": "إنشاء الإعلانات",
+        "edit": "تعديل الإعلانات",
+        "delete": "حذف الإعلانات"
+      },
+      "surveys": {
+        "create": "إنشاء الاستبيانات",
+        "edit": "تعديل الاستبيانات",
+        "delete": "حذف الاستبيانات",
+        "view_results": "عرض نتائج الاستبيانات"
+      },
+      "media": {
+        "upload": "رفع الوسائط",
+        "delete": "حذف الوسائط"
+      },
+      "pages": {
+        "create": "إنشاء الصفحات",
+        "edit": "تعديل الصفحات",
+        "delete": "حذف الصفحات",
+        "publish": "نشر الصفحات"
+      },
+      "users": {
+        "view": "عرض المستخدمين",
+        "edit_role": "تعديل أدوار المستخدمين",
+        "delete": "حذف المستخدمين"
+      },
+      "settings": {
+        "view": "عرض الإعدادات",
+        "edit": "تعديل الإعدادات"
+      },
+      "roles": {
+        "manage": "إدارة الأدوار"
+      },
+      "volunteers": {
+        "view": "عرض المتطوعين",
+        "manage": "إدارة المتطوعين"
+      },
+      "subscribers": {
+        "view": "عرض المشتركين",
+        "export": "تصدير المشتركين"
+      },
+      "landing": {
+        "create": "إنشاء صفحات الهبوط",
+        "edit": "تعديل صفحات الهبوط",
+        "delete": "حذف صفحات الهبوط",
+        "publish": "نشر صفحات الهبوط"
+      },
+      "regulations": {
+        "edit": "تعديل اللوائح"
+      },
+      "faqs": {
+        "manage": "إدارة الأسئلة الشائعة"
+      }
     },
     "modules": {
       "news": "الأخبار",
