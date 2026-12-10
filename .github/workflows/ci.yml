@@ -1,0 +1,173 @@
+# ============================================================
+# 🔄 سير العمل الموحّد للتحقق من الجودة (CI)
+# ------------------------------------------------------------
+# ملاحظة: النشر إلى الإنتاج يتم تلقائياً عبر تكامل Vercel مع Git
+# (كل push إلى main يُطلق نشراً جديداً على رابط الزبون).
+# هذا السير مسؤول فقط عن التحقق: الأنواع، ESLint، i18n، الاختبارات، والبناء.
+# ============================================================
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# أقل صلاحيات ممكنة (قراءة المستودع فقط)
+permissions:
+  contents: read
+
+# إلغاء التشغيلات القديمة عند دفع جديد على نفس الفرع
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  DATABASE_URL: "file:./prisma/test.db"
+  NEXTAUTH_SECRET: "test-secret-key-for-ci"
+  NEXTAUTH_URL: "http://localhost:3000"
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+
+jobs:
+  # ── ١) التحقق من الجودة: الأنواع + ESLint + i18n + الاختبارات ──
+  quality:
+    name: Typecheck • Lint • i18n • Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: تهيئة Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: تثبيت الحزم
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
+
+      - name: توليد Prisma Client
+        run: npx prisma generate
+
+      - name: فحص الأنواع (TypeScript)
+        run: npm run typecheck
+
+      - name: فحص ESLint
+        run: npm run lint
+
+      - name: فحص النصوص العربية المباشرة (i18n)
+        run: npm run i18n:check
+
+      - name: تهيئة قاعدة بيانات الاختبار
+        # ملاحظة: Prisma v7 أزال الخيار --skip-generate
+        run: npx prisma db push --accept-data-loss
+
+      - name: اختبارات الوحدة (Vitest)
+        run: npm run test:run
+
+  # ── ١ب) تدقيق التكرار في قاعدة الإنتاج عند كل دفع ──
+  # يمرّ عبر /api/cron/audit على Vercel: أسرار Turso موجودة هناك، وفي GitHub
+  # لا يوجد سوى CRON_SECRET (نفس سرّ المزامنة). لا يكتب في قاعدة البيانات.
+  dedup-audit:
+    name: تدقيق التكرار (Production)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: تدقيق الهويات والصور
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET غير متوفر — تم تخطي التدقيق"
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "x-cron-secret: $CRON_SECRET" \
+            "https://sgn-drab.vercel.app/api/cron/audit" -o /tmp/sgn-audit.json
+          problems=$(jq -r '.problems' /tmp/sgn-audit.json)
+          echo "نتائج التدقيق: problems=$problems"
+          if [ "$problems" != "0" ]; then
+            jq -r '.report' /tmp/sgn-audit.json
+            echo "::error::تدقيق التكرار: $problems مشكلة تحتاج مراجعة"
+            exit 1
+          fi
+
+  # ── ٢) اختبارات E2E (Playwright) ──
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: quality
+
+    env:
+      DATABASE_URL: "file:./prisma/test.db"
+      NEXTAUTH_SECRET: "test-secret-key-for-ci"
+      NEXTAUTH_URL: "http://localhost:3000"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      PLAYWRIGHT_BASE_URL: "http://localhost:3000"
+
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: تهيئة Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: تثبيت الحزم
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
+
+      - name: توليد Prisma Client
+        run: npx prisma generate
+
+      - name: تهيئة قاعدة بيانات الاختبار
+        run: npx prisma db push --accept-data-loss
+
+      - name: تثبيت متصفحات Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: اختبارات E2E
+        run: npm run test:e2e
+
+      - name: رفع تقرير Playwright (عند الفشل)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # ── ٣) بناء الإنتاج ──
+  build:
+    name: Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: quality
+
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: تهيئة Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: تثبيت الحزم
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
+
+      - name: توليد Prisma Client
+        run: npx prisma generate
+
+      - name: بناء المشروع
+        run: npm run build

@@ -1,0 +1,64 @@
+node_modules/
+.next/
+.vs/
+out/
+build/
+V/
+Antigravity/
+*.mp4
+*.exe
+.env
+.env*.local
+.env.*
+!.env.example
+*.log
+# Database files
+*.db
+*.db-journal
+*.db.bak
+prisma/dev-check.db
+
+# Log and dump files
+build-log*.txt
+build-imgfix-log.txt
+*-log.txt
+*-result.txt
+temp_*
+vercel-*.txt
+*.jar
+
+# Environment variables
+.env*.local
+
+# Vercel CLI
+.vercel/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Cloned tools & external
+OmniRoute/
+openrouter-agent-tui/
+awesome-freellm-apis/
+
+# نسخة قاعدة بيانات مكررة بالخطأ
+prisma/prisma/
+
+# سكربتات تشخيص مؤقتة في جذر المشروع (لا تُرفع)
+/_*.cjs
+/_*.ts
+
+# مجلدات/ملفات تشخيصية كانت متعقّبة بالخطأ (أُزيلت من الفهرس)
+/scratch/
+/fix-all-dbs.ts
+/fix-live-db.ts
+/fix-images.mjs
+/update_board.cjs
+/members.json
+/t-start.err
+
+# ملفات مؤقتة / تشخيصية قد تحمل أسراراً (توكنات) — لا تُرفع أبداً
+/tmp_*
+/tmp-*
+/scripts/tmp-*
+export-coresync.ps1

@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-almarai);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #1a1a2e;
+  --card: #ffffff;
+  --card-foreground: #1a1a2e;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a2e;
+  --primary: #1a5632;
+  --primary-foreground: #ffffff;
+  --secondary: #c8a84e;
+  --secondary-foreground: #1a1a2e;
+  --muted: #f5f0eb;
+  --muted-foreground: #6b7280;
+  --accent: #f5f0eb;
+  --accent-foreground: #1a5632;
+  --destructive: #dc2626;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #1a5632;
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --card: #1e293b;
+  --card-foreground: #f8fafc;
+  --popover: #1e293b;
+  --popover-foreground: #f8fafc;
+  --primary: #22c55e;
+  --primary-foreground: #0f172a;
+  --secondary: #c8a84e;
+  --secondary-foreground: #0f172a;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --border: #334155;
+  --input: #334155;
+  --ring: #22c55e;
+
+  /* Overrides for hardcoded colors in dark mode */
+  &.bg-white, .bg-white {
+    background-color: var(--card) !important;
+  }
+  &.bg-gray-50, .bg-gray-50 {
+    background-color: var(--background) !important;
+  }
+  &.bg-gray-100, .bg-gray-100 {
+    background-color: var(--muted) !important;
+  }
+  &.text-gray-900, .text-gray-900 {
+    color: var(--foreground) !important;
+  }
+  &.text-gray-800, .text-gray-800 {
+    color: var(--foreground) !important;
+  }
+  &.text-gray-700, .text-gray-700 {
+    color: var(--foreground) !important;
+  }
+  &.text-gray-600, .text-gray-600 {
+    color: var(--muted-foreground) !important;
+  }
+  &.text-gray-500, .text-gray-500 {
+    color: var(--muted-foreground) !important;
+  }
+  &.border-gray-100, .border-gray-100,
+  &.border-gray-200, .border-gray-200 {
+    border-color: var(--border) !important;
+  }
+}
+
+/* English and Dutch sections must never use the Arabic typeface. */
+[data-locale="en"], [data-locale="nl"] { --font-sans: system-ui, sans-serif; }
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
+
+/* RTL support */
+[dir="rtl"] { text-align: right; }
+
+/* Breaking news ticker */
+@keyframes marquee {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+
+/* Breaking news ticker - Continuous loop */
+@keyframes marquee-continuous {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-continuous-rtl {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(50%, 0, 0); }
+}
+.animate-marquee-continuous {
+  display: flex;
+  will-change: transform;
+  backface-visibility: hidden;
+  perspective: 1000px;
+  transform: translate3d(0, 0, 0);
+  animation: marquee-continuous 120s linear infinite;
+}
+[dir="rtl"] .animate-marquee-continuous {
+  animation: marquee-continuous-rtl 120s linear infinite;
+}
+.animate-marquee-continuous:hover {
+  animation-play-state: paused !important;
+}
+
+/* TipTap placeholder */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: right;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
+/* Line clamp */
+.line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
+.line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+
+/* Custom animation delays */
+.animation-delay-0 { animation-delay: 0ms; }
+.animation-delay-150 { animation-delay: 150ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+
+/* Repeating lines background pattern */
+.bg-repeating-lines {
+  background-image: repeating-linear-gradient(135deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 4px);
+}
