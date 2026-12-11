@@ -75,7 +75,7 @@ export default function CategoryPage() {
     }
     const controller = new AbortController();
     setLoading(true);
-    fetch(`/api/news?category=${encodeURIComponent(apiCategory)}&limit=100&locale=${locale}`, {
+    fetch(`/api/news?category=${encodeURIComponent(apiCategory)}&limit=100&locale=${locale}${locale !== "ar" ? "&fallbackTitles=true" : ""}`, {
       signal: controller.signal,
     })
       .then(r => r.json())

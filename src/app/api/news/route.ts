@@ -50,6 +50,10 @@ export async function GET(req: NextRequest) {
   const search = searchParams.get("search");
   const video = searchParams.get("video") === "true";
   const locale = searchParams.get("locale") || "ar";
+  // عنوان بديل: خبر عربي بلا صف ترجمة لكن لديه `titleNl`/`titleEn` قديم ⇒ يظهر في
+  // قائمة /nl أو /en بعنوانه المترجم (بلا مقتطف عربي) بدل أن يختفي تماماً.
+  const titleField = locale === "nl" ? "titleNl" : locale === "en" ? "titleEn" : null;
+  const useFallbackTitles = Boolean(titleField) && searchParams.get("fallbackTitles") === "true";
 
   try {
     // طلب مقال واحد بالـ slug ← نرجع content كاملاً
@@ -89,39 +93,65 @@ export async function GET(req: NextRequest) {
     // فلترة حسب اللغة
     const where: any = {
       published: true,
-      locale,
     };
     if (category) where.category = category;
     if (featured === "true") where.featured = true;
     if (video) where.source = "youtube";
-    if (search) where.OR = [
-      { title: { contains: search } },
-      { excerpt: { contains: search } },
-    ];
+    const and: any[] = [];
+    if (search) and.push({
+      OR: [
+        { title: { contains: search } },
+        { excerpt: { contains: search } },
+      ],
+    });
+    if (useFallbackTitles && titleField) {
+      // صف مترجم كامل، أو صف عربي يحمل عنواناً مترجماً قديماً
+      and.push({ OR: [{ locale }, { locale: "ar", [titleField]: { not: null } }] });
+    } else {
+      where.locale = locale;
+    }
+    if (and.length > 0) where.AND = and;
 
     // نجلب نافذة أوسع لأن الفلترة اللغوية وإزالة التكرار تأتي بعد الاستعلام.
     // النافذة محدودة بـ 500 صف كي لا نثقل الاستجابة مع آلاف الأخبار.
     const fetchSize = Math.min(Math.max(limit * 3, 60), 500);
+    const select = useFallbackTitles
+      ? { ...LIST_SELECT, titleNl: true, titleEn: true }
+      : LIST_SELECT;
     const [rawPosts, rawTotal] = await Promise.all([
       prisma.post.findMany({
         where,
         orderBy: { createdAt: "desc" },
         skip: offset,
         take: fetchSize,
-        select: LIST_SELECT,
+        select,
       }),
       prisma.post.count({ where }),
     ]);
 
     const { isPureLocaleText, localizeCategory } = await import("@/lib/language-guard");
     const { resolveApiImage } = await import("@/lib/image-fallback");
-    const uniquePosts = dedupePosts(rawPosts.filter((p) => isPureLocaleText(p.title, locale)));
+
+    // تُستبدل عناوين الأخبار العربية غير المترجمة بعنوانها القديم المترجم، ويُحذف
+    // المقتطف/الملخص/الوسوم العربية حتى لا يظهر أي نص عربي في صفحة /nl أو /en.
+    const localizedRaw = rawPosts.map((p: any) => {
+      const translated = useFallbackTitles && titleField ? p[titleField] : null;
+      if (!translated) return p;
+      return { ...p, title: translated, excerpt: null, summary: null, tags: null };
+    });
+
+    const uniquePosts = dedupePosts(localizedRaw.filter((p: any) => isPureLocaleText(p.title, locale)));
     // الـ skip صار في استعلام قاعدة البيانات، فلا نخطيه مرة ثانية هنا.
-    const posts = uniquePosts.slice(0, limit).map((p) => ({
-      ...p,
-      image: resolveApiImage(p.image, p.title, p.category),
-      category: localizeCategory(p.category || "", locale),
-    }));
+    const posts = uniquePosts.slice(0, limit).map((p: any) => {
+      const { titleNl, titleEn, ...rest } = p;
+      void titleNl;
+      void titleEn;
+      return {
+        ...rest,
+        image: resolveApiImage(p.image, p.title, p.category),
+        category: localizeCategory(p.category || "", locale),
+      };
+    });
 
     // إن استوعبت النافذة كل النتائج المتبقية فالعدد بعد الفلترة وإزالة التكرار دقيق،
     // وإلا نبقي على الحد الأعلى الخام بدل رقم pagination خاطئ.

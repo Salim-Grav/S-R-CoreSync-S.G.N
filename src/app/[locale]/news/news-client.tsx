@@ -138,6 +138,8 @@ function NewsPageInner() {
     params.set("limit", String(limit));
     params.set("offset", String(page * limit));
     params.set("locale", locale);
+    // القسمان /nl و/en يعرضان الأخبار العربية التي لها عنوان مترجم قديم بدل إخفائها
+    if (locale !== "ar") params.set("fallbackTitles", "true");
     if (searchQuery) params.set("search", searchQuery);
 
     fetch(`/api/news?${params}`, signal ? { signal } : undefined)
