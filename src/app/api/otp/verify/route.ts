@@ -3,12 +3,16 @@ import { prisma } from "@/lib/db";
 import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import {
+  MAX_FAILED_ATTEMPTS,
+  attemptsKeyFor,
+  clearFailedAttempts,
+  readFailedAttempts,
+  writeFailedAttempts,
+} from "@/lib/otp-attempts";
 
 // حماية من تخمين رمز OTP: ١٠ محاولات كل ١٠ دقائق لكل IP + معرّف
 const verifyLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "otp-verify", failClosed: true });
-
-// عدد المحاولات الخاطئة لكل معرّف (الذاكرة فقط؛ الحل الدائم يستخدم عمود `attempts` على جدول OtpCode)
-const otpFailedAttempts = new Map<string, number>();
 
 function tReq(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -37,10 +41,10 @@ export async function POST(req: Request) {
 
     if (!otp) {
       // حماية من البروبوكو: بعد ٣ محاولات خاطئة نبطل الرمز دائماً.
-      // ملاحظة: العدّد في الذاكرة؛ الحل الدائم يستخدم عمود `attempts` على جدول OtpCode.
-      const n = (otpFailedAttempts.get(identifier) ?? 0) + 1;
-      otpFailedAttempts.set(identifier, n);
-      if (n >= 3) {
+      const idKey = attemptsKeyFor(identifier);
+      const n = (await readFailedAttempts(idKey)) + 1;
+      await writeFailedAttempts(idKey, n);
+      if (n >= MAX_FAILED_ATTEMPTS) {
         await prisma.otpCode.updateMany({
           where: { identifier, used: false },
           data: { used: true },
@@ -53,6 +57,7 @@ export async function POST(req: Request) {
       where: { id: otp.id },
       data: { used: true },
     });
+    await clearFailedAttempts(attemptsKeyFor(identifier));
 
     return NextResponse.json({ message: tReq(req, 'api.otpVerified'), verified: true });
   } catch (e: any) {

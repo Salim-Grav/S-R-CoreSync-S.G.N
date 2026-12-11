@@ -5,6 +5,7 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { attemptsKeyFor, clearFailedAttempts } from "@/lib/otp-attempts";
 
 // حماية من الإساءة: إرسال OTP مكلف (واتساب) — ٥ رسائل كل ١٠ دقائق لكل IP
 const otpLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send", failClosed: true });
@@ -42,6 +43,9 @@ export async function POST(req: Request) {
       where: { identifier, used: false },
       data: { used: true },
     });
+
+    // رمز جديد يُصفّر عدّاد المحاولات الخاطئة لهذه الوجهة
+    await clearFailedAttempts(attemptsKeyFor(identifier));
 
     await prisma.otpCode.create({
       data: { identifier, code, expiresAt },
