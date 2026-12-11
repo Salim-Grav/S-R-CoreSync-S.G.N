@@ -190,7 +190,7 @@ Post.image (مصدر خارجي)
 
 ### المرحلة ج — البيانات (أسبوع)
 11. استبدال `db push --accept-data-loss` بترحيلات (`prisma migrate`).
-12. إضافة الفهارس والقيود الفريدة و`onDelete` المذكورة أعلاه.
+12. إضافة الفهارس والقيود الفريدة و`onDelete` المذكورة أعلاه. ✅ **أُنجز جزئياً (١١ كانون الأول ٢٠٢٦):** أُضيفت فهارس `Event(published,date)`, `Member(status)`, `Member(nlProvincie,nlCity)`, `Notification(userId,read)`, `Comment(postId,approved)`, `Volunteer(status)`, `Donation(status)` و`Donation(createdAt)`، وقيود فريدة `Member.email` و`BoardMember.userId` (تم التحقق من عدم وجود تكرارات على Turso والمحلي قبل الإضافة). صارت علاقات الكاتب `Post.author`/`LiveStream.author`/`Course.instructor`/`Job.author` اختيارية مع `onDelete: SetNull` (يبقى المحتوى بعد حذف الحساب)، وعولجت المواضع التي كانت تقرأ `author.name` بلا `?.` في صفحتي `live-streams` و`courses`. طُبّقت الفهارس والقيود الفريدة نفسها على Turso بـ`CREATE INDEX IF NOT EXISTS` بعد التحقق من عدم وجود تكرارات (`Member.email` تكرارات = ٠، `board_members.userId` = ٠)، و`prisma migrate diff` يُظهر أن تحويل `authorId` إلى `NULL` يتطلب إعادة بناء ٤ جداول — لذا يُؤجَّل تنفيذه على Turso حتى بند ١١ (`prisma migrate`).
 13. تنظيف أعمدة الترجمة الميتة أو تفعيلها بشكل موحّد (`Event.titleNl/En`, `Post.contentNl/En`).
 
 ### المرحلة د — i18n والموبايل (أسبوعان)

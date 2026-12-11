@@ -35,7 +35,7 @@ describe("createFieldRules", () => {
   it("returns Arabic rules when locale is 'ar'", () => {
     const rules = createFieldRules("ar");
     expect(rules.name.required).toBe("الاسم مطلوب");
-    expect(rules.password.minLength.message).toBe("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    expect(rules.password.minLength.message).toBe("كلمة المرور يجب أن تكون ٦ أحرف على الأقل");
     expect(rules.email.pattern.message).toBe("بريد إلكتروني غير صالح");
   });
 

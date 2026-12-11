@@ -89,14 +89,14 @@ export default async function LiveStreamsPage({ params }: Props) {
                   )}
                   <div className="flex items-center justify-between text-sm text-gray-500">
                     <div className="flex items-center gap-2">
-                      {stream.author.image && (
+                      {stream.author?.image && (
                         <img
                           src={stream.author.image}
                           alt={stream.author.name || ''}
                           className="w-6 h-6 rounded-full"
                         />
                       )}
-                      <span>{stream.author.name || t('anonymous')}</span>
+                      <span>{stream.author?.name || t('anonymous')}</span>
                     </div>
                     {stream.viewerCount > 0 && (
                       <div className="flex items-center gap-1">

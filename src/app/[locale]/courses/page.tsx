@@ -184,14 +184,14 @@ export default async function CoursesPage({ params }: Props) {
                     )}
                     <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
                       <div className="flex items-center gap-2">
-                        {course.instructor.image && (
+                        {course.instructor?.image && (
                           <img
                             src={course.instructor.image}
                             alt={course.instructor.name || ''}
                             className="w-6 h-6 rounded-full"
                           />
                         )}
-                        <span>{course.instructor.name || t('instructor')}</span>
+                        <span>{course.instructor?.name || t('instructor')}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <span>{course._count.lessons}</span>

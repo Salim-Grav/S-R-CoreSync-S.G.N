@@ -85,7 +85,7 @@ model Post {
   views          Int        @default(0)
   published      Boolean    @default(true)
   membersOnly    Boolean    @default(false)
-  authorId       String
+  authorId       String?
   province       String?
   city           String?
   relatedEventId String?
@@ -99,7 +99,7 @@ model Post {
   updatedAt      DateTime   @updatedAt
   comments       Comment[]
   favorites      Favorite[]
-  author         User       @relation(fields: [authorId], references: [id])
+  author         User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([published, createdAt])
   @@index([category, published, createdAt])
@@ -125,11 +125,11 @@ model LiveStream {
   maxViewers   Int               @default(0)
   featured     Boolean           @default(false)
   membersOnly  Boolean           @default(false)
-  authorId     String
+  authorId     String?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   chatMessages LiveChatMessage[]
-  author       User              @relation(fields: [authorId], references: [id])
+  author       User?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([status, scheduledAt])
   @@index([featured, status])
@@ -159,10 +159,10 @@ model Course {
   price        Float              @default(0)
   published    Boolean            @default(false)
   featured     Boolean            @default(false)
-  instructorId String
+  instructorId String?
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
-  instructor   User               @relation(fields: [instructorId], references: [id])
+  instructor   User?              @relation(fields: [instructorId], references: [id], onDelete: SetNull)
   enrollments  CourseEnrollment[]
   lessons      Lesson[]
 
@@ -220,10 +220,10 @@ model Job {
   published    Boolean          @default(false)
   featured     Boolean          @default(false)
   expiresAt    DateTime?
-  authorId     String
+  authorId     String?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  author       User             @relation(fields: [authorId], references: [id])
+  author       User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
   applications JobApplication[]
 
   @@index([published, createdAt])
@@ -292,6 +292,8 @@ model Comment {
   parent    Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
   replies   Comment[] @relation("CommentReplies")
   post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, approved])
 }
 
 model Event {
@@ -308,6 +310,8 @@ model Event {
   city          String?
   province      String?
   registrations EventRegistration[]
+
+  @@index([published, date])
 }
 
 model Subscriber {
@@ -326,6 +330,8 @@ model Volunteer {
   message      String?
   status       String   @default("new")
   createdAt    DateTime @default(now())
+
+  @@index([status])
 }
 
 model Member {
@@ -337,7 +343,7 @@ model Member {
   gender              String
   originCity          String
   whatsapp            String
-  email               String?
+  email               String?             @unique
   avatar              String?
   nlProvincie         String
   nlCity              String
@@ -365,6 +371,9 @@ model Member {
   memberViews         MemberView[]
   serviceReviews      ServiceReview[]     @relation("MemberReviews")
   taskApplications    TaskApplication[]
+
+  @@index([status])
+  @@index([nlProvincie, nlCity])
 }
 
 model MemberView {
@@ -390,6 +399,8 @@ model Notification {
   link      String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([userId, read])
 }
 
 model ActivityLog {
@@ -587,6 +598,9 @@ model Donation {
   paidAt        DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
 }
 
 model LandingPage {
@@ -671,6 +685,7 @@ model BoardMember {
   updatedAt   DateTime @updatedAt
 
   @@map("board_members")
+  @@unique([userId])
 }
 
 model FAQ {
