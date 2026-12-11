@@ -225,6 +225,20 @@ export async function syncArticleToDb(
     logger.error("Sync", "Error downloading media in syncArticleToDb:", err)
   }
 
+  // خلاصات RSS كثيرة بلا صورة (لا `<enclosure>` ولا `<media:content>`). نزور صفحة
+  // المصدر مرة واحدة فقط — بميزانية محدودة لكل تشغيل — لالتقاط og:image أو أول
+  // صورة داخل المقال، بدل أن يظهر الخبر بالـ placeholder للأبد.
+  if (!finalImage && article.sourceUrl) {
+    const { canBackfillNow, fetchArticleImage } = await import("./image-backfill")
+    if (canBackfillNow()) {
+      const backfilled = await fetchArticleImage(article.sourceUrl)
+      if (backfilled && !isGenericImageUrl(backfilled)) {
+        finalImage = backfilled
+        logger.info("Sync", `Backfilled image from source page: ${article.sourceUrl.slice(0, 80)}`)
+      }
+    }
+  }
+
   // صورة مشتركة بين أخبار مختلفة = صورة قناة/شعار، ليست صورة هذا الخبر.
   // نتركها فارغة ليعرض الواجهةPlaceholder فريداً بعنوان المقال.
   if (finalImage && (await isSharedImage(finalImage, sourceKey, sourceInfo))) {
