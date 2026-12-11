@@ -8,8 +8,7 @@ interface CommunityLocation {
   id: string;
   name: string;
   category: "center" | "doctor" | "discount" | "mosque";
-  categoryLabelAr: string;
-  categoryLabelNl: string;
+  categoryLabel: string;
   province: string;
   city: string;
   address: string;
@@ -20,10 +19,9 @@ interface CommunityLocation {
 const LOCATIONS: CommunityLocation[] = [
   {
     id: "sgn-hq",
-    name: "المقر الرئيسي للجالية السورية في هولندا (SGN)",
+    name: "communityMap.locationSgnHq",
     category: "center",
-    categoryLabelAr: "مقر رئيسي ومكتب خدمات",
-    categoryLabelNl: "Hoofdkantoor SGN",
+    categoryLabel: "communityMap.categorySgnHq",
     province: "Zuid-Holland",
     city: "Den Haag",
     address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag",
@@ -31,10 +29,9 @@ const LOCATIONS: CommunityLocation[] = [
   },
   {
     id: "dr-ahmad-rotterdam",
-    name: "عيادة د. أحمد (طب عام واستشارات)",
+    name: "communityMap.locationDrAhmad",
     category: "doctor",
-    categoryLabelAr: "طبيب عام معتمد",
-    categoryLabelNl: "Huisartsenpraktijk",
+    categoryLabel: "communityMap.categoryDrAhmad",
     province: "Zuid-Holland",
     city: "Rotterdam",
     address: "Coolsingel 104, Rotterdam",
@@ -42,22 +39,20 @@ const LOCATIONS: CommunityLocation[] = [
   },
   {
     id: "damas-market-amsterdam",
-    name: "سوبرماركت دمشق (شريك شبكة الخصومات)",
+    name: "communityMap.locationDamas",
     category: "discount",
-    categoryLabelAr: "متجر أغذية ومونة",
-    categoryLabelNl: "Supermarkt Partner",
+    categoryLabel: "communityMap.categoryDamas",
     province: "Noord-Holland",
     city: "Amsterdam",
     address: "Kinkerstraat 72, Amsterdam",
-    discountBadge: "خصم 10% لحاملي البطاقة",
+    discountBadge: "communityMap.discountBadge",
     phone: "+31206123456",
   },
   {
     id: "utrecht-cultural-center",
-    name: "مركز بيت سوريا الثقافي والاجتماعي",
+    name: "communityMap.locationUtrecht",
     category: "center",
-    categoryLabelAr: "مركز ثقافي واجتماعي",
-    categoryLabelNl: "Cultureel Centrum",
+    categoryLabel: "communityMap.categoryUtrecht",
     province: "Utrecht",
     city: "Utrecht",
     address: "Vleutenseweg 280, Utrecht",
@@ -65,10 +60,9 @@ const LOCATIONS: CommunityLocation[] = [
   },
   {
     id: "eindhoven-translator",
-    name: "مكتب الترجمة المحلفة والاستشارات",
+    name: "communityMap.locationEindhoven",
     category: "center",
-    categoryLabelAr: "ترجمة واستشارات قانونية",
-    categoryLabelNl: "Beëdigde Vertalingen",
+    categoryLabel: "communityMap.categoryEindhoven",
     province: "Noord-Brabant",
     city: "Eindhoven",
     address: "Stratumsedijk 45, Eindhoven",
@@ -77,7 +71,7 @@ const LOCATIONS: CommunityLocation[] = [
 ];
 
 const PROVINCES = [
-  "الكل",
+  "communityMap.provinceAll",
   "Zuid-Holland",
   "Noord-Holland",
   "Utrecht",
@@ -88,14 +82,14 @@ const PROVINCES = [
 ];
 
 export default function CommunityMapScreen() {
-  const { t, isRTL, locale } = useI18n();
-  const isAr = locale === "ar";
-  const [selectedProvince, setSelectedProvince] = useState("الكل");
+  const { t, isRTL } = useI18n();
+  const [selectedProvince, setSelectedProvince] = useState("communityMap.provinceAll");
   const [search, setSearch] = useState("");
 
   const filtered = LOCATIONS.filter(loc => {
-    const matchProv = selectedProvince === "الكل" || loc.province === selectedProvince;
-    const matchSearch = !search || loc.name.toLowerCase().includes(search.toLowerCase()) || loc.city.toLowerCase().includes(search.toLowerCase());
+    const matchProv = selectedProvince === "communityMap.provinceAll" || loc.province === selectedProvince;
+    const locName = t(loc.name);
+    const matchSearch = !search || locName.toLowerCase().includes(search.toLowerCase()) || loc.city.toLowerCase().includes(search.toLowerCase());
     return matchProv && matchSearch;
   });
 
@@ -122,10 +116,10 @@ export default function CommunityMapScreen() {
           <Text style={styles.badgeText}>COMMUNITY DIRECTORY & MAP</Text>
         </View>
         <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("nav.communityMap") || (isAr ? "خريطة الجالية والمراكز الخدمية" : "Community Map & Centers")}
+          {t("nav.communityMap")}
         </Text>
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("nav.communityMapSub") || (isAr ? "دليل المقرات، الأطباء، ومواقع شركاء الخصومات في مقاطعات هولندا." : "Directory of headquarters, doctors, and discount partners.")}
+          {t("nav.communityMapSub")}
         </Text>
       </View>
 
@@ -135,7 +129,7 @@ export default function CommunityMapScreen() {
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder={isAr ? "بحث عن مركز أو مدينة..." : "Search center or city..."}
+          placeholder={t("communityMap.searchPlaceholder")}
           placeholderTextColor={COLORS.textSecondary}
           style={[styles.input, { textAlign: isRTL ? "right" : "left" }]}
         />
@@ -156,7 +150,7 @@ export default function CommunityMapScreen() {
               style={[styles.chip, isSelected && styles.chipSelected]}
             >
               <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
-                {p}
+                {t(p)}
               </Text>
             </TouchableOpacity>
           );
@@ -173,10 +167,10 @@ export default function CommunityMapScreen() {
               </View>
               <View style={{ flex: 1, paddingHorizontal: 10 }}>
                 <Text style={[styles.locName, { textAlign: isRTL ? "right" : "left" }]}>
-                  {item.name}
+                  {t(item.name)}
                 </Text>
                 <Text style={[styles.locCategory, { textAlign: isRTL ? "right" : "left" }]}>
-                  {isAr ? item.categoryLabelAr : item.categoryLabelNl} • {item.city} ({item.province})
+                  {t(item.categoryLabel)} • {item.city} ({item.province})
                 </Text>
               </View>
             </View>
@@ -184,7 +178,7 @@ export default function CommunityMapScreen() {
             {item.discountBadge && (
               <View style={[styles.discountBadge, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
                 <Ionicons name="gift-outline" size={14} color="#CCAA00" />
-                <Text style={styles.discountBadgeText}>{item.discountBadge}</Text>
+                <Text style={styles.discountBadgeText}>{t(item.discountBadge)}</Text>
               </View>
             )}
 
@@ -203,7 +197,7 @@ export default function CommunityMapScreen() {
               >
                 <Ionicons name="map-outline" size={16} color="#fff" />
                 <Text style={styles.actionBtnText}>
-                  {isAr ? "فتح في الخريطة" : "Open in Maps"}
+                  {t("communityMap.openInMaps")}
                 </Text>
               </TouchableOpacity>
 
@@ -214,7 +208,7 @@ export default function CommunityMapScreen() {
                 >
                   <Ionicons name="call-outline" size={16} color={COLORS.text} />
                   <Text style={[styles.actionBtnText, { color: COLORS.text }]}>
-                    {isAr ? "اتصال" : "Call"}
+                    {t("communityMap.callAction")}
                   </Text>
                 </TouchableOpacity>
               )}

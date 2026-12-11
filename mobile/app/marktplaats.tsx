@@ -6,6 +6,7 @@ import { useI18n } from "../lib/i18n-context";
 
 interface MarktItem {
   id: string;
+  key: string;
   title: string;
   city: string;
   category: string;
@@ -17,68 +18,65 @@ interface MarktItem {
   description: string;
 }
 
-const SAMPLE_ITEMS: MarktItem[] = [
+const SAMPLE_META = [
   {
     id: "item-1",
-    title: "طقم كنبايات صالون مريح بحالة جيدة جداً",
+    key: "sofa",
     city: "Utrecht",
-    category: "أثاث منزلي",
     isFree: true,
-    condition: "مستعمل بحالة ممتازة",
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
     whatsapp: "31684603406",
-    description: "طقم كنبايات ٣ مقاعد ومقعدين مناسب للقادمين الجدد، جاهز للاستلام الفوري من الطابق الأرضي.",
   },
   {
     id: "item-2",
-    title: "مكتب دراسة خشب مع كرسي دوار للطلاب",
+    key: "desk",
     city: "Rotterdam",
-    category: "دراسة ومكاتب",
     isFree: true,
-    condition: "شبه جديد",
     image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80",
     whatsapp: "31684603406",
-    description: "مكتب مناسب للطلاب أو للعمل من البيت، متين ونظيف جداً.",
   },
   {
     id: "item-3",
-    title: "عربة أطفال وسرير رضع بحالة ممتازة",
+    key: "stroller",
     city: "Amsterdam",
-    category: "مستلزمات أطفال",
     isFree: true,
-    condition: "مستعمل خفيف",
     image: "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=600&q=80",
     whatsapp: "31684603406",
-    description: "عربة أطفال ماركة هولندية أصلية مع سرير خشب قابل للتعديل مجاناً لعائلة محتاجة.",
   },
   {
     id: "item-4",
-    title: "غسالة ملابس بوش موفرة للطاقة A+++",
+    key: "washer",
     city: "Den Haag",
-    category: "أجهزة كهربائية",
     isFree: false,
     price: "€ 45",
-    condition: "تعمل بكفاءة 100%",
     image: "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80",
     whatsapp: "31684603406",
-    description: "غسالة ٧ كغ بحالة فنية ممتازة، سعر رمزي لمساندة عائلة سورية.",
   },
 ];
 
 export default function MarktplaatsScreen() {
-  const { t, isRTL, locale } = useI18n();
-  const isAr = locale === "ar";
+  const { t, isRTL } = useI18n();
   const [search, setSearch] = useState("");
   const [filterFreeOnly, setFilterFreeOnly] = useState(false);
 
-  const filtered = SAMPLE_ITEMS.filter(i => {
+  const items: MarktItem[] = SAMPLE_META.map((m) => ({
+    ...m,
+    title: t(`marktplaats.items.${m.key}.title`),
+    category: t(`marktplaats.items.${m.key}.category`),
+    condition: t(`marktplaats.items.${m.key}.condition`),
+    description: t(`marktplaats.items.${m.key}.description`),
+  }));
+
+  const filtered = items.filter(i => {
     const matchFree = !filterFreeOnly || i.isFree;
     const matchSearch = !search || i.title.toLowerCase().includes(search.toLowerCase()) || i.city.toLowerCase().includes(search.toLowerCase());
     return matchFree && matchSearch;
   });
 
   const contactSeller = (item: MarktItem) => {
-    const message = encodeURIComponent(`مرحباً، أنا مهتم بالإعلان المنشور في تطبيق الجالية: ${item.title} (${item.city})`);
+    const message = encodeURIComponent(
+      t("marktplaats.whatsappMessage").replace("{title}", item.title).replace("{city}", item.city)
+    );
     Linking.openURL(`https://wa.me/${item.whatsapp}?text=${message}`);
   };
 
@@ -91,12 +89,10 @@ export default function MarktplaatsScreen() {
           <Text style={styles.badgeText}>COMMUNITY EXCHANGE</Text>
         </View>
         <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("tabs.marktplaats") || (isAr ? "سوق الجالية والأثاث المجاني" : "Community Marktplaats")}
+          {t("tabs.marktplaats")}
         </Text>
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {isAr
-            ? "أثاث مجاني ومستلزمات منزلية للقادمين الجدد وعروض تبادل مجتمعية بتواصل مباشر عبر واتساب."
-            : "Free furniture, household items, and community exchange for newcomers in the Netherlands."}
+          {t("marktplaats.subtitle")}
         </Text>
       </View>
 
@@ -106,7 +102,7 @@ export default function MarktplaatsScreen() {
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder={isAr ? "بحث عن أثاث، غسالة، مكتب..." : "Search items..."}
+          placeholder={t("marktplaats.searchPlaceholder")}
           placeholderTextColor={COLORS.textSecondary}
           style={[styles.input, { textAlign: isRTL ? "right" : "left" }]}
         />
@@ -119,7 +115,7 @@ export default function MarktplaatsScreen() {
         >
           <Ionicons name="heart" size={14} color={filterFreeOnly ? "#fff" : COLORS.primary} />
           <Text style={[styles.filterChipText, filterFreeOnly && styles.filterChipTextActive]}>
-            {isAr ? "المجاني فقط (Gratis)" : "Free Only"}
+            {t("marktplaats.freeOnly")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -133,7 +129,7 @@ export default function MarktplaatsScreen() {
               <View style={[styles.itemHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
                 <View style={[styles.tag, { backgroundColor: item.isFree ? "#10B98120" : "#CCAA0020" }]}>
                   <Text style={[styles.tagText, { color: item.isFree ? "#10B981" : "#CCAA00" }]}>
-                    {item.isFree ? (isAr ? "مجاني ١٠٠٪" : "100% Free") : item.price}
+                    {item.isFree ? t("marktplaats.freeBadge") : item.price}
                   </Text>
                 </View>
                 <Text style={styles.cityTag}>
@@ -154,7 +150,7 @@ export default function MarktplaatsScreen() {
               >
                 <Ionicons name="logo-whatsapp" size={18} color="#fff" />
                 <Text style={styles.contactBtnText}>
-                  {isAr ? "تواصل لحجز الغرض (واتساب)" : "Contact on WhatsApp"}
+                  {t("marktplaats.contactWhatsApp")}
                 </Text>
               </TouchableOpacity>
             </View>

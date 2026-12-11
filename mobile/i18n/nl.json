@@ -196,11 +196,14 @@
     "recordingComplete": "Opname voltooid",
     "sttRequiresBackend": "Spraak-naar-tekst vereist serververwerking",
     "recordingError": "Audio-opname mislukt",
-    "permissionRequired": "U moet toegang tot de fotobibliotheek toestaan om documenten te uploaden."
+    "permissionRequired": "U moet toegang tot de fotobibliotheek toestaan om documenten te uploaden.",
+    "analysisFailed": "Laden of analyseren van het document mislukt."
   },
   "directory": {
     "search": "Zoeken...",
-    "noResults": "Geen resultaten gevonden"
+    "noResults": "Geen resultaten gevonden",
+    "cityPlaceholder": "Stad...",
+    "chat": "Chat"
   },
   "common": {
     "percentSign": "%",
@@ -740,7 +743,10 @@
       "tasks": "Taken",
       "ads": "Advertenties",
       "clicks": "Advertentieklikken"
-    }
+    },
+    "execHeader": "Directie Dashboard",
+    "orgTitleMobile": "Syrische Gemeenschap in Nederland",
+    "platformVitality": "Platformvitaliteit"
   },
   "memberProfilePage": {
     "noApplication": "Nog geen lidmaatschapsaanvraag ingediend",
@@ -822,7 +828,15 @@
     "pending": "In Behandeling",
     "accepted": "Goedgekeurd",
     "rejected": "Afgewezen",
-    "registered": "Geregistreerd"
+    "registered": "Geregistreerd",
+    "idCardOrg": "Syrische Gemeenschap in NL",
+    "reviewFormTitle": "Beoordelingen ({count})",
+    "reviewCommentPlaceholder": "Schrijf ervaring met de dienstverlener...",
+    "submitReview": "Beoordeling versturen",
+    "noReviews": "Nog geen beoordelingen",
+    "reviewerFallback": "Lid",
+    "reviewAdded": "Beoordeling succesvol toegevoegd",
+    "reviewSubmitFailed": "Beoordeling versturen mislukt"
   },
   "tasksPublic": {
     "backToHome": "Terug naar Home",
@@ -1038,7 +1052,21 @@
     "lostDocuments": "Verlies van verblijfsdocument of paspoort",
     "lostDocumentsTip": "Doe eerst aangifte bij de politie en plan daarna een spoedafspraak bij de IND",
     "mentalHealth": "Crisis & Zelfmoordpreventie (113)",
-    "policeNonEmergency": "Politie (Geen spoed: 0900-8844)"
+    "policeNonEmergency": "Politie (Geen spoed: 0900-8844)",
+    "contact112Title": "Alarmnummer 112",
+    "contact112Badge": "Alleen spoed",
+    "contact112Desc": "Politie, ambulance, brandweer bij acute nood.",
+    "contactPoliceTitle": "Politie (Geen spoed)",
+    "contactPoliceDesc": "Voor meldingen zonder spoed en aangiftes.",
+    "contact113Title": "Zelfmoordpreventie 113",
+    "contact113Badge": "24/7 Gratis",
+    "contact113Desc": "Gratis en anonieme hulplijn bij psychische nood.",
+    "contactCommunityTitle": "SGN Noodhulplijn",
+    "contactCommunityDesc": "Acute bijstand bij overlijden, repatriëring en medische tolk.",
+    "callWhatsapp": "Chat op WhatsApp",
+    "callPrefix": "Bel ",
+    "ibanLabel": "Officiële IBAN (ANBI):",
+    "ibanValue": "NL90 ABNA 0148 7498 95"
   },
   "prayers": {
     "title": "Gebedstijden & Islamitische Kalender in Nederland",
@@ -1074,7 +1102,9 @@
     "knm": "Kennis Nederlandse Maatschappij (KNM)",
     "health": "Gezondheidszorg",
     "work": "Werk & Contracten",
-    "housing": "Wonen & Huren"
+    "housing": "Wonen & Huren",
+    "completedTitle": "Quiz Voltooid!",
+    "scoreLine": "Jouw score: {score} van {total}"
   },
   "membership": {
     "activateTitle": "Activeer je lidmaatschap met één klik",
@@ -1400,7 +1430,8 @@
     "colTime": "Tijd",
     "statusSuccess": "Succes",
     "statusError": "Fout",
-    "errorGeneric": "Er is een fout opgetreden"
+    "errorGeneric": "Er is een fout opgetreden",
+    "searchSyria": "Syrië"
   },
   "dashboardV2": {
     "officialDashboard": "Officiëel dashboard",
@@ -2395,5 +2426,77 @@
     "legendUsers": "Nieuwe aanmeldingen",
     "legendComments": "Reacties",
     "signOut": "Uitloggen"
+  },
+  "communityMap": {
+    "provinceAll": "Alle",
+    "searchPlaceholder": "Zoek centrum of stad...",
+    "openInMaps": "Open in kaart",
+    "callAction": "Bel",
+    "locationSgnHq": "Hoofdkantoor van de Syrische gemeenschap in Nederland (SGN)",
+    "locationDrAhmad": "Huisartspraktijk van dr. Ahmad (algemeen en consultatie)",
+    "locationDamas": "Supermarkt Damascus (partner van kortingnetwerk)",
+    "locationUtrecht": "Cultureel en sociaal centrum van Syrië",
+    "locationEindhoven": "Gegarandeerde vertalingen en consulten",
+    "categorySgnHq": "Hoofdkantoor & Servicekantoor",
+    "categoryDrAhmad": "Geregistreerde huisarts",
+    "categoryDamas": "Winkel met voedsel en brood",
+    "categoryUtrecht": "Cultureel en sociaal centrum",
+    "categoryEindhoven": "Juridische vertalingen en consulten",
+    "discountBadge": "10% korting voor kaarthouders"
+  },
+  "briefScanner": {
+    "alertPermissionTitle": "Toestemming",
+    "alertPermissionMessage": "Toegang tot de camera verlenen",
+    "alertErrorTitle": "Fout",
+    "alertErrorMessage": "Brief analyseren mislukt",
+    "alertNetworkTitle": "Netwerkfout",
+    "title": "Officieel berichtscanner",
+    "subtitle": "Maak een foto van je Belastingdienst-, Gemeente- of IND-brieven voor een onmiddellijke uitleg.",
+    "cameraAction": "Camera",
+    "galleryAction": "Galerij",
+    "samplesTitle": "Of probeer een voorbeeldbrief:",
+    "sampleCjib": "CJIB (verkeersregeloverschrijding)",
+    "sampleInd": "IND (verblijfstatusverlenging)",
+    "sampleBelastingdienst": "Belastingdienst (belastingen)",
+    "loadingText": "Brieven analyseren met AI...",
+    "metricAmount": "Aantal",
+    "metricDeadline": "Deadline",
+    "summaryTitle": "📌 Briefsamenvatting:",
+    "actionRequiredTitle": "✅ Actie nodig:",
+    "legalTipTitle": "⚖️ Wettelijke tip en bezwaar:"
+  },
+  "marktplaats": {
+    "subtitle": "Gratis meubels, huishoudelijke spullen en gemeenschapsuitwisseling voor nieuwkomers in Nederland.",
+    "searchPlaceholder": "Zoek meubels, wasmachine, bureau...",
+    "freeOnly": "Alleen gratis",
+    "freeBadge": "100% gratis",
+    "contactWhatsApp": "Contact via WhatsApp",
+    "whatsappMessage": "Hallo, ik ben geïnteresseerd in de advertentie in de community-app: {title} ({city})",
+    "items": {
+      "sofa": {
+        "title": "Comfortabele zitbankstel in zeer goede staat",
+        "category": "Meubels",
+        "condition": "Gebruikt, uitstekende staat",
+        "description": "Zitbankstel met 3 en 2 zitplaatsen, geschikt voor nieuwkomers, direct op te halen op de begane grond."
+      },
+      "desk": {
+        "title": "Houten studiebureau met draaistoel voor studenten",
+        "category": "Studie & kantoor",
+        "condition": "Zo goed als nieuw",
+        "description": "Bureau geschikt voor studenten of thuiswerken, stevig en zeer schoon."
+      },
+      "stroller": {
+        "title": "Kinderwagen en wieg in uitstekende staat",
+        "category": "Babybenodigdheden",
+        "condition": "Licht gebruikt",
+        "description": "Originele Nederlandse kinderwagen met verstelbare houten wieg, gratis voor een gezin in nood."
+      },
+      "washer": {
+        "title": "Bosch energiezuinige wasmachine A+++",
+        "category": "Huishoudelijke apparaten",
+        "condition": "Werkt perfect",
+        "description": "Wasmachine van 7 kg in uitstekende technische staat, symbolische prijs om een Syrisch gezin te steunen."
+      }
+    }
   }
 }

@@ -5,8 +5,7 @@ import { COLORS } from "../constants/colors";
 import { useI18n } from "../lib/i18n-context";
 
 export default function EmergencyScreen() {
-  const { t, isRTL, locale } = useI18n();
-  const isAr = locale === "ar";
+  const { t, isRTL } = useI18n();
 
   const handleCall = (number: string) => {
     Linking.openURL(`tel:${number}`);
@@ -19,36 +18,36 @@ export default function EmergencyScreen() {
   const emergencyContacts = [
     {
       id: "112",
-      title: isAr ? "طوارئ هولندا الرسمية (١١٢)" : locale === "nl" ? "Alarmnummer 112" : "National Emergency 112",
-      badge: isAr ? "حالات طارئة مهددة للحياة" : locale === "nl" ? "Alleen spoed" : "Life-threatening only",
-      desc: isAr ? "إسعاف، شرطة، إطفاء. اتصل فوراً في الحالات الحرجة. متاح ٢٤/٧ ومجاني." : locale === "nl" ? "Politie, ambulance, brandweer bij acute nood." : "Ambulance, police, fire for critical situations.",
+      title: t("emergency.contact112Title"),
+      badge: t("emergency.contact112Badge"),
+      desc: t("emergency.contact112Desc"),
       tel: "112",
       icon: "alert-circle" as const,
       color: "#DC2626",
     },
     {
       id: "0900-8844",
-      title: isAr ? "الشرطة للحالات غير الطارئة" : locale === "nl" ? "Politie (Geen spoed)" : "Police Non-Emergency",
+      title: t("emergency.contactPoliceTitle"),
       badge: "0900-8844",
-      desc: isAr ? "للإبلاغ عن سرقات، شكاوى، ضياع وثائق، بدون وجود خطر فوري." : locale === "nl" ? "Voor meldingen zonder spoed en aangiftes." : "To report thefts or non-urgent police matters.",
+      desc: t("emergency.contactPoliceDesc"),
       tel: "09008844",
       icon: "shield-checkmark" as const,
       color: "#2563EB",
     },
     {
       id: "113",
-      title: isAr ? "خط الدعم النفسي والوقاية (١١٣)" : locale === "nl" ? "Zelfmoordpreventie 113" : "Crisis Helpline 113",
-      badge: isAr ? "سري ومجاني ٢٤/٧" : "24/7 Gratis",
-      desc: isAr ? "دعم نفسي فوري وسري للمشاعر الصعبة والضغوط الحادة." : locale === "nl" ? "Gratis en anonieme hulplijn bij psychische nood." : "Free and confidential mental health hotline.",
+      title: t("emergency.contact113Title"),
+      badge: t("emergency.contact113Badge"),
+      desc: t("emergency.contact113Desc"),
       tel: "113",
       icon: "heart" as const,
       color: "#059669",
     },
     {
       id: "community-hotline",
-      title: isAr ? "طوارئ الجالية وصندوق التكافل" : locale === "nl" ? "SGN Noodhulplijn" : "SGN Community Emergency",
+      title: t("emergency.contactCommunityTitle"),
       badge: "WhatsApp 24/7",
-      desc: isAr ? "مساندة عاجلة لحالات الوفاة، نقل الجثامين، والترجمة الإسعافية في المشافي." : locale === "nl" ? "Acute bijstand bij overlijden, repatriëring en medische tolk." : "Urgent support for bereavement, repatriation, and hospital assistance.",
+      desc: t("emergency.contactCommunityDesc"),
       tel: "wa",
       icon: "people" as const,
       color: "#D97706",
@@ -65,14 +64,14 @@ export default function EmergencyScreen() {
           <Text style={styles.badgeText}>SOS EMERGENCY GUIDE</Text>
         </View>
         <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("emergency.title") || (isAr ? "دليل الطوارئ وخط الإغاثة السريع" : "Emergency Guide")}
+          {t("emergency.title")}
         </Text>
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("emergency.subtitle") || (isAr ? "أرقام الطوارئ المباشرة وإرشادات التصرف العاجل في هولندا" : "Direct emergency contacts and urgent guidance in the Netherlands")}
+          {t("emergency.subtitle")}
         </Text>
         <View style={styles.warningBox}>
           <Text style={styles.warningText}>
-            ⚠️ {t("emergency.dial112Warning") || (isAr ? "١١٢ مخصص فقط للحالات الإسعافية الطارئة والمهددة للحياة" : "112 is reserved strictly for life-threatening emergencies")}
+            ⚠️ {t("emergency.dial112Warning")}
           </Text>
         </View>
       </View>
@@ -106,8 +105,8 @@ export default function EmergencyScreen() {
               <Ionicons name={c.isWhatsapp ? "logo-whatsapp" : "call"} size={18} color="#fff" />
               <Text style={styles.callBtnText}>
                 {c.isWhatsapp
-                  ? (isAr ? "محادثة فورية عبر واتساب" : "Chat on WhatsApp")
-                  : `${isAr ? "اتصال بـ " : "Call "}${c.id}`}
+                  ? t("emergency.callWhatsapp")
+                  : `${t("emergency.callPrefix")}${c.id}`}
               </Text>
             </TouchableOpacity>
           </View>
@@ -119,15 +118,15 @@ export default function EmergencyScreen() {
         <View style={[styles.anbiHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <Ionicons name="shield-checkmark" size={24} color="#CCAA00" />
           <Text style={styles.anbiTitle}>
-            {t("emergency.repatriationTitle") || (isAr ? "صندوق التكافل لنقل الجثامين (ANBI)" : "Repatriation & Solidarity Fund")}
+            {t("emergency.repatriationTitle")}
           </Text>
         </View>
         <Text style={[styles.anbiDesc, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("emergency.repatriationDesc") || (isAr ? "تنسيق عاجل وتغطية نفقات نقل الجثامين ومساندة الأسر بشفافية تامة." : "Direct support for bereavement and repatriation.")}
+          {t("emergency.repatriationDesc")}
         </Text>
         <View style={styles.ibanBox}>
-          <Text style={styles.ibanLabel}>Official IBAN (ANBI):</Text>
-          <Text style={styles.ibanValue}>NL90 ABNA 0148 7498 95</Text>
+          <Text style={styles.ibanLabel}>{t("emergency.ibanLabel")}</Text>
+          <Text style={styles.ibanValue}>{t("emergency.ibanValue")}</Text>
         </View>
       </View>
     </ScrollView>

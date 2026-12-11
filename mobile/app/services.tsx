@@ -62,7 +62,7 @@ export default function ServicesScreen() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder={t("directory.search") || "بحث..."}
+            placeholder={t("directory.search")}
             placeholderTextColor={COLORS.textSecondary}
             style={[styles.input, { textAlign: isRTL ? "right" : "left" }]}
           />
@@ -72,7 +72,7 @@ export default function ServicesScreen() {
           <TextInput
             value={city}
             onChangeText={setCity}
-            placeholder={t("memberProfilePage.nlCity") || "المدينة..."}
+            placeholder={t("directory.cityPlaceholder")}
             placeholderTextColor={COLORS.textSecondary}
             style={[styles.input, { textAlign: isRTL ? "right" : "left" }]}
           />
@@ -148,7 +148,7 @@ export default function ServicesScreen() {
                     onPress={() => router.push({ pathname: "/direct-chat", params: { userId: item.userId, name: item.nameAr } })}
                   >
                     <Ionicons name="chatbubble-outline" size={18} color="#fff" />
-                    <Text style={styles.contactBtnText}>{t("chat.title") || "دردشة"}</Text>
+                    <Text style={styles.contactBtnText}>{t("directory.chat")}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity

@@ -29,7 +29,7 @@ export default function BriefScannerScreen() {
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert(isAr ? "تنبيه" : "Permission Denied", isAr ? "يرجى منح إذن الوصول للكاميرا" : "Camera access required");
+      Alert.alert(t("briefScanner.alertPermissionTitle"), t("briefScanner.alertPermissionMessage"));
       return;
     }
     const res = await ImagePicker.launchCameraAsync({
@@ -71,10 +71,10 @@ export default function BriefScannerScreen() {
       if (data.success) {
         setResult(data);
       } else {
-        Alert.alert(isAr ? "خطأ" : "Error", isAr ? "تعذر تحليل الرسالة" : "Failed to parse letter");
+        Alert.alert(t("briefScanner.alertErrorTitle"), t("briefScanner.alertErrorMessage"));
       }
     } catch (err: any) {
-      Alert.alert(isAr ? "خطأ في الاتصال" : "Network Error", err.message);
+      Alert.alert(t("briefScanner.alertNetworkTitle"), err.message);
     } finally {
       setLoading(false);
     }
@@ -104,12 +104,10 @@ export default function BriefScannerScreen() {
           <Text style={styles.badgeText}>AI DOCUMENT SCANNER</Text>
         </View>
         <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-          {isAr ? "قارئ ومترجم الرسائل الرسمية الذكي" : "Official Letter Scanner"}
+          {t("briefScanner.title")}
         </Text>
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {isAr
-            ? "التقط صورة لخطابات البلدية، الضرائب، أو الـ IND لفهم المطلوب والمهلة القانونية وطريقة الرد فوراً."
-            : "Snap a photo of your Belastingdienst, Gemeente, or IND letters to get an instant explanation."}
+          {t("briefScanner.subtitle")}
         </Text>
       </View>
 
@@ -118,14 +116,14 @@ export default function BriefScannerScreen() {
         <TouchableOpacity onPress={takePhoto} style={[styles.scanBtn, { backgroundColor: COLORS.primary }]}>
           <Ionicons name="camera" size={20} color="#fff" />
           <Text style={styles.scanBtnText}>
-            {isAr ? "تصوير بالكاميرا" : "Camera"}
+            {t("briefScanner.cameraAction")}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={pickImage} style={[styles.scanBtn, { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border }]}>
           <Ionicons name="images-outline" size={20} color={COLORS.text} />
           <Text style={[styles.scanBtnText, { color: COLORS.text }]}>
-            {isAr ? "اختيار من المعرض" : "Gallery"}
+            {t("briefScanner.galleryAction")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -133,17 +131,17 @@ export default function BriefScannerScreen() {
       {/* Quick Test Samples */}
       <View style={styles.samplesBox}>
         <Text style={[styles.samplesTitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {isAr ? "أو جرب نموذجاً جاهزاً سريعاً:" : "Or test with a sample letter:"}
+          {t("briefScanner.samplesTitle")}
         </Text>
         <View style={styles.sampleChips}>
           <TouchableOpacity onPress={() => analyzeLetter(undefined, "cjib")} style={styles.chip}>
-            <Text style={styles.chipText}>CJIB (مخالفة مرور)</Text>
+            <Text style={styles.chipText}>{t("briefScanner.sampleCjib")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => analyzeLetter(undefined, "ind")} style={styles.chip}>
-            <Text style={styles.chipText}>IND (تجديد إقامة)</Text>
+            <Text style={styles.chipText}>{t("briefScanner.sampleInd")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => analyzeLetter(undefined, "belastingdienst")} style={styles.chip}>
-            <Text style={styles.chipText}>Belastingdienst (ضرائب)</Text>
+            <Text style={styles.chipText}>{t("briefScanner.sampleBelastingdienst")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -160,7 +158,7 @@ export default function BriefScannerScreen() {
         <View style={styles.loadingBox}>
           <ActivityIndicator size="large" color={COLORS.primary} />
           <Text style={styles.loadingText}>
-            {isAr ? "جاري قراءة الخطاب وتحليل النقاط القانونية..." : "Analyzing letter with AI..."}
+            {t("briefScanner.loadingText")}
           </Text>
         </View>
       )}
@@ -186,13 +184,13 @@ export default function BriefScannerScreen() {
           <View style={styles.metricsRow}>
             {result.amount && (
               <View style={styles.metricCard}>
-                <Text style={styles.metricLabel}>{isAr ? "المبلغ المطلوب" : "Amount"}</Text>
+                <Text style={styles.metricLabel}>{t("briefScanner.metricAmount")}</Text>
                 <Text style={styles.metricValueRed}>{result.amount}</Text>
               </View>
             )}
             {result.deadline && (
               <View style={styles.metricCard}>
-                <Text style={styles.metricLabel}>{isAr ? "آخر موعد" : "Deadline"}</Text>
+                <Text style={styles.metricLabel}>{t("briefScanner.metricDeadline")}</Text>
                 <Text style={styles.metricValue}>{result.deadline}</Text>
               </View>
             )}
@@ -201,7 +199,7 @@ export default function BriefScannerScreen() {
           {/* Key Summary */}
           <View style={styles.sectionBox}>
             <Text style={[styles.sectionTitle, { textAlign: isRTL ? "right" : "left" }]}>
-              {isAr ? "📌 ملخص الخطاب:" : "📌 Letter Summary:"}
+              {t("briefScanner.summaryTitle")}
             </Text>
             {result.summary.map((point, idx) => (
               <View key={idx} style={[styles.bulletRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
@@ -216,7 +214,7 @@ export default function BriefScannerScreen() {
           {/* Action Required */}
           <View style={[styles.sectionBox, { backgroundColor: "#10B98115", borderColor: "#10B98140" }]}>
             <Text style={[styles.sectionTitle, { color: "#10B981", textAlign: isRTL ? "right" : "left" }]}>
-              {isAr ? "✅ الإجراء المطلوب منك:" : "✅ Action Required:"}
+              {t("briefScanner.actionRequiredTitle")}
             </Text>
             <Text style={[styles.actionText, { textAlign: isRTL ? "right" : "left" }]}>
               {result.actionRequired}
@@ -226,7 +224,7 @@ export default function BriefScannerScreen() {
           {/* Legal Tip */}
           <View style={[styles.sectionBox, { backgroundColor: "#F59E0B15", borderColor: "#F59E0B40" }]}>
             <Text style={[styles.sectionTitle, { color: "#D97706", textAlign: isRTL ? "right" : "left" }]}>
-              {isAr ? "⚖️ نصيحة قانونية وحق الاعتراض:" : "⚖️ Legal Tip & Objection:"}
+              {t("briefScanner.legalTipTitle")}
             </Text>
             <Text style={[styles.actionText, { textAlign: isRTL ? "right" : "left" }]}>
               {result.legalTip}

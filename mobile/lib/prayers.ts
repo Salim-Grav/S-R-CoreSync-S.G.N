@@ -176,7 +176,9 @@ export function calculatePrayerTimes(cityId: string = "amsterdam", targetDate: D
     });
     hijriFormatted = hijriFormatter.format(amsDate);
   } catch {
-    hijriFormatted = locale === "ar" ? "١٤٤٨ هـ" : "1448 AH";
+    // Approximate Hijri year (354.367 days) so the fallback never shows a stale year.
+    const hijriYear = Math.floor((amsDate.getTime() - Date.UTC(622, 6, 16)) / 86400000 / 354.367);
+    hijriFormatted = locale === "ar" ? `${toArabicDigits(String(hijriYear))} هـ` : `${hijriYear} AH`;
   }
 
   return {

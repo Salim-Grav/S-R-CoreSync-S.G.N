@@ -196,11 +196,14 @@
     "recordingComplete": "Recording complete",
     "sttRequiresBackend": "Speech-to-text requires server processing",
     "recordingError": "Audio recording failed",
-    "permissionRequired": "You must allow access to the photo library to upload documents."
+    "permissionRequired": "You must allow access to the photo library to upload documents.",
+    "analysisFailed": "Failed to load or analyze the document."
   },
   "directory": {
     "search": "Search...",
-    "noResults": "No results found"
+    "noResults": "No results found",
+    "cityPlaceholder": "City...",
+    "chat": "Chat"
   },
   "common": {
     "percentSign": "%",
@@ -740,7 +743,10 @@
       "tasks": "Tasks",
       "ads": "Ads",
       "clicks": "Ad Clicks"
-    }
+    },
+    "execHeader": "Executive Command",
+    "orgTitleMobile": "Syrian Community in Netherlands",
+    "platformVitality": "Platform Vitality"
   },
   "memberProfilePage": {
     "noApplication": "No membership application submitted yet",
@@ -822,7 +828,15 @@
     "pending": "Pending Review",
     "accepted": "Accepted",
     "rejected": "Rejected",
-    "registered": "Registered"
+    "registered": "Registered",
+    "idCardOrg": "Syrian Community in NL",
+    "reviewFormTitle": "Member reviews ({count})",
+    "reviewCommentPlaceholder": "Write your experience with the service provider...",
+    "submitReview": "Submit review",
+    "noReviews": "No reviews yet",
+    "reviewerFallback": "Member",
+    "reviewAdded": "Review added successfully",
+    "reviewSubmitFailed": "Failed to submit review"
   },
   "tasksPublic": {
     "backToHome": "Back to Home",
@@ -1038,7 +1052,21 @@
     "lostDocuments": "Lost Residence Permit or Passport",
     "lostDocumentsTip": "File a police report first, then schedule an urgent IND appointment for replacement documents",
     "mentalHealth": "Mental Health & Crisis Hotline (113)",
-    "policeNonEmergency": "Dutch Police (Non-Emergency 0900-8844)"
+    "policeNonEmergency": "Dutch Police (Non-Emergency 0900-8844)",
+    "contact112Title": "National Emergency 112",
+    "contact112Badge": "Life-threatening only",
+    "contact112Desc": "Ambulance, police, fire for critical situations.",
+    "contactPoliceTitle": "Police Non-Emergency",
+    "contactPoliceDesc": "To report thefts or non-urgent police matters.",
+    "contact113Title": "Crisis Helpline 113",
+    "contact113Badge": "Free 24/7",
+    "contact113Desc": "Free and confidential mental health hotline.",
+    "contactCommunityTitle": "SGN Community Emergency",
+    "contactCommunityDesc": "Urgent support for bereavement, repatriation, and hospital assistance.",
+    "callWhatsapp": "Chat on WhatsApp",
+    "callPrefix": "Call ",
+    "ibanLabel": "Official IBAN (ANBI):",
+    "ibanValue": "NL90 ABNA 0148 7498 95"
   },
   "prayers": {
     "title": "Prayer Times & Islamic Calendar in the Netherlands",
@@ -1074,7 +1102,9 @@
     "knm": "Knowledge of Society (KNM)",
     "health": "Healthcare System",
     "work": "Employment & Contracts",
-    "housing": "Housing & Tenancy"
+    "housing": "Housing & Tenancy",
+    "completedTitle": "Quiz Completed!",
+    "scoreLine": "Your score: {score} of {total}"
   },
   "membership": {
     "activateTitle": "Activate your membership in one click",
@@ -1400,7 +1430,8 @@
     "colTime": "Time",
     "statusSuccess": "Success",
     "statusError": "Error",
-    "errorGeneric": "An error occurred"
+    "errorGeneric": "An error occurred",
+    "searchSyria": "Syria"
   },
   "dashboardV2": {
     "officialDashboard": "Official dashboard",
@@ -2395,5 +2426,77 @@
     "legendUsers": "New signups",
     "legendComments": "Comments",
     "signOut": "Sign out"
+  },
+  "communityMap": {
+    "provinceAll": "All",
+    "searchPlaceholder": "Search center or city...",
+    "openInMaps": "Open in Maps",
+    "callAction": "Call",
+    "locationSgnHq": "Headquarters of the Syrian community in the Netherlands (SGN)",
+    "locationDrAhmad": "Dr. Ahmad's Clinic (general practice and consultations)",
+    "locationDamas": "Damascus Supermarket (discount network partner)",
+    "locationUtrecht": "House of Syria Cultural and Social Center",
+    "locationEindhoven": "Law Firm Translation & Consultations",
+    "categorySgnHq": "Headquarters & Service Office",
+    "categoryDrAhmad": "Certified General Practitioner",
+    "categoryDamas": "Food Market & Bakery",
+    "categoryUtrecht": "Cultural & Social Center",
+    "categoryEindhoven": "Legal Translation & Consultations",
+    "discountBadge": "10% discount for card holders"
+  },
+  "briefScanner": {
+    "alertPermissionTitle": "Permission Denied",
+    "alertPermissionMessage": "Camera access required",
+    "alertErrorTitle": "Error",
+    "alertErrorMessage": "Failed to parse letter",
+    "alertNetworkTitle": "Network Error",
+    "title": "Official Letter Scanner",
+    "subtitle": "Snap a photo of your Belastingdienst, Gemeente, or IND letters to get an instant explanation.",
+    "cameraAction": "Camera",
+    "galleryAction": "Gallery",
+    "samplesTitle": "Or test with a sample letter:",
+    "sampleCjib": "CJIB (traffic violation)",
+    "sampleInd": "IND (residence permit renewal)",
+    "sampleBelastingdienst": "Belastingdienst (taxes)",
+    "loadingText": "Analyzing letter with AI...",
+    "metricAmount": "Amount",
+    "metricDeadline": "Deadline",
+    "summaryTitle": "📌 Letter Summary:",
+    "actionRequiredTitle": "✅ Action Required:",
+    "legalTipTitle": "⚖️ Legal Tip & Objection:"
+  },
+  "marktplaats": {
+    "subtitle": "Free furniture, household items, and community exchange for newcomers in the Netherlands.",
+    "searchPlaceholder": "Search furniture, washer, desk...",
+    "freeOnly": "Free Only",
+    "freeBadge": "100% Free",
+    "contactWhatsApp": "Contact on WhatsApp",
+    "whatsappMessage": "Hello, I am interested in the listing posted in the community app: {title} ({city})",
+    "items": {
+      "sofa": {
+        "title": "Comfortable living room sofa set in very good condition",
+        "category": "Home furniture",
+        "condition": "Used, excellent condition",
+        "description": "3-seat and 2-seat sofa set suitable for newcomers, ready for immediate pickup from the ground floor."
+      },
+      "desk": {
+        "title": "Wooden study desk with swivel chair for students",
+        "category": "Study & offices",
+        "condition": "Like new",
+        "description": "Desk suitable for students or working from home, sturdy and very clean."
+      },
+      "stroller": {
+        "title": "Baby stroller and crib in excellent condition",
+        "category": "Baby essentials",
+        "condition": "Lightly used",
+        "description": "Original Dutch-brand baby stroller with adjustable wooden crib, free for a family in need."
+      },
+      "washer": {
+        "title": "Bosch energy-efficient washing machine A+++",
+        "category": "Home appliances",
+        "condition": "Works perfectly",
+        "description": "7 kg washing machine in excellent technical condition, symbolic price to support a Syrian family."
+      }
+    }
   }
 }

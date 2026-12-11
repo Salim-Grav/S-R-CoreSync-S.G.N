@@ -7,7 +7,6 @@ import { DUTCH_CITIES, calculatePrayerTimes, PrayerTimesResult } from "../lib/pr
 
 export default function PrayersScreen() {
   const { t, isRTL, locale } = useI18n();
-  const isAr = locale === "ar";
   const [selectedCity, setSelectedCity] = useState("amsterdam");
   const [data, setData] = useState<PrayerTimesResult>(calculatePrayerTimes("amsterdam", new Date(), locale));
 
@@ -17,12 +16,12 @@ export default function PrayersScreen() {
   }, [selectedCity, locale]);
 
   const prayersList = [
-    { key: "fajr", label: t("prayers.fajr") || (isAr ? "الفجر" : "Fajr"), time: data.fajr, icon: "moon-outline" as const },
-    { key: "sunrise", label: t("prayers.sunrise") || (isAr ? "الشروق" : "Sunrise"), time: data.sunrise, icon: "sunny-outline" as const },
-    { key: "dhuhr", label: t("prayers.dhuhr") || (isAr ? "الظهر" : "Dhuhr"), time: data.dhuhr, icon: "sunny" as const },
-    { key: "asr", label: t("prayers.asr") || (isAr ? "العصر" : "Asr"), time: data.asr, icon: "partly-sunny" as const },
-    { key: "maghrib", label: t("prayers.maghrib") || (isAr ? "المغرب" : "Maghrib"), time: data.maghrib, icon: "cloudy-night-outline" as const },
-    { key: "isha", label: t("prayers.isha") || (isAr ? "العشاء" : "Isha"), time: data.isha, icon: "moon" as const },
+    { key: "fajr", label: t("prayers.fajr"), time: data.fajr, icon: "moon-outline" as const },
+    { key: "sunrise", label: t("prayers.sunrise"), time: data.sunrise, icon: "sunny-outline" as const },
+    { key: "dhuhr", label: t("prayers.dhuhr"), time: data.dhuhr, icon: "sunny" as const },
+    { key: "asr", label: t("prayers.asr"), time: data.asr, icon: "partly-sunny" as const },
+    { key: "maghrib", label: t("prayers.maghrib"), time: data.maghrib, icon: "cloudy-night-outline" as const },
+    { key: "isha", label: t("prayers.isha"), time: data.isha, icon: "moon" as const },
   ];
 
   return (
@@ -61,7 +60,7 @@ export default function PrayersScreen() {
         </View>
 
         <Text style={[styles.focusTitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("prayers.nextPrayer") || (isAr ? "الصلاة القادمة" : "Next Prayer")}:{" "}
+          {t("prayers.nextPrayer")}:{" "}
           <Text style={{ color: "#CCAA00" }}>
             {prayersList.find(p => p.key === data.nextPrayer.key)?.label || data.nextPrayer.key}
           </Text>
@@ -70,7 +69,7 @@ export default function PrayersScreen() {
         <View style={[styles.timeRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <Ionicons name="time-outline" size={18} color="#94A3B8" />
           <Text style={styles.remainingText}>
-            {t("prayers.remaining") || (isAr ? "متبقي" : "Remaining")} {data.nextPrayer.remainingMinutes} {t("prayers.minutes") || (isAr ? "دقيقة" : "min")} ({data.nextPrayer.time})
+            {t("prayers.remaining")} {data.nextPrayer.remainingMinutes} {t("prayers.minutes")} ({data.nextPrayer.time})
           </Text>
         </View>
 
@@ -78,7 +77,7 @@ export default function PrayersScreen() {
         <View style={[styles.qiblaBox, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <Ionicons name="compass-outline" size={20} color="#CCAA00" />
           <Text style={[styles.qiblaText, { textAlign: isRTL ? "right" : "left" }]}>
-            {t("prayers.qiblaDirection") || (isAr ? "اتجاه القبلة في هولندا: ١٢٨° نحو الجنوب الشرقي" : "Qibla: approx 128° South-East")}
+            {t("prayers.qiblaDirection")}
           </Text>
         </View>
       </View>
@@ -105,7 +104,7 @@ export default function PrayersScreen() {
                   </Text>
                   {isNext && (
                     <Text style={[styles.nextBadge, { textAlign: isRTL ? "right" : "left" }]}>
-                      {t("prayers.nextPrayer") || (isAr ? "الصلاة القادمة" : "Next")}
+                      {t("prayers.nextPrayer")}
                     </Text>
                   )}
                 </View>

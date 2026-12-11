@@ -180,7 +180,7 @@ function StackScreens() {
         name="emergency"
         options={{
           headerShown: true,
-          title: t("emergency.title") || "دليل الطوارئ (SOS)",
+          title: t("emergency.title"),
           headerStyle: { backgroundColor: "#DC2626" },
           headerTintColor: "#fff",
         }}
@@ -189,7 +189,7 @@ function StackScreens() {
         name="prayers"
         options={{
           headerShown: true,
-          title: t("prayers.title") || "مواقيت الصلاة",
+          title: t("prayers.title"),
           headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: "#fff",
         }}
@@ -198,7 +198,7 @@ function StackScreens() {
         name="brief-scanner"
         options={{
           headerShown: true,
-          title: t("tabs.briefScanner") || "قارئ ومترجم الرسائل",
+          title: t("tabs.briefScanner"),
           headerStyle: { backgroundColor: "#7C3AED" },
           headerTintColor: "#fff",
         }}
@@ -207,7 +207,7 @@ function StackScreens() {
         name="inburgering"
         options={{
           headerShown: true,
-          title: t("inburgeringQuiz.title") || "اختبار الاندماج (KNM)",
+          title: t("inburgeringQuiz.title"),
           headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: "#fff",
         }}
@@ -216,7 +216,7 @@ function StackScreens() {
         name="community-map"
         options={{
           headerShown: true,
-          title: t("nav.communityMap") || "خريطة الجالية والمراكز",
+          title: t("nav.communityMap"),
           headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: "#fff",
         }}
@@ -225,7 +225,7 @@ function StackScreens() {
         name="marktplaats"
         options={{
           headerShown: true,
-          title: t("tabs.marktplaats") || "سوق الجالية والأثاث",
+          title: t("tabs.marktplaats"),
           headerStyle: { backgroundColor: "#0D9488" },
           headerTintColor: "#fff",
         }}

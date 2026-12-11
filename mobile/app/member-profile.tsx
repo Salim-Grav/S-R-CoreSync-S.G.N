@@ -133,9 +133,9 @@ export default function MemberProfileScreen() {
       setReviews([newReview, ...reviews]);
       setUserComment("");
       setUserRating(5);
-      Alert.alert(t("common.success"), "تم إضافة تقييمك بنجاح");
+      Alert.alert(t("common.success"), t("memberProfilePage.reviewAdded"));
     } catch (e: any) {
-      Alert.alert(t("common.error"), e.message || "فشل إرسال التقييم");
+      Alert.alert(t("common.error"), e.message || t("memberProfilePage.reviewSubmitFailed"));
     }
     setSubmittingReview(false);
   }
@@ -284,7 +284,7 @@ export default function MemberProfileScreen() {
             <View style={styles.idCard}>
               <View style={[styles.idCardHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
                 <View>
-                  <Text style={styles.idCardOrgAr}>الجالية السورية في هولندا</Text>
+                  <Text style={styles.idCardOrgAr}>{t("memberProfilePage.idCardOrg")}</Text>
                   <Text style={styles.idCardOrgEn}>Syrian Community in NL</Text>
                 </View>
                 <View style={styles.idCardFlags}>
@@ -498,7 +498,7 @@ export default function MemberProfileScreen() {
         <View style={styles.sectionCard}>
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 8, marginBottom: 16 }}>
             <Ionicons name="star" size={20} color={COLORS.accent} />
-            <Text style={styles.sectionTitle}>تقييمات الأعضاء ({reviews.length})</Text>
+            <Text style={styles.sectionTitle}>{t("memberProfilePage.reviewFormTitle").replace("{count}", String(reviews.length))}</Text>
           </View>
 
           {/* New Review Form */}
@@ -513,7 +513,7 @@ export default function MemberProfileScreen() {
             <TextInput
               value={userComment}
               onChangeText={setUserComment}
-              placeholder="اكتب تجربتك مع مزود الخدمة..."
+              placeholder={t("memberProfilePage.reviewCommentPlaceholder")}
               multiline
               style={[styles.reviewInput, { textAlign: isRTL ? "right" : "left" }]}
             />
@@ -522,7 +522,7 @@ export default function MemberProfileScreen() {
               disabled={!userComment.trim() || submittingReview}
               onPress={handleReviewSubmit}
             >
-              {submittingReview ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitReviewText}>إرسال التقييم</Text>}
+              {submittingReview ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitReviewText}>{t("memberProfilePage.submitReview")}</Text>}
             </TouchableOpacity>
           </View>
 
@@ -531,12 +531,12 @@ export default function MemberProfileScreen() {
           {loadingReviews ? (
             <ActivityIndicator color={COLORS.primary} style={{ margin: 20 }} />
           ) : reviews.length === 0 ? (
-            <Text style={{ textAlign: "center", color: COLORS.textSecondary, margin: 20 }}>لا توجد تقييمات بعد</Text>
+            <Text style={{ textAlign: "center", color: COLORS.textSecondary, margin: 20 }}>{t("memberProfilePage.noReviews")}</Text>
           ) : (
             reviews.map(rev => (
               <View key={rev.id} style={styles.reviewItem}>
                 <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", marginBottom: 4 }}>
-                  <Text style={styles.reviewerName}>{rev.reviewer.name || "عضو"}</Text>
+                  <Text style={styles.reviewerName}>{rev.reviewer.name || t("memberProfilePage.reviewerFallback")}</Text>
                   <View style={{ flexDirection: "row", gap: 2 }}>
                     {[1, 2, 3, 4, 5].map(s => (
                       <Ionicons key={s} name="star" size={10} color={s <= rev.rating ? COLORS.accent : COLORS.border} />

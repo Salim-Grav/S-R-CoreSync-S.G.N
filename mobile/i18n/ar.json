@@ -196,11 +196,14 @@
     "recordingComplete": "تم التسجيل",
     "sttRequiresBackend": "تحويل الصوت إلى نص يتطلب معالجة من الخادم",
     "recordingError": "فشل التسجيل الصوتي",
-    "permissionRequired": "يجب السماح بالوصول إلى استوديو الصور لرفع المستندات."
+    "permissionRequired": "يجب السماح بالوصول إلى استوديو الصور لرفع المستندات.",
+    "analysisFailed": "فشل تحميل أو تحليل المستند."
   },
   "directory": {
     "search": "بحث...",
-    "noResults": "لا توجد نتائج"
+    "noResults": "لا توجد نتائج",
+    "cityPlaceholder": "المدينة...",
+    "chat": "دردشة"
   },
   "common": {
     "percentSign": "٪",
@@ -740,7 +743,10 @@
       "tasks": "المهام",
       "ads": "الإعلانات",
       "clicks": "نقرات الإعلانات"
-    }
+    },
+    "execHeader": "لوحة القيادة التنفيذية",
+    "orgTitleMobile": "الجالية السورية في هولندا (SGN)",
+    "platformVitality": "مؤشر حيوية ونشاط المنصة"
   },
   "memberProfilePage": {
     "noApplication": "لم تقدم طلب انتساب بعد",
@@ -822,7 +828,15 @@
     "pending": "قيد المراجعة",
     "accepted": "مقبول",
     "rejected": "مرفوض",
-    "registered": "مسجل"
+    "registered": "مسجل",
+    "idCardOrg": "الجالية السورية في هولندا",
+    "reviewFormTitle": "تقييمات الأعضاء ({count})",
+    "reviewCommentPlaceholder": "اكتب تجربتك مع مزود الخدمة...",
+    "submitReview": "إرسال التقييم",
+    "noReviews": "لا توجد تقييمات بعد",
+    "reviewerFallback": "عضو",
+    "reviewAdded": "تم إضافة تقييمك بنجاح",
+    "reviewSubmitFailed": "فشل إرسال التقييم"
   },
   "tasksPublic": {
     "backToHome": "العودة إلى الرئيسية",
@@ -1038,7 +1052,21 @@
     "lostDocuments": "فقدان الإقامة أو جواز السفر",
     "lostDocumentsTip": "يرجى تقديم بلاغ لدى الشرطة أولاً ثم حجز موعد عاجل مع دائرة الهجرة والتجنيس IND لطلب وثيقة بديلة",
     "mentalHealth": "الدعم النفسي والوقاية (113)",
-    "policeNonEmergency": "الشرطة (غير طارئ 0900-8844)"
+    "policeNonEmergency": "الشرطة (غير طارئ 0900-8844)",
+    "contact112Title": "طوارئ هولندا الرسمية (١١٢)",
+    "contact112Badge": "حالات طارئة مهددة للحياة",
+    "contact112Desc": "إسعاف، شرطة، إطفاء. اتصل فوراً في الحالات الحرجة. متاح ٢٤/٧ ومجاني.",
+    "contactPoliceTitle": "الشرطة للحالات غير الطارئة",
+    "contactPoliceDesc": "للإبلاغ عن سرقات، شكاوى، ضياع وثائق، بدون وجود خطر فوري.",
+    "contact113Title": "خط الدعم النفسي والوقاية (١١٣)",
+    "contact113Badge": "سري ومجاني ٢٤/٧",
+    "contact113Desc": "دعم نفسي فوري وسري للمشاعر الصعبة والضغوط الحادة.",
+    "contactCommunityTitle": "طوارئ الجالية وصندوق التكافل",
+    "contactCommunityDesc": "مساندة عاجلة لحالات الوفاة، نقل الجثامين، والترجمة الإسعافية في المشافي.",
+    "callWhatsapp": "محادثة فورية عبر واتساب",
+    "callPrefix": "اتصال بـ ",
+    "ibanLabel": "الحساب البنكي الرسمي (ANBI):",
+    "ibanValue": "NL90 ABNA 0148 7498 95"
   },
   "prayers": {
     "title": "مواقيت الصلاة وإمساكية هولندا",
@@ -1074,7 +1102,9 @@
     "knm": "المعرفة بالمجتمع (KNM)",
     "health": "الصحة والرعاية الطبية",
     "work": "العمل والعقود",
-    "housing": "السكن والإيجار"
+    "housing": "السكن والإيجار",
+    "completedTitle": "أحسنت! أتممت الاختبار",
+    "scoreLine": "نتيجتك: {score} من {total}"
   },
   "membership": {
     "activateTitle": "فعّل عضويتك بضغطة واحدة",
@@ -1400,7 +1430,8 @@
     "colTime": "الوقت",
     "statusSuccess": "نجاح",
     "statusError": "خطأ",
-    "errorGeneric": "حدث خطأ"
+    "errorGeneric": "حدث خطأ",
+    "searchSyria": "سوريا"
   },
   "dashboardV2": {
     "officialDashboard": "لوحة التحكم الرسمية",
@@ -2395,5 +2426,77 @@
     "legendUsers": "تسجيلات جديدة",
     "legendComments": "تعليقات",
     "signOut": "تسجيل الخروج"
+  },
+  "communityMap": {
+    "provinceAll": "الكل",
+    "searchPlaceholder": "بحث عن مركز أو مدينة...",
+    "openInMaps": "فتح في الخريطة",
+    "callAction": "اتصال",
+    "locationSgnHq": "المقر الرئيسي للجالية السورية في هولندا (SGN)",
+    "locationDrAhmad": "عيادة د. أحمد (طب عام واستشارات)",
+    "locationDamas": "سوبرماركت دمشق (شريك شبكة الخصومات)",
+    "locationUtrecht": "مركز بيت سوريا الثقافي والاجتماعي",
+    "locationEindhoven": "مكتب الترجمة المحلفة والاستشارات",
+    "categorySgnHq": "مقر رئيسي ومكتب خدمات",
+    "categoryDrAhmad": "طبيب عام معتمد",
+    "categoryDamas": "متجر أغذية ومونة",
+    "categoryUtrecht": "مركز ثقافي واجتماعي",
+    "categoryEindhoven": "ترجمة واستشارات قانونية",
+    "discountBadge": "خصم 10% لحاملي البطاقة"
+  },
+  "briefScanner": {
+    "alertPermissionTitle": "تنبيه",
+    "alertPermissionMessage": "يرجى منح إذن الوصول للكاميرا",
+    "alertErrorTitle": "خطأ",
+    "alertErrorMessage": "تعذر تحليل الرسالة",
+    "alertNetworkTitle": "خطأ في الاتصال",
+    "title": "قارئ ومترجم الرسائل الرسمية الذكي",
+    "subtitle": "التقط صورة لخطابات البلدية، الضرائب، أو الـ IND لفهم المطلوب والمهلة القانونية وطريقة الرد فوراً.",
+    "cameraAction": "تصوير بالكاميرا",
+    "galleryAction": "اختيار من المعرض",
+    "samplesTitle": "أو جرب نموذجاً جاهزاً سريعاً:",
+    "sampleCjib": "CJIB (مخالفة مرور)",
+    "sampleInd": "IND (تجديد إقامة)",
+    "sampleBelastingdienst": "Belastingdienst (ضرائب)",
+    "loadingText": "جاري قراءة الخطاب وتحليل النقاط القانونية...",
+    "metricAmount": "المبلغ المطلوب",
+    "metricDeadline": "آخر موعد",
+    "summaryTitle": "📌 ملخص الخطاب:",
+    "actionRequiredTitle": "✅ الإجراء المطلوب منك:",
+    "legalTipTitle": "⚖️ نصيحة قانونية وحق الاعتراض:"
+  },
+  "marktplaats": {
+    "subtitle": "أثاث مجاني ومستلزمات منزلية للقادمين الجدد وعروض تبادل مجتمعية بتواصل مباشر عبر واتساب.",
+    "searchPlaceholder": "بحث عن أثاث، غسالة، مكتب...",
+    "freeOnly": "المجاني فقط (Gratis)",
+    "freeBadge": "مجاني ١٠٠٪",
+    "contactWhatsApp": "تواصل لحجز الغرض (واتساب)",
+    "whatsappMessage": "مرحباً، أنا مهتم بالإعلان المنشور في تطبيق الجالية: {title} ({city})",
+    "items": {
+      "sofa": {
+        "title": "طقم كنبايات صالون مريح بحالة جيدة جداً",
+        "category": "أثاث منزلي",
+        "condition": "مستعمل بحالة ممتازة",
+        "description": "طقم كنبايات ٣ مقاعد ومقعدين مناسب للقادمين الجدد، جاهز للاستلام الفوري من الطابق الأرضي."
+      },
+      "desk": {
+        "title": "مكتب دراسة خشب مع كرسي دوار للطلاب",
+        "category": "دراسة ومكاتب",
+        "condition": "شبه جديد",
+        "description": "مكتب مناسب للطلاب أو للعمل من البيت، متين ونظيف جداً."
+      },
+      "stroller": {
+        "title": "عربة أطفال وسرير رضع بحالة ممتازة",
+        "category": "مستلزمات أطفال",
+        "condition": "مستعمل خفيف",
+        "description": "عربة أطفال ماركة هولندية أصلية مع سرير خشب قابل للتعديل مجاناً لعائلة محتاجة."
+      },
+      "washer": {
+        "title": "غسالة ملابس بوش موفرة للطاقة A+++",
+        "category": "أجهزة كهربائية",
+        "condition": "تعمل بكفاءة 100%",
+        "description": "غسالة ٧ كغ بحالة فنية ممتازة، سعر رمزي لمساندة عائلة سورية."
+      }
+    }
   }
 }

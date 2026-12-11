@@ -38,10 +38,10 @@ export default function DashboardScreen() {
     return <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />;
   }
 
-  // الرقم الوحيد المعروض هنا هو ما يرجعه /api/stats (تغطية الصور فعلياً) — بلا قيمة احتياطية مقدّرة.
+  // The only number shown here is what /api/stats returns (actual image coverage) — no estimated fallback.
   const vitality: number | undefined = stats?.vitalityScore;
 
-  // كل قيمة تأتي من الـ API، والملاحظات الوهمية (+14%، 12 Prov.، 100%) أُزيلت.
+  // Every value comes from the API; fake notes (+14%, 12 Prov., 100%) were removed.
   const cards = [
     { icon: "people" as const, label: t("dashboard.users"), value: stats?.users ?? 0, color: "#1a5632" },
     { icon: "eye" as const, label: t("dashboard.totalViews"), value: stats?.totalViews ?? 0, color: "#dc2626" },
@@ -58,7 +58,7 @@ export default function DashboardScreen() {
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
             <Ionicons name="sparkles" size={16} color="#c8a84e" />
             <Text style={{ color: "#edd28a", fontSize: 12, fontWeight: "bold" }}>
-              {locale === "nl" ? "Directie Dashboard" : locale === "en" ? "Executive Command" : "لوحة القيادة التنفيذية"}
+              {t("dashboard.execHeader")}
             </Text>
           </View>
           <TouchableOpacity onPress={loadStats} disabled={refreshing}>
@@ -67,14 +67,14 @@ export default function DashboardScreen() {
         </View>
 
         <Text style={{ fontSize: 18, fontWeight: "bold", color: "#ffffff", textAlign: isRTL ? "right" : "left" }}>
-          {locale === "nl" ? "Syrische Gemeenschap in Nederland" : locale === "en" ? "Syrian Community in Netherlands" : "الجالية السورية في هولندا (SGN)"}
+          {t("dashboard.orgTitleMobile")}
         </Text>
 
         {/* Vitality Gauge Strip */}
         <View style={{ backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 16, padding: 12, flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>
           <View style={{ gap: 2 }}>
             <Text style={{ fontSize: 11, color: "#edd28a", fontWeight: "bold" }}>
-              {locale === "nl" ? "Platformvitaliteit" : locale === "en" ? "Platform Vitality" : "مؤشر حيوية ونشاط المنصة"}
+              {t("dashboard.platformVitality")}
             </Text>
             <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.8)" }}>
               {t("dashboard.vitalityNote")}

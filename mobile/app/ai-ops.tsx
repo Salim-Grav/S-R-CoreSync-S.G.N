@@ -70,7 +70,7 @@ export default function AIOpsScreen() {
     setRunningTool(tool);
     setToolResult(null);
     try {
-      const input = tool === "search_news" ? { query: query.trim() || "سوريا" } : {};
+      const input = tool === "search_news" ? { query: query.trim() || t("dashboardAIOps.searchSyria") } : {};
       const res = await apiFetch("/dashboard/ai/ops", {
         method: "POST",
         body: JSON.stringify({ action: "run_tool", tool, input }),
@@ -93,7 +93,7 @@ export default function AIOpsScreen() {
       });
       await load();
     } catch {
-      // تظهر الحالة الجديدة بعد إعادة التحميل.
+      // New status appears after reload.
     } finally {
       setBusyId(null);
     }

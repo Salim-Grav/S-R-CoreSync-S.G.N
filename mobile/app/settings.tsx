@@ -129,7 +129,7 @@ export default function SettingsScreen() {
         >
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
             <Ionicons name={isDarkMode ? "moon" : "sunny-outline"} size={22} color={COLORS.primary} />
-            <Text style={{ fontSize: 15, color: COLORS.text }}>{t("settings.darkMode") || "الوضع الليلي"}</Text>
+            <Text style={{ fontSize: 15, color: COLORS.text }}>{t("settings.darkMode")}</Text>
           </View>
           <View style={{
             width: 48, height: 28, borderRadius: 14,

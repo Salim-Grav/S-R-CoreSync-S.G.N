@@ -122,7 +122,7 @@ export default function MessagesScreen() {
     try {
       const { status } = await Audio.requestPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert(t("common.error") || "ERROR", t("chat.microphonePermissionRequired") || "يجب السماح بالوصول للميكروفون");
+        Alert.alert(t("common.error"), t("chat.microphonePermissionRequired"));
         return;
       }
 
@@ -139,13 +139,13 @@ export default function MessagesScreen() {
         const uri = recording.getURI();
         if (uri) {
           // For now, just show a message that speech-to-text requires backend processing
-          Alert.alert(t("chat.recordingComplete") || "تم التسجيل", t("chat.sttRequiresBackend") || "تحويل الصوت إلى نص يتطلب معالجة من الخادم");
+          Alert.alert(t("chat.recordingComplete"), t("chat.sttRequiresBackend"));
         }
       }, 5000);
     } catch (error) {
       console.error(error);
       setIsRecording(false);
-      Alert.alert(t("common.error") || "ERROR", t("chat.recordingError") || "فشل التسجيل الصوتي");
+      Alert.alert(t("common.error"), t("chat.recordingError"));
     }
   }
 
@@ -174,7 +174,7 @@ export default function MessagesScreen() {
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (permissionResult.granted === false) {
-        Alert.alert(t("common.error") || "خطأ", t("chat.permissionRequired") || "يجب السماح بالوصول إلى استوديو الصور لرفع المستندات.");
+        Alert.alert(t("common.error"), t("chat.permissionRequired"));
         return;
       }
 
@@ -220,7 +220,7 @@ export default function MessagesScreen() {
       if (!uploadData.url) throw new Error("Upload URL is empty");
 
       const imageUrl = uploadData.url;
-      const attachedDocText = t("chat.attachedDoc") || "📎 خطاب مرفق للتحليل:";
+      const attachedDocText = t("chat.attachedDoc");
 
       setMessages((prev) => [...prev, { role: "user", content: `${attachedDocText} ${imageUrl}` }]);
 
@@ -246,10 +246,10 @@ export default function MessagesScreen() {
 
     } catch (e: any) {
       console.error(e);
-      Alert.alert(t("common.error") || "خطأ", e.message || "فشل تحميل أو تحليل المستند.");
+      Alert.alert(t("common.error"), e.message || t("chat.analysisFailed"));
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: t("chat.aiError") || "عذراً، حدث خطأ. حاول مرة أخرى." },
+        { role: "assistant", content: t("chat.aiError") },
       ]);
     } finally {
       setLoading(false);
@@ -286,11 +286,11 @@ export default function MessagesScreen() {
       <View style={{ backgroundColor: "#f9fafb", borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingVertical: 8 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, flexDirection: isRTL ? "row-reverse" : "row", gap: 8 }}>
           {[
-            { id: "general", label: t("chat.personaGeneral") || "عام", icon: "🤖" },
-            { id: "legal", label: t("chat.personaLegal") || "لجوء", icon: "⚖️" },
-            { id: "integration", label: t("chat.personaIntegration") || "اندماج", icon: "🎓" },
-            { id: "employment", label: t("chat.personaEmployment") || "العمل", icon: "💼" },
-            { id: "spokesperson", label: t("chat.personaSpokesperson") || "إعلام", icon: "📢" },
+            { id: "general", label: t("chat.personaGeneral"), icon: "🤖" },
+            { id: "legal", label: t("chat.personaLegal"), icon: "⚖️" },
+            { id: "integration", label: t("chat.personaIntegration"), icon: "🎓" },
+            { id: "employment", label: t("chat.personaEmployment"), icon: "💼" },
+            { id: "spokesperson", label: t("chat.personaSpokesperson"), icon: "📢" },
           ].map((p) => {
             const active = persona === p.id;
             return (
@@ -406,7 +406,7 @@ export default function MessagesScreen() {
           )
         }
         renderItem={({ item, index }: { item: AIMessage; index: number }) => {
-          const isAttachedDoc = item.content.startsWith(t("chat.attachedDoc") || "📎 خطاب مرفق للتحليل:");
+          const isAttachedDoc = item.content.startsWith(t("chat.attachedDoc"));
           return (
             <View style={{ alignItems: item.role === "user" ? "flex-end" : "flex-start", marginBottom: 10 }}>
               <View style={{ maxWidth: "80%" }}>
@@ -414,10 +414,10 @@ export default function MessagesScreen() {
                   {isAttachedDoc ? (
                     <View style={{ gap: 6, minWidth: 220 }}>
                       <Text style={{ fontSize: 12, color: item.role === "user" ? "#fff" : COLORS.text, fontWeight: "600" }}>
-                        {t("chat.attachedDoc") || "📎 خطاب مرفق للتحليل:"}
+                        {t("chat.attachedDoc")}
                       </Text>
                       <Image
-                        source={{ uri: item.content.replace(t("chat.attachedDoc") || "📎 خطاب مرفق للتحليل:", "").trim() }}
+                        source={{ uri: item.content.replace(t("chat.attachedDoc"), "").trim() }}
                         style={{ width: 220, height: 165, borderRadius: 8, marginTop: 4 }}
                         resizeMode="cover"
                       />
@@ -428,7 +428,7 @@ export default function MessagesScreen() {
 
                   {item.sources && item.sources.length > 0 && (
                     <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: "#eee", paddingTop: 8 }}>
-                      <Text style={{ fontSize: 10, fontWeight: "700", color: COLORS.primary, marginBottom: 4 }}>{t("chat.sources") || "المصادر:"}</Text>
+                      <Text style={{ fontSize: 10, fontWeight: "700", color: COLORS.primary, marginBottom: 4 }}>{t("chat.sources")}</Text>
                       {item.sources.map((s, idx) => (
                         <View key={idx} style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", marginBottom: 2 }}>
                           <Ionicons name="link-outline" size={10} color={COLORS.primary} style={{ marginHorizontal: 2 }} />

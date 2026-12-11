@@ -16,7 +16,6 @@ interface Question {
 
 export default function InburgeringScreen() {
   const { t, isRTL, locale } = useI18n();
-  const isAr = locale === "ar";
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -27,11 +26,11 @@ export default function InburgeringScreen() {
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const categories = [
-    { key: "all", label: t("inburgeringQuiz.all") || (isAr ? "الكل" : "All") },
-    { key: "knm", label: t("inburgeringQuiz.knm") || (isAr ? "المجتمع (KNM)" : "Society (KNM)") },
-    { key: "health", label: t("inburgeringQuiz.health") || (isAr ? "الصحة" : "Health") },
-    { key: "work", label: t("inburgeringQuiz.work") || (isAr ? "العمل" : "Work") },
-    { key: "housing", label: t("inburgeringQuiz.housing") || (isAr ? "السكن" : "Housing") },
+    { key: "all", label: t("inburgeringQuiz.all") },
+    { key: "knm", label: t("inburgeringQuiz.knm") },
+    { key: "health", label: t("inburgeringQuiz.health") },
+    { key: "work", label: t("inburgeringQuiz.work") },
+    { key: "housing", label: t("inburgeringQuiz.housing") },
   ];
 
   useEffect(() => {
@@ -97,10 +96,10 @@ export default function InburgeringScreen() {
           <Text style={styles.badgeText}>INBURGERING EXAM PRACTICE</Text>
         </View>
         <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("inburgeringQuiz.title") || (isAr ? "بنك أسئلة الاندماج (KNM)" : "Inburgering Practice Quiz")}
+          {t("inburgeringQuiz.title")}
         </Text>
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {t("inburgeringQuiz.subtitle") || (isAr ? "تدريب يومي تفاعلي على أسئلة المجتمع الهولندي وقوانين الإقامة والعمل." : "Interactive practice for Dutch society and integration exams.")}
+          {t("inburgeringQuiz.subtitle")}
         </Text>
       </View>
 
@@ -138,15 +137,15 @@ export default function InburgeringScreen() {
         <View style={styles.resultBox}>
           <Ionicons name="trophy" size={60} color="#CCAA00" />
           <Text style={styles.resultTitle}>
-            {isAr ? "أحسنت! أتممت الاختبار" : "Quiz Completed!"}
+            {t("inburgeringQuiz.completedTitle")}
           </Text>
           <Text style={styles.scoreText}>
-            {isAr ? `نتيجتك: ${score} من ${questions.length}` : `Your score: ${score} of ${questions.length}`}
+            {t("inburgeringQuiz.scoreLine").replace("{score}", String(score)).replace("{total}", String(questions.length))}
           </Text>
           <TouchableOpacity onPress={handleRestart} style={styles.restartBtn}>
             <Ionicons name="reload" size={18} color="#fff" />
             <Text style={styles.restartBtnText}>
-              {t("inburgeringQuiz.restart") || (isAr ? "إعادة الاختبار" : "Restart Quiz")}
+              {t("inburgeringQuiz.restart")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -158,10 +157,10 @@ export default function InburgeringScreen() {
           {/* Progress header */}
           <View style={[styles.qHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             <Text style={styles.qProgress}>
-              {t("inburgeringQuiz.question") || (isAr ? "السؤال" : "Question")} {currentIndex + 1} {t("inburgeringQuiz.of") || (isAr ? "من" : "of")} {questions.length}
+              {t("inburgeringQuiz.question")} {currentIndex + 1} {t("inburgeringQuiz.of")} {questions.length}
             </Text>
             <Text style={styles.scoreBadge}>
-              {t("inburgeringQuiz.score") || (isAr ? "النقاط" : "Score")}: {score}
+              {t("inburgeringQuiz.score")}: {score}
             </Text>
           </View>
 
@@ -211,15 +210,15 @@ export default function InburgeringScreen() {
             <View style={[styles.explanationBox, { backgroundColor: selectedIndex === currentQ.correctIndex ? "#10B98115" : "#EF444415" }]}>
               <Text style={[styles.explanationTitle, { color: selectedIndex === currentQ.correctIndex ? "#10B981" : "#EF4444", textAlign: isRTL ? "right" : "left" }]}>
                 {selectedIndex === currentQ.correctIndex
-                  ? (t("inburgeringQuiz.correct") || (isAr ? "إجابة صحيحة! أحسنت 👏" : "Correct! Well done 👏"))
-                  : (t("inburgeringQuiz.incorrect") || (isAr ? "إجابة غير صحيحة، راجع الشرح أدناه:" : "Incorrect. Review below:"))}
+                  ? t("inburgeringQuiz.correct")
+                  : t("inburgeringQuiz.incorrect")}
               </Text>
               <Text style={[styles.explanationText, { textAlign: isRTL ? "right" : "left" }]}>
                 {currentQ.explanation}
               </Text>
               <TouchableOpacity onPress={handleNext} style={styles.nextBtn}>
                 <Text style={styles.nextBtnText}>
-                  {t("inburgeringQuiz.nextQuestion") || (isAr ? "السؤال التالي" : "Next Question")}
+                  {t("inburgeringQuiz.nextQuestion")}
                 </Text>
                 <Ionicons name={isRTL ? "arrow-back" : "arrow-forward"} size={16} color="#fff" />
               </TouchableOpacity>
