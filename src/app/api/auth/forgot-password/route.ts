@@ -3,11 +3,11 @@ import { prisma } from "@/lib/db";
 import crypto from "crypto";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { getApiMessage } from "@/lib/api-messages";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // حماية من الإساءة: منع إغراق بريد المستخدمين برسائل إعادة التعيين
-const forgotLimiter = createRateLimiter({ maxRequests: 5, windowMs: 15 * 60_000, name: "forgot-password" });
+const forgotLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 15 * 60_000, name: "forgot-password", failClosed: true });
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -15,7 +15,7 @@ function t(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
-  const limited = tooMany(forgotLimiter, clientKey(req));
+  const limited = await tooManyShared(forgotLimiter, clientKey(req));
   if (limited) return limited;
 
   try {

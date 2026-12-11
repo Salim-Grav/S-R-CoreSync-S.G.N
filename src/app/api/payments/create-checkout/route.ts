@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import { logger } from "@/lib/logger";
-import { resolveAmount, formatAmount } from "@/lib/payment-plans";
+import { formatAmount, resolveAmount } from "@/lib/payment-plans";
+import { isMollieKeyConfigured } from "@/lib/payments/mollie";
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,12 +30,12 @@ export async function POST(req: NextRequest) {
 
     const mollieApiKey = process.env.MOLLIE_API_KEY;
 
-    if (mollieApiKey && mollieApiKey.startsWith("live_") || (mollieApiKey && mollieApiKey.startsWith("test_"))) {
+    if (isMollieKeyConfigured(mollieApiKey)) {
       try {
         const mollieRes = await fetch("https://api.mollie.com/v2/payments", {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${mollieApiKey}`,
+            "Authorization": `Bearer ${mollieApiKey.trim()}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({

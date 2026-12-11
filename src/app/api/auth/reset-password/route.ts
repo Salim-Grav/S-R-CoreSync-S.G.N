@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { getApiMessage } from "@/lib/api-messages";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // 🔐 حماية من تخمين توكن إعادة تعيين كلمة السر
-const resetLimiter = createRateLimiter({ maxRequests: 10, windowMs: 15 * 60_000, name: "reset-password" });
+const resetLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 15 * 60_000, name: "reset-password", failClosed: true });
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -14,7 +14,7 @@ function t(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
-  const limited = tooMany(resetLimiter, clientKey(req));
+  const limited = await tooManyShared(resetLimiter, clientKey(req));
   if (limited) return limited;
 
   try {

@@ -4,11 +4,11 @@ import { authOptions } from "@/lib/auth";
 import { generateSummary, translateContent } from "@/lib/ai/text";
 import { prisma } from "@/lib/db";
 import { isAdmin, isEditor } from "@/lib/auth-helpers";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // 🔐 تحرير الأخبار بالذكاء الاصطناعي (يعدّل جدول Post) — للمشرف/المحرر فقط
-const aiNewsLimiter = createRateLimiter({ maxRequests: 20, windowMs: 60_000, name: "ai-news" });
+const aiNewsLimiter = createSharedRateLimiter({ maxRequests: 20, windowMs: 60_000, name: "ai-news", failClosed: true });
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
 
   // الحدّ لكل مستخدم إن وُجد، وإلا لكل IP (زر «ترجم المقال» متاح للزوّار)
   const key = session?.user?.id ? `u:${session.user.id}` : `ip:${clientKey(req)}`;
-  const limited = tooMany(aiNewsLimiter, key);
+  const limited = await tooManyShared(aiNewsLimiter, key);
   if (limited) return limited;
 
   try {

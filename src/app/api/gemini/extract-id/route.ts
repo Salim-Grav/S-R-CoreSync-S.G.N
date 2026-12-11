@@ -2,22 +2,23 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { ollamaGenerate } from "@/lib/ai/ollama";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: استخراج بيانات الهوية يستهلك موديل الرؤية
-const extractLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "gemini-extract-id" });
+const extractLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "gemini-extract-id", failClosed: true });
 
 export async function POST(req: Request) {
-  const limited = tooMany(extractLimiter, clientKey(req));
-  if (limited) return limited;
-
   // هذه المسار مكلف (نموذج رؤية) — لا يسمح للأشخاص غير المسجلين بتنفيذه
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // حدّ لكل مستخدم لا لكل IP
+  const limited = await tooManyShared(extractLimiter, session.user.id);
+  if (limited) return limited;
 
   try {
     const { image, mimeType } = await req.json();

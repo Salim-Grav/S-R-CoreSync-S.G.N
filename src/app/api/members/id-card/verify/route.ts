@@ -7,12 +7,12 @@ import { decryptBuffer } from "@/lib/crypto";
 import { ollamaGenerate } from "@/lib/ai/ollama";
 import fs from "fs/promises";
 import path from "path";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حدّ استهلاك موديل الرؤية لكل مستخدم
-const verifyLimiter = createRateLimiter({ maxRequests: 15, windowMs: 60_000, name: "id-card-verify" });
+const verifyLimiter = createSharedRateLimiter({ maxRequests: 15, windowMs: 60_000, name: "id-card-verify", failClosed: true });
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const limited = tooMany(verifyLimiter, session.user.id);
+  const limited = await tooManyShared(verifyLimiter, session.user.id);
   if (limited) return limited;
 
   try {

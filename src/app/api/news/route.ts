@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/db";
 import { authOptions } from "@/lib/auth";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 import { dedupePosts } from "@/lib/post-dedup";
 import { sanitizeArticleHtml } from "@/lib/sanitize-html";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 // 🔐 منع تضخيم عدّاد مشاهدات الأخبار بطلبات آلية (الحد سخي ليكفي التصفح الطبيعي)
-const newsLimiter = createRateLimiter({ maxRequests: 120, windowMs: 60_000, name: "news-list" });
+const newsLimiter = createSharedRateLimiter({ maxRequests: 120, windowMs: 60_000, name: "news-list", failClosed: true });
 
 // الحقول المُرجَعة في قوائم الأخبار (بدون content لتقليل حجم الاستجابة)
 const LIST_SELECT = {
@@ -38,7 +38,7 @@ const LIST_SELECT = {
 } as const;
 
 export async function GET(req: NextRequest) {
-  const limited = tooMany(newsLimiter, clientKey(req));
+  const limited = await tooManyShared(newsLimiter, clientKey(req));
   if (limited) return limited;
 
   const { searchParams } = new URL(req.url);

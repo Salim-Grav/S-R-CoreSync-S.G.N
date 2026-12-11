@@ -233,7 +233,9 @@ export async function syncArticleToDb(
     if (canBackfillNow()) {
       const backfilled = await fetchArticleImage(article.sourceUrl)
       if (backfilled && !isGenericImageUrl(backfilled)) {
-        finalImage = backfilled
+        // نمرّرها على downloadMedia أيضاً حتى تُخزَّن في Blob (إن كان مضبوطاً)
+        const { downloadMedia } = await import("./media")
+        finalImage = (await downloadMedia(backfilled, article.sourceUrl)) || backfilled
         logger.info("Sync", `Backfilled image from source page: ${article.sourceUrl.slice(0, 80)}`)
       }
     }

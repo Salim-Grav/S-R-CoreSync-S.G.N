@@ -3,12 +3,12 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { generateText } from "@/lib/ai/provider";
 import { SGN_ORGANIZATION_INFO, BOARD_OFFICERS } from "@/lib/documents/templates";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: توليد المستندات يستهلك موديل نصي مدفوع
-const docsLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "generate-ai-doc" });
+const docsLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "generate-ai-doc", failClosed: true });
 
 interface GenerateDocumentRequest {
   documentType: string;
@@ -27,14 +27,15 @@ interface GenerateDocumentRequest {
 }
 
 export async function POST(req: NextRequest) {
-  const limited = tooMany(docsLimiter, clientKey(req));
-  if (limited) return limited;
-
   // توليد المستندات مكلف (نموذج نصي مدفوع) — لا يسمح للأشخاص غير المسجلين بتنفيذه
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // حدّ لكل مستخدم لا لكل IP
+  const limited = await tooManyShared(docsLimiter, session.user.id);
+  if (limited) return limited;
 
   try {
     const body: GenerateDocumentRequest = await req.json();

@@ -4,12 +4,12 @@ import { authOptions } from "@/lib/auth";
 import { authorize } from "@/lib/server-permissions";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { ollamaGenerate } from "@/lib/ai/ollama";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حدّ استهلاك الذكاء الاصطناعي لكل مستخدم
-const permLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-suggest-permissions" });
+const permLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-suggest-permissions", failClosed: true });
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const limited = tooMany(permLimiter, session.user.id);
+  const limited = await tooManyShared(permLimiter, session.user.id);
   if (limited) return limited;
 
   try {

@@ -7,13 +7,13 @@ import { getApiMessage } from "@/lib/api-messages";
 import { decryptBuffer } from "@/lib/crypto";
 import { generateVisionJson } from "@/lib/ai/vision";
 import { logAIUsage } from "@/lib/ai/usage";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 import fs from "fs/promises";
 import path from "path";
 
-const reviewLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-identity-review" });
+const reviewLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-identity-review", failClosed: true });
 
 const LOCALES = ["ar", "en", "nl"] as const;
 type Locale = (typeof LOCALES)[number];
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
   if (!userId || !(await requireAuthorize(userId, "volunteers.view"))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  const limited = tooMany(reviewLimiter, userId);
+  const limited = await tooManyShared(reviewLimiter, userId);
   if (limited) return limited;
 
   const body = await req.json().catch(() => ({}));

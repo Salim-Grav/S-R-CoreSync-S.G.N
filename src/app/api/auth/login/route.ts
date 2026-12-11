@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { signMobileToken } from "@/lib/mobile-token";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // 🔐 حماية من تخمين كلمة السر: ٨ محاولات كل ١٠ دقائق لكل IP + بريد
-const loginLimiter = createRateLimiter({ maxRequests: 8, windowMs: 10 * 60_000, name: "mobile-login" });
+const loginLimiter = createSharedRateLimiter({ maxRequests: 8, windowMs: 10 * 60_000, name: "mobile-login", failClosed: true });
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    const limited = tooMany(loginLimiter, clientKey(req, String(email).toLowerCase()));
+    const limited = await tooManyShared(loginLimiter, clientKey(req, String(email).toLowerCase()));
     if (limited) return limited;
 
     const user = await prisma.user.findUnique({ where: { email } });

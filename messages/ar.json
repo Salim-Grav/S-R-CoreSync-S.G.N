@@ -1675,6 +1675,10 @@
     "otpVerified": "تم التحقق بنجاح",
     "newDonation": "تبرع جديد",
     "newDonationMessage": "تبرع جديد بمبلغ {amount} من {name}",
+    "paymentConfirmed": "دفعة مؤكَّدة",
+    "paymentConfirmedMessage": "تم تأكيد دفعة Mollie بمبلغ {amount} لـ{type} (المرجع {reference})",
+    "paymentTypeDonation": "تبرّع",
+    "paymentTypeMembership": "اشتراك عضوية",
     "newMessageFrom": "لديك رسالة جديدة من {name}",
     "newMessageFromSomeone": "أحد الأعضاء"
   },

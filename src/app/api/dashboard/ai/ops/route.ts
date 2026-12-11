@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { getAIOpsSummary, logAIUsage } from "@/lib/ai/usage";
 import { isAIToolName, runAITool } from "@/lib/ai/tools";
 
 export const runtime = "nodejs";
 
-const opsLimiter = createRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-ops" });
+const opsLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-ops", failClosed: true });
 
 async function requireAdmin(req: Request) {
   // Supports both NextAuth cookies (web) and signed bearer tokens (mobile).
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const auth = await requireAdmin(req);
   if (auth.error) return auth.error;
 
-  const limited = tooMany(opsLimiter, auth.userId || "anon");
+  const limited = await tooManyShared(opsLimiter, auth.userId || "anon");
   if (limited) return limited;
 
   const started = Date.now();

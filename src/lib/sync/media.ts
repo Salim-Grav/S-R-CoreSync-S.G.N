@@ -1,9 +1,5 @@
-import { writeFile, mkdir } from "fs/promises"
-import path from "path"
 import crypto from "crypto"
 import { logger } from "@/lib/logger"
-
-const MEDIA_DIR = path.join(process.cwd(), "public", "uploads", "sync")
 
 function ensureAbsolute(url: string, baseUrl: string): string {
   if (url.startsWith("http://") || url.startsWith("https://")) return url
@@ -15,7 +11,7 @@ function ensureAbsolute(url: string, baseUrl: string): string {
   }
 }
 
-async function downloadFile(url: string): Promise<Buffer | null> {
+async function downloadFile(url: string): Promise<{ buffer: Buffer; contentType: string | null } | null> {
   try {
     const headers: Record<string, string> = { "User-Agent": "SYNL-SyncBot/1.0" }
     if (url.includes("fbcdn.net")) {
@@ -28,8 +24,47 @@ async function downloadFile(url: string): Promise<Buffer | null> {
     if (!res.ok) return null
     const buffer = Buffer.from(await res.arrayBuffer())
     if (buffer.length < 100) return null
-    return buffer
+    return { buffer, contentType: res.headers.get("content-type") }
   } catch {
+    return null
+  }
+}
+
+/**
+ * تخزين دائم للصورة بدل الاعتماد على الـ hotlink.
+ *
+ * الأولوية:
+ *  1) Vercel Blob إن توفّر `BLOB_READ_WRITE_TOKEN` (هو الحل الصحيح على Vercel:
+ *     نظام الملفات للقراءة فقط، و`public/` لا يُكتب بعد النشر).
+ *  2) وإلا نُعيد الرابط الخارجي كما هو (السلوك القديم) — الصور تُخدم عبر
+ *     `/api/media` الذي يخزّنها WebP في كاش Vercel.
+ *
+ * لا نكتب ملفات محلية إطلاقاً: التطوير هنا يقرأ ويكتب على Turso (نفس قاعدة
+ * الإنتاج)، فمسار محلي مثل `/uploads/sync/x.jpg` سيكون مكسوراً في الإنتاج.
+ */
+async function storeImage(
+  buffer: Buffer,
+  contentType: string | null,
+  sourceUrl: string
+): Promise<string | null> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN
+  if (!token) return null
+  try {
+    const { put } = await import("@vercel/blob")
+    const ext = getExtension(sourceUrl, contentType ?? undefined)
+    const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 20)
+    const blob = await put(`sync/${hash}.${ext}`, buffer, {
+      access: "public",
+      contentType: contentType ?? undefined,
+      addRandomSuffix: false,
+      token,
+    })
+    return blob.url
+  } catch (err) {
+    logger.warn(
+      "Sync",
+      `Blob upload failed, keeping external URL: ${err instanceof Error ? err.message : String(err)}`
+    )
     return null
   }
 }
@@ -67,7 +102,7 @@ export async function downloadMedia(
     targetUrl = url.replace(/cdn-cgi\/image\/[^/]+\//, "")
   }
   let absoluteUrl = ensureAbsolute(targetUrl, baseUrl)
-  let buffer: Buffer | null = null
+  let downloaded: { buffer: Buffer; contentType: string | null } | null = null
 
   // If it's a YouTube thumbnail, try to download higher resolutions first
   if (absoluteUrl.includes("i.ytimg.com/vi/")) {
@@ -78,13 +113,13 @@ export async function downloadMedia(
       const sdResUrl = `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`
       
       // Try maxresdefault first
-      buffer = await downloadFile(maxResUrl)
-      if (buffer) {
+      downloaded = await downloadFile(maxResUrl)
+      if (downloaded) {
         absoluteUrl = maxResUrl
       } else {
         // Fall back to sddefault
-        buffer = await downloadFile(sdResUrl)
-        if (buffer) {
+        downloaded = await downloadFile(sdResUrl)
+        if (downloaded) {
           absoluteUrl = sdResUrl
         }
       }
@@ -92,11 +127,12 @@ export async function downloadMedia(
   }
 
   // If we didn't fetch a YouTube thumbnail or higher resolution failed, download the default URL
-  if (!buffer) {
-    buffer = await downloadFile(absoluteUrl)
+  if (!downloaded) {
+    downloaded = await downloadFile(absoluteUrl)
   }
 
-  if (!buffer) return null
+  if (!downloaded) return null
+  const { buffer, contentType } = downloaded
 
   // Detect YouTube "no thumbnail available" image (usually exactly 1097 bytes, always < 2000 bytes)
   if (absoluteUrl.includes("ytimg.com") && buffer.length <= 2000) {
@@ -104,9 +140,9 @@ export async function downloadMedia(
     return null
   }
 
-  // Always return the external URL to ensure images work on both local and production (Vercel)
-  // Local filesystem storage is skipped because those paths break when data is uploaded to Turso/Vercel
-  return absoluteUrl
+  // تخزين دائم في Vercel Blob إن كان مضبوطاً؛ وإلا نُعيد الرابط الخارجي كما هو.
+  const stored = await storeImage(buffer, contentType, absoluteUrl)
+  return stored ?? absoluteUrl
 }
 
 export function extractIframeUrl(iframeHtml: string): string | null {

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getApiMessage } from "@/lib/api-messages";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // حماية من تخمين رمز OTP: ١٠ محاولات كل ١٠ دقائق لكل IP + معرّف
-const verifyLimiter = createRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "otp-verify" });
+const verifyLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "otp-verify", failClosed: true });
 
 // عدد المحاولات الخاطئة لكل معرّف (الذاكرة فقط؛ الحل الدائم يستخدم عمود `attempts` على جدول OtpCode)
 const otpFailedAttempts = new Map<string, number>();
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const { identifier, code } = await req.json();
 
-    const limited = tooMany(verifyLimiter, clientKey(req, String(identifier || "")));
+    const limited = await tooManyShared(verifyLimiter, clientKey(req, String(identifier || "")));
     if (limited) return limited;
 
     if (!identifier || !code) {

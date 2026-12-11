@@ -3,11 +3,14 @@ import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { getApiMessage } from "@/lib/api-messages";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // حماية من الإساءة: إرسال OTP مكلف (واتساب) — ٥ رسائل كل ١٠ دقائق لكل IP
-const otpLimiter = createRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send" });
+const otpLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send", failClosed: true });
+
+// حدّ لكل وجهة (بريد/جوال): ٣ رسائل كل ١٠ دقائق لنفس المستلم
+const otpDestLimiter = createSharedRateLimiter({ maxRequests: 3, windowMs: 10 * 60_000, name: "otp-send-dest", failClosed: true });
 
 function tReq(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -15,7 +18,7 @@ function tReq(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
-  const limited = tooMany(otpLimiter, clientKey(req));
+  const limited = await tooManyShared(otpLimiter, clientKey(req));
   if (limited) return limited;
 
   try {
@@ -24,6 +27,11 @@ export async function POST(req: Request) {
     if (!identifier) {
       return NextResponse.json({ error: tReq(req, 'api.otpIdentifierRequired') }, { status: 400 });
     }
+
+    // حدّ لكل وجهة حتى لا يُغرق أحد مستلماً برسائل حتى لو تغيّر الـIP
+    const destKey = String(identifier).trim().toLowerCase();
+    const destLimited = await tooManyShared(otpDestLimiter, destKey);
+    if (destLimited) return destLimited;
 
     // Generate 6-digit code (cryptographically secure)
     const code = randomInt(100000, 1000000).toString();

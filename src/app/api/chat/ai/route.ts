@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOrCreateSession, sendAIMessage } from "@/lib/ai/chat";
 import { getSessionUser } from "@/lib/mobile-auth";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { applyGuardrails } from "@/lib/guardrails";
 import { logger } from "@/lib/logger";
 import { logAIUsage } from "@/lib/ai/usage";
 
-const chatLimiter = createRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat" });
+const chatLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat", failClosed: true });
 
 export async function GET(req: Request) {
   const user = await getSessionUser(req);
@@ -41,8 +41,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (chatLimiter.isLimited(user.id)) {
-    const retryAfter = Math.ceil((chatLimiter.getResetTime(user.id) - Date.now()) / 1000);
+  if (await chatLimiter.isLimited(user.id)) {
+    const retryAfter = Math.ceil(((await chatLimiter.getResetTime(user.id)) - Date.now()) / 1000);
     return NextResponse.json(
       { error: `Rate limit exceeded. Try again in ${retryAfter}s.` },
       { status: 429, headers: { "Retry-After": String(retryAfter) } }

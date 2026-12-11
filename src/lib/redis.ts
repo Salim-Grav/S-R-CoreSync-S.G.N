@@ -8,20 +8,40 @@ import { logger } from "@/lib/logger";
 
 let redis: Redis | null = null;
 
+/** عنوان Upstash REST — نقبل REDIS_URL (الموجود في المشروع) و UPSTASH_REDIS_REST_URL. */
+function redisUrl(): string | null {
+  const url = (process.env.REDIS_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim();
+  return url || null;
+}
+
+function redisToken(): string {
+  return (process.env.REDIS_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
+}
+
+/** هل تخزين Redis المشترك مضبوط؟ */
+export function isRedisConfigured(): boolean {
+  return redisUrl() !== null;
+}
+
 function getRedisClient(): Redis | null {
-  if (!process.env.REDIS_URL) {
-    logger.warn("Redis", "REDIS_URL not configured, skipping Redis");
-    return null;
-  }
+  const url = redisUrl();
+  if (!url) return null;
 
   if (!redis) {
     redis = new Redis({
-      url: process.env.REDIS_URL,
-      token: process.env.REDIS_TOKEN || "",
+      url,
+      token: redisToken(),
     });
   }
 
   return redis;
+}
+
+/**
+ * يصدّر العميل المشترك لبقية الخدمات (rate-limit، cache). يرجّع null إن لم يُضبط.
+ */
+export function getSharedRedis(): Redis | null {
+  return getRedisClient();
 }
 
 /**

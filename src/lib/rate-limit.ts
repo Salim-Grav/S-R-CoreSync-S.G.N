@@ -1,3 +1,5 @@
+import { logger } from "@/lib/logger";
+
 interface WindowEntry {
   count: number;
   resetAt: number;
@@ -70,3 +72,100 @@ export function createRateLimiter(options: {
 }
 
 export type RateLimiter = ReturnType<typeof createRateLimiter>;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * حدّ معدّل مشترك (Upstash Redis) — يعمل عبر نسخ Serverless المتعددة.
+ *
+ * السلوك:
+ * - إن لم يُضبط Redis (REDIS_URL/UPSTASH_REDIS_REST_URL) → ذاكرة داخلية لكل
+ *   نسخة (سلوك اليوم) بلا رفض. الخدمة لا تتوقف لأن Redis غير مضبوط.
+ * - إن كان Redis مضبوطاً → العدّادات في Redis مشتركة بين كل النسخ، وأي خطأ
+ *   في Redis → **fail-closed** (يُرفض الطلب) عند `failClosed: true`،
+ *   وإلا يُعاد للذاكرة المحلية (fail-open مع التسجيل).
+ * - `name` يساحة العدّادات بين المسارات فلا تختلط معدّلات مختلفة.
+ * ═════════════════════════════════════════════════════════════════════════ */
+
+export interface SharedRateLimiterOptions {
+  maxRequests: number;
+  windowMs: number;
+  name?: string;
+  /** عند فشل Redis (وهو مضبوط) رفض الطلب بدل السماح. */
+  failClosed?: boolean;
+}
+
+export interface SharedRateLimiter {
+  isLimited(key: string): Promise<boolean>;
+  getRemaining(key: string): Promise<number>;
+  getResetTime(key: string): Promise<number>;
+  reset(key: string): Promise<void>;
+}
+
+export function createSharedRateLimiter(options: SharedRateLimiterOptions): SharedRateLimiter {
+  const { maxRequests, windowMs, name = "shared", failClosed = false } = options;
+  const memoryFallback = createRateLimiter({ maxRequests, windowMs, name });
+  const windowSeconds = Math.max(1, Math.ceil(windowMs / 1000));
+  const redisKey = (key: string) => `ratelimit:${name}:${key}`;
+
+  async function getRedis() {
+    try {
+      const { getSharedRedis } = await import("@/lib/redis");
+      return getSharedRedis();
+    } catch {
+      return null;
+    }
+  }
+
+  async function isLimited(key: string): Promise<boolean> {
+    const redis = await getRedis();
+    if (!redis) return memoryFallback.isLimited(key);
+
+    try {
+      const rKey = redisKey(key);
+      const count = await redis.incr(rKey);
+      if (count === 1) await redis.expire(rKey, windowSeconds);
+      return count > maxRequests;
+    } catch (error) {
+      logger.error("RateLimit", `Redis error in limiter "${name}":`, error);
+      if (failClosed) return true; // fail-closed
+      return memoryFallback.isLimited(key); // fail-open + محلي
+    }
+  }
+
+  async function getRemaining(key: string): Promise<number> {
+    try {
+      const redis = await getRedis();
+      if (redis) {
+        const count = (await redis.get<number>(redisKey(key))) ?? 0;
+        return Math.max(0, maxRequests - count);
+      }
+    } catch {
+      /* نرجع للذاكرة */
+    }
+    return memoryFallback.getRemaining(key);
+  }
+
+  async function getResetTime(key: string): Promise<number> {
+    try {
+      const redis = await getRedis();
+      if (redis) {
+        const pttl = await redis.pttl(redisKey(key));
+        if (typeof pttl === "number" && pttl > 0) return Date.now() + pttl;
+      }
+    } catch {
+      /* نرجع للذاكرة */
+    }
+    return memoryFallback.getResetTime(key);
+  }
+
+  async function reset(key: string): Promise<void> {
+    try {
+      const redis = await getRedis();
+      if (redis) await redis.del(redisKey(key));
+    } catch {
+      /* تجاهل */
+    }
+    memoryFallback.reset(key);
+  }
+
+  return { isLimited, getRemaining, getResetTime, reset };
+}

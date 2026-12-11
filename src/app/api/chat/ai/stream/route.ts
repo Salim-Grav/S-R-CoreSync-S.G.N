@@ -4,7 +4,7 @@ import { getOrCreateSession } from "@/lib/ai/chat";
 import { generateChatStream } from "@/lib/ai/provider";
 import { buildRAGContext } from "@/lib/ai/rag";
 import { getSessionUser } from "@/lib/mobile-auth";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { applyGuardrails } from "@/lib/guardrails";
 import { logger } from "@/lib/logger";
 import { logAIUsage } from "@/lib/ai/usage";
@@ -14,7 +14,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // Same name as /api/chat/ai so both endpoints share one 30/min quota per user.
-const chatLimiter = createRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat" });
+const chatLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat", failClosed: true });
 
 const VALID_LOCALES = new Set(["ar", "en", "nl"]);
 const PERSONA_LABELS: Record<string, string> = {
@@ -68,8 +68,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (chatLimiter.isLimited(user.id)) {
-    const retryAfter = Math.ceil((chatLimiter.getResetTime(user.id) - Date.now()) / 1000);
+  if (await chatLimiter.isLimited(user.id)) {
+    const retryAfter = Math.ceil(((await chatLimiter.getResetTime(user.id)) - Date.now()) / 1000);
     return NextResponse.json(
       { error: `Rate limit exceeded. Try again in ${retryAfter}s.` },
       { status: 429, headers: { "Retry-After": String(retryAfter) } }

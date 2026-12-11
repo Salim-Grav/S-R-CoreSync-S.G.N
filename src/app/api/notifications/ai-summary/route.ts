@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { generateText } from "@/lib/ai/provider";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حدّ استهلاك الذكاء الاصطناعي لكل مستخدم
-const summaryLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-notif-summary" });
+const summaryLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-notif-summary", failClosed: true });
 
 export async function GET(req: NextRequest) {
   const user = await getSessionUser(req);
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const limited = tooMany(summaryLimiter, user.id);
+  const limited = await tooManyShared(summaryLimiter, user.id);
   if (limited) return limited;
 
   const userId = user.id;

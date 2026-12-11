@@ -1675,6 +1675,10 @@
     "otpVerified": "Succesvol geverifieerd",
     "newDonation": "Nieuwe donatie",
     "newDonationMessage": "Nieuwe donatie van {amount} van {name}",
+    "paymentConfirmed": "Betaling bevestigd",
+    "paymentConfirmedMessage": "Mollie-betaling van {amount} voor {type} bevestigd (referentie {reference})",
+    "paymentTypeDonation": "donatie",
+    "paymentTypeMembership": "lidmaatschapsabonnement",
     "newMessageFrom": "U heeft een nieuw bericht van {name}",
     "newMessageFromSomeone": "een lid"
   },

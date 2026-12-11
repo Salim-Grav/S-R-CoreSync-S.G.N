@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 // 🔐 حماية من تضخيم عدّاد النقرات على الإعلانات بطلبات آلية
-const clickLimiter = createRateLimiter({ maxRequests: 60, windowMs: 60_000, name: "ads-click" });
+const clickLimiter = createSharedRateLimiter({ maxRequests: 60, windowMs: 60_000, name: "ads-click" });
 
 export async function POST(req: Request) {
-  const limited = tooMany(clickLimiter, clientKey(req));
+  const limited = await tooManyShared(clickLimiter, clientKey(req));
   if (limited) return limited;
 
   const { id } = await req.json();

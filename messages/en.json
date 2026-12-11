@@ -1675,6 +1675,10 @@
     "otpVerified": "Verified successfully",
     "newDonation": "New donation",
     "newDonationMessage": "New donation of {amount} from {name}",
+    "paymentConfirmed": "Payment confirmed",
+    "paymentConfirmedMessage": "Mollie payment of {amount} for {type} confirmed (reference {reference})",
+    "paymentTypeDonation": "donation",
+    "paymentTypeMembership": "membership subscription",
     "newMessageFrom": "You have a new message from {name}",
     "newMessageFromSomeone": "a member"
   },

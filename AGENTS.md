@@ -91,6 +91,9 @@ SGN/                          # ← Web app (Next.js 16 + i18n + Tailwind)
 | `CRON_SECRET` | `/api/sync` للمهمة المجدولة (`x-cron-secret` أو `Authorization: Bearer`). ✅ **مضاف في GitHub → Settings → Secrets → Actions منذ 19 نوفمبر 2026** — تم التحقق بتشغيل يدوي (run #178) رجع `HTTP 200` لكل المصادر السبعة. |
 | `SGN_ADMIN_SECRET` | مسارات `/api/admin/*`. |
 | `MOBILE_TOKEN_SECRET` | توقيع توكن الموبايل (HMAC). |
+| `BLOB_READ_WRITE_TOKEN` | **(اختياري لكن مُوصى به)** تخزين صور المزامنة في Vercel Blob بدل الـhotlink — يُفعَّل تلقائياً عند وجوده فقط (`src/lib/sync/media.ts`). إن غاب: الصور تبقى روابط خارجية عبر `/api/media`. |
+| `REDIS_URL` + `REDIS_TOKEN` | **(اختياري، مُوصى به على Vercel)** Upstash Redis REST لحدّ الطلبات المشترك بين النسخ (`src/lib/redis.ts` + `src/lib/rate-limit.ts` `createSharedRateLimiter`). يُقبَل أيضاً `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. إن غاب: ذاكرة محلية لكل نسخة؛ وإن فشل Redis وهو مضبوط: المسارات الحساسة `failClosed` ترفض، البقية تعود للذاكرة. |
+| `MOLLIE_API_KEY` | **(اختياري، مطلوب للدفع الحقيقي)** مفتاح Mollie `test_…`/`live_…`. بدونه `/api/payments/create-checkout` يرجع تحويل بنكي مباشر، و`/api/payments/webhook` يرجع `503`. |
 | `GROQ_API_KEY` + `AI_PROVIDER=groq` | كل ميزات الذكاء الاصطناعي. |
 | `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | مزامنة فيسبوك + زر ربط الصفحة. |
 | `SMTP_*` | بريد إعادة تعيين كلمة السر. |

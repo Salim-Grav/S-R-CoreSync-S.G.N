@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { formatLocalizedDigits } from "@/lib/language-guard";
-import { createRateLimiter } from "@/lib/rate-limit";
-import { clientKey, tooMany } from "@/lib/request-guard";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: تحليل الرسائل الرسمية خدمة عامة ومكلفة
-const scanLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "scan-letter" });
+const scanLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "scan-letter", failClosed: true });
 
 // Mock/Template knowledge base of common Dutch official letters for fast & reliable parsing
 const KNOWN_AUTHORITIES = [
@@ -22,14 +22,15 @@ const KNOWN_AUTHORITIES = [
 ];
 
 export async function POST(req: Request) {
-  const limited = tooMany(scanLimiter, clientKey(req));
-  if (limited) return limited;
-
   // هذه المسار مكلف (تحليل محتوى) — لا يسمح للأشخاص غير المسجلين بتنفيذه
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // حدّ لكل مستخدم لا لكل IP
+  const limited = await tooManyShared(scanLimiter, session.user.id);
+  if (limited) return limited;
 
   try {
     const body = await req.json();
