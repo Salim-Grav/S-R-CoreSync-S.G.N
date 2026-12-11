@@ -902,3 +902,11 @@ model MarketplaceItem {
   @@index([city, isActive])
   @@index([isFree, isActive])
 }
+
+/// Applied SQL migrations log — managed by `scripts/31-migrate.mjs` (do not edit by hand)
+model SqlMigration {
+  name      String @id
+  appliedAt String
+
+  @@map("_sgn_migrations")
+}

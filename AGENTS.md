@@ -121,7 +121,11 @@ This changes `mobile/constants/config.ts` to use `https://sgn-drab.vercel.app`.
 - Schema: `prisma/schema.prisma` (shared for all parts)
 - Local: SQLite (`prisma/dev.db`)
 - Production: Turso (libsql) — set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`
-- Sync: `prisma db push` after any schema change
+- Sync: `prisma db push` بعد أي تعديل على المخطط (محلياً فقط)
+- **ترحيلات SQL للإنتاج (١١ كانون الأول ٢٠٢٦):** `npm run build` لم يعد يستخدم `db push --accept-data-loss`. صار يشغّل `node scripts/31-migrate.mjs` الذي يطبّق ملفات `prisma/sql-migrations/NNNN-*.sql` على قاعدة البيانات الفعلية (Turso في الإنتاج) ويسجّلها في جدول `_sgn_migrations`.
+  - **أي تعديل على `prisma/schema.prisma` يجب أن يقابله ملف SQL جديد** في `prisma/sql-migrations/` وإلا لن يصل التغيير إلى الإنتاج.
+  - الأوامر: `npm run db:migrate:sql -- --status` (عرض المطبَّق/المعلّق)، `-- --dry-run`، `-- --target=local|turso`.
+  - الملفات تُنفَّذ داخل `batch` ذرّي؛ اجعلها idempotent (`IF NOT EXISTS`) حيث أمكن.
 - **حالة الترحيل (17 نوفمبر 2026):** ✅ تمت مزامنة جميع 47 جدولاً إلى قاعدة Turso `sgn-setup-srcoresync.aws-eu-central-1.turso.io` بنجاح (أعداد الصفوف متطابقة). `src/lib/db.ts` يختار Turso تلقائياً في الإنتاج عند توفر المتغيّرين. `prisma/dev.db` ما زال محلياً للتطوير (gitignored، غير متعقّب). الإنتاج (Vercel) يستخدم Turso (hasTursoUrl=true, hasTursoToken=true).
 
 > 🚨 **تحذير تاريخي (تم حلّه):**
