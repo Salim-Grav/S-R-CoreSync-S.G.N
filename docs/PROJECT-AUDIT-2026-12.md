@@ -186,7 +186,7 @@ Post.image (مصدر خارجي)
 7. ترحيل كل البطاقات إلى `next/image` مع `sizes` وأحجام مطابقة لـ`/api/media`.
 8. تخزين الصور محلياً/Blob بدل الـhotlink + تشغيل `26-localize-images` في CI.
 9. Backfill للصور من داخل محتوى المقال عندما تفشل `og:image`.
-10. تثبيت `SITE_URL` في كل مكان + فحص آلي يمنع أي ذكر لـ`sy-nl.org` في الـmetadata.
+10. تثبيت `SITE_URL` في كل مكان + فحص آلي يمنع أي ذكر لـ`sy-nl.org` في الـmetadata. ✅ **أُنجز (١١ كانون الأول ٢٠٢٦):** `sendBoardInviteWhatsApp` صار يستخدم `SITE_URL` بدل نسخة محلية من `NEXT_PUBLIC_APP_URL`، وأُضيف `checkSiteUrl()` في `scripts/08-validate-i18n.ts` يرفض (١) ذكر `sy-nl.org` في ملفات metadata/روابط الموقع (`src/lib/site.ts`, `app/layout.tsx`, `[locale]/layout.tsx`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `lib/email.ts`, `lib/sync/social-share.ts`) و(٢) أي `metadataBase: new URL("http...")` مكتوب يدوياً بدل `new URL(SITE_URL)`.
 
 ### المرحلة ج — البيانات (أسبوع)
 11. استبدال `db push --accept-data-loss` بترحيلات (`prisma migrate`).

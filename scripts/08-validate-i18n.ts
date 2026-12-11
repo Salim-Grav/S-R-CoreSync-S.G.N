@@ -128,8 +128,7 @@ function flattenJson(obj: unknown, prefix: string, out: Record<string, string>) 
   return out
 }
 
-function checkLocaleIsolation(): string[] {
-  const failures: string[] = []
+function checkLocaleIsolation(): string[] {  const failures: string[] = []
   const pairs: Array<[string, "arabic" | "digits"]> = [
     ["messages/en.json", "arabic"],
     ["messages/nl.json", "arabic"],
@@ -168,6 +167,54 @@ function checkLocaleIsolation(): string[] {
   return failures
 }
 
+/* ─────────── فحص رابط الموقع في الـmetadata ─────────── */
+
+/** ملفات تحمل metadata أو تبني روابط عامة — لا يجوز أن تشير إلى نطاق خارجي قديم */
+const SITE_URL_FILES = [
+  "src/lib/site.ts",
+  "src/app/layout.tsx",
+  "src/app/[locale]/layout.tsx",
+  "src/app/robots.ts",
+  "src/app/sitemap.ts",
+  "src/app/manifest.ts",
+  "src/lib/email.ts",
+  "src/lib/sync/social-share.ts",
+]
+
+/** مسارات يُسمح فيها بذكر نطاق المجتمع الخارجي (مصدر أخبار/بريد رسمي/وسم وكيل) */
+function checkSiteUrl(): string[] {
+  const failures: string[] = []
+  for (const relPath of SITE_URL_FILES) {
+    const full = join(projectRoot, relPath)
+    if (!existsSync(full)) continue
+    const source = readFileSync(full, "utf-8")
+    if (source.includes("sy-nl.org")) {
+      failures.push(`${relPath}: يذكر نطاق sy-nl.org في سياق metadata/روابط الموقع — استخدم SITE_URL`)
+    }
+  }
+
+  // رفض أي metadataBase مكتوب يدوياً بدل SITE_URL
+  const appDir = join(projectRoot, "src", "app")
+  const stack = [appDir]
+  while (stack.length) {
+    const dir = stack.pop()!
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry)
+      const info = statSync(full)
+      if (info.isDirectory()) {
+        stack.push(full)
+        continue
+      }
+      if (!/\.(ts|tsx)$/.test(entry)) continue
+      const source = readFileSync(full, "utf-8")
+      if (/metadataBase\s*:\s*new\s+URL\(\s*["'`]http/.test(source)) {
+        failures.push(`${relative(projectRoot, full).split(sep).join("/")}: metadataBase مكتوب يدوياً — استخدم new URL(SITE_URL)`)
+      }
+    }
+  }
+
+  return failures
+}
 
 function loadBaseline(): Baseline | null {
   if (!existsSync(baselinePath)) return null
@@ -191,8 +238,8 @@ function main() {
   scanDir(srcDir)
   const current = countByFile(issues)
 
-  // ─── فحص العزل اللغوي: لا حروف عربية في /en و/nl، ولا أرقام لاتينية في /ar ───
-  const isolationFailures = checkLocaleIsolation()
+  // ─── فحص العزل اللغوي + رابط الموقع في الـmetadata ───
+  const isolationFailures = [...checkLocaleIsolation(), ...checkSiteUrl()]
   if (isolationFailures.length > 0) {
     console.log(`❌ خرق عزل لغوي (${isolationFailures.length}):\n`)
     isolationFailures.slice(0, 40).forEach((line) => console.log(`  • ${line}`))

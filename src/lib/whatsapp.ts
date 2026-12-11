@@ -1,5 +1,6 @@
 import { getApiMessage } from './api-messages';
 import { logger } from "@/lib/logger";
+import { SITE_URL } from './site';
 
 export async function sendWhatsAppMessage(to: string, message: string): Promise<boolean> {
   const instanceId = process.env.WHATSAPP_INSTANCE_ID;
@@ -60,7 +61,7 @@ export async function sendPendingReminderWhatsApp(whatsapp: string, nameAr: stri
 
 /** دعوة عضو مجلس الإدارة لتفعيل حسابه — تُرسل من لوحة إدارة المجلس. */
 export async function sendBoardInviteWhatsApp(to: string, name: string, locale = 'ar') {
-  const base = (process.env.NEXT_PUBLIC_APP_URL || 'https://sgn-drab.vercel.app').replace(/\/+$/, '');
+  const base = SITE_URL;
   const url = `${base}/${locale === 'ar' ? 'login' : `${locale}/login`}`;
   const message = getApiMessage(locale, 'boardAdmin.inviteWhatsApp', { name, url });
   return sendWhatsAppMessage(to, message);
