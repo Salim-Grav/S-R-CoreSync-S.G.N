@@ -250,7 +250,7 @@
     "iban": "رقم IBAN",
     "bankName": "البنك",
     "accountHolder": "صاحب الحساب",
-    "amountRequired": "يجب أن يكون المبلغ أكبر من 0",
+    "amountRequired": "يجب أن يكون المبلغ أكبر من ٠",
     "nameRequired": "الاسم مطلوب",
     "error": "فشلت عملية التبرع"
   },
@@ -809,7 +809,7 @@
     "totalViews": "إجمالي المشاهدات",
     "avgRating": "متوسط التقييم",
     "reviews": "مراجعة",
-    "viewsLast30Days": "المشاهدات (آخر 30 يوم)",
+    "viewsLast30Days": "المشاهدات (آخر ٣٠ يوم)",
     "profileVisible": "الملف العام ظاهر",
     "profileHidden": "الملف العام مخفي",
     "cvVisible": "السيرة الذاتية عامة",
@@ -1009,9 +1009,9 @@
     "promoteBadge": "دليل الخدمات المهنية",
     "promoteDesc": "ضاعف زبائنك واظهر في مقدمة نتائج البحث والخريطة التفاعلية للجالية السورية في هولندا.",
     "silverTier": "الباقة الفضية (صدارة البحث)",
-    "silverPrice": "5€ / شهر",
+    "silverPrice": "٥€ / شهر",
     "goldTier": "الباقة الذهبية (صدارة + تمييز الخريطة)",
-    "goldPrice": "10€ / شهر",
+    "goldPrice": "١٠€ / شهر",
     "advertiseNow": "أعلن معنا الآن",
     "noServicesFound": "لم يتم العثور على خدمات مطابقة للبحث",
     "tryDifferentSearch": "جرب تغيير كلمات البحث أو إزالة الفلاتر",
@@ -2442,7 +2442,7 @@
     "categoryDamas": "متجر أغذية ومونة",
     "categoryUtrecht": "مركز ثقافي واجتماعي",
     "categoryEindhoven": "ترجمة واستشارات قانونية",
-    "discountBadge": "خصم 10% لحاملي البطاقة"
+    "discountBadge": "خصم ١٠٪ لحاملي البطاقة"
   },
   "briefScanner": {
     "alertPermissionTitle": "تنبيه",
@@ -2494,7 +2494,7 @@
       "washer": {
         "title": "غسالة ملابس بوش موفرة للطاقة A+++",
         "category": "أجهزة كهربائية",
-        "condition": "تعمل بكفاءة 100%",
+        "condition": "تعمل بكفاءة ١٠٠٪",
         "description": "غسالة ٧ كغ بحالة فنية ممتازة، سعر رمزي لمساندة عائلة سورية."
       }
     }

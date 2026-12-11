@@ -95,6 +95,80 @@ function countByFile(list: Issue[]): Record<string, number> {
   return counts
 }
 
+/* ─────────── فحص العزل اللغوي والأرقام العربية ─────────── */
+
+const arabicCharRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/
+const asciiDigitRegex = /[0-9]/
+
+/** مفاتيح قيمها تقنية بطبيعتها (هاتف/IBAN/لون/نسخة/مصطلح) فيسمح فيها بالأرقام اللاتينية */
+const DIGIT_EXCEPTION_KEYS = new Set([
+  "dashboard.landingPage.placeholderThemeColor",
+  "membership.birthYearPlaceholder",
+  "membership.whatsappPlaceholder",
+  "emergency.repatriationIban",
+  "emergency.ibanValue",
+  "emergency.mentalHealth",
+  "emergency.policeNonEmergency",
+  "app.version",
+  "nav.b2bNetwork",
+])
+
+/** قيم تقنية خالصة (روابط، بريد، ألوان، هواتف، IBAN) يُستثنى فحص الأرقام فيها */
+const TECHNICAL_VALUE_REGEX = /https?:\/\/|@|#[0-9a-fA-F]{3,8}\b|NL\d{2}|\+\d{1,3}[\s\d]/
+
+function flattenJson(obj: unknown, prefix: string, out: Record<string, string>) {
+  if (obj && typeof obj === "object") {
+    for (const key of Object.keys(obj as Record<string, unknown>)) {
+      const value = (obj as Record<string, unknown>)[key]
+      flattenJson(value, prefix ? `${prefix}.${key}` : key, out)
+    }
+  } else if (typeof obj === "string") {
+    out[prefix] = obj
+  }
+  return out
+}
+
+function checkLocaleIsolation(): string[] {
+  const failures: string[] = []
+  const pairs: Array<[string, "arabic" | "digits"]> = [
+    ["messages/en.json", "arabic"],
+    ["messages/nl.json", "arabic"],
+    ["mobile/i18n/en.json", "arabic"],
+    ["mobile/i18n/nl.json", "arabic"],
+    ["messages/ar.json", "digits"],
+    ["mobile/i18n/ar.json", "digits"],
+  ]
+
+  for (const [relPath, mode] of pairs) {
+    const full = join(projectRoot, relPath)
+    if (!existsSync(full)) continue
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(readFileSync(full, "utf-8"))
+    } catch {
+      failures.push(`${relPath}: JSON غير صالح`)
+      continue
+    }
+    const flat = flattenJson(parsed, "", {})
+
+    for (const [key, value] of Object.entries(flat)) {
+      if (mode === "arabic") {
+        if (arabicCharRegex.test(key) || arabicCharRegex.test(value)) {
+          failures.push(`${relPath} → ${key}: يحتوي حروفاً عربية (${value.slice(0, 60)})`)
+        }
+      } else {
+        if (DIGIT_EXCEPTION_KEYS.has(key) || TECHNICAL_VALUE_REGEX.test(value)) continue
+        if (asciiDigitRegex.test(value)) {
+          failures.push(`${relPath} → ${key}: أرقام لاتينية في قسم عربي (${value.slice(0, 60)})`)
+        }
+      }
+    }
+  }
+
+  return failures
+}
+
+
 function loadBaseline(): Baseline | null {
   if (!existsSync(baselinePath)) return null
   try {
@@ -117,6 +191,15 @@ function main() {
   scanDir(srcDir)
   const current = countByFile(issues)
 
+  // ─── فحص العزل اللغوي: لا حروف عربية في /en و/nl، ولا أرقام لاتينية في /ar ───
+  const isolationFailures = checkLocaleIsolation()
+  if (isolationFailures.length > 0) {
+    console.log(`❌ خرق عزل لغوي (${isolationFailures.length}):\n`)
+    isolationFailures.slice(0, 40).forEach((line) => console.log(`  • ${line}`))
+    if (isolationFailures.length > 40) console.log(`  … و${isolationFailures.length - 40} أخرى`)
+    console.log("")
+  }
+
   if (updateBaseline) {
     const baseline: Baseline = {
       generatedAt: new Date().toISOString(),
@@ -124,7 +207,7 @@ function main() {
     }
     writeFileSync(baselinePath, JSON.stringify(baseline, null, 2) + "\n", "utf-8")
     console.log(`✅ تم تحديث خط الأساس: ${Object.keys(current).length} ملف / ${issues.length} سطر.\n`)
-    process.exit(0)
+    process.exit(isolationFailures.length > 0 ? 1 : 0)
   }
 
   const baseline = loadBaseline()
@@ -140,7 +223,7 @@ function main() {
       "utf-8"
     )
     console.log(`✅ أُنشئ خط الأساس (${issues.length} سطر). من الآن، أي نص عربي جديد سيُرفض.\n`)
-    process.exit(0)
+    process.exit(isolationFailures.length > 0 ? 1 : 0)
   }
 
   // المخالفات الجديدة = زيادة عن خط الأساس لكل ملف + ملفات جديدة
@@ -165,7 +248,7 @@ function main() {
     console.log("")
   }
 
-  if (regressions.length === 0) {
+  if (regressions.length === 0 && isolationFailures.length === 0) {
     console.log(`✅ لا توجد نصوص عربية جديدة مضافة.`)
     console.log(`   الحالي: ${totalCurrent} سطر / خط الأساس: ${totalBaseline} سطر.`)
     if (improved.length > 0) {
@@ -173,6 +256,12 @@ function main() {
     }
     console.log(`${"═".repeat(62)}\n`)
     process.exit(0)
+  }
+
+  if (regressions.length === 0 && isolationFailures.length > 0) {
+    console.log(`❌ فشل فحص العزل اللغوي (${isolationFailures.length} مخالفة) — راجع القائمة أعلاه.`)
+    console.log(`${"═".repeat(62)}\n`)
+    process.exit(1)
   }
 
   console.log(`❌ تمت إضافة نصوص عربية جديدة (${regressions.length} ملف):\n`)
