@@ -3,7 +3,8 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, Clock, Play } from "lucide-react";
-import { handleImgError, resolveImage } from "@/lib/image-fallback";
+import { resolveImage } from "@/lib/image-fallback";
+import SafeImage from "@/components/ui/safe-image";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 
 interface Post {
@@ -28,12 +29,13 @@ export function FeaturedList({ posts }: { posts: Post[] }) {
           return (
             <Link key={f.slug || f.title} href={f.slug ? `/news/${f.slug}` : "/news"} className="flex gap-4 bg-white rounded-xl p-3 hover:shadow-md transition-shadow group">
               <div className="relative w-28 h-20 rounded-lg overflow-hidden flex-shrink-0">
-                <img
+                <SafeImage
                   src={thumb}
                   alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => handleImgError(e, f.title, f.cat)}
+                  fallbackSrc={resolveImage(null, f.title, f.cat)}
+                  width={224}
+                  height={160}
+                  sizes="112px"
                   className="w-full h-full object-cover"
                 />
                 {f.videoId && (

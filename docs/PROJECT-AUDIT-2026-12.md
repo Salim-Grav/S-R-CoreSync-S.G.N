@@ -79,7 +79,7 @@ Post.image (مصدر خارجي)
 - **عزل لغوي في التصنيفات**: خريطة ألوان/تصنيفات مبنية على نص عربي، فتفقد الصور الإنجليزية/الهولندية تخصيصها. أُضيفت مفاتيح تصنيفات ناقصة (سياسة، صحافة، أخبار عامة، عمل إنساني) وتراجع آمن إلى «أخبار عامة» بدل إظهار نص عربي في `/en` و`/nl`.
 
 **ما زال مطلوباً (خطة ٢):**
-1. **الانتقال إلى `next/image`** في البطاقات والهيرو والمقال (`sizes` + AVIF/WebP + lazy تلقائي). اليوم `next/image` مستخدم في الشعار فقط.
+1. **الانتقال إلى `next/image`** في البطاقات والهيرو والمقال (`sizes` + AVIF/WebP + lazy تلقائي). ✅ جزئياً: الشعار + الرئيسية (هيرو/مميّز/المزيد/الشريط الجانبي/تكنولوجيا) + بطاقات التصنيف. بقيت الأخبار (سلسلة بدائل يوتيوب) والمعرض.
 2. **تخزين الصور فعلياً** بدل الـ hotlink: `src/lib/sync/media.ts` يُنزّل الصورة ثم **يرمي البايتات ويعيد الرابط الخارجي** — تعبٌ بلا فائدة. المطلوب Vercel Blob أو `public/images/news` عبر `scripts/26-localize-images.mjs` في CI.
 3. **Backfill منهجي**: نسبة كبيرة من الأخبار بلا صورة حقيقية (الاعتماد على `og:image` فقط). المطلوب أخذ أول صورة داخل المقال (`<img>` في المحتوى) كاحتياط ثانٍ.
 4. **مراقبة الصور المكسورة**: تسجيل `onError` في نقطة واحدة وإحصاء أسبوعي بدل الصمت.
@@ -183,7 +183,7 @@ Post.image (مصدر خارجي)
 6. **تقليل PII العام**: إزالة `userId`/`birthYear`/`gender` من الردود العامة، وطلب تسجيل دخول لعرض الواتساب.
 
 ### المرحلة ب — الصور والأداء (أسبوعان)
-7. ترحيل كل البطاقات إلى `next/image` مع `sizes` وأحجام مطابقة لـ`/api/media`.
+7. ترحيل كل البطاقات إلى `next/image` مع `sizes` وأحجام مطابقة لـ`/api/media`. 🟡 **جارية (١١ كانون الأول ٢٠٢٦):** أُضيف `src/lib/image-allowlist.ts` + `SafeImage` صار يستخدم `next/image` (مع `sizes`/`width`/`height`/`priority`) عندما يكون المصدر قابلاً للتحسين فقط، وإلا يبقى `<img>` عادي. **قيد تقني مكتشف بالاختبار الحقيقي:** محسّن Next يرفض أي مسار محلي يحمل `?query` (يرمي `Image with src ... is using a query string` ويُسقط شجرة React كلها ⇒ صفحة «This page couldn't load»)، وكل صور الأخبار تمرّ عبر `/api/media?u=...` (WebP + كاش Vercel) فتبقى `<img>`؛ وأيضاً `priority` مع `loading="lazy"` كان يرمي استثناءً فسُدّ. المُرحَّل فعلياً: `hero-section`، `featured-list`، `more-news`، `sidebar`، `TechnologyNews`، بطاقات `news/category/[slug]` (هذه صورتُها محلية أو عبر البروكسي فتقبل الأبعاد والـ`sizes` بلا كسر). تُحقّق: صفحة الرئيسية عربية/`nl`/`en` ترجع 200 بلا أخطاء كونسول وبلا حروف عربية في `nl`/`en`، و`/nl/news` و`/en/news` بلا عربية. يتبقّى: `news-client` (له سلسلة بدائل يوتيوب maxres→hq فلا يصلح لـ`fallbackSrc` الواحد) و`gallery` (أبعاد غير معروفة) — يُحسَّنان عند إضافة أبعاد للصور.
 8. تخزين الصور محلياً/Blob بدل الـhotlink + تشغيل `26-localize-images` في CI.
 9. Backfill للصور من داخل محتوى المقال عندما تفشل `og:image`.
 10. تثبيت `SITE_URL` في كل مكان + فحص آلي يمنع أي ذكر لـ`sy-nl.org` في الـmetadata. ✅ **أُنجز (١١ كانون الأول ٢٠٢٦):** `sendBoardInviteWhatsApp` صار يستخدم `SITE_URL` بدل نسخة محلية من `NEXT_PUBLIC_APP_URL`، وأُضيف `checkSiteUrl()` في `scripts/08-validate-i18n.ts` يرفض (١) ذكر `sy-nl.org` في ملفات metadata/روابط الموقع (`src/lib/site.ts`, `app/layout.tsx`, `[locale]/layout.tsx`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `lib/email.ts`, `lib/sync/social-share.ts`) و(٢) أي `metadataBase: new URL("http...")` مكتوب يدوياً بدل `new URL(SITE_URL)`.

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/date";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { resolveImage } from "@/lib/image-fallback";
+import SafeImage from "@/components/ui/safe-image";
 
 interface Post {
   id: string;
@@ -85,12 +86,13 @@ export default function TechnologyNews() {
           {posts.map((p) => (
             <Link key={p.id} href={`/news/${p.slug || p.id}`} className="bg-white rounded-xl overflow-hidden border hover:shadow-md transition-shadow group">
               <div className="overflow-hidden">
-                <img
+                <SafeImage
                   src={resolveImage(p.image, p.title, p.category)}
                   alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = resolveImage(null, p.title, p.category); }}
+                  fallbackSrc={resolveImage(null, p.title, p.category)}
+                  width={640}
+                  height={360}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 360px"
                   className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>

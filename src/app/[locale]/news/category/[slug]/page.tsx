@@ -8,6 +8,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { formatDate } from "@/lib/date";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { resolveImage } from "@/lib/image-fallback";
+import SafeImage from "@/components/ui/safe-image";
 
 interface Post {
   id: string; title: string; excerpt: string; image: string;
@@ -138,7 +139,15 @@ export default function CategoryPage() {
                   }
                   return (
                     <div className="overflow-hidden">
-                      <img src={resolveImage(p.image, p.title, p.category)} alt="" loading="lazy" decoding="async" onError={(e) => { (e.currentTarget as HTMLImageElement).src = resolveImage(null, p.title, p.category); }} className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <SafeImage
+                        src={resolveImage(p.image, p.title, p.category)}
+                        alt=""
+                        fallbackSrc={resolveImage(null, p.title, p.category)}
+                        width={640}
+                        height={360}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
+                        className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
                   );
                 })()}

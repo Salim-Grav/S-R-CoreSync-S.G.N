@@ -3,7 +3,8 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { Clock } from "lucide-react";
-import { handleImgError, resolveImage } from "@/lib/image-fallback";
+import { resolveImage } from "@/lib/image-fallback";
+import SafeImage from "@/components/ui/safe-image";
 import { Play } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 
@@ -26,12 +27,13 @@ export function MoreNews({ posts }: { posts: Post[] }) {
           return (
             <Link key={item.slug || item.title} href={item.slug ? `/news/${item.slug}` : "/news"} className="bg-white rounded-xl overflow-hidden border hover:shadow-md transition-shadow group">
               <div className="relative overflow-hidden">
-                <img
+                <SafeImage
                   src={thumb}
                   alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => handleImgError(e, item.title, item.cat)}
+                  fallbackSrc={resolveImage(null, item.title, item.cat)}
+                  width={640}
+                  height={360}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
                   className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 {isVideo && (

@@ -1,5 +1,7 @@
 "use client"
+import Image from "next/image"
 import { useEffect, useState } from "react"
+import { isOptimizableImageSrc } from "@/lib/image-allowlist"
 
 interface Props {
   src: string
@@ -16,6 +18,12 @@ interface Props {
 /**
  * صورة آمنة: تزامن `src` عند التنقل وتبدّل إلى البديل عند الفشل.
  * نمرّر `width/height` دائماً لتقليل الـ CLS، و`fetchPriority="high"` للصورة الرئيسية.
+ *
+ * التحسين: نستخدم `next/image` (AVIF/WebP + `srcset` حسب `sizes`) فقط للملفات
+ * المحلية الثابتة (`/images/...`, `/logo.png`) والنطاقات المسجّلة في
+ * `images.remotePatterns`. أما صور الأخبار فتمرّ عبر `/api/media?u=...` (كاش
+ * Vercel + WebP) وهي مسارات بquery يرفضها محسّن الصور، فتبقى `<img>` عادي.
+ * القرار في `isOptimizableImageSrc` — لا تكرّره هنا.
  */
 export default function SafeImage({
   src,
@@ -36,6 +44,33 @@ export default function SafeImage({
     setImgSrc(src)
   }, [src])
 
+  const handleError = () => {
+    if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc)
+  }
+
+  // `next/image` يحتاج أبعاداً صريحة (أو fill) — بدونها نبقى على <img>
+  const canOptimize =
+    Boolean(width && height) && isOptimizableImageSrc(imgSrc)
+  // 🚨 Next يرفض `priority` مع `loading="lazy"` (يرمي استثناءً يوقف الصفحة).
+  // الصورة الرئيسية تُحمَّل eager دائماً، والبقية حسب الطلب.
+  const isPriority = fetchPriority === "high"
+
+  if (canOptimize) {
+    return (
+      <Image
+        src={imgSrc}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes={sizes}
+        loading={isPriority ? "eager" : loading}
+        priority={isPriority}
+        onError={handleError}
+        className={className}
+      />
+    )
+  }
+
   return (
     <img
       src={imgSrc}
@@ -46,9 +81,7 @@ export default function SafeImage({
       fetchPriority={fetchPriority}
       sizes={sizes}
       decoding="async"
-      onError={() => {
-        if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc)
-      }}
+      onError={handleError}
       className={className}
     />
   )
