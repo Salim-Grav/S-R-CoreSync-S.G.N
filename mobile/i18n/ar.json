@@ -2675,5 +2675,17 @@
     "remainingBanner": "متبقي لك ({count}) استخدامات مجانية قبل الحاجة لتفعيل العضوية.",
     "activate12Months": "تفعيل ١٢ شهراً",
     "activate1Month": "تفعيل شهر"
+  },
+  "newsClassification": {
+    "allScopes": "جميع المصادر",
+    "communityOnly": "أخبار الجالية",
+    "partnerGeneral": "مصادر شريكة وعامة",
+    "pinnedBadge": "مثبّت",
+    "newsCategoryLabel": "تصنيف الخبر (الواجهة)",
+    "newsCategoryCommunity": "أخبار الجالية الرسمية (community)",
+    "newsCategoryPartner": "أخبار شريكة وعامة (partner_general)",
+    "sourceLabelInput": "اسم المصدر (اختياري)",
+    "sourceLabelHint": "اختياري للمصادر الشريكة ولا يُفرض على أخبار الجالية",
+    "pinNewsToggle": "تثبيت في أعلى واجهة الأخبار"
   }
 }

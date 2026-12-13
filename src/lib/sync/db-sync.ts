@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger"
 import { computeSourceKey, keyTag, appendKeyTag } from "./source-key"
 import { isGenericImageUrl, tagValue } from "@/lib/post-dedup"
 import { sanitizeSyncedContent } from "@/lib/sanitize-html"
+import { resolveSyncedPostOrigin } from "@/lib/news-origin"
 
 function generateContentHash(article: ExtractedArticle): string {
   const content = `${article.title}|${article.excerpt}|${article.sourceUrl}`
@@ -310,6 +311,7 @@ export async function syncArticleToDb(
 
   // 🛡️ تنقية عند الكتابة أيضاً: المحتوى يأتي من مصادر خارجية ويُخزَّن ثم يُحقن
   // في الصفحة. التنقية عند القراءة موجودة، لكن منع التخزين نفسه يزيل الخطر من الجذر.
+  const origin = resolveSyncedPostOrigin(article.source)
   const post = await prisma.post.create({
     data: {
       title: article.title,
@@ -321,6 +323,8 @@ export async function syncArticleToDb(
       category,
       tags,
       source: article.source || article.sourceUrl,
+      newsCategory: origin.newsCategory,
+      sourceLabel: origin.sourceLabel,
       featured: false,
       published: true,
       slug: slug || undefined,

@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isPureLocaleText, localizeCategory } from "@/lib/language-guard";
 import { dedupePosts } from "@/lib/post-dedup";
+import { POST_NEWS_CATEGORIES } from "@/lib/news-origin";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const category = searchParams.get("category");
+  const newsCategory = searchParams.get("newsCategory");
   const limit = Math.min(Number(searchParams.get("limit")) || 20, 50);
   const cursor = searchParams.get("cursor");
   const locale = searchParams.get("locale") || "ar";
@@ -13,13 +15,16 @@ export async function GET(req: NextRequest) {
   try {
     const where: Record<string, unknown> = { published: true, locale };
     if (category) where.category = category;
+    if (newsCategory && POST_NEWS_CATEGORIES.includes(newsCategory as any)) {
+      where.newsCategory = newsCategory;
+    }
 
     // نافذة أوسع لأن الفلترة اللغوية وإزالة التكرار تأتي بعد الاستعلام،
     // و الكورسر يُحسب بعدهما حتى لا يإشير إلى خبر محذوف من النتيجة.
     const fetchSize = Math.min(Math.max(limit * 3, 30), 200);
     const rawPosts = await prisma.post.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       take: fetchSize,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
       select: {
@@ -29,6 +34,9 @@ export async function GET(req: NextRequest) {
         excerpt: true,
         image: true,
         category: true,
+        newsCategory: true,
+        isPinned: true,
+        sourceLabel: true,
         locale: true,
         tags: true,
         createdAt: true,

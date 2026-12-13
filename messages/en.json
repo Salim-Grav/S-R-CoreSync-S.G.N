@@ -3451,5 +3451,17 @@
     "remainingBanner": "You have ({count}) free uses remaining before membership activation is required.",
     "activate12Months": "Activate 12m",
     "activate1Month": "Activate 1m"
+  },
+  "newsClassification": {
+    "allScopes": "All Sources",
+    "communityOnly": "Community News",
+    "partnerGeneral": "Partner & General",
+    "pinnedBadge": "Pinned",
+    "newsCategoryLabel": "Feed Classification",
+    "newsCategoryCommunity": "Official Community News (community)",
+    "newsCategoryPartner": "Partner & General News (partner_general)",
+    "sourceLabelInput": "Source Label (Optional)",
+    "sourceLabelHint": "Optional attribution for partner news; never forced on community posts",
+    "pinNewsToggle": "Pin to top of news feed"
   }
 }

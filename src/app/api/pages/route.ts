@@ -6,6 +6,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { triggerSocialShare } from "@/lib/sync/social-share";
 import { createSystemNotification } from "@/lib/notifications/service";
 import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus } from "@/lib/org-rbac";
+import { normalizePostNewsCategory, normalizeSourceLabel } from "@/lib/news-origin";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
 
   const posts = await prisma.post.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
     include: {
       department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
       author: { select: { id: true, name: true, email: true } },
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
   const {
     title, content, excerpt, image, category, tags, source, featured,
     slug, publishTo, membersOnly, suggestionId, departmentId,
+    newsCategory, isPinned, sourceLabel,
     titleNl, titleEn, bodyNl, bodyEn, status: requestedStatus,
   } = body;
 
@@ -95,6 +97,9 @@ export async function POST(req: Request) {
       tags: tags || null,
       source: source || t(req, "site.title"),
       featured: isApprover ? Boolean(featured) : false,
+      isPinned: isApprover ? Boolean(isPinned) : false,
+      newsCategory: normalizePostNewsCategory(newsCategory),
+      sourceLabel: normalizeSourceLabel(sourceLabel),
       membersOnly: Boolean(membersOnly),
       published: isPublished,
       status: finalStatus,
@@ -175,7 +180,8 @@ export async function PATCH(req: Request) {
   const {
     id, title, content, excerpt, image, category, tags, source,
     featured, published, slug, membersOnly, status: requestedStatus,
-    departmentId, titleNl, titleEn, bodyNl, bodyEn, publishTo,
+    departmentId, newsCategory, isPinned, sourceLabel,
+    titleNl, titleEn, bodyNl, bodyEn, publishTo,
   } = body;
 
   const existing = await prisma.post.findUnique({ where: { id } });
@@ -210,6 +216,15 @@ export async function PATCH(req: Request) {
 
   if (featured !== undefined && isApprover) {
     data.featured = Boolean(featured);
+  }
+  if (isPinned !== undefined && isApprover) {
+    data.isPinned = Boolean(isPinned);
+  }
+  if (newsCategory !== undefined) {
+    data.newsCategory = normalizePostNewsCategory(newsCategory);
+  }
+  if (sourceLabel !== undefined) {
+    data.sourceLabel = normalizeSourceLabel(sourceLabel);
   }
 
   if (requestedStatus !== undefined && POST_WORKFLOW_STATUSES.includes(requestedStatus)) {

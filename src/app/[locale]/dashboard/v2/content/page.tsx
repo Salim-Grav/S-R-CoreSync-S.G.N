@@ -9,7 +9,7 @@ import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { Eye, Pencil, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Upload } from "lucide-react";
+import { Eye, Pencil, Pin, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Upload } from "lucide-react";
 
 type Post = {
   id: string;
@@ -22,6 +22,9 @@ type Post = {
   published?: boolean;
   status?: string;
   departmentId?: string | null;
+  newsCategory?: string;
+  isPinned?: boolean;
+  sourceLabel?: string | null;
   titleNl?: string | null;
   titleEn?: string | null;
   bodyNl?: string | null;
@@ -45,12 +48,18 @@ type FormState = {
   title: string; excerpt: string; content: string; category: string;
   slug: string; image: string; tags: string; source: string;
   departmentId: string; status: string;
+  newsCategory: "community" | "partner_general";
+  isPinned: boolean;
+  sourceLabel: string;
   titleNl: string; titleEn: string; bodyNl: string; bodyEn: string;
   featured: boolean; membersOnly: boolean; publishTo: string[];
 };
 const emptyForm: FormState = {
   title: "", excerpt: "", content: "", category: "", slug: "", image: "", tags: "", source: "",
   departmentId: "", status: "draft",
+  newsCategory: "community",
+  isPinned: false,
+  sourceLabel: "",
   titleNl: "", titleEn: "", bodyNl: "", bodyEn: "",
   featured: false, membersOnly: false, publishTo: [],
 };
@@ -59,6 +68,7 @@ export default function V2ContentPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.content");
   const tOrg = useTranslations("dashboardV2.org");
+  const tnc = useTranslations("newsClassification");
   const locale = useLocale();
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -119,6 +129,9 @@ export default function V2ContentPage() {
       source: post.source ?? "",
       departmentId: post.departmentId ?? "",
       status: post.status ?? (post.published ? "published" : "draft"),
+      newsCategory: post.newsCategory === "partner_general" ? "partner_general" : "community",
+      isPinned: Boolean(post.isPinned),
+      sourceLabel: post.sourceLabel ?? "",
       titleNl: post.titleNl ?? "",
       titleEn: post.titleEn ?? "",
       bodyNl: post.bodyNl ?? "",
@@ -352,6 +365,12 @@ export default function V2ContentPage() {
                         <span className="flex items-center gap-1.5"><Eye size={13} className="text-[#8a6a1f]" />{formatLocalizedDigits((post.views ?? 0).toLocaleString(), locale)}</span>
                         <span className="tabular-nums">{formatLocalizedDigits(post.createdAt.slice(0, 10), locale)}</span>
                         {post.featured && <span className="flex items-center gap-1.5 font-bold text-[#8a6a1f]"><Star size={12} />{tp("featured")}</span>}
+                        {post.isPinned && <span className="flex items-center gap-1 font-bold text-[#1a5632]"><Pin size={12} />{tnc("pinnedBadge")}</span>}
+                        {post.newsCategory === "partner_general" && (
+                          <span className="rounded bg-[#f5ecd6] px-1.5 py-0.5 font-bold text-[#8a6a1f]">
+                            {post.sourceLabel || tnc("partnerGeneral")}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -519,7 +538,36 @@ export default function V2ContentPage() {
                 />
               </label>
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tnc("newsCategoryLabel")}>
+                <select
+                  value={form.newsCategory}
+                  onChange={(e) => setField("newsCategory", e.target.value === "partner_general" ? "partner_general" : "community")}
+                  className={v2InputClass}
+                >
+                  <option value="community">{tnc("newsCategoryCommunity")}</option>
+                  <option value="partner_general">{tnc("newsCategoryPartner")}</option>
+                </select>
+              </V2Field>
+              <V2Field label={tnc("sourceLabelInput")}>
+                <input
+                  value={form.sourceLabel}
+                  onChange={(e) => setField("sourceLabel", e.target.value)}
+                  placeholder={tnc("sourceLabelHint")}
+                  className={v2InputClass}
+                />
+              </V2Field>
+            </div>
             <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2 text-xs font-black text-[#1a5632]">
+                <input
+                  type="checkbox"
+                  checked={form.isPinned}
+                  onChange={(e) => setField("isPinned", e.target.checked)}
+                  className="h-4 w-4 accent-[#1a5632]"
+                />
+                {tnc("pinNewsToggle")}
+              </label>
               <label className="flex items-center gap-2 text-xs font-black text-[#4d5a50]">
                 <input
                   type="checkbox"

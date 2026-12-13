@@ -3451,5 +3451,17 @@
     "remainingBanner": "U heeft nog ({count}) gratis beurten over voordat lidmaatschap vereist is.",
     "activate12Months": "Activeer 12 mnd",
     "activate1Month": "Activeer 1 mnd"
+  },
+  "newsClassification": {
+    "allScopes": "Alle bronnen",
+    "communityOnly": "Gemeenschapsnieuws",
+    "partnerGeneral": "Partner- & algemeen nieuws",
+    "pinnedBadge": "Vastgezet",
+    "newsCategoryLabel": "Nieuwscategorie",
+    "newsCategoryCommunity": "Officieel gemeenschapsnieuws (community)",
+    "newsCategoryPartner": "Partner- & algemeen nieuws (partner_general)",
+    "sourceLabelInput": "Bronlabel (Optioneel)",
+    "sourceLabelHint": "Optioneel voor partnernieuws; nooit verplicht voor gemeenschapsnieuws",
+    "pinNewsToggle": "Vastzetten bovenaan nieuwsoverzicht"
   }
 }

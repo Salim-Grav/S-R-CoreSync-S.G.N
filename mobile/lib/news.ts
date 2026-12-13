@@ -3,9 +3,15 @@ import { apiFetch } from "./api";
 
 const FAVORITES_KEY = "favorites_sync";
 
-export async function getNews(page: number = 1, category?: string, locale: string = "ar"): Promise<any> {
+export async function getNews(
+  page: number = 1,
+  category?: string,
+  locale: string = "ar",
+  newsCategory?: "community" | "partner_general"
+): Promise<any> {
   const params = new URLSearchParams({ limit: "20", offset: String((page - 1) * 20), locale });
   if (category) params.set("category", category);
+  if (newsCategory) params.set("newsCategory", newsCategory);
   return apiFetch(`/news?${params}`);
 }
 

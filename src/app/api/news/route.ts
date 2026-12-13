@@ -7,6 +7,7 @@ import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 import { dedupePosts } from "@/lib/post-dedup";
 import { sanitizeArticleHtml } from "@/lib/sanitize-html";
+import { POST_NEWS_CATEGORIES } from "@/lib/news-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ const LIST_SELECT = {
   tags: true,
   source: true,
   featured: true,
+  newsCategory: true,
+  isPinned: true,
+  sourceLabel: true,
   views: true,
   published: true,
   locale: true,
@@ -43,6 +47,7 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const category = searchParams.get("category");
+  const newsCategory = searchParams.get("newsCategory");
   const slug = searchParams.get("slug");
   const featured = searchParams.get("featured");
   const limit = Math.min(Number(searchParams.get("limit")) || 20, 100);
@@ -95,6 +100,9 @@ export async function GET(req: NextRequest) {
       published: true,
     };
     if (category) where.category = category;
+    if (newsCategory && POST_NEWS_CATEGORIES.includes(newsCategory as any)) {
+      where.newsCategory = newsCategory;
+    }
     if (featured === "true") where.featured = true;
     if (video) where.source = "youtube";
     const and: any[] = [];
@@ -121,7 +129,7 @@ export async function GET(req: NextRequest) {
     const [rawPosts, rawTotal] = await Promise.all([
       prisma.post.findMany({
         where,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         take: windowSize,
         select,
       }),

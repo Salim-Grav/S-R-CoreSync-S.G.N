@@ -129,6 +129,9 @@ model Post {
   membersOnly    Boolean     @default(false)
   authorId       String?
   departmentId   String?
+  newsCategory   String      @default("community")
+  isPinned       Boolean     @default(false)
+  sourceLabel    String?
   approvedById   String?
   province       String?
   city           String?
@@ -155,6 +158,7 @@ model Post {
   @@index([featured, published])
   @@index([locale, published, createdAt])
   @@index([departmentId, status])
+  @@index([newsCategory, isPinned, published, createdAt])
   @@unique([sourceKey, locale])
 }
 

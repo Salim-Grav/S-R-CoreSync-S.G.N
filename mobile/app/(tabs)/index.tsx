@@ -15,6 +15,7 @@ export default function HomeScreen() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
+  const [newsScope, setNewsScope] = useState<"" | "community" | "partner_general">("");
   const [search, setSearch] = useState("");
 
   const categories = [
@@ -48,12 +49,12 @@ export default function HomeScreen() {
 
   useEffect(() => {
     loadNews();
-  }, [category, locale]);
+  }, [category, newsScope, locale]);
 
   async function loadNews() {
     setLoading(true);
     try {
-      const data = await getNews(1, category || undefined, locale);
+      const data = await getNews(1, category || undefined, locale, newsScope || undefined);
       setPosts(Array.isArray(data) ? data : data.posts || []);
     } catch (e) {
       console.error(e);
@@ -207,6 +208,35 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </ScrollView>
 
+      {/* Scope Filter: All vs Community vs Partner */}
+      <View style={{ flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 16, gap: 8, marginBottom: 8 }}>
+        {(["", "community", "partner_general"] as const).map((scope) => {
+          const active = newsScope === scope;
+          return (
+            <TouchableOpacity
+              key={scope || "all"}
+              onPress={() => setNewsScope(scope)}
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+                borderRadius: 16,
+                backgroundColor: active ? COLORS.accent : COLORS.card,
+                borderWidth: 1,
+                borderColor: active ? COLORS.accent : COLORS.border,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#fff" : COLORS.text }}>
+                {scope === ""
+                  ? t("newsClassification.allScopes")
+                  : scope === "community"
+                  ? t("newsClassification.communityOnly")
+                  : t("newsClassification.partnerGeneral")}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
       {/* Category filter */}
 
       <FlatList
@@ -261,9 +291,25 @@ export default function HomeScreen() {
             >
               <Image source={{ uri: getImageUrl(item.image, item.title, item.category) }} style={{ width: "100%", height: 180 }} resizeMode="cover" />
               <View style={{ padding: 14 }}>
-                <Text style={{ fontSize: 11, color: COLORS.accent, fontWeight: "600", marginBottom: 4 }}>
-                  {getCategoryTranslation(item.category)}
-                </Text>
+                <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+                  <Text style={{ fontSize: 11, color: COLORS.accent, fontWeight: "600" }}>
+                    {getCategoryTranslation(item.category)}
+                  </Text>
+                  {item.isPinned ? (
+                    <View style={{ backgroundColor: COLORS.accent, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
+                      <Text style={{ fontSize: 10, fontWeight: "bold", color: "#fff" }}>
+                        {t("newsClassification.pinnedBadge")}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {item.newsCategory === "partner_general" && item.sourceLabel ? (
+                    <View style={{ backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
+                      <Text style={{ fontSize: 10, fontWeight: "600", color: COLORS.textSecondary }}>
+                        {item.sourceLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
                 <Text style={{ fontSize: 15, fontWeight: "bold", color: COLORS.text, marginBottom: 6, lineHeight: 22 }}>
                   {locale === "ar" ? toArabicDigits(item.title) : item.title}
                 </Text>

@@ -4,13 +4,14 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/routing";
 import { useTranslations, useLocale } from "next-intl";
-import { Clock, Search, ArrowLeft, Newspaper, TrendingUp, Filter, ChevronLeft, ChevronRight, Sparkles, Eye, Facebook, Instagram, Youtube, Twitter, Play, X } from "lucide-react";
+import { Clock, Search, ArrowLeft, Newspaper, TrendingUp, Filter, ChevronLeft, ChevronRight, Sparkles, Eye, Facebook, Instagram, Youtube, Twitter, Play, X, Pin } from "lucide-react";
 import { TikTok } from "@/components/tiktok-icon";
 import { formatDate } from "@/lib/date";
 
 interface Post {
   id: string; title: string; excerpt: string; summary?: string; image: string;
   videoId?: string; category: string; createdAt: string; slug: string; views: number;
+  newsCategory?: string; isPinned?: boolean; sourceLabel?: string | null;
   author: { name: string };
 }
 
@@ -58,6 +59,7 @@ function handleThumbError(e: React.SyntheticEvent<HTMLImageElement>, post: Post)
 
 function NewsPageInner() {
   const t = useTranslations('newsPage');
+  const tnc = useTranslations('newsClassification');
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -69,6 +71,7 @@ function NewsPageInner() {
   const [mounted, setMounted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
+  const [newsScope, setNewsScope] = useState<"" | "community" | "partner_general">("");
   const [page, setPage] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
@@ -141,6 +144,7 @@ function NewsPageInner() {
     params.set("locale", locale);
     // القسمان /nl و/en يعرضان الأخبار العربية التي لها عنوان مترجم قديم بدل إخفائها
     if (locale !== "ar") params.set("fallbackTitles", "true");
+    if (newsScope) params.set("newsCategory", newsScope);
     if (submittedSearch) params.set("search", submittedSearch);
 
     fetch(`/api/news?${params}`, signal ? { signal } : undefined)
@@ -161,7 +165,7 @@ function NewsPageInner() {
     const controller = new AbortController();
     fetchPosts(controller.signal);
     return () => controller.abort();
-  }, [activeCategory, page, locale, submittedSearch]);
+  }, [activeCategory, newsScope, page, locale, submittedSearch]);
   useEffect(() => {
     setMounted(true);
     fetchCategories();
@@ -252,6 +256,23 @@ function NewsPageInner() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-4 flex flex-wrap gap-2">
+          {(["", "community", "partner_general"] as const).map((scope) => (
+            <button
+              key={scope || "all"}
+              type="button"
+              onClick={() => { setNewsScope(scope); setPage(0); }}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                newsScope === scope
+                  ? "bg-[#c8a84e] text-[#0d2e1a] shadow-sm"
+                  : "bg-white text-gray-600 border border-gray-200 hover:border-[#c8a84e]"
+              }`}
+            >
+              {scope === "" ? tnc("allScopes") : scope === "community" ? tnc("communityOnly") : tnc("partnerGeneral")}
+            </button>
+          ))}
+        </div>
+
         <div className="mb-8 overflow-x-auto scrollbar-none pb-2 border-b border-gray-100">
           <div className="flex gap-2.5 min-w-max pb-1">
             <button
@@ -332,6 +353,19 @@ function NewsPageInner() {
                           <span className="absolute top-3 right-3 backdrop-blur-md bg-white/75 text-[#1a5632] font-semibold text-xs px-2.5 py-1 rounded-full shadow-sm border border-white/20">
                             {labelFor(p.category)}
                           </span>
+                          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                            {p.isPinned && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#c8a84e] text-[#0d2e1a] font-black text-[11px] shadow-sm">
+                                <Pin className="w-3 h-3" />
+                                {tnc("pinnedBadge")}
+                              </span>
+                            )}
+                            {p.newsCategory === "partner_general" && p.sourceLabel && (
+                              <span className="px-2.5 py-1 rounded-full bg-slate-900/75 text-white font-semibold text-[11px] backdrop-blur-sm">
+                                {p.sourceLabel}
+                              </span>
+                            )}
+                          </div>
                           {isVideo && (
                             <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors duration-300">
                               <span className="w-12 h-12 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
