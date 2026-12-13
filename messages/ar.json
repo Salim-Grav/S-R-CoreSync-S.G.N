@@ -1680,7 +1680,12 @@
     "paymentTypeDonation": "تبرّع",
     "paymentTypeMembership": "اشتراك عضوية",
     "newMessageFrom": "لديك رسالة جديدة من {name}",
-    "newMessageFromSomeone": "أحد الأعضاء"
+    "newMessageFromSomeone": "أحد الأعضاء",
+    "fieldRequired": "هذا الحقل مطلوب",
+    "fieldTooLong": "النص أطول من الحد المسموح",
+    "invalidAmount": "المبلغ غير صالح",
+    "invalidRating": "التقييم يجب أن يكون بين ١ و ٥",
+    "reviewSelf": "لا يمكنك تقييم خدمتك بنفسك"
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",

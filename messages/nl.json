@@ -1680,7 +1680,12 @@
     "paymentTypeDonation": "donatie",
     "paymentTypeMembership": "lidmaatschapsabonnement",
     "newMessageFrom": "U heeft een nieuw bericht van {name}",
-    "newMessageFromSomeone": "een lid"
+    "newMessageFromSomeone": "een lid",
+    "fieldRequired": "Dit veld is verplicht",
+    "fieldTooLong": "De tekst is te lang",
+    "invalidAmount": "Ongeldig bedrag",
+    "invalidRating": "Beoordeling moet tussen 1 en 5 liggen",
+    "reviewSelf": "U kunt uw eigen dienst niet beoordelen"
   },
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",

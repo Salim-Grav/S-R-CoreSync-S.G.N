@@ -96,7 +96,8 @@ export default function ProfilePage() {
       });
       if (res.ok) {
         const data = await res.json();
-        setReviews([data.review, ...reviews]);
+        // تقييم واحد لكل مستخدم لكل خدمة: الخادم يحدّث التقييم السابق ويعيد نفس المعرّف.
+        setReviews((prev) => [data.review, ...prev.filter((r) => r.id !== data.review.id)]);
         setComment("");
         setRating(5);
       } else {

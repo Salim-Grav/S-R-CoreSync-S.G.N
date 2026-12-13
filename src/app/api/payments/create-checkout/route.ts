@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site";
 import { logger } from "@/lib/logger";
 import { formatAmount, resolveAmount } from "@/lib/payment-plans";
 import { isMollieKeyConfigured } from "@/lib/payments/mollie";
+import { ORG_BANK, ORG_LEGAL } from "@/lib/organization";
 
 export async function POST(req: NextRequest) {
   try {
@@ -78,12 +79,12 @@ export async function POST(req: NextRequest) {
       amount: parsedAmount,
       currency: "EUR",
       bankAccount: {
-        accountName: "Stichting De Syrische Gemeenschap in Nederland",
-        iban: "NL90 ABNA 0148 7498 95",
-        bic: "ABNANL2A",
-        bankName: "ABN AMRO Bank N.V.",
-        kvk: "96718943",
-        rsin: "867730286",
+        accountName: ORG_BANK.accountName,
+        iban: ORG_BANK.iban,
+        bic: ORG_BANK.bic,
+        bankName: ORG_BANK.bankName,
+        kvk: ORG_LEGAL.kvk,
+        rsin: ORG_LEGAL.rsin,
       },
       instructions: locale === "ar"
         ? `يرجى استخدام الرمز المرجعي (${paymentRef}) عند التحويل عبر بنكك الهولندي لتوثيق السداد تلقائياً.`

@@ -1680,7 +1680,12 @@
     "paymentTypeDonation": "donation",
     "paymentTypeMembership": "membership subscription",
     "newMessageFrom": "You have a new message from {name}",
-    "newMessageFromSomeone": "a member"
+    "newMessageFromSomeone": "a member",
+    "fieldRequired": "This field is required",
+    "fieldTooLong": "The text is longer than allowed",
+    "invalidAmount": "Invalid amount",
+    "invalidRating": "Rating must be between 1 and 5",
+    "reviewSelf": "You cannot review your own service"
   },
   "notification": {
     "newTask": "You have been assigned a new task",
