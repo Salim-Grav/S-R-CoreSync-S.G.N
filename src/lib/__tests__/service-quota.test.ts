@@ -3,6 +3,12 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/lib/mobile-auth", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/server-permissions", () => ({ getUserAuthContext: vi.fn() }));
+vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ authOptions: {} }));
+const redirectMock = vi.fn((url: string) => {
+  throw new Error(`NEXT_REDIRECT:${url}`);
+});
+vi.mock("next/navigation", () => ({ redirect: (url: string) => redirectMock(url) }));
 vi.mock("@/lib/db", () => ({
   prisma: {
     user: {
@@ -19,7 +25,9 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { prisma } from "@/lib/db";
+import { getServerSession } from "next-auth";
 import { getSessionUser } from "@/lib/mobile-auth";
+import { enforceServicePageAccess } from "../service-gate";
 import {
   FREE_SERVICE_LIMIT,
   checkServiceAccess,
@@ -30,6 +38,7 @@ import {
 import { GET as usageGET, POST as usagePOST } from "@/app/api/services/usage/route";
 
 const mockedSessionUser = vi.mocked(getSessionUser);
+const mockedServerSession = vi.mocked(getServerSession);
 
 describe("Service Quota Engine", () => {
   beforeEach(() => {
@@ -203,5 +212,26 @@ describe("Service Quota Engine", () => {
       now
     );
     expect(nextExpired).toBe("expired");
+  });
+
+  it("redirects blocked users from gated service pages via enforceServicePageAccess", async () => {
+    mockedServerSession.mockResolvedValueOnce(null as any);
+    await expect(enforceServicePageAccess("ar", "scan_letter")).rejects.toThrow(
+      "NEXT_REDIRECT:/ar/pricing?reason=not_logged_in&service=scan_letter"
+    );
+
+    mockedServerSession.mockResolvedValueOnce({ user: { id: "u-limit" } } as any);
+    vi.mocked((prisma as any).user.findUnique).mockResolvedValueOnce({
+      id: "u-limit",
+      roleLevel: 3,
+      isSystemOwner: false,
+      membershipType: "free_trial",
+      freeUsesCount: 3,
+      membershipExpiresAt: null,
+      members: null,
+    });
+    await expect(enforceServicePageAccess("nl", "cv_builder")).rejects.toThrow(
+      "NEXT_REDIRECT:/nl/pricing?reason=limit_reached&service=cv_builder"
+    );
   });
 });

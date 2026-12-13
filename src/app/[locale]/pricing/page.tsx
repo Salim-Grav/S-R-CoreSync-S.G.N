@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { 
@@ -8,6 +8,7 @@ import {
   ArrowRight, ArrowLeft, HeartHandshake, Zap, Bell, CheckCircle2, ChevronRight, Landmark
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { PricingReasonBanner } from "@/components/pricing/pricing-reason-banner";
 
 export default function PricingPage() {
   const locale = useLocale() as "ar" | "en" | "nl";
@@ -113,6 +114,11 @@ export default function PricingPage() {
             <span>{isAr ? "العودة إلى الرئيسية" : isNl ? "Terug naar Home" : "Back to Home"}</span>
           </Link>
         </div>
+
+        {/* Redirect Reason Banner (when redirected from a locked service) */}
+        <Suspense fallback={null}>
+          <PricingReasonBanner />
+        </Suspense>
 
         {/* Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
