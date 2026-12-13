@@ -15,6 +15,8 @@ export interface BoardMember {
   kvkNumber: string;
   isFounder?: boolean;
   isLicensing?: boolean;
+  category?: string;
+  displayOrder?: number;
 }
 
 interface AboutUsBoardProps {
@@ -72,8 +74,13 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
     );
   }
 
-  const founders = members.filter((m) => m.isFounder);
-  const executives = members.filter((m) => !m.isFounder);
+  const currentMembers = members.filter((m) => m.category !== "honored_contributors");
+  const honoredMembers = members
+    .filter((m) => m.category === "honored_contributors")
+    .sort((a, b) => (a.displayOrder ?? 1) - (b.displayOrder ?? 1));
+
+  const founders = currentMembers.filter((m) => m.isFounder);
+  const executives = currentMembers.filter((m) => !m.isFounder);
 
   return (
     <div
@@ -118,7 +125,7 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
 
         {/* ─── الأعضاء التنفيذيون ─── */}
         {executives.length > 0 && (
-          <div>
+          <div className={honoredMembers.length > 0 ? "mb-16" : ""}>
             <div className="flex items-center gap-3 mb-8">
               <span className="h-px flex-1 bg-gray-200" />
               <span className="text-sm font-semibold text-[#1a5632] px-4 py-1 bg-emerald-50 rounded-full border border-emerald-200">
@@ -132,6 +139,33 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
                   key={member.id}
                   member={member}
                   onSelect={setSelectedMember}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ─── شخصيات مميزة / أعضاء مساهمون ─── */}
+        {honoredMembers.length > 0 && (
+          <div className="pt-12 border-t border-amber-200/70">
+            <div className="text-center mb-10">
+              <span className="inline-block text-xs font-bold text-[#8a6a1f] px-4 py-1 bg-amber-50 rounded-full border border-amber-200 mb-3">
+                {t("honoredBadge")}
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1a5632]">
+                {t("honoredContributorsTitle")}
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm sm:text-base text-gray-500 mx-auto">
+                {t("honoredContributorsDesc")}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {honoredMembers.map((member) => (
+                <MemberCard
+                  key={member.id}
+                  member={member}
+                  onSelect={setSelectedMember}
+                  honored
                 />
               ))}
             </div>
@@ -251,16 +285,22 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
 function MemberCard({
   member,
   onSelect,
+  honored = false,
 }: {
   member: BoardMember;
   onSelect: (m: BoardMember) => void;
+  honored?: boolean;
 }) {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const t = useTranslations("about");
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col items-center p-6 text-center group">
+    <div
+      className={`bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col items-center p-6 text-center group ${
+        honored ? "border-2 border-amber-200/80 bg-gradient-to-b from-amber-50/30 to-white" : "border border-gray-100"
+      }`}
+    >
       {/* صورة العضو أو الـ avatar الاحتياطي */}
       <div className="relative w-32 h-32 rounded-full overflow-hidden ring-4 ring-gray-100 group-hover:ring-[#c8a84e] transition-all duration-300 mb-6">
         <div className="w-full h-full group-hover:scale-110 transition-transform duration-300">

@@ -29,6 +29,8 @@ interface DbBoardMember {
   phone: string | null;
   userId: string | null;
   role: string;
+  category: string;
+  displayOrder: number;
   invitedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -92,6 +94,8 @@ export async function GET() {
 
       const base = {
         ...m,
+        category: m.category || "current_board",
+        displayOrder: typeof m.displayOrder === "number" ? m.displayOrder : 1,
         image: normalizeBoardImagePath(m.image),
         committees,
         bioPoints,
@@ -112,8 +116,15 @@ export async function GET() {
     });
 
     parsedMembers.sort((a: any, b: any) => {
+      const catA = a.category === "honored_contributors" ? 1 : 0;
+      const catB = b.category === "honored_contributors" ? 1 : 0;
+      if (catA !== catB) return catA - catB;
+      if (catA === 1) {
+        return (a.displayOrder ?? 1) - (b.displayOrder ?? 1);
+      }
       const idxA = ORDERED_NAMES.indexOf(a.nameEn);
       const idxB = ORDERED_NAMES.indexOf(b.nameEn);
+      if (idxA === -1 && idxB === -1) return (a.displayOrder ?? 1) - (b.displayOrder ?? 1);
       if (idxA === -1) return 1;
       if (idxB === -1) return -1;
       return idxA - idxB;

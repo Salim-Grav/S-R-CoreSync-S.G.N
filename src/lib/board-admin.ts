@@ -11,8 +11,20 @@ import { levelFromRole } from "@/lib/org-rbac";
 export const BOARD_ROLES = ["admin", "moderator", "contributor", "member"] as const;
 export type BoardRole = (typeof BOARD_ROLES)[number];
 
+export const BOARD_CATEGORIES = ["current_board", "honored_contributors"] as const;
+export type BoardCategory = (typeof BOARD_CATEGORIES)[number];
+
 export function normalizeRole(value: unknown): BoardRole {
   return BOARD_ROLES.includes(value as BoardRole) ? (value as BoardRole) : "member";
+}
+
+export function normalizeBoardCategory(value: unknown): BoardCategory {
+  return value === "honored_contributors" ? "honored_contributors" : "current_board";
+}
+
+export function normalizeDisplayOrder(value: unknown): number {
+  const num = Number.parseInt(String(value ?? "1"), 10);
+  return Number.isFinite(num) && num >= 1 ? num : 1;
 }
 
 export function normalizeEmail(value: unknown): string | null {
@@ -30,7 +42,7 @@ export function normalizePhone(value: unknown): string | null {
 const WRITABLE_FIELDS = [
   "nameAr", "nameEn", "titleAr", "titleEn", "image", "website", "kvkNumber",
   "isFounder", "isLicensing", "committees", "bioPoints",
-  "email", "phone", "userId", "role",
+  "email", "phone", "userId", "role", "category", "displayOrder",
 ] as const;
 
 /** يمنع تمرير حقول حساسة مثل id/createdAt من الواجهة إلى قاعدة البيانات. */
@@ -45,6 +57,8 @@ export function sanitizeBoardInput(body: Record<string, any>): Record<string, un
   if ("email" in data) data.email = normalizeEmail(data.email);
   if ("phone" in data) data.phone = normalizePhone(data.phone);
   if ("role" in data) data.role = normalizeRole(data.role);
+  if ("category" in data) data.category = normalizeBoardCategory(data.category);
+  if ("displayOrder" in data) data.displayOrder = normalizeDisplayOrder(data.displayOrder);
   if ("userId" in data && typeof data.userId !== "string") data.userId = null;
   if ("committees" in data && Array.isArray(data.committees)) data.committees = JSON.stringify(data.committees);
   if ("bioPoints" in data && Array.isArray(data.bioPoints)) data.bioPoints = JSON.stringify(data.bioPoints);

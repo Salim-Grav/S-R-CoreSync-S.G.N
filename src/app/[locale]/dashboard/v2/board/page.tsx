@@ -23,6 +23,8 @@ type BoardMember = {
   email?: string | null;
   phone?: string | null;
   role?: string | null;
+  category?: string | null;
+  displayOrder?: number | null;
   userId?: string | null;
   invitedAt?: string | null;
   createdAt: string;
@@ -32,10 +34,10 @@ type AccountOption = { id: string; name?: string | null; email?: string | null; 
 
 type FormState = {
   nameAr: string; nameEn: string; titleAr: string; titleEn: string;
-  email: string; phone: string; role: string; image: string; website: string;
+  email: string; phone: string; role: string; category: string; displayOrder: string; image: string; website: string;
 };
 const emptyForm: FormState = {
-  nameAr: "", nameEn: "", titleAr: "", titleEn: "", email: "", phone: "", role: "member", image: "", website: "",
+  nameAr: "", nameEn: "", titleAr: "", titleEn: "", email: "", phone: "", role: "member", category: "current_board", displayOrder: "1", image: "", website: "",
 };
 
 function roleTone(role: string) {
@@ -92,6 +94,8 @@ export default function V2BoardPage() {
       email: member.email ?? "",
       phone: member.phone ?? "",
       role: member.role ?? "member",
+      category: member.category ?? "current_board",
+      displayOrder: String(member.displayOrder ?? 1),
       image: member.image ?? "",
       website: "",
     });
@@ -109,10 +113,13 @@ export default function V2BoardPage() {
     setBusy(true);
     setFormError("");
     try {
-      const payload: Record<string, string> = {
+      const payload: Record<string, string | number> = {
         nameAr: form.nameAr, nameEn: form.nameEn,
         titleAr: form.titleAr, titleEn: form.titleEn,
-        email: form.email, phone: form.phone, role: form.role, image: form.image,
+        email: form.email, phone: form.phone, role: form.role,
+        category: form.category || "current_board",
+        displayOrder: Number.parseInt(form.displayOrder || "1", 10) || 1,
+        image: form.image,
       };
       if (form.website) payload.website = form.website;
       if (editing === "new") {
@@ -258,6 +265,7 @@ export default function V2BoardPage() {
                   <th className="py-2.5 text-right">{tp("table.photo")}</th>
                   <th className="py-2.5 text-right">{tp("table.name")}</th>
                   <th className="py-2.5 text-right">{tp("table.title")}</th>
+                  <th className="py-2.5 text-right">{tp("table.category")}</th>
                   <th className="py-2.5 text-right">{tp("table.role")}</th>
                   <th className="py-2.5 text-right">{tp("table.contact")}</th>
                   <th className="py-2.5 text-right">{tp("table.invited")}</th>
@@ -286,6 +294,11 @@ export default function V2BoardPage() {
                     </td>
                     <td className="py-3.5 text-xs text-[#6f7a70]">
                       {locale === "ar" ? member.titleAr || member.titleEn : member.titleEn || member.titleAr || "—"}
+                    </td>
+                    <td className="py-3.5">
+                      <V2Pill tone={member.category === "honored_contributors" ? "warn" : "good"}>
+                        {tp(`categories.${member.category === "honored_contributors" ? "honored_contributors" : "current_board"}`)}
+                      </V2Pill>
                     </td>
                     <td className="py-3.5"><V2Pill tone={roleTone(member.role ?? "member")}>{tp(`roles.${member.role ?? "member"}`)}</V2Pill></td>
                     <td className="py-3.5 text-xs text-[#6f7a70]" dir="ltr">{member.email || member.phone || "—"}</td>
@@ -346,6 +359,17 @@ export default function V2BoardPage() {
               </V2Field>
               <V2Field label={tp("fields.phone")}>
                 <input dir="ltr" value={form.phone} onChange={(e) => setField("phone", e.target.value)} className={v2InputClass} />
+              </V2Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tp("fields.category")}>
+                <select value={form.category} onChange={(e) => setField("category", e.target.value)} className={v2InputClass}>
+                  <option value="current_board">{tp("categories.current_board")}</option>
+                  <option value="honored_contributors">{tp("categories.honored_contributors")}</option>
+                </select>
+              </V2Field>
+              <V2Field label={tp("fields.displayOrder")}>
+                <input type="number" min={1} value={form.displayOrder} onChange={(e) => setField("displayOrder", e.target.value)} className={v2InputClass} />
               </V2Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
