@@ -37,6 +37,11 @@ interface MemberData {
   plan?: string | null;
   membershipStartedAt?: string | null;
   membershipExpiresAt?: string | null;
+  user?: {
+    membershipNumber?: string | null;
+    provinceCode?: string | null;
+    status?: string | null;
+  } | null;
   views: number;
   createdAt: string;
 }
@@ -247,9 +252,10 @@ export default function MemberProfileScreen() {
         <View style={styles.headerInfo}>
           <Text style={styles.nameAr}>{member.nameAr}</Text>
           <Text style={styles.nameNl}>{member.nameNl}</Text>
-          {member.memberNumber && (
+          {(member.user?.membershipNumber || member.memberNumber) && (
             <Text style={styles.memberNumber}>
-              {t("memberProfilePage.memberNumber")} {member.memberNumber}
+              {t("memberProfilePage.memberNumber")}{" "}
+              {member.user?.membershipNumber || `SGN-${String(member.memberNumber).padStart(4, "0")}`}
             </Text>
           )}
           <View style={[styles.statusBadge, { backgroundColor: member.status === "accepted" ? `${COLORS.success}20` : `${COLORS.accent}20` }]}>

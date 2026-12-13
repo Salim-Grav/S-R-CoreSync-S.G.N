@@ -10,6 +10,15 @@ export async function GET(req: Request) {
   }
   const member = await prisma.member.findUnique({
     where: { userId: user.id },
+    include: {
+      user: {
+        select: {
+          membershipNumber: true,
+          provinceCode: true,
+          status: true,
+        },
+      },
+    },
   });
   return NextResponse.json({ member });
 }

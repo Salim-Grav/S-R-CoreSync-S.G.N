@@ -17,16 +17,23 @@ type StatusFilter = "all" | "pending" | "accepted" | "rejected";
 
 type Member = {
   id: string;
+  memberNumber?: number | null;
   nameAr?: string | null;
   nameNl?: string | null;
   email?: string | null;
   whatsapp?: string | null;
   originCity?: string | null;
+  nlProvincie?: string | null;
   nlCity?: string | null;
   status?: string | null;
   encryptedIdCard?: string | null;
   plan?: string | null;
   membershipExpiresAt?: string | null;
+  user?: {
+    membershipNumber?: string | null;
+    provinceCode?: string | null;
+    status?: string | null;
+  } | null;
   createdAt: string;
 };
 
@@ -501,6 +508,7 @@ export default function V2MembersPage() {
                         className="h-3.5 w-3.5 accent-[#1a5632]"
                       />
                     </th>
+                    <th className="py-2.5 text-right">{tp("table.membershipNumber")}</th>
                     <th className="py-2.5 text-right">{tp("table.name")}</th>
                     <th className="py-2.5 text-right">{tp("table.city")}</th>
                     <th className="py-2.5 text-right">{tp("table.status")}</th>
@@ -525,8 +533,22 @@ export default function V2MembersPage() {
                             className="h-3.5 w-3.5 accent-[#1a5632]"
                           />
                         </td>
+                        <td className="py-3.5 text-xs font-mono font-bold text-[#1a5632]">
+                          {member.user?.membershipNumber
+                            ? formatLocalizedDigits(member.user.membershipNumber, locale)
+                            : member.memberNumber
+                              ? formatLocalizedDigits(`SGN-${String(member.memberNumber).padStart(4, "0")}`, locale)
+                              : "—"}
+                        </td>
                         <td className="py-3.5 font-bold text-[#203026]">{name || "—"}</td>
-                        <td className="py-3.5 text-[#6f7a70]">{city || "—"}</td>
+                        <td className="py-3.5 text-[#6f7a70]">
+                          <span>{city || "—"}</span>
+                          {member.user?.provinceCode && (
+                            <span className="ms-1.5 inline-block rounded bg-[#f5ecd6] px-1.5 py-0.5 text-[10px] font-bold text-[#6b5417]">
+                              {member.user.provinceCode}
+                            </span>
+                          )}
+                        </td>
                         <td className="py-3.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <V2Pill tone={info.tone}>{tp(`status.${info.key}`)}</V2Pill>

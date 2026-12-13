@@ -10,6 +10,8 @@ import {
 } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 import { USER_MEMBERSHIP_TYPES, computeSubscriptionExpiry } from "@/lib/service-quota";
+import { assignNextMembershipNumbers, resolveProvinceCode } from "@/lib/member-activation";
+import { invalidateProvinceStatsCache } from "@/lib/province-stats-cache";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const sessionUser = await getSessionUser(req);
@@ -60,7 +62,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const target = await prisma.user.findUnique({
     where: { id },
-    select: { id: true, roleLevel: true, departmentId: true, isSystemOwner: true },
+    select: { id: true, roleLevel: true, departmentId: true, isSystemOwner: true, membershipNumber: true, location: true },
   });
   if (!target) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -103,6 +105,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (USER_STATUSES.includes(body?.status)) {
     data.status = body.status;
   }
+  if (typeof body?.provinceCode === "string" && body.provinceCode.trim()) {
+    data.provinceCode = resolveProvinceCode(body.provinceCode) ?? body.provinceCode.trim().toUpperCase();
+  }
+  if ((data.status === "active" || body?.status === "active") && !target.membershipNumber) {
+    const next = await assignNextMembershipNumbers();
+    data.membershipNumber = next.membershipNumber;
+  }
   if (ctx.isSystemOwner || ctx.roleLevel <= 1) {
     if (typeof body?.activateMonths === "number" && Number.isFinite(body.activateMonths) && body.activateMonths > 0) {
       data.membershipType = "active_member";
@@ -134,12 +143,18 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       roleLevel: true,
       subRoleTitle: true,
       status: true,
+      provinceCode: true,
+      membershipNumber: true,
       isSystemOwner: true,
       membershipType: true,
       freeUsesCount: true,
       membershipExpiresAt: true,
     },
   });
+
+  if (data.status !== undefined || data.provinceCode !== undefined) {
+    invalidateProvinceStatsCache();
+  }
 
   await recordAuditLog({
     userId: ctx.id,

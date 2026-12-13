@@ -31,12 +31,22 @@ export async function GET(req: NextRequest) {
       { email: { contains: search } },
       { originCity: { contains: search } },
       { nlCity: { contains: search } },
+      { user: { membershipNumber: { contains: search } } },
     ];
   }
 
   const [members, total] = await Promise.all([
     prisma.member.findMany({
       where,
+      include: {
+        user: {
+          select: {
+            membershipNumber: true,
+            provinceCode: true,
+            status: true,
+          },
+        },
+      },
       orderBy: { createdAt: "desc" },
       take: limit,
       skip: offset,
