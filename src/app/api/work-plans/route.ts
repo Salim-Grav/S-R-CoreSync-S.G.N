@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  let createdTask = null;
+  let createdTask: { id: string } | null = null;
   if (taskTitle && ctx.flags.canAssignTasks) {
     createdTask = await prisma.task.create({
       data: {
