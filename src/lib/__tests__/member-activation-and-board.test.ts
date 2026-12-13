@@ -5,6 +5,7 @@ const mockMemberFindFirst = vi.fn();
 const mockMemberUpdate = vi.fn();
 const mockMemberFindMany = vi.fn();
 const mockUserFindUnique = vi.fn();
+const mockUserFindFirst = vi.fn();
 const mockUserFindMany = vi.fn();
 const mockUserUpdate = vi.fn();
 const mockUserCreate = vi.fn();
@@ -20,6 +21,7 @@ vi.mock("@/lib/db", () => ({
     },
     user: {
       findUnique: (...args: any[]) => mockUserFindUnique(...args),
+      findFirst: (...args: any[]) => mockUserFindFirst(...args),
       findMany: (...args: any[]) => mockUserFindMany(...args),
       update: (...args: any[]) => mockUserUpdate(...args),
       create: (...args: any[]) => mockUserCreate(...args),
@@ -83,6 +85,7 @@ describe("Membership linking, sequential numbering & province map stats (#6)", (
     mockMemberFindFirst.mockResolvedValue({ memberNumber: 24 });
     mockUserFindMany.mockResolvedValue([{ membershipNumber: "SGN-0024" }]);
     mockUserFindUnique.mockResolvedValue({ id: "u1", membershipNumber: null });
+    mockUserFindFirst.mockResolvedValue(null);
     mockUserUpdate.mockResolvedValue({});
     mockMemberUpdate.mockResolvedValue({});
 
