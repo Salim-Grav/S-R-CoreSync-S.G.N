@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { levelFromRole } from "@/lib/organization";
+import { levelFromRole } from "@/lib/org-rbac";
 
 /**
  * أدوات إدارة بيانات التواصل والربط لأعضاء مجلس الإدارة.

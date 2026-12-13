@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
-import { WORK_PLAN_STATUSES } from "@/lib/organization";
+import { WORK_PLAN_STATUSES } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {

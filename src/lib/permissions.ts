@@ -4,7 +4,7 @@ import {
   PERMISSION_FLAG_KEYS,
   type PermissionFlagKey,
   type UserPermissionFlags,
-} from "./organization";
+} from "./org-rbac";
 
 export { PERMISSION_FLAG_KEYS, type PermissionFlagKey, type UserPermissionFlags };
 

@@ -6,7 +6,7 @@ import {
   defaultFlagsForLevel,
   normalizeTaskStatus,
   roleFromLevel,
-} from "../organization";
+} from "../org-rbac";
 
 vi.mock("@/lib/mobile-auth", () => ({
   getSessionUser: vi.fn(),
@@ -78,6 +78,9 @@ describe("organization hierarchy rules", () => {
     expect(
       canActorManageTarget(deptHead, { id: "u_vol", roleLevel: 3, departmentId: "dept_media", isSystemOwner: false }, 3)
     ).toBe(true);
+    expect(
+      canActorManageTarget(deptHead, { id: "u_vol", roleLevel: 3, departmentId: "dept_media", isSystemOwner: false }, 2)
+    ).toBe(false);
     expect(
       canActorManageTarget(deptHead, { id: "u_vol", roleLevel: 3, departmentId: "dept_media", isSystemOwner: false }, 1)
     ).toBe(false);

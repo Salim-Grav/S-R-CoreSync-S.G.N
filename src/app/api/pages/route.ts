@@ -5,7 +5,7 @@ import { getUserAuthContext } from "@/lib/server-permissions";
 import { getApiMessage } from "@/lib/api-messages";
 import { triggerSocialShare } from "@/lib/sync/social-share";
 import { createSystemNotification } from "@/lib/notifications/service";
-import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus } from "@/lib/organization";
+import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 

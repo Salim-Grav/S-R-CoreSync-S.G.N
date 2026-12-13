@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
-import { CORE_DEPARTMENTS, PERMISSION_FLAG_KEYS } from "@/lib/organization";
+import { CORE_DEPARTMENTS, PERMISSION_FLAG_KEYS } from "@/lib/org-rbac";
 
 export async function GET(req: Request) {
   const sessionUser = await getSessionUser(req);

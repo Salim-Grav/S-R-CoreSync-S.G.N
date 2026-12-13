@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
-import { PERMISSION_FLAG_KEYS } from "@/lib/organization";
+import { PERMISSION_FLAG_KEYS } from "@/lib/org-rbac";
 import { generateText } from "@/lib/ai/provider";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";

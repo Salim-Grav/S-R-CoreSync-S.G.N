@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { getApiMessage } from "@/lib/api-messages";
-import { normalizeTaskStatus, TASK_STATUSES } from "@/lib/organization";
+import { normalizeTaskStatus, TASK_STATUSES } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: Request) {

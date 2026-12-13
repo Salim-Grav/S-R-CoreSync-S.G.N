@@ -6,6 +6,7 @@ import AzureADProvider from "next-auth/providers/azure-ad";
 import AppleProvider from "next-auth/providers/apple";
 import { prisma } from "./db";
 import { autoLinkByEmail } from "./board-admin";
+import { DEFAULT_SUB_ROLE_TITLE } from "./org-rbac";
 import { allowUnverifiedAutoLink, shouldAutoLink, sourceEmailTrust } from "./email-trust";
 import { logger } from "@/lib/logger";
 import bcrypt from "bcryptjs";
@@ -386,7 +387,7 @@ export const authOptions = {
         (session.user as any).role = token.role;
         (session.user as any).roleLevel = token.roleLevel ?? 3;
         (session.user as any).departmentId = token.departmentId ?? null;
-        (session.user as any).subRoleTitle = token.subRoleTitle ?? "عضو منتسب";
+        (session.user as any).subRoleTitle = token.subRoleTitle ?? DEFAULT_SUB_ROLE_TITLE;
         (session.user as any).isSystemOwner = Boolean(token.isSystemOwner);
         (session.user as any).status = token.status ?? "active";
         (session.user as any).permissions = token.permissions ?? null;

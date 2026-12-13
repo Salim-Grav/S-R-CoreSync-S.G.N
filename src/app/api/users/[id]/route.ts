@@ -7,7 +7,7 @@ import {
   normalizeRoleLevel,
   roleFromLevel,
   USER_STATUSES,
-} from "@/lib/organization";
+} from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -73,7 +73,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     target,
     nextLevel
   );
-  if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!allowed) {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "UNAUTHORIZED_ATTEMPT",
+      targetTable: "User",
+      targetId: id,
+      details: { reason: "hierarchy_violation_put", nextLevel },
+      req,
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const data: Record<string, unknown> = {};
   if (nextLevel !== undefined) {

@@ -11,7 +11,7 @@ import {
 import {
   EMPTY_PERMISSION_FLAGS,
   defaultFlagsForLevel,
-} from "@/lib/organization";
+} from "@/lib/org-rbac";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import {
