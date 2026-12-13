@@ -40,17 +40,27 @@ async function getSyncedLocales(sourceName: string, articles: ExtractedArticle[]
   const urls = Array.from(new Set(articles.map((a) => a.sourceUrl).filter(Boolean)))
   if (urls.length === 0) return byUrl
 
+  const hasBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
   const CHUNK = 40
   for (let i = 0; i < urls.length; i += CHUNK) {
     const slice = urls.slice(i, i + CHUNK)
     try {
       const rows = await prisma.post.findMany({
         where: { OR: slice.map((url) => ({ tags: { contains: `__source:${sourceName}:${url}` } })) },
-        select: { tags: true, locale: true },
+        select: { tags: true, locale: true, image: true },
       })
       const prefix = `__source:${sourceName}:`
       for (const row of rows) {
         if (!row.tags) continue
+        // إن كانت الصورة منتهية الصلاحية (fbcdn.net) أو مفقودة أو لم تُرحَّل إلى Blob،
+        // لا نتخطّى المقال في الفحص المسبق حتى تمرّ عبر syncArticleToDb وتُحدَّث صورته.
+        const img = row.image || ""
+        const needsRefresh =
+          !img ||
+          img.includes("fbcdn.net") ||
+          (hasBlob && /^https?:\/\//i.test(img) && !img.includes("vercel-storage.com"))
+        if (needsRefresh) continue
+
         const tag = row.tags.split(",").find((t) => t.startsWith(prefix))
         if (!tag) continue
         const url = tag.slice(prefix.length)
@@ -114,7 +124,7 @@ export async function runSync(
     }
 
     try {
-      const extracted = await extractArticles(source)
+      const extracted = await extractArticles(source, limitPerSource)
       result.fetched = extracted.length
 
       // الأحدث أولاً ثم السقف — المزامنة تخدم الجديد أساساً
@@ -134,8 +144,15 @@ export async function runSync(
           return
         }
 
+        const sourceLang = source.sourceLanguage || detectSourceLanguage(article)
         const isCommunityNews = !source.translate
-        const allLocales = isCommunityNews ? ["ar"] : ["ar", "nl", "en"]
+        // منشور فيسبوك غير عربي (مثل الهولندي): نحفظه بلغته الأصلية بدل إسقاطه بصمت،
+        // ونُترجمه للعربية إن كان مزوّد الذكاء الاصطناعي مفعّلاً.
+        const allLocales = isCommunityNews
+          ? source.type === "facebook" && sourceLang !== "ar"
+            ? Array.from(new Set([sourceLang, ...(process.env.AI_PROVIDER ? ["ar"] : [])]))
+            : ["ar"]
+          : ["ar", "nl", "en"]
         const already = syncedLocales.get(article.sourceUrl)
 
         // تجاوز اللغات المنشورة مسبقاً (لا ترجمة ولا تصنيف ولا وسائط)
@@ -150,8 +167,10 @@ export async function runSync(
         await mapLimit(targetLocales, localeConcurrency, async (targetLocale) => {
           try {
             let finalArticle = { ...article }
-            const sourceLang = source.sourceLanguage || detectSourceLanguage(article)
-            if (source.translate) {
+            const needsTranslate =
+              Boolean(source.translate) ||
+              (source.type === "facebook" && sourceLang !== targetLocale)
+            if (needsTranslate) {
               const { translateArticleToLocale } = await import("./translator")
               finalArticle = await translateArticleToLocale(article, targetLocale, deadline, sourceLang)
             }
@@ -159,7 +178,7 @@ export async function runSync(
             // 🚨 منع خرق العزل اللغوي: إن كانت لغة المصدر مختلفة عن لغة القسم
             // ولم تتغيّر النصوص، فالترجمة فشلت صامتة — لا نحفظ نصاً أجنبياً.
             if (
-              source.translate &&
+              needsTranslate &&
               sourceLang !== targetLocale &&
               finalArticle.title === article.title &&
               finalArticle.content === article.content

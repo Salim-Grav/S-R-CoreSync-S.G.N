@@ -99,14 +99,19 @@ export function getPremiumPlaceholder(title?: string | null, category?: string |
     <!-- Glassmorphic Card Frame -->
     <rect x="15" y="15" width="370" height="210" rx="16" fill="white" fill-opacity="0.02" stroke="white" stroke-opacity="0.08" stroke-width="1.2" />
     
-    <!-- Branded Badge -->
-    <rect x="140" y="38" width="120" height="24" rx="12" fill="white" fill-opacity="0.07" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+    <!-- Branded Emblem Icon (renders cleanly even when title is omitted in PNG) -->
+    <g transform="translate(184, 34)" opacity="${lines.length === 0 ? "0.75" : "0.45"}">
+      <rect x="0" y="0" width="32" height="24" rx="5" fill="none" stroke="${accentColor}" stroke-width="1.8" />
+      <line x1="6" y1="7" x2="20" y2="7" stroke="${accentColor}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="6" y1="12" x2="26" y2="12" stroke="white" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="6" y1="17" x2="22" y2="17" stroke="white" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" />
+    </g>
 
     <!-- Dynamic Title text lines (locale-filtered, no fixed strings) -->
     ${svgTextLines}
     
     <!-- Bottom Monogram/Watermark -->
-    <text x="200" y="195" fill="white" fill-opacity="0.25" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" letter-spacing="2" text-anchor="middle">SGN • SY-NL.ORG</text>
+    <text x="200" y="${lines.length === 0 ? "135" : "195"}" fill="white" fill-opacity="${lines.length === 0 ? "0.75" : "0.25"}" font-family="system-ui, -apple-system, sans-serif" font-size="${lines.length === 0 ? "13" : "9"}" font-weight="700" letter-spacing="2" text-anchor="middle">SGN • SY-NL.ORG</text>
   </svg>`;
 
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

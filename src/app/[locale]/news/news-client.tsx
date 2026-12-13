@@ -71,6 +71,7 @@ function NewsPageInner() {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [page, setPage] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   const limit = 12;
@@ -140,7 +141,7 @@ function NewsPageInner() {
     params.set("locale", locale);
     // القسمان /nl و/en يعرضان الأخبار العربية التي لها عنوان مترجم قديم بدل إخفائها
     if (locale !== "ar") params.set("fallbackTitles", "true");
-    if (searchQuery) params.set("search", searchQuery);
+    if (submittedSearch) params.set("search", submittedSearch);
 
     fetch(`/api/news?${params}`, signal ? { signal } : undefined)
       .then(r => r.json())
@@ -160,7 +161,7 @@ function NewsPageInner() {
     const controller = new AbortController();
     fetchPosts(controller.signal);
     return () => controller.abort();
-  }, [activeCategory, page, locale]);
+  }, [activeCategory, page, locale, submittedSearch]);
   useEffect(() => {
     setMounted(true);
     fetchCategories();
@@ -287,7 +288,7 @@ function NewsPageInner() {
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3 order-1 lg:order-2">
             <div className="mb-8">
-              <form onSubmit={e => { e.preventDefault(); fetchPosts(); }} className="flex gap-2">
+              <form onSubmit={e => { e.preventDefault(); setPage(0); setSubmittedSearch(searchQuery.trim()); }} className="flex gap-2">
                 <div className="relative flex-grow max-w-lg">
                   <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400" />
                   <input

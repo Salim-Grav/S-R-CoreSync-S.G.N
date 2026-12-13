@@ -112,18 +112,17 @@ export async function GET(req: NextRequest) {
     }
     if (and.length > 0) where.AND = and;
 
-    // نجلب نافذة أوسع لأن الفلترة اللغوية وإزالة التكرار تأتي بعد الاستعلام.
-    // النافذة محدودة بـ 500 صف كي لا نثقل الاستجابة مع آلاف الأخبار.
-    const fetchSize = Math.min(Math.max(limit * 3, 60), 500);
+    // نجلب من البداية حتى (offset + نافذة أمان) ثم نُطبّق الفلترة اللغوية وإزالة
+    // التكرار قبل التقطيع — التقطيع في الاستعلام قبل الفلترة كان يسبّب انزياح الصفحات وتكرارها.
+    const windowSize = Math.min(offset + Math.max(limit * 3, 60), 1000);
     const select = useFallbackTitles
       ? { ...LIST_SELECT, titleNl: true, titleEn: true }
       : LIST_SELECT;
     const [rawPosts, rawTotal] = await Promise.all([
       prisma.post.findMany({
         where,
-        orderBy: { createdAt: "desc" },
-        skip: offset,
-        take: fetchSize,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: windowSize,
         select,
       }),
       prisma.post.count({ where }),
@@ -141,8 +140,7 @@ export async function GET(req: NextRequest) {
     });
 
     const uniquePosts = dedupePosts(localizedRaw.filter((p: any) => isPureLocaleText(p.title, locale)));
-    // الـ skip صار في استعلام قاعدة البيانات، فلا نخطيه مرة ثانية هنا.
-    const posts = uniquePosts.slice(0, limit).map((p: any) => {
+    const posts = uniquePosts.slice(offset, offset + limit).map((p: any) => {
       const { titleNl, titleEn, ...rest } = p;
       void titleNl;
       void titleEn;
@@ -153,9 +151,7 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    // إن استوعبت النافذة كل النتائج المتبقية فالعدد بعد الفلترة وإزالة التكرار دقيق،
-    // وإلا نبقي على الحد الأعلى الخام بدل رقم pagination خاطئ.
-    const total = rawPosts.length < fetchSize ? offset + uniquePosts.length : rawTotal;
+    const total = rawPosts.length < windowSize ? uniquePosts.length : rawTotal;
 
     return NextResponse.json(
       { posts, total, limit, offset },

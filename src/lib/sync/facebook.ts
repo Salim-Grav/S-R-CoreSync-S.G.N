@@ -25,6 +25,8 @@ export interface FacebookPost {
   attachments?: {
     data: Array<{
       type: string
+      title?: string
+      description?: string
       media?: { image?: { src: string }; source?: string }
       subattachments?: { data: Array<{ media?: { image?: { src: string }; source?: string }; type: string }> }
     }>
@@ -47,10 +49,11 @@ async function fetchPostsPage(
   pageId: string,
   token: string,
   after?: string,
-  sinceTimestamp?: number
+  sinceTimestamp?: number,
+  edge: "posts" | "published_posts" = "posts"
 ): Promise<GraphResponse> {
   const params = new URLSearchParams({
-    fields: "id,message,story,full_picture,created_time,permalink_url,attachments",
+    fields: "id,message,story,full_picture,created_time,permalink_url,attachments{type,title,description,media,subattachments}",
     limit: "25",
     access_token: token,
   })
@@ -62,7 +65,7 @@ async function fetchPostsPage(
     params.set("after", after)
   }
 
-  const url = `${GRAPH_API}/${pageId}/posts?${params.toString()}`
+  const url = `${GRAPH_API}/${pageId}/${edge}?${params.toString()}`
   const res = await fetch(url, {
     signal: AbortSignal.timeout(15000),
     headers: { "User-Agent": "SGN-SyncBot/1.0" },
@@ -171,7 +174,10 @@ async function extractThumbnail(
  * تحويل منشور فيسبوك إلى مقالة
  */
 async function postToArticle(post: FacebookPost, source: SyncSource): Promise<ExtractedArticle> {
-  const rawText = post.message || post.story || ""
+  const att = post.attachments?.data?.[0]
+  const rawText = [post.message, post.story, att?.title, att?.description]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .join("\n")
   const lines = rawText.split("\n").filter((l) => l.trim().length > 0)
 
   // أول سطر طويل بما يكفي يكون العنوان
@@ -229,14 +235,18 @@ async function postToArticle(post: FacebookPost, source: SyncSource): Promise<Ex
  */
 export async function extractFacebook(
   source: SyncSource,
-  since?: Date
+  since?: Date,
+  maxResults?: number
 ): Promise<ExtractedArticle[]> {
-  const pageId = process.env.FACEBOOK_PAGE_ID
+  const pageId =
+    process.env.FACEBOOK_PAGE_ID?.trim() ||
+    process.env.FACEBOOK_PAGE_SLUG?.trim() ||
+    "DeSyrischeGemeenschapInNederland"
   const token = await resolveFacebookPageToken()
 
-  if (!pageId || !token) {
+  if (!token) {
     throw new Error(
-      "FACEBOOK_PAGE_ID أو FACEBOOK_PAGE_TOKEN غير محددَين في ملف .env"
+      "FACEBOOK_PAGE_TOKEN غير محدد في قاعدة البيانات أو .env"
     )
   }
 
@@ -248,10 +258,13 @@ export async function extractFacebook(
       const sinceTimestamp = since ? Math.floor(since.getTime() / 1000) : undefined
       let after: string | undefined = undefined
       let pageCount = 0
-      const MAX_PAGES = 20
+      const MAX_PAGES = maxResults ? Math.min(Math.ceil(maxResults / 15) + 1, 20) : 20
 
       while (pageCount < MAX_PAGES) {
-        const response = await fetchPostsPage(pageId, token, after, sinceTimestamp)
+        let response = await fetchPostsPage(pageId, token, after, sinceTimestamp, "posts")
+        if (pageCount === 0 && (!response.data || response.data.length === 0)) {
+          response = await fetchPostsPage(pageId, token, after, sinceTimestamp, "published_posts")
+        }
         const posts = response.data || []
 
         if (posts.length === 0) break
@@ -259,10 +272,21 @@ export async function extractFacebook(
         for (const post of posts) {
           const postDate = new Date(post.created_time)
           if (since && postDate < since) continue
-          const rawText = post.message || post.story || ""
-          if (!rawText || rawText.trim().length < 10) continue
+          const att = post.attachments?.data?.[0]
+          const rawText = post.message || post.story || att?.title || att?.description || ""
+          const hasMedia = Boolean(
+            post.full_picture ||
+              att?.media?.image?.src ||
+              att?.media?.source ||
+              att?.subattachments?.data?.length
+          )
+          // لا نسقط منشورات الصور والفيديو ذات النص القصير.
+          if ((!rawText || rawText.trim().length < 5) && !hasMedia) continue
           articles.push(await postToArticle(post, source))
+          if (maxResults && articles.length >= maxResults) break
         }
+
+        if (maxResults && articles.length >= maxResults) break
 
         const nextUrl = response.paging?.next
         if (!nextUrl) break

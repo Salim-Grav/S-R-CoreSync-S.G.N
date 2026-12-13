@@ -117,7 +117,12 @@ function buildStartTag(tag: string, rawAttrs: string): string {
     if ((name === "href" || name === "src") && !isSafeUrl(value, { image: tag === "img" })) continue;
     if (name === "srcset") continue; // نادراً ما يكون آمناً بهذه البساطة
     if (tag === "iframe" && name === "src" && !isSafeEmbed(value)) continue;
-    kept.push(`${name}="${escapeAttr(value)}"`);
+    let finalValue = value;
+    // صور فيسبوك داخل متن الخبر تمرّ عبر /api/media حتى تُشفى تلقائياً عند انتهاء توقيعها.
+    if (tag === "img" && name === "src" && /^https?:\/\/[^/]*fbcdn\.net\//i.test(value)) {
+      finalValue = `/api/media?u=${encodeURIComponent(value)}`;
+    }
+    kept.push(`${name}="${escapeAttr(finalValue)}"`);
   }
 
   if (tag === "a") {

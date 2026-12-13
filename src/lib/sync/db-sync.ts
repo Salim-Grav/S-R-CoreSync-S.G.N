@@ -74,17 +74,48 @@ async function getOrCreateSyncUser(): Promise<string> {
   return user.id
 }
 
+const EXISTING_SELECT = {
+  id: true,
+  category: true,
+  tags: true,
+  image: true,
+  content: true,
+  source: true,
+  sourceKey: true,
+  createdAt: true,
+} as const
+
+function needsImageRefresh(image: string | null | undefined): boolean {
+  if (!image || isGenericImageUrl(image)) return true
+  const trimmed = image.trim()
+  if (/^https?:\/\/[^/]*fbcdn\.net\//i.test(trimmed)) return true
+  // رابط صفحة ويب غير مصوّرة (مثل sy-nl.org/nbdh-aljalyh) حُفظ خطأً كصورة
+  if (trimmed.includes("sy-nl.org/nbdh-aljalyh")) return true
+  if (process.env.BLOB_READ_WRITE_TOKEN && /^https?:\/\//i.test(trimmed) && !trimmed.includes("vercel-storage.com")) {
+    return true
+  }
+  return false
+}
+
+function safePublishDate(date: Date | undefined): Date {
+  if (!date || isNaN(date.getTime())) return new Date()
+  const now = Date.now()
+  // لا نسمح لتاريخ مستقبلي شاذ بتثبيت خبر قديم في المقدمة للأبد.
+  if (date.getTime() > now + 5 * 60_000) return new Date(now)
+  return date
+}
+
 async function findExistingBySourceInfo(source: string, url: string, locale: string) {
   return await prisma.post.findFirst({
     where: { tags: { contains: `__source:${source}:${url}` }, locale },
-    select: { id: true, category: true, tags: true, image: true, sourceKey: true }
+    select: EXISTING_SELECT,
   })
 }
 
 async function findExistingByContentHash(hash: string, locale: string) {
   return await prisma.post.findFirst({
     where: { tags: { contains: `__hash:${hash}` }, locale },
-    select: { id: true, category: true, tags: true, image: true, sourceKey: true }
+    select: EXISTING_SELECT,
   })
 }
 
@@ -96,7 +127,7 @@ async function findExistingByStableKey(sourceKey: string, locale: string) {
         { tags: { contains: keyTag(sourceKey) }, locale },
       ],
     },
-    select: { id: true, category: true, tags: true, image: true, sourceKey: true }
+    select: EXISTING_SELECT,
   })
 }
 
@@ -165,13 +196,43 @@ export async function syncArticleToDb(
       updates.sourceKey = sourceKey
     }
 
-    // لا نكتب صورة عامة/مشتركة فوق صورة موجودة، ولا نستبدل صورة حقيقية بصورة قناة
+    // تحديث الصور المنتهية (fbcdn.net) أو المفقودة أو ترحيلها إلى Vercel Blob،
+    // وتصحيح تاريخ النشر لمنشورات فيسبوك ليبقى الترتيب الزمني دقيقاً.
     if (
       article.image &&
-      isGenericImageUrl(existing.image) &&
+      needsImageRefresh(existing.image) &&
       !(await isSharedImage(article.image, sourceKey, sourceInfo))
     ) {
-      updates.image = article.image
+      try {
+        const { downloadMedia } = await import("./media")
+        const stored = (await downloadMedia(article.image, article.sourceUrl)) || article.image
+        if (stored && stored !== existing.image) {
+          updates.image = stored
+        }
+      } catch {
+        updates.image = article.image
+      }
+    }
+
+    if (
+      (existing.source === "facebook-sgn" || article.source === "facebook-sgn") &&
+      existing.content?.includes("fbcdn.net") &&
+      article.content
+    ) {
+      try {
+        const { processArticleMedia } = await import("./media")
+        const mediaResult = await processArticleMedia(article.content, article.sourceUrl)
+        updates.content = sanitizeSyncedContent(mediaResult.content)
+      } catch {
+        // نبقي المحتوى الحالي عند فشل المعالجة
+      }
+    }
+
+    if (article.source === "facebook-sgn" && article.publishedAt && !isNaN(article.publishedAt.getTime())) {
+      const normalized = safePublishDate(article.publishedAt)
+      if (Math.abs(existing.createdAt.getTime() - normalized.getTime()) > 60_000) {
+        updates.createdAt = normalized
+      }
     }
 
     if (Object.keys(updates).length > 0) {
@@ -265,7 +326,7 @@ export async function syncArticleToDb(
       slug: slug || undefined,
       authorId,
       locale,
-      createdAt: article.publishedAt,
+      createdAt: safePublishDate(article.publishedAt),
     },
   })
 

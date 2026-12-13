@@ -48,7 +48,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     loadNews();
-  }, [category]);
+  }, [category, locale]);
 
   async function loadNews() {
     setLoading(true);

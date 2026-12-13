@@ -90,6 +90,7 @@ function uniquePlaceholder(title?: string, category?: string): string {
   const params = new URLSearchParams();
   if (title) params.set("title", title.slice(0, 120));
   if (category) params.set("category", category.slice(0, 60));
+  params.set("format", "png");
   const query = params.toString();
   return `${API_BASE}/api/placeholder${query ? `?${query}` : ""}`;
 }
@@ -109,10 +110,13 @@ export function getImageUrl(imagePath: string | null | undefined, title?: string
   }
   if (imagePath.startsWith("data:")) return imagePath;
   if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
-    // روابط فيسبوك المنتهية لا تُطلب أصلاً — البديل المحلي أسرع وأضمن.
-    if (imagePath.includes("fbcdn.net")) return uniquePlaceholder(title, category);
     return proxiedRemoteImage(imagePath, title, category);
   }
   const cleanPath = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
+  // إن وصلت /api/placeholder من الـ API نضمن صيغة PNG لأن React Native لا يدعم SVG مباشرة.
+  if (cleanPath.startsWith("/api/placeholder") && !cleanPath.includes("format=")) {
+    const sep = cleanPath.includes("?") ? "&" : "?";
+    return `${API_BASE}${cleanPath}${sep}format=png`;
+  }
   return `${API_BASE}${cleanPath}`;
 }

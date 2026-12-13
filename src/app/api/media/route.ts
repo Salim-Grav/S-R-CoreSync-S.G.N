@@ -21,6 +21,7 @@ const ALLOWED_DOMAINS = [
   "youtube.com",
   "ytimg.com",
   "fbcdn.net",
+  "vercel-storage.com",
   "sy-nl.org",
 ];
 
@@ -145,47 +146,81 @@ export async function GET(req: NextRequest) {
   let target = raw;
   if (target.includes("cdn-cgi/image/")) target = target.replace(/cdn-cgi\/image\/[^/]+\//, "");
 
-  const referer = source.hostname.includes("fbcdn.net")
-    ? "https://www.facebook.com/"
-    : `${source.origin}/`;
   const userAgents = [
     "curl/8.0",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
   ];
 
-  for (const userAgent of userAgents) {
+  async function tryConvert(urlToFetch: string, isEphemeralCdn: boolean): Promise<NextResponse | null> {
+    let fetchHost = "";
     try {
-      const fetched = await safeFetch(target, {
-        "User-Agent": userAgent,
-        Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-        Referer: referer,
-      });
-      if (!fetched.ok) continue;
-
-      const buffer = await readCapped(fetched.res, MAX_SOURCE_BYTES);
-      if (!buffer || buffer.length < 100) continue;
-
-      const webp = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
-        .rotate()
-        .resize({
-          width: preset.width,
-          height: preset.height,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 72 })
-        .toBuffer();
-
-      return new NextResponse(new Uint8Array(webp), {
-        headers: {
-          "Content-Type": "image/webp",
-          "Cache-Control": "public, max-age=31536000, immutable",
-          "Content-Length": String(webp.length),
-        },
-      });
+      fetchHost = new URL(urlToFetch).hostname;
     } catch {
-      // جرّب User-Agent التالي، ثم ارجع للصورة البديلة المحلية.
+      return null;
+    }
+    const localReferer = fetchHost.includes("fbcdn.net")
+      ? "https://www.facebook.com/"
+      : `${new URL(urlToFetch).origin}/`;
+
+    for (const userAgent of userAgents) {
+      try {
+        const fetched = await safeFetch(urlToFetch, {
+          "User-Agent": userAgent,
+          Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+          Referer: localReferer,
+        });
+        if (!fetched.ok) continue;
+
+        const buffer = await readCapped(fetched.res, MAX_SOURCE_BYTES);
+        if (!buffer || buffer.length < 100) continue;
+
+        const webp = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
+          .rotate()
+          .resize({
+            width: preset.width,
+            height: preset.height,
+            fit: "inside",
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 72 })
+          .toBuffer();
+
+        // روابط fbcdn توقيعها مؤقت: لا نحفظها immutable لسنة إن لم تُرفع إلى Blob.
+        const cacheHeader = isEphemeralCdn && !fetchHost.includes("vercel-storage.com")
+          ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+          : "public, max-age=31536000, immutable";
+
+        return new NextResponse(new Uint8Array(webp), {
+          headers: {
+            "Content-Type": "image/webp",
+            "Cache-Control": cacheHeader,
+            "Content-Length": String(webp.length),
+          },
+        });
+      } catch {
+        // جرّب User-Agent التالي
+      }
+    }
+    return null;
+  }
+
+  const isFbCdn = source.hostname.includes("fbcdn.net");
+  const direct = await tryConvert(target, isFbCdn);
+  if (direct) return direct;
+
+  // إن انتهى توقيع صورة فيسبوك (403)، نُجدّد الرابط تلقائياً من Graph API ونحدّث DB.
+  if (isFbCdn) {
+    try {
+      const { healExpiredFacebookImage } = await import("@/lib/facebook-media-heal");
+      const healed = await healExpiredFacebookImage(raw);
+      if (healed && healed !== raw) {
+        const recovered = await tryConvert(healed, healed.includes("fbcdn.net"));
+        if (recovered) return recovered;
+      }
+    } catch {
+      // ارجع للصورة البديلة
     }
   }
+
   return fallback();
 }
