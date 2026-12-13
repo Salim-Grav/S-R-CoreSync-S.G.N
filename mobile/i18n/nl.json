@@ -2520,5 +2520,27 @@
     "bankNameLabel": "Bank",
     "bankNote": "Zodra de overschrijving binnen is, controleert het beheer de betaling en activeert het lidmaatschap. Bewaar het kenmerk voor navraag.",
     "close": "Sluiten"
-  }
-}
+  },
+  "membership": {
+    "title": "Lidmaatschap",
+    "yourPlan": "Uw huidige pakket",
+    "expiresOn": "Verloopt op",
+    "daysLeft": "Nog {days} dagen",
+    "state": {
+      "active": "Actief",
+      "expired": "Verlopen"
+    },
+    "plans": {
+      "supporter": "Maandelijkse supporter",
+      "vip_monthly": "VIP maandlidmaatschap",
+      "vip_yearly": "VIP jaarlidmaatschap",
+      "silver": "Zilver zakelijk pakket",
+      "gold": "Goud zakelijk pakket"
+    },
+    "adminTitle": "Betaald lidmaatschap",
+    "adminPlanLabel": "Pakket",
+    "adminExpiryLabel": "Vervaldatum",
+    "adminNoPlan": "Geen lidmaatschap",
+    "adminExpiryHint": "Laat leeg om het automatisch te berekenen uit de pakketduur (30 dagen maandelijks, 365 jaarlijks).",
+    "pendingNote": "Zodra de bankoverschrijving binnenkomt, activeert het bestuur uw pakket hier."
+  }}

@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { Loader2, Save, User, Phone, MapPin, Mail, BadgeCheck, Clock, XCircle, Eye, Pencil, Camera, Badge, EyeOff, FileText, Calendar, CheckSquare, Flag, Briefcase } from "lucide-react";
+import { Loader2, Save, User, Phone, MapPin, Mail, BadgeCheck, Clock, XCircle, Eye, Pencil, Camera, Badge, EyeOff, FileText, Calendar, CheckSquare, Flag, Briefcase, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { formatDate } from "@/lib/date";
+import { membershipState, daysRemaining } from "@/lib/membership";
 
 interface MemberData {
   id: string; memberNumber?: number | null;
@@ -16,6 +17,7 @@ interface MemberData {
   educationLevel: string | null; profession: string | null; skills: string | null; maritalStatus: string | null;
   status: string | null; notes: string | null; showInPublicProfile?: boolean | null; isCvPublic?: boolean | null;
   isServiceProvider?: boolean | null; serviceDescription?: string | null;
+  plan?: string | null; membershipStartedAt?: string | null; membershipExpiresAt?: string | null;
   createdAt: string;
 }
 
@@ -38,6 +40,7 @@ export default function MemberProfilePage() {
   const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
   const t = useTranslations('dashboard.memberProfilePage');
+  const tPlan = useTranslations('paidMembership');
   const locale = useLocale();
   const [member, setMember] = useState<MemberData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -176,7 +179,7 @@ export default function MemberProfilePage() {
                 ✕
               </button>
             )}
-            <input id="avatarInput" type="file" accept="image/*" title="Avatar File Input" aria-label="Avatar File Input" className="hidden" onChange={async e => {
+            <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" title="Avatar File Input" aria-label="Avatar File Input" className="hidden" onChange={async e => {
               const file = e.target.files?.[0]; if (!file) return;
               const fd = new FormData(); fd.append("file", file);
               const res = await fetch("/api/member/avatar", { method: "POST", body: fd });
@@ -216,6 +219,38 @@ export default function MemberProfilePage() {
           <div className="mb-6 p-4 bg-orange-50 rounded-2xl border border-orange-100">
             <p className="text-sm font-bold text-orange-800 mb-1">{t('adminNotes')}</p>
             <p className="text-sm text-orange-700">{member.notes}</p>
+          </div>
+        )}
+
+        {/* Paid membership card */}
+        {member.plan && (
+          <div className={`mb-6 rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
+            membershipState(member) === "active" ? "border-amber-200 bg-amber-50/70" : "border-gray-200 bg-gray-50"
+          }`}>
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${membershipState(member) === "active" ? "bg-amber-100 text-amber-700" : "bg-gray-200 text-gray-500"}`}>
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">{tPlan('yourPlan')}</p>
+                <p className="font-bold text-gray-900">{tPlan(`plans.${member.plan}`)}</p>
+              </div>
+            </div>
+            <div className="text-start sm:text-end space-y-1">
+              <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                membershipState(member) === "active" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"
+              }`}>
+                {membershipState(member) === "active" ? tPlan('state.active') : tPlan('state.expired')}
+              </span>
+              {member.membershipExpiresAt && (
+                <p className="text-[11px] text-gray-500">
+                  {tPlan('expiresOn')} {formatDate(member.membershipExpiresAt, locale)}
+                </p>
+              )}
+              {membershipState(member) === "active" && (
+                <p className="text-[11px] text-gray-500">{tPlan('daysLeft', { days: String(daysRemaining(member)) })}</p>
+              )}
+            </div>
           </div>
         )}
 
@@ -284,7 +319,7 @@ export default function MemberProfilePage() {
                     if (res.ok) setMember({ ...member, isServiceProvider: val });
                   }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition ${member.isServiceProvider ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-gray-100 text-gray-500"}`}>
                     <Briefcase className="w-3.5 h-3.5" />
-                    {member.isServiceProvider ? t('isServiceProvider') : "تفعيل كـ مزود خدمة"}
+                    {member.isServiceProvider ? t('isServiceProvider') : t('enableServiceProvider')}
                   </button>
                 </div>
               )}
@@ -293,7 +328,7 @@ export default function MemberProfilePage() {
             {member.isServiceProvider && (
               <div className="sm:col-span-2 p-4 bg-amber-50 rounded-2xl border border-amber-100 mt-2">
                 <p className="text-xs font-bold text-amber-800 mb-1">{t('serviceDescription')}</p>
-                <p className="text-sm text-amber-700">{member.serviceDescription || "لا يوجد وصف للخدمة بعد."}</p>
+                <p className="text-sm text-amber-700">{member.serviceDescription || t('noServiceDescription')}</p>
               </div>
             )}
 

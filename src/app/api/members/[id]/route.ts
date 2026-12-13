@@ -6,6 +6,7 @@ import { sendStatusChangeEmail } from "@/lib/email";
 import { sendMemberStatusWhatsApp } from "@/lib/whatsapp";
 import { logActivity } from "@/lib/activity";
 import { getApiMessage } from "@/lib/api-messages";
+import { resolveMembershipUpdate } from "@/lib/membership";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -43,6 +44,25 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (avatar !== undefined) updateData.avatar = avatar;
     if (showInPublicProfile !== undefined) updateData.showInPublicProfile = showInPublicProfile;
     if (isCvPublic !== undefined) updateData.isCvPublic = isCvPublic;
+
+    // 🎟️ العضوية المدفوعة: تُفعَّل يدوياً بعد وصول التحويل البنكي.
+    // الباقة تُتحقَّق من الكتالوج، وتاريخ الانتهاء يُحسب على الخادم إن لم يُحدَّد.
+    if (body.plan !== undefined || body.membershipExpiresAt !== undefined) {
+      const membership = resolveMembershipUpdate({
+        plan: body.plan,
+        membershipExpiresAt: body.membershipExpiresAt,
+      });
+      if (!membership.ok) {
+        const key =
+          membership.error === "unknown_plan"
+            ? "api.membershipUnknownPlan"
+            : membership.error === "invalid_expiry"
+              ? "api.membershipInvalidDate"
+              : "api.membershipExpiryTooFar";
+        return NextResponse.json({ error: t(req, key) }, { status: 400 });
+      }
+      Object.assign(updateData, membership.data);
+    }
     const member = await prisma.member.update({
       where: { id },
       data: updateData,

@@ -679,6 +679,8 @@
       "cvPublic": "عام (يمكن للجميع رؤية تفاصيل الخبرات والتعليم)",
       "cvPrivate": "خاص (أنت والمشرفون فقط يمكنكم رؤية تفاصيل الخبرات والتعليم)",
       "isServiceProvider": "تقديم خدمات مهنية",
+      "enableServiceProvider": "تفعيل كمزوّد خدمة",
+      "noServiceDescription": "لا يوجد وصف للخدمة بعد.",
       "serviceDescription": "وصف الخدمات المهنية",
       "serviceDescriptionPlaceholder": "اشرح طبيعة الخدمات التي يمكنك تقديمها لأبناء الجالية...",
       "downloadCvPdf": "تحميل السيرة الذاتية (PDF)",
@@ -1685,7 +1687,10 @@
     "fieldTooLong": "النص أطول من الحد المسموح",
     "invalidAmount": "المبلغ غير صالح",
     "invalidRating": "التقييم يجب أن يكون بين ١ و ٥",
-    "reviewSelf": "لا يمكنك تقييم خدمتك بنفسك"
+    "reviewSelf": "لا يمكنك تقييم خدمتك بنفسك",
+    "membershipUnknownPlan": "باقة غير معروفة",
+    "membershipInvalidDate": "تاريخ انتهاء غير صالح",
+    "membershipExpiryTooFar": "تاريخ الانتهاء أبعد من الحد المسموح"
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",
@@ -3376,5 +3381,27 @@
     "bankNameLabel": "البنك",
     "bankNote": "بعد وصول التحويل تراجع الإدارة الدفعة ويفعّل الاشتراك. احتفظ بالرمز المرجعي للمتابعة.",
     "close": "إغلاق"
-  }
-}
+  },
+  "membership": {
+    "title": "العضوية",
+    "yourPlan": "باقتك الحالية",
+    "expiresOn": "تنتهي في",
+    "daysLeft": "متبقٍ {days} يوماً",
+    "state": {
+      "active": "فعّالة",
+      "expired": "منتهية"
+    },
+    "plans": {
+      "supporter": "داعم شهري",
+      "vip_monthly": "عضوية VIP شهرية",
+      "vip_yearly": "عضوية VIP سنوية",
+      "silver": "باقة الأعمال الفضية",
+      "gold": "باقة الأعمال الذهبية"
+    },
+    "adminTitle": "العضوية المدفوعة",
+    "adminPlanLabel": "الباقة",
+    "adminExpiryLabel": "تاريخ الانتهاء",
+    "adminNoPlan": "بلا عضوية",
+    "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
+    "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
+  }}

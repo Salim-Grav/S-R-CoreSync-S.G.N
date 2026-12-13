@@ -92,6 +92,8 @@ SGN/                          # ← Web app (Next.js 16 + i18n + Tailwind)
 | `SGN_ADMIN_SECRET` | مسارات `/api/admin/*`. |
 | `MOBILE_TOKEN_SECRET` | توقيع توكن الموبايل (HMAC). |
 | `BLOB_READ_WRITE_TOKEN` | **(اختياري لكن مُوصى به)** تخزين صور المزامنة في Vercel Blob بدل الـhotlink — يُفعَّل تلقائياً عند وجوده فقط (`src/lib/sync/media.ts`). إن غاب: الصور تبقى روابط خارجية عبر `/api/media`. |
+
+> 🔌 **فحص التكاملات بأمر واحد (١٣ كانون الأول ٢٠٢٦):** `npm run check:integrations` يطبع حالة كل تكامل (قاعدة البيانات، Redis، Blob، فيسبوك، Mollie، AI، الرؤية، ترجمة المزامنة) بلا كشف أي سرّ، ويشرح ما ينقص بالضبط. `--json` للآلة، أو باسم التكامل فقط: `npm run check:integrations -- redis`.
 | `REDIS_URL` + `REDIS_TOKEN` | **(اختياري، مُوصى به على Vercel)** Upstash Redis REST لحدّ الطلبات المشترك بين النسخ (`src/lib/redis.ts` + `src/lib/rate-limit.ts` `createSharedRateLimiter`). يُقبَل أيضاً `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. إن غاب: ذاكرة محلية لكل نسخة؛ وإن فشل Redis وهو مضبوط: المسارات الحساسة `failClosed` ترفض، البقية تعود للذاكرة. |
 | `GROQ_API_KEY` + `AI_PROVIDER=groq` | كل ميزات الذكاء الاصطناعي. |
 | `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | مزامنة فيسبوك + زر ربط الصفحة. |
@@ -103,6 +105,21 @@ SGN/                          # ← Web app (Next.js 16 + i18n + Tailwind)
 > 💳 **المدفوعات الإلكترونية (Mollie / iDEAL) — مؤجّلة (١٣ كانون الأول ٢٠٢٦):**
 > الكود موجود ومُختبَر (`/api/payments/create-checkout`, `/api/payments/webhook`, `src/lib/payments/mollie.ts`). **صفحة `/pricing` صارت تنشئ طلب دفع حقيقياً** على الخادم: بلا مفتاح Mollie تعرض بيانات التحويل البنكي + رمز مرجعي (`SGN-XXXXXX`)، ومع المفتاح تُحوّل لصفحة Mollie. **لا يوجد «تم الدفع» وهمي** (أُزيل زر Mollie الوهمي من تطبيق الموبايل أيضاً).
 > لكن **`MOLLIE_API_KEY` ليس مطلوباً ولا مضبوطاً** في `.env` ولا على Vercel، وليس ضمن جدول المتغيّرات أعلاه — لا يُضاف إلا عند تفعيل الدفع الإلكتروني فعلياً (وقتها يُضاف السطر هنا وفي `.env.example` + إعادة نشر + تجربة `test_`).
+### 🎟️ العضوية المدفوعة (١٣ كانون الأول ٢٠٢٦)
+
+الباقات موجودة في السوق لكن لم يكن لها أي أثر في قاعدة البيانات. الآن:
+
+| العنصر | التفاصيل |
+|---|---|
+| الحقول | `Member.plan` (`supporter`/`vip_monthly`/`vip_yearly`/`silver`/`gold`) + `membershipStartedAt` + `membershipExpiresAt` |
+| الترحيل | `prisma/sql-migrations/0004_member_membership.sql` (مطبَّق على Turso ✅) |
+| القواعد | `src/lib/membership.ts` — مصدر واحد: الباقات المسموحة، مدة كل باقة (٣٠ للشهري / ٣٦٥ للسنوي)، حساب تاريخ الانتهاء، `membershipState` (active/expired/none)، سقف ٥ سنوات |
+| التفعيل | **يدوي من الإدارة** بعد وصول التحويل: `/[locale]/dashboard/members` → تعديل العضو → بطاقة «العضوية المدفوعة» (الباقة + تاريخ الانتهاء، واتركه فارغاً ليُحسب) |
+| الـAPI | `PATCH /api/members/[id]` يقبل `plan` و`membershipExpiresAt`؛ `plan:"none"` يلغي العضوية؛ أي باقة غير معروفة ⇒ ٤٠٠ بلا كتابة |
+| للمستخدم | بطاقة العضوية في `/[locale]/dashboard/member-profile` (الباقة + الحالة + المتبقي) وفي `mobile/app/member-profile.tsx` |
+| i18n | namespace `paidMembership` في `messages/*` و`mobile/i18n/*` |
+| ⚠️ ملاحظة | التفعيل **لا يمنح صلاحيات تلقائياً** (لا ربط بين الباقة و`User.role`) — ربط الصلاحيات قرار منفصل |
+
 
 ## 🔄 Auto-update the Client URL
 
@@ -323,7 +340,7 @@ curl -X POST http://localhost:3000/api/sync
 - 📄 أُضيفت صفحتا `/[locale]/privacy` و`/[locale]/terms` (مفاتيح `legal` في web + mobile، مع روابط في الفوتر) — مطلوبتان لإتمام Branding ونشر تطبيق جوجل.
 - 🔓 حالة تطبيق جوجل صارت `In production` (لا قيود Test users)، فلا حاجة لبريدات الأعضاء لإتمام الدخول.
 - 🔑 **ربط ٢٠ تشرين الثاني ٢٠٢٦ (تحديث نهائي):** حساب جوجل الذي يُرجعه OAuth فعلياً هو `sgn.media.management@gmail.com` (Google sub `106963249124931593074`) — وليس `itools.tr@gmail.com` كما كان يُظن. جرى حذف ربط Google الخاطئ، وتفعيل `allowDangerousEmailAccountLinking: true` لمزوّد Google، وربط عضو «محمد سليم عزيزة» بـ`User.id = cmwndhqg3000008l6z7rp2wm1` مع منح دور `admin` على Turso. الدخول مرّ فعلياً إلى `/dashboard` و`/dashboard/board` بدور `admin` ✅. حارس اللوحة يعيد إلى `/login?error=NoPermission` بدل الرئيسية، وتظهر أخطاء OAuth في صفحة الدخول، واستدعاءات `signOut` موحّدة على `/login`.
-- 🚨 **٢٠ تشرين الثاني ٢٠٢٦ — توكن فيسبوك منتهٍ فعلياً:** `/api/sync` ل_source `facebook-sgn` رجع `Facebook API Error [190]: The session has been invalidated...` (fetched=0). لا صور فيسبوك جديدة حتى يُجدَّد `FACEBOOK_PAGE_TOKEN` من Meta Business Suite → System User (دائم) أو من `/me/accounts`.
+- ✅ **توكن فيسبوك (مُحدَّث ١٣ كانون الأول ٢٠٢٦):** صار **دائماً** (`expires_at=0`) ويعمل على الإنتاج — `GET /api/health?sources=true` يرجّع `facebook.status=ok, expiresAt=null`، وفحص `debug_token` محلياً يؤكد صلاحية `pages_read_engagement` وقراءة الصفحة «الجالية السورية في هولندا». (كان منتهياً في ٢٠ تشرين الثاني ٢٠٢٦ وأُعيد تجديده.)
 - 📡 **٢٠ تشرين الثاني ٢٠٢٦ — خلل RSS عند Euronews:** خلاصة `https://www.euronews.com/rss?...` لا تحتوي أي `<media:content>` أو `<enclosure>` داخل العناصر، بل صورة الشعار فقط على مستوى القناة. لذلك المزامنة لا تستطيع جلب صورة لها. أُضيف السكربت `scripts/08-fill-euronews-og-images.mjs` (بإذن من صاحب المشروع) يقرأ `og:image` من صفحة كل مقال ويكتبه في `Post.image`، مع تحديد معدل وإعادة محاولة عند `HTTP 406` (حماية Euronews). التشغيل: `node --env-file=.env scripts/08-fill-euronews-og-images.mjs`. **النتيجة (٢٠ تشرين الثاني ٢٠٢٦):** ٣٤٨ من ٣٥٠ مقالاً حصلت على صورة حقيقية (`images.euronews.com`)؛ اثنان فشلا بـ`HTTP 406` فقط.
 - 🖼️ **إصلاح صور ٢٠ تشرين الثاني ٢٠٢٦:** حُذفت ١٨٩ صورة Unsplash عامة كانت مكتوبة في `Post.image` (رابط واحد تكرّر ٤٨ مرة) — صار ٤٠٠ مقال بلا صورة يحصل على placeholder فريد بعنوانه بدل صورة تصنيف مكررة. مسار `fix-turso-images` صار يُنظّف بدل أن يكتب صوراً عامة. `resolveImage` لم يعد يستبدل `fbcdn` مسبقاً، وترتيب مرفقات فيسبوك صار يفضّل صورة المرفق على `full_picture`، واستثناء اللوجوهات في `extractor.ts` صار أشمل، و`SafeImage` يزامن `src` عند التنقل، وصفحة المقال تستخدم `object-contain` لإظهار الصورة كاملة، والرئيسية لم تعد تكرّر نفس المقالات في الأقسام الأربعة. **ما زال مطلوباً:** إعادة مزامنة المصادر لاستبدال الصور الفارغة بصور حقيقية.
 

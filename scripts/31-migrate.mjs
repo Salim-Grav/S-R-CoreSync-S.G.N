@@ -122,6 +122,33 @@ async function appliedNames(client) {
   return new Set(rs.rows.map((row) => String(row.name)));
 }
 
+/** أخطاء تعني «التغيير موجود أصلاً» ⇒ تُتجاهل لتبقى الترحيلات قابلة للإعادة. */
+const ALREADY_APPLIED = /duplicate column name|already exists|duplicate index/i;
+
+/**
+ * ينفّذ عبارات ترحيل واحدة داخل batch ذرّي (إما كلها أو لا شيء).
+ * إن فشل الـbatch بسبب خطأ «موجود أصلاً»، يُعاد التنفيذ عبارة بعبارة مع تجاهل
+ * تلك الأخطاء فقط — أي خطأ آخر يوقف الترحيل ويتركه غير مسجَّل.
+ */
+async function applyStatements(client, statements, name) {
+  try {
+    await client.batch(statements, "write");
+    return;
+  } catch (error) {
+    if (!ALREADY_APPLIED.test(String(error?.message || ""))) throw error;
+    console.log(`   ↺ ${name}: تغييرات موجودة مسبقاً — إعادة تنفيذ متسامحة`);
+  }
+
+  for (const sql of statements) {
+    try {
+      await client.execute(sql);
+    } catch (error) {
+      if (ALREADY_APPLIED.test(String(error?.message || ""))) continue;
+      throw error;
+    }
+  }
+}
+
 async function main() {
   const { label, client } = resolveClient();
   console.log(`🧱 ترحيلات SQL — الهدف: ${label}`);
@@ -147,7 +174,7 @@ async function main() {
       const statements = splitStatements(readFileSync(migration.file, "utf-8"));
       console.log(`   ⏳ ${migration.name} — ${statements.length} عبارة`);
       if (statements.length > 0) {
-        await client.batch(statements, "write");
+        await applyStatements(client, statements, migration.name);
       }
       await client.execute({
         sql: `INSERT INTO "${TRACKER}" ("name", "appliedAt") VALUES (?, ?)`,

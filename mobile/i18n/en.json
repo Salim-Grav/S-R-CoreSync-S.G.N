@@ -2520,5 +2520,27 @@
     "bankNameLabel": "Bank",
     "bankNote": "After the transfer arrives, the admin team verifies the payment and activates the membership. Keep the reference for follow-up.",
     "close": "Close"
-  }
-}
+  },
+  "membership": {
+    "title": "Membership",
+    "yourPlan": "Your current plan",
+    "expiresOn": "Expires on",
+    "daysLeft": "{days} days left",
+    "state": {
+      "active": "Active",
+      "expired": "Expired"
+    },
+    "plans": {
+      "supporter": "Monthly supporter",
+      "vip_monthly": "VIP monthly membership",
+      "vip_yearly": "VIP yearly membership",
+      "silver": "Silver business plan",
+      "gold": "Gold business plan"
+    },
+    "adminTitle": "Paid membership",
+    "adminPlanLabel": "Plan",
+    "adminExpiryLabel": "Expiry date",
+    "adminNoPlan": "No membership",
+    "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
+    "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
+  }}

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatDate } from "@/lib/date";
+import { membershipState } from "@/lib/membership";
 import { Check, X, Search, Loader2, Trash2, Download, Edit3, ExternalLink, FileText, Badge, CreditCard, Upload, Mail, Square, CheckSquare, History, Shield, Sparkles } from "lucide-react";
 
 interface Member {
@@ -11,6 +12,9 @@ interface Member {
   nlProvincie: string; nlCity: string; expNl: string | null; expOutside: string | null;
   status: string; notes: string | null; createdAt: string;
   encryptedIdCard?: string | null;
+  plan?: string | null;
+  membershipStartedAt?: string | null;
+  membershipExpiresAt?: string | null;
 }
 
 interface EditForm {
@@ -20,6 +24,7 @@ interface EditForm {
   expNl: string; expOutside: string;
   educationLevel: string; profession: string; skills: string; maritalStatus: string;
   notes: string;
+  plan: string; membershipExpiresAt: string;
 }
 
 const SYRIAN_GOVERNORATES = ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "دير الزور", "الرقة", "الحسكة", "درعا", "السويداء", "القنيطرة"];
@@ -27,6 +32,7 @@ const NL_PROVINCES = ["Zuid-Holland", "Noord-Holland", "Utrecht", "Gelderland", 
 
 export default function MembersPage() {
   const t = useTranslations("membersDashboard");
+  const tPlan = useTranslations("paidMembership");
   const locale = useLocale();
   const [members, setMembers] = useState<Member[]>([]);
   const [total, setTotal] = useState(0);
@@ -41,6 +47,7 @@ export default function MembersPage() {
     memberNumber: "", nameAr: "", nameNl: "", email: "", whatsapp: "",
     originCity: "", nlProvincie: "", nlCity: "", expNl: "", expOutside: "",
     educationLevel: "", profession: "", skills: "", maritalStatus: "", notes: "",
+    plan: "", membershipExpiresAt: "",
   });
   const [viewIdCard, setViewIdCard] = useState<string | null>(null);
   const [aiVerifying, setAiVerifying] = useState(false);
@@ -127,6 +134,8 @@ export default function MembersPage() {
       skills: (m as any).skills || "",
       maritalStatus: (m as any).maritalStatus || "",
       notes: m.notes || "",
+      plan: m.plan || "",
+      membershipExpiresAt: m.membershipExpiresAt ? String(m.membershipExpiresAt).slice(0, 10) : "",
     });
     setEditing(m);
   };
@@ -137,6 +146,19 @@ export default function MembersPage() {
     try {
       const body: any = { ...editForm };
       if (editForm.memberNumber) body.memberNumber = parseInt(editForm.memberNumber);
+
+      // نحرس العضوية: لا نرسلها إلا إذا غيّرها المشرف فعلاً،
+      // كي لا يُعاد ضبط تاريخ البداية عند كل تعديل عادي للبيانات.
+      const originalPlan = editing.plan || "";
+      const originalExpiry = editing.membershipExpiresAt ? String(editing.membershipExpiresAt).slice(0, 10) : "";
+      if (editForm.plan !== originalPlan || editForm.membershipExpiresAt !== originalExpiry) {
+        body.plan = editForm.plan || "none";
+        body.membershipExpiresAt = editForm.membershipExpiresAt || null;
+      } else {
+        delete body.plan;
+        delete body.membershipExpiresAt;
+      }
+
       await fetch(`/api/members/${editing.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -318,6 +340,13 @@ export default function MembersPage() {
                       }`}>
                         {m.status === "accepted" ? t("accepted") : m.status === "rejected" ? t("rejected") : t("pending")}
                       </span>
+                      {(m as any).plan && (
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          membershipState(m as any) === "active" ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-600"
+                        }`}>
+                          {tPlan(`plans.${(m as any).plan}`)}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="text-sm text-gray-500 mt-2 space-y-1 mr-6">
@@ -541,6 +570,38 @@ export default function MembersPage() {
             <div className="space-y-1">
               <label htmlFor="edit-notes" className="text-xs font-bold text-gray-600">{t("notesLabel")}</label>
               <textarea id="edit-notes" value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} className="w-full p-2.5 text-sm border rounded-xl h-20 resize-none" />
+            </div>
+
+            {/* 🎟️ العضوية المدفوعة — تُفعَّل يدوياً بعد وصول التحويل */}
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-amber-900">{tPlan("adminTitle")}</h3>
+                {editing.plan && (
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    membershipState(editing) === "active" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"
+                  }`}>
+                    {membershipState(editing) === "active" ? tPlan("state.active") : tPlan("state.expired")}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label htmlFor="edit-plan" className="text-xs font-bold text-gray-600">{tPlan("adminPlanLabel")}</label>
+                  <select id="edit-plan" value={editForm.plan} onChange={e => setEditForm(f => ({ ...f, plan: e.target.value }))} className="w-full p-2.5 text-sm border rounded-xl bg-white">
+                    <option value="">{tPlan("adminNoPlan")}</option>
+                    <option value="supporter">{tPlan("plans.supporter")}</option>
+                    <option value="vip_monthly">{tPlan("plans.vip_monthly")}</option>
+                    <option value="vip_yearly">{tPlan("plans.vip_yearly")}</option>
+                    <option value="silver">{tPlan("plans.silver")}</option>
+                    <option value="gold">{tPlan("plans.gold")}</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="edit-expiry" className="text-xs font-bold text-gray-600">{tPlan("adminExpiryLabel")}</label>
+                  <input id="edit-expiry" type="date" value={editForm.membershipExpiresAt} onChange={e => setEditForm(f => ({ ...f, membershipExpiresAt: e.target.value }))} className="w-full p-2.5 text-sm border rounded-xl bg-white" dir="ltr" />
+                  <p className="text-[11px] text-gray-500">{tPlan("adminExpiryHint")}</p>
+                </div>
+              </div>
             </div>
             <div className="flex gap-3 pt-2">
               <button onClick={() => setEditing(null)} className="flex-1 py-3 border rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition">{t("cancel")}</button>

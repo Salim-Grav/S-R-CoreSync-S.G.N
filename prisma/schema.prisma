@@ -362,6 +362,12 @@ model Member {
   isServiceProvider   Boolean             @default(false)
   isPremiumService    Boolean             @default(false)
   serviceDescription  String?
+  /// باقة العضوية المدفوعة: supporter | vip_monthly | vip_yearly | silver | gold
+  plan                String?
+  /// بداية تفعيل العضوية (تُضبط عند التفعيل)
+  membershipStartedAt DateTime?
+  /// نهاية العضوية — بعده تُعتبر منتهية بلا حذف السجل
+  membershipExpiresAt DateTime?
   userId              String?             @unique
   views               Int                 @default(0)
   createdAt           DateTime            @default(now())
@@ -374,6 +380,7 @@ model Member {
 
   @@index([status])
   @@index([nlProvincie, nlCity])
+  @@index([plan, membershipExpiresAt])
 }
 
 model MemberView {

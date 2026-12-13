@@ -47,6 +47,7 @@
     "test:e2e": "node node_modules/@playwright/test/cli.js test",
     "test:all": "node node_modules/vitest/vitest.mjs run && node node_modules/@playwright/test/cli.js test",
     "i18n:check": "node node_modules/tsx/dist/cli.mjs scripts/08-validate-i18n.ts",
+    "check:integrations": "node --env-file=.env scripts/check-integrations.mjs",
     "faqs:seed": "node node_modules/tsx/dist/cli.mjs scripts/09-seed-faqs.ts",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "docker:build": "docker build -t sy-nl .",

@@ -34,6 +34,9 @@ interface MemberData {
   isCvPublic?: boolean | null;
   isServiceProvider?: boolean | null;
   serviceDescription?: string | null;
+  plan?: string | null;
+  membershipStartedAt?: string | null;
+  membershipExpiresAt?: string | null;
   views: number;
   createdAt: string;
 }
@@ -270,6 +273,36 @@ export default function MemberProfileScreen() {
         <Ionicons name="card-outline" size={20} color="#fff" />
         <Text style={styles.downloadButtonText}>{t("memberProfilePage.verificationCard")}</Text>
       </TouchableOpacity>
+
+      {/* Paid membership */}
+      {member.plan && (() => {
+        const expires = member.membershipExpiresAt ? new Date(member.membershipExpiresAt) : null;
+        const isActive = Boolean(expires && expires.getTime() > Date.now());
+        const days = isActive && expires
+          ? Math.max(0, Math.ceil((expires.getTime() - Date.now()) / 86400000))
+          : 0;
+        return (
+          <View style={[styles.sectionCard, { borderWidth: 1, borderColor: isActive ? COLORS.accent : COLORS.border }]}>
+            <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
+              <Ionicons name="diamond-outline" size={22} color={isActive ? COLORS.accent : COLORS.textSecondary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sectionTitle}>{t(`paidMembership.plans.${member.plan}`)}</Text>
+                {expires && (
+                  <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 2 }}>
+                    {t("paidMembership.expiresOn")} {expires.toLocaleDateString()}
+                    {isActive ? ` · ${t("paidMembership.daysLeft").replace("{days}", String(days))}` : ""}
+                  </Text>
+                )}
+              </View>
+              <View style={[styles.statusBadge, { backgroundColor: isActive ? `${COLORS.success}20` : "#fee2e2" }]}>
+                <Text style={[styles.statusText, { color: isActive ? COLORS.success : COLORS.error }]}>
+                  {isActive ? t("paidMembership.state.active") : t("paidMembership.state.expired")}
+                </Text>
+              </View>
+            </View>
+          </View>
+        );
+      })()}
 
       {/* Digital ID Card Modal */}
       <Modal visible={cardVisible} animationType="slide" transparent={true} onRequestClose={() => setCardVisible(false)}>
