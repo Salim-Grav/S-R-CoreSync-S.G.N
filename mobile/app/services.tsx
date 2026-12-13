@@ -147,6 +147,20 @@ export default function ServicesScreen() {
             </Text>
           </View>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => router.push("/prayers")}
+          style={[styles.smartToolCard, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+        >
+          <Ionicons name="moon-outline" size={20} color="#059669" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.smartToolTitle}>{t("servicesDirectory.prayersTitle")}</Text>
+            <Text style={styles.smartToolSub}>{t("servicesDirectory.prayersDesc")}</Text>
+          </View>
+          <View style={[styles.smartBadge, { backgroundColor: "#059669" }]}>
+            <Text style={styles.smartBadgeText}>{t("servicesDirectory.publicAccessBadge")}</Text>
+          </View>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.searchSection}>

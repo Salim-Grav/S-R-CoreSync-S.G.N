@@ -44,7 +44,6 @@ export function TopBar() {
             <span>🚨</span>
             <span>SOS</span>
           </Link>
-          <Link href="/prayers" className="hover:text-[#c8a84e] transition-colors">{t("prayers.fajr") ? t("prayers.title") : "مواقيت الصلاة"}</Link>
           <Link href="/about" className="hover:text-[#c8a84e] transition-colors">{t("topbar.about")}</Link>
           <Link href="/regulations" className="hover:text-[#c8a84e] transition-colors">{t("topbar.regulations")}</Link>
           <Link href="/volunteer" className="hover:text-[#c8a84e] transition-colors">{t("nav.volunteer")}</Link>

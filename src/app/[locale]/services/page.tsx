@@ -89,6 +89,7 @@ export default function ServicesDirectoryPage() {
     badge?: string;
     color: string;
     gated?: boolean;
+    publicAccess?: boolean;
   }
   interface ServiceColumn {
     title: string;
@@ -248,6 +249,7 @@ export default function ServicesDirectoryPage() {
           desc: ts("prayersDesc"),
           href: "/prayers", icon: Moon, badge: "PRAYERS",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+          publicAccess: true,
         },
       ],
     },
@@ -351,6 +353,11 @@ export default function ServicesDirectoryPage() {
                                 ) : (
                                   tsq("statusAvailable")
                                 )}
+                              </span>
+                            )}
+                            {!item.gated && item.publicAccess && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white">
+                                {ts("publicAccessBadge")}
                               </span>
                             )}
                           </div>

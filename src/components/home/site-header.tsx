@@ -265,7 +265,6 @@ const serviceGroups: ServiceGroup[] = [
 
 const secondaryNav = [
   { key: "nav.emergency", href: "/emergency" },
-  { key: "nav.prayers", href: "/prayers" },
   { key: "nav.about", href: "/about" },
   { key: "nav.regulations", href: "/regulations" },
   { key: "nav.volunteer", href: "/volunteer" },
@@ -366,9 +365,14 @@ export function SiteHeader() {
                 )}
               </div>
             ) : (
-              <Link href="/login" className="px-3 py-1.5 bg-[#1a5632] text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-[#0f3d23] transition-colors whitespace-nowrap">
-                {t("nav.login")}
-              </Link>
+              <div className="flex items-center gap-1.5">
+                <Link href="/login" className="px-3 py-1.5 bg-[#1a5632] text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-[#0f3d23] transition-colors whitespace-nowrap">
+                  {t("nav.login")}
+                </Link>
+                <Link href="/signup" className="hidden sm:inline-flex px-3 py-1.5 border border-[#1a5632] text-[#1a5632] dark:text-emerald-400 dark:border-emerald-500/60 rounded-lg text-xs sm:text-sm font-medium hover:bg-[#1a5632]/10 transition-colors whitespace-nowrap">
+                  {t("nav.signup")}
+                </Link>
+              </div>
             )}
             <button className="lg:hidden p-2 text-muted-foreground hover:text-primary" onClick={() => setOpen(!open)} title={open ? "Close Menu" : "Open Menu"} aria-label={open ? "Close Menu" : "Open Menu"}>
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -597,13 +601,22 @@ export function SiteHeader() {
                 </button>
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="block text-center py-2.5 bg-[#1a5632] text-white font-bold rounded-xl text-xs"
-                onClick={() => setOpen(false)}
-              >
-                {t("nav.login")}
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  className="block text-center py-2.5 bg-[#1a5632] text-white font-bold rounded-xl text-xs"
+                  onClick={() => setOpen(false)}
+                >
+                  {t("nav.login")}
+                </Link>
+                <Link
+                  href="/signup"
+                  className="block text-center py-2.5 border border-[#1a5632] text-[#1a5632] dark:text-emerald-400 dark:border-emerald-500/60 font-bold rounded-xl text-xs"
+                  onClick={() => setOpen(false)}
+                >
+                  {t("nav.signup")}
+                </Link>
+              </div>
             )}
           </div>
         </div>
