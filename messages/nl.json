@@ -231,6 +231,9 @@
     "boardDesc": "Een selectie van Syrische professionals die werken aan de empowerment van de gemeenschap en het bouwen van communicatiebanden.",
     "boardFounders": "Oprichtende Leden",
     "boardExecutives": "Uitvoerende Leden",
+    "honoredContributorsTitle": "Vooraanstaande Bijdragers & Geëerde Leden",
+    "honoredContributorsDesc": "Als blijk van waardering voor oud-bestuursleden en betrokken persoonlijkheden die hebben bijgedragen aan de opbouw van de Syrische Gemeenschap in Nederland.",
+    "honoredBadge": "Geëerde Bijdrager",
     "boardCommittees": "Huidige Commissies & Kantoren",
     "boardBio": "Professionele Achtergrond & Initiatieven",
     "boardKvk": "KVK-nummer",
@@ -2392,6 +2395,7 @@
         "total": "Totaal",
         "empty": "Geen leden gevonden",
         "table": {
+          "membershipNumber": "Lidnummer",
           "name": "Naam",
           "city": "Plaats",
           "status": "Status",
@@ -2812,10 +2816,15 @@
           "photo": "Foto",
           "name": "Naam",
           "title": "Functie",
+          "category": "Categorie",
           "role": "Rol",
           "contact": "Contact",
           "invited": "Uitgenodigd op",
           "actions": "Acties"
+        },
+        "categories": {
+          "current_board": "Huidig Bestuur",
+          "honored_contributors": "Geëerde Bijdragers"
         },
         "roles": {
           "admin": "Beheerder",
@@ -2828,6 +2837,8 @@
           "nameEn": "Engelse naam",
           "titleAr": "Arabische functie",
           "titleEn": "Engelse functie",
+          "category": "Categorie",
+          "displayOrder": "Volgorde",
           "email": "E-mailadres",
           "phone": "Telefoonnummer",
           "role": "Rol",
@@ -2902,6 +2913,7 @@
           "admin": "Beheerder"
         },
         "table": {
+          "membershipNumber": "Lidnummer",
           "name": "Naam",
           "email": "E-mail",
           "role": "Rol",

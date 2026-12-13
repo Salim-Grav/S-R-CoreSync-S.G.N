@@ -231,6 +231,9 @@
     "boardDesc": "A selection of Syrian professionals working to empower the community and build bridges of communication.",
     "boardFounders": "Founding Members",
     "boardExecutives": "Executive Members",
+    "honoredContributorsTitle": "Distinguished Figures & Honored Contributors",
+    "honoredContributorsDesc": "In appreciation of former leaders and active community figures whose foundational contributions helped shape the Syrian Community in the Netherlands.",
+    "honoredBadge": "Honored Contributor",
     "boardCommittees": "Current Committees & Offices",
     "boardBio": "Professional Background & Initiatives",
     "boardKvk": "KVK Number",
@@ -2392,6 +2395,7 @@
         "total": "Total",
         "empty": "No members match your search",
         "table": {
+          "membershipNumber": "Membership #",
           "name": "Name",
           "city": "City",
           "status": "Status",
@@ -2812,10 +2816,15 @@
           "photo": "Photo",
           "name": "Name",
           "title": "Position",
+          "category": "Category",
           "role": "Role",
           "contact": "Contact",
           "invited": "Invited on",
           "actions": "Actions"
+        },
+        "categories": {
+          "current_board": "Current Board",
+          "honored_contributors": "Honored Contributors"
         },
         "roles": {
           "admin": "Admin",
@@ -2828,6 +2837,8 @@
           "nameEn": "English name",
           "titleAr": "Arabic position",
           "titleEn": "English position",
+          "category": "Section / Category",
+          "displayOrder": "Display Order",
           "email": "Email address",
           "phone": "Phone number",
           "role": "Role",
@@ -2902,6 +2913,7 @@
           "admin": "Admin"
         },
         "table": {
+          "membershipNumber": "Membership #",
           "name": "Name",
           "email": "Email",
           "role": "Role",
