@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits, hasArabicCharacters } from "@/lib/language-guard";
+import { daysRemaining, isMembershipPlan, membershipState } from "@/lib/membership";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import {
@@ -34,6 +35,8 @@ type MemberCard = {
   avatar?: string | null;
   showInPublicProfile?: boolean;
   isCvPublic?: boolean;
+  plan?: string | null;
+  membershipExpiresAt?: string | null;
 };
 type FormState = { name: string; bio: string; phone: string; location: string; website: string; image: string };
 
@@ -48,6 +51,7 @@ export default function V2SettingsPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.settings");
   const tm = useTranslations("dashboardV2.pages.members");
+  const tpPlan = useTranslations("paidMembership");
   const locale = useLocale();
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -241,6 +245,30 @@ export default function V2SettingsPage() {
                   </p>
                 </div>
               </div>
+
+              {isMembershipPlan(member.plan) && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6ddc9] bg-[#fbf7ea] p-4">
+                  <div>
+                    <p className="text-[10px] font-bold text-[#8a6a1f]">{tpPlan("yourPlan")}</p>
+                    <p className="text-sm font-black text-[#203026]">{tpPlan(`plans.${member.plan}`)}</p>
+                    {member.membershipExpiresAt && (
+                      <p className="mt-1 text-[10px] text-[#8a958b]">
+                        {tpPlan("expiresOn")} {formatLocalizedDigits(String(member.membershipExpiresAt).slice(0, 10), locale)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <V2Pill tone={membershipState(member) === "active" ? "good" : "bad"}>
+                      {membershipState(member) === "active" ? tpPlan("state.active") : tpPlan("state.expired")}
+                    </V2Pill>
+                    {membershipState(member) === "active" && (
+                      <span className="text-[10px] text-[#8a958b]">
+                        {tpPlan("daysLeft", { days: formatLocalizedDigits(daysRemaining(member), locale) })}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <label className="flex items-center gap-2 rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3 text-xs font-bold text-[#203026]">

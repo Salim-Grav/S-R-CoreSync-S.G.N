@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits, hasArabicCharacters, isPureLocaleText } from "@/lib/language-guard";
+import { membershipState, isMembershipPlan } from "@/lib/membership";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import { V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, v2Api, v2InputClass } from "@/components/dashboard/v2-form";
@@ -24,6 +25,8 @@ type Member = {
   nlCity?: string | null;
   status?: string | null;
   encryptedIdCard?: string | null;
+  plan?: string | null;
+  membershipExpiresAt?: string | null;
   createdAt: string;
 };
 
@@ -36,6 +39,8 @@ type MemberEdit = {
   whatsapp: string;
   originCity: string;
   nlCity: string;
+  plan: string;
+  membershipExpiresAt: string;
 };
 
 type MembersResponse = { members: Member[]; total: number };
@@ -51,6 +56,7 @@ function statusInfo(status: string | null | undefined) {
 export default function V2MembersPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.members");
+  const tpPlan = useTranslations("paidMembership");
   const locale = useLocale();
   const isRtl = locale === "ar";
 
@@ -87,6 +93,7 @@ export default function V2MembersPage() {
   const [editingMember, setEditingMember] = useState<Member | null>(null);
   const [editForm, setEditForm] = useState<MemberEdit>({
     nameAr: "", nameNl: "", email: "", whatsapp: "", originCity: "", nlCity: "",
+    plan: "", membershipExpiresAt: "",
   });
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState("");
@@ -285,6 +292,8 @@ export default function V2MembersPage() {
       whatsapp: member.whatsapp || "",
       originCity: member.originCity || "",
       nlCity: member.nlCity || "",
+      plan: member.plan || "",
+      membershipExpiresAt: member.membershipExpiresAt ? String(member.membershipExpiresAt).slice(0, 10) : "",
     });
     setEditError("");
     setEditDone("");
@@ -296,7 +305,7 @@ export default function V2MembersPage() {
     if (!editingMember) return;
     setEditBusy(true);
     setEditError("");
-    const payload: Record<string, string> = {
+    const payload: Record<string, string | null> = {
       email: editForm.email.trim(),
       whatsapp: editForm.whatsapp.trim(),
     };
@@ -307,6 +316,16 @@ export default function V2MembersPage() {
     } else {
       payload.nameNl = editForm.nameNl.trim();
       payload.nlCity = editForm.nlCity.trim();
+    }
+    // Membership: only sent when the admin actually changed it, so a normal
+    // profile edit never resets the start date of an active plan.
+    const originalPlan = editingMember.plan || "";
+    const originalExpiry = editingMember.membershipExpiresAt
+      ? String(editingMember.membershipExpiresAt).slice(0, 10)
+      : "";
+    if (editForm.plan !== originalPlan || editForm.membershipExpiresAt !== originalExpiry) {
+      payload.plan = editForm.plan || "none";
+      payload.membershipExpiresAt = editForm.membershipExpiresAt || null;
     }
     try {
       await v2Api(`/api/members/${encodeURIComponent(editingMember.id)}`, {
@@ -508,7 +527,16 @@ export default function V2MembersPage() {
                         </td>
                         <td className="py-3.5 font-bold text-[#203026]">{name || "—"}</td>
                         <td className="py-3.5 text-[#6f7a70]">{city || "—"}</td>
-                        <td className="py-3.5"><V2Pill tone={info.tone}>{tp(`status.${info.key}`)}</V2Pill></td>
+                        <td className="py-3.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <V2Pill tone={info.tone}>{tp(`status.${info.key}`)}</V2Pill>
+                            {isMembershipPlan(member.plan) && (
+                              <V2Pill tone={membershipState(member) === "active" ? "good" : "neutral"}>
+                                {tpPlan(`plans.${member.plan}`)}
+                              </V2Pill>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-3.5 text-xs text-[#6f7a70]">{member.email || member.whatsapp || "—"}</td>
                         <td className="py-3.5 text-xs tabular-nums text-[#8a958b]">
                           {formatLocalizedDigits(member.createdAt.slice(0, 10), locale)}
@@ -811,6 +839,50 @@ export default function V2MembersPage() {
                 className={v2InputClass}
               />
             </V2Field>
+            <div className="mt-2 rounded-xl border border-[#e6ddc9] bg-[#fbf7ea] p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[11px] font-black text-[#6b5417]">{tpPlan("adminTitle")}</p>
+                {isMembershipPlan(editingMember.plan) && (
+                  <V2Pill tone={membershipState(editingMember) === "active" ? "good" : "bad"}>
+                    {membershipState(editingMember) === "active" ? tpPlan("state.active") : tpPlan("state.expired")}
+                  </V2Pill>
+                )}
+              </div>
+              <V2Field label={tpPlan("adminPlanLabel")}>
+                <select
+                  dir={locale === "ar" ? "rtl" : "ltr"}
+                  value={editForm.plan}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setEditForm((prev) => ({
+                      ...prev,
+                      plan: value,
+                      // Switching plan: let the server recompute the expiry from
+                      // the new plan duration instead of silently keeping the old date.
+                      membershipExpiresAt: value !== (editingMember.plan || "") ? "" : prev.membershipExpiresAt,
+                    }));
+                  }}
+                  className={v2InputClass}
+                >
+                  <option value="">{tpPlan("adminNoPlan")}</option>
+                  <option value="supporter">{tpPlan("plans.supporter")}</option>
+                  <option value="vip_monthly">{tpPlan("plans.vip_monthly")}</option>
+                  <option value="vip_yearly">{tpPlan("plans.vip_yearly")}</option>
+                  <option value="silver">{tpPlan("plans.silver")}</option>
+                  <option value="gold">{tpPlan("plans.gold")}</option>
+                </select>
+              </V2Field>
+              <V2Field label={tpPlan("adminExpiryLabel")}>
+                <input
+                  type="date"
+                  dir="ltr"
+                  value={editForm.membershipExpiresAt}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, membershipExpiresAt: e.target.value }))}
+                  className={v2InputClass}
+                />
+              </V2Field>
+              <p className="text-[10px] leading-relaxed text-[#9aa399]">{tpPlan("adminExpiryHint")}</p>
+            </div>
             <V2FormActions
               saveLabel={t("save")}
               cancelLabel={t("cancel")}
