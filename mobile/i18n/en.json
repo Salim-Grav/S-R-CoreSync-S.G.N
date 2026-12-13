@@ -1107,16 +1107,27 @@
     "scoreLine": "Your score: {score} of {total}"
   },
   "membership": {
-    "activateTitle": "Activate your membership in one click",
-    "activateBody": "Sign in with Facebook or Google and your basic details are filled in automatically - no new password needed.",
-    "activateCta": "Continue with Facebook",
-    "activateGoogleCta": "Continue with Google",
-    "activatePrivacy": "We only ask for your name and email. We never post on your profile and never access your friends list.",
-    "activateOrManual": "Or fill in the form manually",
-    "activateLinkedTitle": "Your account is linked",
-    "activateLinkedBody": "Complete your details to activate your membership and receive a membership number.",
-    "activateAlreadyMember": "Your membership is already active.",
-    "activateLoginFailed": "Sign-in could not be completed. Please try again."
+    "title": "Membership",
+    "yourPlan": "Your current plan",
+    "expiresOn": "Expires on",
+    "daysLeft": "{days} days left",
+    "state": {
+      "active": "Active",
+      "expired": "Expired"
+    },
+    "plans": {
+      "supporter": "Monthly supporter",
+      "vip_monthly": "VIP monthly membership",
+      "vip_yearly": "VIP yearly membership",
+      "silver": "Silver business plan",
+      "gold": "Gold business plan"
+    },
+    "adminTitle": "Paid membership",
+    "adminPlanLabel": "Plan",
+    "adminExpiryLabel": "Expiry date",
+    "adminNoPlan": "No membership",
+    "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
+    "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
   },
   "announcement": {
     "message": "Board members and staff: sign in with one click using Facebook or Google — no new password needed",
@@ -1480,7 +1491,9 @@
       "facebookSync": "Facebook sync",
       "mobileControl": "App control",
       "documentsGenerator": "Official Documents & Paperwork",
-      "aiHub": "AI assistant"
+      "aiHub": "AI assistant",
+      "workPlans": "Departments & Plans",
+      "auditLogs": "Audit Logs"
     },
     "tasksTitle": "Needs your attention",
     "tasksNote": "Real items from platform data, ordered by importance",
@@ -2277,6 +2290,29 @@
         "send": "Send",
         "sentCount": "Recipients",
         "discard": "Discard changes"
+      },
+      "workPlans": {
+        "title": "Departments & Work Plans",
+        "note": "Manage the 6 organizational departments, work plans, and linked tasks",
+        "createPlan": "Create Work Plan",
+        "editPlan": "Edit Work Plan",
+        "empty": "No work plans found in this scope",
+        "membersCount": "Members",
+        "plansCount": "Plans",
+        "postsCount": "Posts",
+        "tasksCount": "Tasks"
+      },
+      "auditLogs": {
+        "title": "Audit Logs",
+        "note": "Track administrative, permission, work plan, and publishing actions",
+        "empty": "No audit entries recorded yet",
+        "actor": "Actor",
+        "action": "Action",
+        "target": "Target",
+        "details": "Details",
+        "ipAddress": "IP Address",
+        "timestamp": "Timestamp",
+        "filterPlaceholder": "Filter by action..."
       }
     },
     "breadcrumbEvents": "Events",
@@ -2425,7 +2461,68 @@
     },
     "legendUsers": "New signups",
     "legendComments": "Comments",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "breadcrumbWorkPlans": "Departments & Plans",
+    "breadcrumbAuditLogs": "Audit Logs",
+    "org": {
+      "levels": {
+        "0": "0 — Developer / System Owner",
+        "1": "1 — Leadership",
+        "2": "2 — Department Head",
+        "3": "3 — Member / Volunteer"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "planStatuses": {
+        "draft": "Draft",
+        "active": "Active",
+        "completed": "Completed"
+      },
+      "taskStatuses": {
+        "todo": "To Do",
+        "in_progress": "In Progress",
+        "review": "In Review",
+        "done": "Done"
+      },
+      "postStatuses": {
+        "draft": "Draft",
+        "pending_review": "Pending Review",
+        "published": "Published"
+      },
+      "flags": {
+        "canManageDepartmentMembers": "Manage department members",
+        "canCreateWorkPlans": "Create work plans",
+        "canAssignTasks": "Assign & manage tasks",
+        "canWriteContent": "Write & edit content",
+        "canApprovePublish": "Approve & publish content",
+        "canViewReports": "View reports & audit logs"
+      },
+      "fields": {
+        "department": "Department",
+        "roleLevel": "Role Level",
+        "subRoleTitle": "Sub-role Title",
+        "status": "Status",
+        "isSystemOwner": "System Owner",
+        "workPlan": "Work Plan",
+        "dueDate": "Due Date",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "approvePublish": "Approve & Publish",
+        "sendToReview": "Submit for Review",
+        "saveDraft": "Save Draft",
+        "allDepartments": "All Departments",
+        "unassignedDept": "Unassigned",
+        "createUser": "Add User",
+        "password": "Password",
+        "titleNl": "Dutch Title",
+        "titleEn": "English Title",
+        "bodyNl": "Dutch Content",
+        "bodyEn": "English Content"
+      }
+    }
   },
   "communityMap": {
     "provinceAll": "All",
@@ -2520,27 +2617,5 @@
     "bankNameLabel": "Bank",
     "bankNote": "After the transfer arrives, the admin team verifies the payment and activates the membership. Keep the reference for follow-up.",
     "close": "Close"
-  },
-  "membership": {
-    "title": "Membership",
-    "yourPlan": "Your current plan",
-    "expiresOn": "Expires on",
-    "daysLeft": "{days} days left",
-    "state": {
-      "active": "Active",
-      "expired": "Expired"
-    },
-    "plans": {
-      "supporter": "Monthly supporter",
-      "vip_monthly": "VIP monthly membership",
-      "vip_yearly": "VIP yearly membership",
-      "silver": "Silver business plan",
-      "gold": "Gold business plan"
-    },
-    "adminTitle": "Paid membership",
-    "adminPlanLabel": "Plan",
-    "adminExpiryLabel": "Expiry date",
-    "adminNoPlan": "No membership",
-    "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
-    "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
-  }}
+  }
+}

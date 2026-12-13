@@ -1107,16 +1107,27 @@
     "scoreLine": "نتيجتك: {score} من {total}"
   },
   "membership": {
-    "activateTitle": "فعّل عضويتك بضغطة واحدة",
-    "activateBody": "سجّل الدخول بفيسبوك أو جوجل، فتُملأ بياناتك الأساسية تلقائياً — دون كلمة سر جديدة.",
-    "activateCta": "المتابعة بفيسبوك",
-    "activateGoogleCta": "المتابعة بجوجل",
-    "activatePrivacy": "نطلب اسمك وبريدك فقط. لا ننشر شيئاً على صفحتك ولا نصل إلى قائمة أصدقائك.",
-    "activateOrManual": "أو أكمل النموذج يدوياً",
-    "activateLinkedTitle": "حسابك مربوط بنجاح",
-    "activateLinkedBody": "أكمل بياناتك لتفعيل عضويتك والحصول على رقم عضوية.",
-    "activateAlreadyMember": "عضويتك مفعّلة بالفعل.",
-    "activateLoginFailed": "تعذّر إكمال تسجيل الدخول. حاول مرة أخرى."
+    "title": "العضوية",
+    "yourPlan": "باقتك الحالية",
+    "expiresOn": "تنتهي في",
+    "daysLeft": "متبقٍ {days} يوماً",
+    "state": {
+      "active": "فعّالة",
+      "expired": "منتهية"
+    },
+    "plans": {
+      "supporter": "داعم شهري",
+      "vip_monthly": "عضوية VIP شهرية",
+      "vip_yearly": "عضوية VIP سنوية",
+      "silver": "باقة الأعمال الفضية",
+      "gold": "باقة الأعمال الذهبية"
+    },
+    "adminTitle": "العضوية المدفوعة",
+    "adminPlanLabel": "الباقة",
+    "adminExpiryLabel": "تاريخ الانتهاء",
+    "adminNoPlan": "بلا عضوية",
+    "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
+    "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
   },
   "announcement": {
     "message": "أعضاء مجلس الإدارة والكوادر: ادخلوا بضغطة واحدة عبر فيسبوك أو جوجل — بلا كلمة سر جديدة",
@@ -1480,7 +1491,9 @@
       "facebookSync": "مزامنة فيسبوك",
       "mobileControl": "تحكم التطبيق",
       "documentsGenerator": "الورقيات والنماذج الرسمية",
-      "aiHub": "مساعد الذكاء"
+      "aiHub": "مساعد الذكاء",
+      "workPlans": "المكاتب وخطط العمل",
+      "auditLogs": "سجل الرقابة"
     },
     "tasksTitle": "يحتاج انتباهك",
     "tasksNote": "أمور حقيقية من بيانات المنصة، مرتبة حسب الأهمية",
@@ -2277,6 +2290,29 @@
         "send": "إرسال",
         "sentCount": "عدد المستلمين",
         "discard": "إلغاء التغييرات"
+      },
+      "workPlans": {
+        "title": "المكاتب وخطط العمل",
+        "note": "متابعة المكاتب التنظيمية الستة وخطط العمل والمهام المرتبطة بها",
+        "createPlan": "إضافة خطة عمل",
+        "editPlan": "تعديل خطة العمل",
+        "empty": "لا توجد خطط عمل في هذا النطاق بعد",
+        "membersCount": "الأعضاء",
+        "plansCount": "الخطط",
+        "postsCount": "المحتوى",
+        "tasksCount": "المهام"
+      },
+      "auditLogs": {
+        "title": "سجل الرقابة والعمليات",
+        "note": "تتبّع الإجراءات الإدارية والتحريرية وحركات الصلاحيات",
+        "empty": "لا توجد سجلات رقابة بعد",
+        "actor": "المنفّذ",
+        "action": "الإجراء",
+        "target": "الهدف",
+        "details": "التفاصيل",
+        "ipAddress": "عنوان IP",
+        "timestamp": "الوقت",
+        "filterPlaceholder": "تصفية حسب الإجراء..."
       }
     },
     "breadcrumbEvents": "الفعاليات",
@@ -2425,7 +2461,68 @@
     },
     "legendUsers": "تسجيلات جديدة",
     "legendComments": "تعليقات",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "breadcrumbWorkPlans": "المكاتب وخطط العمل",
+    "breadcrumbAuditLogs": "سجل الرقابة",
+    "org": {
+      "levels": {
+        "0": "٠ — المطور / مالك النظام",
+        "1": "١ — القيادة والأمانة",
+        "2": "٢ — مدير مكتب",
+        "3": "٣ — عضو / متطوع"
+      },
+      "statuses": {
+        "pending": "قيد المراجعة",
+        "active": "نشط",
+        "suspended": "موقوف"
+      },
+      "planStatuses": {
+        "draft": "مسودة",
+        "active": "نشطة",
+        "completed": "مكتملة"
+      },
+      "taskStatuses": {
+        "todo": "قيد الانتظار",
+        "in_progress": "قيد التنفيذ",
+        "review": "قيد المراجعة",
+        "done": "منجزة"
+      },
+      "postStatuses": {
+        "draft": "مسودة",
+        "pending_review": "بانتظار الاعتماد",
+        "published": "منشور"
+      },
+      "flags": {
+        "canManageDepartmentMembers": "إدارة أعضاء المكتب",
+        "canCreateWorkPlans": "إنشاء خطط العمل",
+        "canAssignTasks": "توزيع وإدارة المهام",
+        "canWriteContent": "كتابة وتحرير المحتوى",
+        "canApprovePublish": "اعتماد ونشر المحتوى",
+        "canViewReports": "الاطلاع على التقارير وسجل الرقابة"
+      },
+      "fields": {
+        "department": "المكتب / القسم",
+        "roleLevel": "المستوى الوظيفي",
+        "subRoleTitle": "المسمى الفرعي",
+        "status": "الحالة",
+        "isSystemOwner": "مالك النظام",
+        "workPlan": "خطة العمل",
+        "dueDate": "تاريخ الاستحقاق",
+        "startDate": "تاريخ البدء",
+        "endDate": "تاريخ الانتهاء",
+        "approvePublish": "اعتماد ونشر",
+        "sendToReview": "إرسال للاعتماد",
+        "saveDraft": "حفظ كمسودة",
+        "allDepartments": "جميع المكاتب",
+        "unassignedDept": "بدون مكتب",
+        "createUser": "إضافة مستخدم",
+        "password": "كلمة المرور",
+        "titleNl": "العنوان بالهولندية",
+        "titleEn": "العنوان بالإنجليزية",
+        "bodyNl": "المحتوى بالهولندية",
+        "bodyEn": "المحتوى بالإنجليزية"
+      }
+    }
   },
   "communityMap": {
     "provinceAll": "الكل",
@@ -2520,27 +2617,5 @@
     "bankNameLabel": "البنك",
     "bankNote": "بعد وصول التحويل تراجع الإدارة الدفعة ويفعّل الاشتراك. احتفظ بالرمز المرجعي للمتابعة.",
     "close": "إغلاق"
-  },
-  "membership": {
-    "title": "العضوية",
-    "yourPlan": "باقتك الحالية",
-    "expiresOn": "تنتهي في",
-    "daysLeft": "متبقٍ {days} يوماً",
-    "state": {
-      "active": "فعّالة",
-      "expired": "منتهية"
-    },
-    "plans": {
-      "supporter": "داعم شهري",
-      "vip_monthly": "عضوية VIP شهرية",
-      "vip_yearly": "عضوية VIP سنوية",
-      "silver": "باقة الأعمال الفضية",
-      "gold": "باقة الأعمال الذهبية"
-    },
-    "adminTitle": "العضوية المدفوعة",
-    "adminPlanLabel": "الباقة",
-    "adminExpiryLabel": "تاريخ الانتهاء",
-    "adminNoPlan": "بلا عضوية",
-    "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
-    "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
-  }}
+  }
+}

@@ -8,7 +8,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import {
-  BarChart3, Calendar, CheckSquare, ClipboardList, Database, Facebook, FileText, House,
+  BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   MousePointerClick, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, UserCog, Users,
   Wallet, X,
@@ -22,6 +22,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     items: [
       { key: "overview", href: "/dashboard/v2", icon: LayoutDashboard },
       { key: "aiHub", href: "/dashboard/v2#ai-assistant", icon: Sparkles },
+      { key: "workPlans", href: "/dashboard/v2/work-plans", icon: Briefcase },
       { key: "tasks", href: "/dashboard/v2/tasks", icon: CheckSquare },
     ],
   },
@@ -55,6 +56,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     items: [
       { key: "system", href: "/dashboard/v2/system", icon: Database },
       { key: "users", href: "/dashboard/v2/users", icon: Shield },
+      { key: "auditLogs", href: "/dashboard/v2/audit-logs", icon: History },
       { key: "media", href: "/dashboard/v2/media", icon: ImageIcon },
       { key: "stats", href: "/dashboard/v2/stats", icon: BarChart3 },
       { key: "settings", href: "/dashboard/v2/settings", icon: UserCog },
