@@ -230,6 +230,15 @@ function StackScreens() {
           headerTintColor: "#fff",
         }}
       />
+      <Stack.Screen
+        name="board"
+        options={{
+          headerShown: true,
+          title: t("aboutBoard.title"),
+          headerStyle: { backgroundColor: COLORS.primary },
+          headerTintColor: "#fff",
+        }}
+      />
     </Stack>
 
   );
