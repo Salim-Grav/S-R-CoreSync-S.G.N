@@ -55,8 +55,11 @@ model User {
   departmentId      String?
   roleLevel         Int                @default(3)
   subRoleTitle      String             @default("عضو منتسب")
-  status            String             @default("active")
-  isSystemOwner     Boolean            @default(false)
+  status              String             @default("active")
+  isSystemOwner       Boolean            @default(false)
+  membershipType      String             @default("free_trial")
+  freeUsesCount       Int                @default(0)
+  membershipExpiresAt DateTime?
   bio               String?
   phone             String?
   location          String?
@@ -81,9 +84,22 @@ model User {
   assignedTasks     Task[]             @relation("TaskAssignee")
   createdTasks      Task[]             @relation("TaskAssigner")
   auditLogs         AuditLog[]
+  serviceUsageLogs  ServiceUsageLog[]
 
   @@index([departmentId])
   @@index([roleLevel, status])
+  @@index([membershipType, membershipExpiresAt])
+}
+
+model ServiceUsageLog {
+  id          String   @id @default(cuid())
+  userId      String
+  serviceSlug String
+  usedAt      DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@index([serviceSlug, usedAt])
 }
 
 model VerificationToken {
