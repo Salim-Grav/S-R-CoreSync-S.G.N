@@ -2704,7 +2704,15 @@
     "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات",
     "mainCitiesLabel": "المدن الرئيسية:",
     "joinDefaultCta": "سجّل عضويتك في مقاطعتك الآن",
-    "joinProvinceCta": "انتسب الآن كعضو في {province}"
+    "joinProvinceCta": "انتسب الآن كعضو في {province}",
+    "legendTitle": "مؤشر الكثافة:",
+    "noMembersLabel": "بلا مسجلين",
+    "lowDensityLabel": "بداية حضور",
+    "mediumDensityLabel": "نشاط متوسط",
+    "highDensityLabel": "تركيز مرتفع",
+    "shareLabel": "الحصة من الإجمالي",
+    "topProvinceBadge": "أعلى مقاطعة حضوراً",
+    "citiesToggleLabel": "المدن الرئيسية"
   },
   "breaking": {
     "syriaUpdates": "مستجدات سوريا",

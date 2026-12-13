@@ -3509,6 +3509,14 @@
     "joinDefaultCta": "Registreer uw lidmaatschap in uw provincie",
     "joinProvinceCta": "Word nu lid in {province}",
     "resetSelection": "Toon heel Nederland",
-    "provincePrefilledNotice": "Uw provincie ({province}) is automatisch geselecteerd vanaf de kaart."
+    "provincePrefilledNotice": "Uw provincie ({province}) is automatisch geselecteerd vanaf de kaart.",
+    "legendTitle": "Dichtheid:",
+    "noMembersLabel": "0 leden",
+    "lowDensityLabel": "Opkomend",
+    "mediumDensityLabel": "Gemiddeld",
+    "highDensityLabel": "Hoge dichtheid",
+    "shareLabel": "Aandeel van totaal",
+    "topProvinceBadge": "Hoogste aantal",
+    "citiesToggleLabel": "Grote steden"
   }
 }

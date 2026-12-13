@@ -2704,7 +2704,15 @@
     "liveDbStatsBadge": "Live databasestatistieken",
     "mainCitiesLabel": "Belangrijkste steden:",
     "joinDefaultCta": "Registreer uw lidmaatschap in uw provincie",
-    "joinProvinceCta": "Word nu lid in {province}"
+    "joinProvinceCta": "Word nu lid in {province}",
+    "legendTitle": "Dichtheid:",
+    "noMembersLabel": "0 leden",
+    "lowDensityLabel": "Opkomend",
+    "mediumDensityLabel": "Gemiddeld",
+    "highDensityLabel": "Hoge dichtheid",
+    "shareLabel": "Aandeel van totaal",
+    "topProvinceBadge": "Hoogste aantal",
+    "citiesToggleLabel": "Grote steden"
   },
   "breaking": {
     "syriaUpdates": "Syrië Updates",

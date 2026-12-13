@@ -342,7 +342,7 @@ export default function InteractiveCommunityMapPage() {
         </div>
 
         {/* Interactive Vector Choropleth Map */}
-        <div className="rounded-3xl overflow-hidden shadow-xl bg-slate-950 h-[480px] border border-slate-800">
+        <div className="rounded-3xl overflow-hidden shadow-xl bg-white dark:bg-slate-900 h-[540px] border border-slate-200 dark:border-slate-800">
           <NetherlandsMap
             data={liveProvinceData}
             mapClassName="h-full"

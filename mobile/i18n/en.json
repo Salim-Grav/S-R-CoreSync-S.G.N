@@ -2704,7 +2704,15 @@
     "liveDbStatsBadge": "Live database statistics",
     "mainCitiesLabel": "Main cities:",
     "joinDefaultCta": "Register your membership in your province",
-    "joinProvinceCta": "Join now as a member in {province}"
+    "joinProvinceCta": "Join now as a member in {province}",
+    "legendTitle": "Density:",
+    "noMembersLabel": "0 members",
+    "lowDensityLabel": "Emerging",
+    "mediumDensityLabel": "Moderate",
+    "highDensityLabel": "High presence",
+    "shareLabel": "Share of total",
+    "topProvinceBadge": "Top Province",
+    "citiesToggleLabel": "Major cities"
   },
   "breaking": {
     "syriaUpdates": "Syria Updates",

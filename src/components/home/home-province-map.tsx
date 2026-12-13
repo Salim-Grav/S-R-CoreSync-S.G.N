@@ -76,7 +76,7 @@ export function HomeProvinceMap() {
         {/* Two-column Modern Layout: Pastel Interactive SVG Map + Glass Info Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           {/* Custom Pastel Interactive SVG Map */}
-          <div className="lg:col-span-7 h-[460px] sm:h-[520px]">
+          <div className="lg:col-span-7 h-[490px] sm:h-[550px]">
             <NetherlandsMap
               data={stats.provinceData}
               mapClassName="h-full"

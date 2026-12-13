@@ -3509,6 +3509,14 @@
     "joinDefaultCta": "سجّل عضويتك في مقاطعتك الآن",
     "joinProvinceCta": "انتسب الآن كعضو في {province}",
     "resetSelection": "عرض عموم هولندا",
-    "provincePrefilledNotice": "تم اختيار مقاطعتك ({province}) تلقائياً من الخريطة."
+    "provincePrefilledNotice": "تم اختيار مقاطعتك ({province}) تلقائياً من الخريطة.",
+    "legendTitle": "مؤشر الكثافة:",
+    "noMembersLabel": "بلا مسجلين",
+    "lowDensityLabel": "بداية حضور",
+    "mediumDensityLabel": "نشاط متوسط",
+    "highDensityLabel": "تركيز مرتفع",
+    "shareLabel": "الحصة من الإجمالي",
+    "topProvinceBadge": "أعلى مقاطعة حضوراً",
+    "citiesToggleLabel": "المدن الرئيسية"
   }
 }

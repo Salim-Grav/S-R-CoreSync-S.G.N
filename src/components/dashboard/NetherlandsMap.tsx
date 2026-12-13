@@ -1,332 +1,461 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { MapPin, Users } from "lucide-react";
+import { DUTCH_PROVINCES, normalizeDutchProvince } from "@/lib/nl-provinces";
 import { formatLocalizedNumber } from "@/lib/language-guard";
-import { DUTCH_PROVINCES, type DutchProvinceMeta } from "@/lib/nl-provinces";
+import {
+  NL_MAP_CITY_PINS,
+  NL_MAP_VIEWBOX,
+  NL_PROVINCE_GEOMETRIES,
+} from "@/lib/nl-map-geometry";
+
+interface ProvinceData {
+  name: string;
+  count: number;
+  isoCode?: string;
+}
 
 interface NetherlandsMapProps {
-  data: { name: string; count: number; isoCode?: string }[];
-  /** Extra tailwind classes applied to the outer SVG wrapper div */
+  data: ProvinceData[];
   mapClassName?: string;
   selectedProvince?: string | null;
   onSelectProvince?: (id: string) => void;
 }
 
-interface ProvinceVector {
-  id: string;
-  path: string;
-  islands?: string[];
-  x: number;
-  y: number;
+type DensityTier = 0 | 1 | 2 | 3;
+
+function getDensityTier(count: number, maxCount: number): DensityTier {
+  if (count <= 0 || maxCount <= 0) return 0;
+  const ratio = count / maxCount;
+  if (ratio <= 0.33) return 1;
+  if (ratio <= 0.66) return 2;
+  return 3;
 }
 
-const PROVINCE_VECTORS: readonly ProvinceVector[] = [
-  {
-    id: "Groningen",
-    path: "M435,53l-4,10l-1,9l3,3l5,3l5-1l9,1l11-4l7,4l4,1l-2,4l1,5l5,2l5,11l7,4l-4,4l-1,7l2,4l-1,10l4,2l10,13l13-11l5-1l-3-4l6-3l4-7l-1-7l10-10l-6-6l4-11l-3-11l5-11l-8-12l-14-11l-14-6l-10-8l-25-3l-13,6L435,53z",
-    islands: ["M448,26c6,-4 15,-4 21,0c-4,5 -14,5 -21,0z"],
-    x: 474,
-    y: 84,
-  },
-  {
-    id: "Friesland",
-    path: "M368,141l-10-6l-12-1l-6-8l2-6l-5-4l4-1l1-3l-11,2l-4-3l-10,3l-5-2l-1-4l-11,2l-3-2l-6-4l2-8l-8,0l0-10l-11-2l-15-5l-1-3l-12-1l2-7l-3-10l3-5l3-3l5,1l6,6l14,3l4,6l6-1l3,5l5,1l7,0l12-3l11-2l14,2l10,11l14,6l12,1l8,13l1,5l4,1l7-4l11,4l-9-1l-5,1l-5-3l-3-3l1-9l4-10l-4-10l-5-11l-5-2l-1-5l2-4l-4-1l-7-4l-11,4l-12,3l-7,0l-5-1l-3-5l-6,1l-4-6l-14-3l-6-6l-5-1l-3,3l-3,5l3,10l-2,7l12,1l1,3l15,5l11,2l0,10l8,0l-2,8l6,4l3,2l11-2l1,4l5,2l10-3l4,3l11-2l-1,3l-4,1l5,4l-2,6l6,8l12,1l10,6L368,141z",
-    islands: [
-      "M232,84c9,-9 25,-12 36,-7c-4,8 -20,13 -36,7z",
-      "M278,69c16,-11 39,-14 55,-9c-6,9 -35,14 -55,9z",
-      "M343,53c15,-7 34,-8 47,-3c-7,7 -31,9 -47,3z",
-      "M401,42c11,-5 24,-5 33,-1c-5,6 -20,6 -33,1z",
-    ],
-    x: 344,
-    y: 112,
-  },
-  {
-    id: "Drenthe",
-    path: "M435,160l-3,11l3,8l5,3l11,1l5,6l-1,10l4,5l-1,10l5,4l2,10l7,1l3-1l4,8l12-1l7,4l3-2l4,4l12-3l3-12l8-1l2-8l-3-5l6-3l1-7l-3-3l6-10l-10,0l2-8l-3-1l-2-9l-11,0l-5-4l-3-8l-10,0l-5-7l-12,0L435,160z",
-    x: 478,
-    y: 198,
-  },
-  {
-    id: "Overijssel",
-    path: "M403,248l-11-2l-5-7l-9,0l-10,6l-12,1l-8-5l-13,5l-12-3l-3,8l-11,0l1,12l-7,10l2,8l-4,5l3,12l-3,11l5,6l-1,10l12,5l8,0l3,11l10,3l6-2l11,4l8-4l10-1l1,8l10,2l5,11l12-1l7-10l2-4l-1-11l4-5l-2-12l10-2l2-10l-5-4l1-10l-4-5l1-10l-5-6l-11-1l-5-3l-3-8l3-11L403,248z",
-    x: 446,
-    y: 298,
-  },
-  {
-    id: "Flevoland",
-    path: "M328,197l12,3l13-5l8,5l12-1l10-6l9,0l5,7l11,2l3-11l-3-8l-3-12l-6-3l2-6l-4-5l4-13l-2-10l4-14l12-13l5,1l7-4l2-4l1-10l-13,1l-4,10l-10-3l-1,5l-6-1l-5,5l-7-1l-6,6l1,11l-4,11l4,8l-4,4l5,7l-3,8l5,3l-3,6L328,197z",
-    x: 344,
-    y: 224,
-  },
-  {
-    id: "Gelderland",
-    path: "M386,346l-11-4l-6,2l-10-3l-3-11l-8,0l-12-5l1-10l-3-11l3-11l-3-12l4-5l-2-8l7-10l-1-12l-11-5l-5-1l-10,3l-1,10l-7,4l-11,0l-2,10l-11,2l-4-1l-1,5l-10,3l-5-3l-1,10l-12-1l-3,12l5,3l1,11l-3,5l6,5l-2,8l4,1l-1,7l8,3l1,11l7,4l-2,11l10,4l3-1l5,3l11-1l3,8l12,0l6,5l10-1l7,10l12-1l5,11l10-2l2,12l-4,5l1,11l-2,4l-7,10l-12,1l-5-11l-10,2l-1,8l-10,1l-8,4L386,346z",
-    x: 378,
-    y: 368,
-  },
-  {
-    id: "Utrecht",
-    path: "M282,246l11-2l2-10l11,0l7-4l1-10l10-3l5,1l11,5l1,12l-7,10l2,8l-4,5l3,11l-1,10l-1,11l-8-3l-4,1l-8-3l-1-11l-8-3l1-7l-4-1l2-8l-6-5l3-5l-1-11l-5-3l3-12L282,246z",
-    x: 288,
-    y: 312,
-  },
-  {
-    id: "Noord-Holland",
-    path: "M229,267l10-3l1-5l4,1l11-2l2-10l11,0l7-4l1-10l10-3l5,1l7-6l5-5l6,1l1-5l10,3l4-10l13-1l-12-2l-14,2l-11,2l-12,3l-7,0l-5-1l-3-5l-6,1l-4-6l-14-3l-6-6l-5-1l-3,3l-3,5l3,10l-2,7l-12,1l-1-3l-15,5l-11,2l0,10l-8,0l2-8l-6-4l-3-2l-11,2l-1-4l-5-2l-10,3l-4-3l-11,2l1-3l4-1l-5-4l2-6l-6-8l-12-1l-10-6l1,10l2,4l7-4l2-4l-1-10l-11,4l-4,1l-5,4l2,6l-6,8l-12-1l-10-6l1,10l2,4l7-4l2-4l-1-10l4,2l10,13l13-11l5-1l-3-4l6-3l4-7l-1-7l10-10l-6-6l4-11l-3-11l5-11l-8-12l-14-11l-14-6l-10-8l-25-3l-13,6l1,10l2,4l7-4l5,1l12-13l4-14l-2-10l4-13l-4-5l2-6l-6-3l3-4l5-1l13-11l13,11l4,2l-1,10l2,4l-1,7l-4,4l7,4l-1,10l-2,4l1,10l-4,2l-10-13L229,267z",
-    islands: ["M192,107c7,-9 20,-13 26,-6c4,9 -7,25 -17,28c-8,2 -14,-14 -9,-22z"],
-    x: 222,
-    y: 196,
-  },
-  {
-    id: "Zuid-Holland",
-    path: "M229,267l10,3l1-5l4,1l11-2l2-10l11,0l7-4l1-10l10-3l5,3l-3,12l5,3l1,11l-3,5l6,5l-2,8l4,1l-1,7l8,3l1,11l8,3l4-1l8,3l1,11l-11,4l-3,11l-12,0l-6,11l-10-3l-2,10l-11,0l1-11l-5-3l-3-11l-13,5l-8-5l-12,1l-10,6l-9,0L229,267z",
-    x: 204,
-    y: 332,
-  },
-  {
-    id: "Zeeland",
-    path: "M163,401l13-5l3,11l5,3l-1,11l11,0l2-10l10,3l6-11l12,0l3-11l11-4l3,11l4,5l-2,11l-10,4l3,10l-11,2l-4-3l-10,3l-5-2l-1-4l-11,2l-3-2l-6-4l2-8l-8,0l0-10l-11-2L163,401z",
-    x: 132,
-    y: 432,
-  },
-  {
-    id: "Noord-Brabant",
-    path: "M271,412l11-4l1,11l8,3l4-1l8,3l1,11l11,4l10,1l7-10l12-1l7,10l12,1l5,11l10-2l-2,12l-10,2l2,11l1,10l-10,3l-1,11l-11,0l-2-10l-10-3l-6,11l-12,0l-3,11l-11,4l-3-11l-4-5l2-11l-10-4l2-11l-7-4l-1-11l-8-3l1-7L271,412z",
-    x: 288,
-    y: 458,
-  },
-  {
-    id: "Limburg",
-    path: "M439,462l1,11l-4,5l2,12l-10,2l-2,10l5,4l-1,10l4,5l-1,10l5,4l2,10l7,1l3-1l4,8l-12,5l-13-5l-3-11l-5-3l1-11l-11,0l-2,10l-10-3l6-11l12,0l3-11l11-4l3,11l4,5l-2,11l10-2l-2-11l10-2l2-12l4-5l-1-11l4-5l-1-11L439,462z",
-    x: 400,
-    y: 552,
-  },
-];
+function getTierFillClass(tier: DensityTier, isSelected: boolean, isHovered: boolean): string {
+  if (isSelected) {
+    return "fill-emerald-700 dark:fill-emerald-600 stroke-amber-400 dark:stroke-amber-300";
+  }
+  if (isHovered) {
+    return tier === 0
+      ? "fill-amber-100/90 dark:fill-amber-900/50 stroke-emerald-700 dark:stroke-amber-400"
+      : "fill-emerald-500 dark:fill-emerald-500 stroke-amber-400 dark:stroke-amber-300";
+  }
+  switch (tier) {
+    case 0:
+      return "fill-slate-100 dark:fill-slate-800/85 stroke-slate-500/80 dark:stroke-slate-600";
+    case 1:
+      return "fill-emerald-200/90 dark:fill-emerald-900/65 stroke-emerald-700/75 dark:stroke-emerald-500/70";
+    case 2:
+      return "fill-emerald-400/85 dark:fill-emerald-700/80 stroke-emerald-800/85 dark:stroke-emerald-400/80";
+    case 3:
+      return "fill-emerald-600 dark:fill-emerald-600 stroke-emerald-950/80 dark:stroke-emerald-300";
+  }
+}
 
-const META_BY_ID: Record<string, DutchProvinceMeta> = Object.fromEntries(
-  DUTCH_PROVINCES.map((p) => [p.id, p])
-);
-
-export default function NetherlandsMap({
+export function NetherlandsMap({
   data,
-  mapClassName = "max-h-[460px]",
+  mapClassName = "",
   selectedProvince,
   onSelectProvince,
 }: NetherlandsMapProps) {
-  const locale = useLocale() as "ar" | "en" | "nl";
-  const tpm = useTranslations("provinceMap");
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [internalSelected, setInternalSelected] = useState<string | null>(null);
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
-  const activeSelectedId = selectedProvince !== undefined ? selectedProvince : internalSelected;
+  const locale = useLocale();
+  const t = useTranslations("provinceMap");
+  const isArabic = locale === "ar";
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [showCities, setShowCities] = useState<boolean>(true);
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
-  const handleSelect = (id: string) => {
-    if (onSelectProvince) {
-      onSelectProvince(id);
-    } else {
-      setInternalSelected((prev) => (prev === id ? null : id));
+  const countMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const p of DUTCH_PROVINCES) {
+      map[p.id] = 0;
     }
-  };
-
-  const total = useMemo(() => data.reduce((s, p) => s + p.count, 0), [data]);
-
-  const byId = useMemo(() => {
-    const m: Record<string, number> = {};
-    data.forEach((p) => {
-      m[p.name] = p.count;
-    });
-    return m;
+    for (const item of data) {
+      const canonical = normalizeDutchProvince(item.name);
+      if (canonical && canonical !== "Other") {
+        map[canonical] = (map[canonical] || 0) + item.count;
+      }
+    }
+    return map;
   }, [data]);
 
-  const count = (id: string) => byId[id] ?? 0;
-  const pct = (n: number) => (total > 0 ? ((n / total) * 100).toFixed(1) : "0.0");
+  const { maxCount, totalCount } = useMemo(() => {
+    let max = 0;
+    let total = 0;
+    for (const p of DUTCH_PROVINCES) {
+      const c = countMap[p.id] || 0;
+      total += c;
+      if (c > max) max = c;
+    }
+    return { maxCount: max, totalCount: total };
+  }, [countMap]);
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setTooltipPos({ x: e.clientX - r.left + 14, y: e.clientY - r.top + 14 });
+  const normalizedSelected = selectedProvince
+    ? normalizeDutchProvince(selectedProvince)
+    : null;
+
+  const metaById = useMemo(() => {
+    const map: Record<string, (typeof DUTCH_PROVINCES)[number]> = {};
+    for (const p of DUTCH_PROVINCES) {
+      map[p.id] = p;
+    }
+    return map;
+  }, []);
+
+  const geometryById = useMemo(() => {
+    const map: Record<string, (typeof NL_PROVINCE_GEOMETRIES)[number]> = {};
+    for (const g of NL_PROVINCE_GEOMETRIES) {
+      map[g.id] = g;
+    }
+    return map;
+  }, []);
+
+  const hoveredMeta = hoveredId ? metaById[hoveredId] ?? null : null;
+  const hoveredCount = hoveredId ? countMap[hoveredId] || 0 : 0;
+  const hoveredShare =
+    totalCount > 0 ? Math.round((hoveredCount / totalCount) * 100) : 0;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setTooltipPos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
   };
-
-  const activeVector = hovered ? PROVINCE_VECTORS.find((p) => p.id === hovered) : null;
-  const activeMeta = hovered ? META_BY_ID[hovered] : null;
-  const activeCount = hovered ? count(hovered) : 0;
-  const activePct = pct(activeCount);
-  const selectedMeta = activeSelectedId ? META_BY_ID[activeSelectedId] : null;
-  const selectedCount = selectedMeta ? count(selectedMeta.id) : 0;
 
   return (
     <div
-      className="relative w-full h-full flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden select-none"
+      className={`relative w-full h-full min-h-[420px] flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50 via-white to-slate-100/90 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 p-3 sm:p-4 select-none ${mapClassName}`}
       onMouseMove={handleMouseMove}
+      onMouseLeave={() => setHoveredId(null)}
     >
-      {/* ── Pastel Vector Map (matches custom illustration without top banner) ── */}
-      <div className={`flex-1 flex items-center justify-center p-3 sm:p-4 min-h-0 ${mapClassName}`}>
-        <svg
-          viewBox="60 25 510 610"
-          className="w-full h-full max-h-[540px]"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label={tpm("headerTitle")}
+      {/* Top toolbar inside canvas */}
+      <div className="relative z-10 flex items-center justify-between gap-2 mb-1">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700/80 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 shadow-xs backdrop-blur-sm">
+          <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{formatLocalizedNumber(totalCount, locale)}</span>
+          <span className="text-slate-400">•</span>
+          <span>{t("memberUnit")}</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowCities((prev) => !prev)}
+          aria-pressed={showCities}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer backdrop-blur-sm ${
+            showCities
+              ? "bg-emerald-50/90 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300"
+              : "bg-white/80 dark:bg-slate-900/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          }`}
         >
-          {/* Decorative Afsluitdijk connector between North Holland & Friesland */}
-          <path
-            d="M242,144 L290,115"
-            stroke="#1e293b"
-            strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.55"
-          />
-
-          {PROVINCE_VECTORS.map((v) => {
-            const meta = META_BY_ID[v.id];
-            if (!meta) return null;
-            const isHov = hovered === v.id;
-            const isSel = activeSelectedId === v.id;
-            const isActive = isHov || isSel;
-            const combinedPath = v.islands ? `${v.path} ${v.islands.join(" ")}` : v.path;
-
-            return (
-              <g
-                key={v.id}
-                style={{ cursor: "pointer" }}
-                onMouseEnter={() => setHovered(v.id)}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => handleSelect(v.id)}
-              >
-                <path
-                  id={meta.isoCode}
-                  d={combinedPath}
-                  strokeLinejoin="round"
-                  className={`province-path ${isSel ? "active-prov" : ""}`}
-                  style={{
-                    fill: meta.color,
-                    stroke: isSel ? "#0f172a" : "#1e293b",
-                    strokeWidth: isSel ? 2.8 : isHov ? 2.2 : 1.5,
-                    filter: isSel
-                      ? "saturate(1.25) drop-shadow(0px 8px 14px rgba(15, 23, 42, 0.28))"
-                      : isHov
-                        ? "brightness(0.93) drop-shadow(0px 6px 10px rgba(30, 58, 95, 0.24))"
-                        : "none",
-                    transform: isActive ? "translateY(-2px)" : "translateY(0px)",
-                    transition: "all 0.25s ease",
-                  }}
-                />
-              </g>
-            );
-          })}
-
-          {/* ── Province Name + Optional Live Count Labels ── */}
-          {PROVINCE_VECTORS.map((v) => {
-            const meta = META_BY_ID[v.id];
-            if (!meta) return null;
-            const c = count(v.id);
-            const label = meta[locale];
-            const isSel = activeSelectedId === v.id;
-
-            return (
-              <g key={`lbl-${v.id}`} style={{ pointerEvents: "none" }}>
-                <text
-                  x={v.x}
-                  y={c > 0 ? v.y - 6 : v.y}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill="#0f172a"
-                  fontSize={isSel ? "11.5" : "10"}
-                  fontWeight="800"
-                  style={{
-                    paintOrder: "stroke",
-                    stroke: "rgba(255,255,255,0.85)",
-                    strokeWidth: "3px",
-                    strokeLinejoin: "round",
-                  }}
-                >
-                  {label}
-                </text>
-                {c > 0 && (
-                  <g>
-                    <rect
-                      x={v.x - 16}
-                      y={v.y + 4}
-                      width="32"
-                      height="16"
-                      rx="8"
-                      fill="#0f172a"
-                      opacity="0.86"
-                    />
-                    <text
-                      x={v.x}
-                      y={v.y + 12.5}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fill="#ffffff"
-                      fontSize="9.5"
-                      fontWeight="900"
-                      fontFamily={locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif"}
-                    >
-                      {formatLocalizedNumber(c, locale)}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+          <MapPin className="w-3 h-3 shrink-0" />
+          <span>{t("citiesToggleLabel")}</span>
+        </button>
       </div>
 
-      {/* Selected province quick strip */}
-      <div className="mx-3 mb-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-center text-xs font-bold text-slate-700 dark:text-slate-200">
-        {selectedMeta ? (
-          <span>
-            {tpm("selectedProvinceLabel")}{" "}
-            <span className="text-[#1a5632] dark:text-emerald-400 font-black">
-              {selectedMeta[locale]} ({selectedMeta.isoCode})
-            </span>{" "}
-            | {tpm("totalRegisteredLabel")}{" "}
-            <strong className="text-[#0f766e] dark:text-emerald-300 font-black">
-              {formatLocalizedNumber(selectedCount, locale)}
-            </strong>{" "}
-            {tpm("memberUnit")}
-          </span>
-        ) : (
-          <span className="text-slate-500 dark:text-slate-400">{tpm("clickHint")}</span>
+      {/* Real Cartographic 12-Province SVG */}
+      <div className="relative flex-1 min-h-0 flex items-center justify-center">
+        <svg
+          viewBox={NL_MAP_VIEWBOX}
+          className="w-full h-full max-h-[450px] drop-shadow-sm"
+          role="img"
+          aria-label={t("headerTitle")}
+        >
+          <defs>
+            <pattern
+              id="nl-carto-grid"
+              width="32"
+              height="32"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 32 0 L 0 0 0 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.6"
+                className="text-slate-200/75 dark:text-slate-800/70"
+              />
+            </pattern>
+            <filter id="nl-prov-lift" x="-8%" y="-8%" width="116%" height="116%">
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="5"
+                floodColor="#0f172a"
+                floodOpacity="0.22"
+              />
+            </filter>
+          </defs>
+
+          {/* Carto light map subtle grid backdrop */}
+          <rect
+            x="0"
+            y="0"
+            width="600"
+            height="680"
+            rx="16"
+            fill="url(#nl-carto-grid)"
+          />
+
+          {/* Province polygons (rendered in two passes so hovered/selected draws on top cleanly) */}
+          <g>
+            {NL_PROVINCE_GEOMETRIES.map((geom) => {
+              const meta = metaById[geom.id];
+              if (!meta) return null;
+              const isSelected = normalizedSelected === geom.id;
+              const isHovered = hoveredId === geom.id;
+              if (isSelected || isHovered) return null;
+
+              const count = countMap[geom.id] || 0;
+              const tier = getDensityTier(count, maxCount);
+              const fillClass = getTierFillClass(tier, false, false);
+
+              return (
+                <path
+                  key={geom.id}
+                  id={geom.isoCode}
+                  data-province={geom.id}
+                  d={geom.path}
+                  fillRule="evenodd"
+                  strokeLinejoin="round"
+                  strokeWidth={1.1}
+                  className={`cursor-pointer transition-colors duration-200 ${fillClass}`}
+                  onMouseEnter={() => setHoveredId(geom.id)}
+                  onClick={() => onSelectProvince?.(geom.id)}
+                />
+              );
+            })}
+
+            {/* Active / Hovered province pass for crisp overlapping border & subtle lift */}
+            {NL_PROVINCE_GEOMETRIES.map((geom) => {
+              const meta = metaById[geom.id];
+              if (!meta) return null;
+              const isSelected = normalizedSelected === geom.id;
+              const isHovered = hoveredId === geom.id;
+              if (!isSelected && !isHovered) return null;
+
+              const count = countMap[geom.id] || 0;
+              const tier = getDensityTier(count, maxCount);
+              const fillClass = getTierFillClass(tier, isSelected, isHovered);
+
+              return (
+                <path
+                  key={`${geom.id}-active`}
+                  id={geom.isoCode}
+                  data-province={geom.id}
+                  d={geom.path}
+                  fillRule="evenodd"
+                  strokeLinejoin="round"
+                  strokeWidth={isSelected ? 2.4 : 1.9}
+                  filter="url(#nl-prov-lift)"
+                  style={{ transform: "translateY(-2px)" }}
+                  className={`cursor-pointer transition-all duration-200 ${fillClass}`}
+                  onMouseEnter={() => setHoveredId(geom.id)}
+                  onClick={() => onSelectProvince?.(geom.id)}
+                />
+              );
+            })}
+          </g>
+
+          {/* Major city pins */}
+          {showCities && (
+            <g className="pointer-events-none">
+              {NL_MAP_CITY_PINS.map((city) => {
+                const cityFocused =
+                  hoveredId === city.provinceId ||
+                  normalizedSelected === city.provinceId;
+                const cityName =
+                  locale === "ar"
+                    ? city.ar
+                    : locale === "nl"
+                      ? city.nl
+                      : city.en;
+                return (
+                  <g key={city.id} opacity={cityFocused ? 1 : 0.65}>
+                    <circle
+                      cx={city.x}
+                      cy={city.y}
+                      r={cityFocused ? 3.5 : 2.3}
+                      className={
+                        cityFocused
+                          ? "fill-amber-400 stroke-slate-900"
+                          : "fill-slate-600 dark:fill-slate-300 stroke-white dark:stroke-slate-900"
+                      }
+                      strokeWidth={1.1}
+                    />
+                    {cityFocused && (
+                      <text
+                        x={city.x}
+                        y={city.y - 6}
+                        textAnchor="middle"
+                        className="fill-slate-900 dark:fill-white stroke-white/90 dark:stroke-slate-950/90 font-semibold"
+                        style={{
+                          fontSize: isArabic ? "9.5px" : "8.5px",
+                          paintOrder: "stroke",
+                          strokeWidth: "2.5px",
+                          strokeLinejoin: "round",
+                        }}
+                      >
+                        {cityName}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          )}
+
+          {/* Province Labels + Member Count Pills */}
+          <g className="pointer-events-none">
+            {DUTCH_PROVINCES.map((prov) => {
+              const geom = geometryById[prov.id];
+              if (!geom) return null;
+              const isSelected = normalizedSelected === prov.id;
+              const isHovered = hoveredId === prov.id;
+              const count = countMap[prov.id] || 0;
+              const tier = getDensityTier(count, maxCount);
+              const label =
+                locale === "ar"
+                  ? prov.ar
+                  : locale === "nl"
+                    ? prov.nl
+                    : prov.en;
+
+              const onDarkFill = isSelected || tier === 3 || (isHovered && tier > 0);
+              const textFillClass = onDarkFill
+                ? "fill-white"
+                : "fill-slate-800 dark:fill-slate-100";
+
+              return (
+                <g
+                  key={`label-${prov.id}`}
+                  style={
+                    isSelected || isHovered
+                      ? { transform: "translateY(-2px)" }
+                      : undefined
+                  }
+                >
+                  <text
+                    x={geom.labelX}
+                    y={geom.labelY}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className={`font-bold ${textFillClass} ${
+                      onDarkFill
+                        ? "stroke-emerald-950/80"
+                        : "stroke-white/85 dark:stroke-slate-950/85"
+                    }`}
+                    style={{
+                      fontSize: isArabic ? "11.5px" : "10px",
+                      paintOrder: "stroke",
+                      strokeWidth: onDarkFill ? "2.4px" : "2.6px",
+                      strokeLinejoin: "round",
+                    }}
+                  >
+                    {label}
+                  </text>
+                  {count > 0 && (
+                    <g transform={`translate(${geom.labelX}, ${geom.labelY + 14})`}>
+                      <rect
+                        x="-14"
+                        y="-7.5"
+                        width="28"
+                        height="15"
+                        rx="7.5"
+                        className={
+                          isSelected
+                            ? "fill-amber-400 stroke-emerald-950"
+                            : "fill-white/95 dark:fill-slate-900/95 stroke-emerald-700/70 dark:stroke-emerald-400/70"
+                        }
+                        strokeWidth={1}
+                      />
+                      <text
+                        x="0"
+                        y="0.5"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        className={
+                          isSelected
+                            ? "fill-slate-950 font-extrabold"
+                            : "fill-emerald-800 dark:fill-emerald-300 font-bold"
+                        }
+                        style={{ fontSize: "9px" }}
+                      >
+                        {formatLocalizedNumber(count, locale)}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+
+        {/* Floating Glass Tooltip on Hover */}
+        {hoveredMeta && tooltipPos && (
+          <div
+            className="pointer-events-none absolute z-20 rounded-xl bg-slate-950/92 dark:bg-slate-900/95 backdrop-blur-md text-white px-3.5 py-2.5 shadow-xl border border-white/15 text-xs transition-opacity duration-150 min-w-[165px]"
+            style={{
+              left: `${Math.min(Math.max(tooltipPos.x + 14, 10), 260)}px`,
+              top: `${Math.max(tooltipPos.y - 72, 10)}px`,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="font-bold text-white">
+                {locale === "ar"
+                  ? hoveredMeta.ar
+                  : locale === "nl"
+                    ? hoveredMeta.nl
+                    : hoveredMeta.en}
+              </span>
+              <span className="text-[10px] font-mono text-amber-300 bg-white/10 px-1.5 py-0.5 rounded">
+                {hoveredMeta.isoCode}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 text-[11px] text-slate-200">
+              <span>
+                <strong className="text-emerald-400">
+                  {formatLocalizedNumber(hoveredCount, locale)}
+                </strong>{" "}
+                {t("memberUnit")}
+              </span>
+              {totalCount > 0 && (
+                <span className="text-slate-400">
+                  {formatLocalizedNumber(hoveredShare, locale)}%
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
 
-      {/* ── Hover Glass Tooltip ── */}
-      {hovered && activeVector && activeMeta && (
-        <div
-          style={{
-            position: "absolute",
-            left: tooltipPos.x,
-            top: tooltipPos.y,
-            pointerEvents: "none",
-            zIndex: 50,
-          }}
-          className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-2xl py-2.5 px-3.5 shadow-xl min-w-[155px]"
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <span
-              className="w-3 h-3 rounded-full border border-slate-700/40 shrink-0"
-              style={{ backgroundColor: activeMeta.color }}
-            />
-            <p className="text-sm font-black text-slate-900 dark:text-white leading-tight">
-              {activeMeta[locale]}
-            </p>
-          </div>
-          <p className="text-[10px] font-mono text-slate-400 mb-1.5">{activeMeta.isoCode}</p>
-          <div className="flex items-baseline gap-2 text-xs">
-            <span className="font-black text-[#0f766e] dark:text-emerald-400 text-base">
-              {formatLocalizedNumber(activeCount, locale)}
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">{tpm("memberUnit")}</span>
-            {total > 0 && (
-              <span className="ms-auto text-[11px] font-bold text-slate-500">
-                {formatLocalizedNumber(activePct, locale)}%
-              </span>
-            )}
-          </div>
+      {/* Density Heatmap Legend Bar */}
+      <div className="relative z-10 mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+        <span className="font-semibold text-slate-700 dark:text-slate-300">
+          {t("legendTitle")}
+        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-400 dark:border-slate-600" />
+            <span>{t("noMembersLabel")}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-emerald-200 dark:bg-emerald-900 border border-emerald-600/60" />
+            <span>{t("lowDensityLabel")}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-700 border border-emerald-700/70" />
+            <span>{t("mediumDensityLabel")}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-emerald-600 border border-emerald-800" />
+            <span>{t("highDensityLabel")}</span>
+          </span>
         </div>
-      )}
+      </div>
     </div>
   );
 }

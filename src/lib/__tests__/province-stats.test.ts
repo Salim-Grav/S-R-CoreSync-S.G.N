@@ -14,6 +14,12 @@ import {
   buildAllTwelveProvinceStats,
   normalizeDutchProvince,
 } from "../nl-provinces";
+import {
+  NL_MAP_CITY_PINS,
+  NL_MAP_HEIGHT,
+  NL_MAP_WIDTH,
+  NL_PROVINCE_GEOMETRIES,
+} from "../nl-map-geometry";
 
 describe("12-Province Netherlands Map & Live DB Stats", () => {
   beforeEach(() => {
@@ -69,5 +75,36 @@ describe("12-Province Netherlands Map & Live DB Stats", () => {
     expect(data.byCode["NL-NH"]).toBe(1);
     expect(data.byCode["NL-UT"]).toBe(1);
     expect(data.provinceData).toHaveLength(12);
+  });
+
+  it("provides real cartographic SVG paths and centroids for all 12 provinces", () => {
+    expect(NL_PROVINCE_GEOMETRIES).toHaveLength(12);
+    const expectedIds = new Set(DUTCH_PROVINCES.map((p) => p.id));
+    for (const geom of NL_PROVINCE_GEOMETRIES) {
+      expect(expectedIds.has(geom.id)).toBe(true);
+      expect(geom.isoCode).toMatch(/^NL-[A-Z]{2}$/);
+      expect(geom.path.startsWith("M")).toBe(true);
+      expect(geom.path.endsWith("Z")).toBe(true);
+      expect(geom.path.length).toBeGreaterThan(120);
+      expect(geom.labelX).toBeGreaterThan(0);
+      expect(geom.labelX).toBeLessThan(NL_MAP_WIDTH);
+      expect(geom.labelY).toBeGreaterThan(0);
+      expect(geom.labelY).toBeLessThan(NL_MAP_HEIGHT);
+    }
+  });
+
+  it("includes projected city pins mapped to valid canonical provinces inside viewBox", () => {
+    expect(NL_MAP_CITY_PINS.length).toBeGreaterThanOrEqual(12);
+    const expectedIds = new Set(DUTCH_PROVINCES.map((p) => p.id));
+    for (const city of NL_MAP_CITY_PINS) {
+      expect(expectedIds.has(city.provinceId)).toBe(true);
+      expect(city.x).toBeGreaterThan(0);
+      expect(city.x).toBeLessThan(NL_MAP_WIDTH);
+      expect(city.y).toBeGreaterThan(0);
+      expect(city.y).toBeLessThan(NL_MAP_HEIGHT);
+      expect(city.ar.length).toBeGreaterThan(1);
+      expect(city.en.length).toBeGreaterThan(1);
+      expect(city.nl.length).toBeGreaterThan(1);
+    }
   });
 });

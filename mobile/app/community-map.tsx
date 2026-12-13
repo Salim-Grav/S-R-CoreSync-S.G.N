@@ -184,40 +184,90 @@ export default function CommunityMapScreen() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[styles.provinceRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}
       >
-        {PROVINCES.map((p) => {
-          const isSelected = p === selectedProvince;
-          const liveCount =
-            p === "communityMap.provinceAll"
-              ? provinceStats?.total
-              : provinceStats?.byName?.[p];
-          const meta = PROVINCE_META[p];
-          return (
-            <TouchableOpacity
-              key={p}
-              onPress={() => setSelectedProvince(p)}
-              style={[styles.chip, isSelected && styles.chipSelected, { flexDirection: "row", alignItems: "center", gap: 6 }]}
-            >
-              {meta && (
-                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: meta.color, borderWidth: 1, borderColor: "#1e293b55" }} />
-              )}
-              <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
-                {meta ? meta[activeLocale] : t(p)}
-                {typeof liveCount === "number" ? ` (${formatMobileDigits(String(liveCount), locale)})` : ""}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {(() => {
+          const vals = Object.values(provinceStats?.byName || {});
+          const maxProvCount = vals.length > 0 ? Math.max(...vals) : 0;
+          const getDotColor = (c: number | undefined) => {
+            if (!c || c <= 0 || maxProvCount <= 0) return "#cbd5e1";
+            const ratio = c / maxProvCount;
+            if (ratio <= 0.33) return "#a7f3d0";
+            if (ratio <= 0.66) return "#34d399";
+            return "#059669";
+          };
+          return PROVINCES.map((p) => {
+            const isSelected = p === selectedProvince;
+            const liveCount =
+              p === "communityMap.provinceAll"
+                ? provinceStats?.total
+                : provinceStats?.byName?.[p];
+            const meta = PROVINCE_META[p];
+            const dotColor = getDotColor(typeof liveCount === "number" ? liveCount : 0);
+            return (
+              <TouchableOpacity
+                key={p}
+                onPress={() => setSelectedProvince(p)}
+                style={[styles.chip, isSelected && styles.chipSelected, { flexDirection: "row", alignItems: "center", gap: 6 }]}
+              >
+                {meta && (
+                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: dotColor, borderWidth: 1, borderColor: "#1e293b55" }} />
+                )}
+                <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+                  {meta ? meta[activeLocale] : t(p)}
+                  {typeof liveCount === "number" ? ` (${formatMobileDigits(String(liveCount), locale)})` : ""}
+                </Text>
+              </TouchableOpacity>
+            );
+          });
+        })()}
       </ScrollView>
 
       {/* Live Province Member Stats Summary + Join CTA */}
       {provinceStats && (() => {
         const meta = PROVINCE_META[selectedProvince];
         const liveVal = meta ? (provinceStats.byName[selectedProvince] ?? 0) : provinceStats.total;
+        const vals = Object.values(provinceStats.byName || {});
+        const maxProvCount = vals.length > 0 ? Math.max(...vals) : 0;
+        const ratio = maxProvCount > 0 ? liveVal / maxProvCount : 0;
+        const densityLabel = !meta
+          ? t("provinceMap.liveDbStatsBadge")
+          : liveVal <= 0
+            ? t("provinceMap.noMembersLabel")
+            : ratio <= 0.33
+              ? t("provinceMap.lowDensityLabel")
+              : ratio <= 0.66
+                ? t("provinceMap.mediumDensityLabel")
+                : t("provinceMap.highDensityLabel");
+        const densityBg = !meta
+          ? "#e0f2fe"
+          : liveVal <= 0
+            ? "#f1f5f9"
+            : ratio <= 0.33
+              ? "#d1fae5"
+              : ratio <= 0.66
+                ? "#a7f3d0"
+                : "#059669";
+        const densityText = !meta
+          ? "#0369a1"
+          : liveVal <= 0
+            ? "#475569"
+            : ratio > 0.66
+              ? "#ffffff"
+              : "#065f46";
         const joinUrl = meta
           ? `${CONFIG.APP_URL}/${locale}/join?province=${meta.isoCode}`
           : `${CONFIG.APP_URL}/${locale}/join`;
         return (
           <View style={{ backgroundColor: COLORS.card, borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border, gap: 8 }}>
+            <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <View style={{ backgroundColor: densityBg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                <Text style={{ fontSize: 11, fontWeight: "700", color: densityText }}>{densityLabel}</Text>
+              </View>
+              {meta && provinceStats.total > 0 && (
+                <Text style={{ fontSize: 11, color: COLORS.textSecondary, fontWeight: "600" }}>
+                  {t("provinceMap.shareLabel")}: {formatMobileDigits(String(Math.round((liveVal / provinceStats.total) * 100)), locale)}%
+                </Text>
+              )}
+            </View>
             <Text style={{ fontSize: 13, fontWeight: "700", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
               {meta
                 ? `${t("provinceMap.selectedProvinceLabel")} ${meta[activeLocale]} (${meta.isoCode}) | ${t("provinceMap.totalRegisteredLabel")} ${formatMobileDigits(String(liveVal), locale)} ${t("provinceMap.memberUnit")}`
