@@ -1108,27 +1108,16 @@
     "scoreLine": "نتيجتك: {score} من {total}"
   },
   "membership": {
-    "title": "العضوية",
-    "yourPlan": "باقتك الحالية",
-    "expiresOn": "تنتهي في",
-    "daysLeft": "متبقٍ {days} يوماً",
-    "state": {
-      "active": "فعّالة",
-      "expired": "منتهية"
-    },
-    "plans": {
-      "supporter": "داعم شهري",
-      "vip_monthly": "عضوية VIP شهرية",
-      "vip_yearly": "عضوية VIP سنوية",
-      "silver": "باقة الأعمال الفضية",
-      "gold": "باقة الأعمال الذهبية"
-    },
-    "adminTitle": "العضوية المدفوعة",
-    "adminPlanLabel": "الباقة",
-    "adminExpiryLabel": "تاريخ الانتهاء",
-    "adminNoPlan": "بلا عضوية",
-    "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
-    "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
+    "activateTitle": "فعّل عضويتك بضغطة واحدة",
+    "activateBody": "سجّل الدخول بفيسبوك أو جوجل، فتُملأ بياناتك الأساسية تلقائياً — دون كلمة سر جديدة.",
+    "activateCta": "المتابعة بفيسبوك",
+    "activateGoogleCta": "المتابعة بجوجل",
+    "activatePrivacy": "نطلب اسمك وبريدك فقط. لا ننشر شيئاً على صفحتك ولا نصل إلى قائمة أصدقائك.",
+    "activateOrManual": "أو أكمل النموذج يدوياً",
+    "activateLinkedTitle": "حسابك مربوط بنجاح",
+    "activateLinkedBody": "أكمل بياناتك لتفعيل عضويتك والحصول على رقم عضوية.",
+    "activateAlreadyMember": "عضويتك مفعّلة بالفعل.",
+    "activateLoginFailed": "تعذّر إكمال تسجيل الدخول. حاول مرة أخرى."
   },
   "announcement": {
     "message": "أعضاء مجلس الإدارة والكوادر: ادخلوا بضغطة واحدة عبر فيسبوك أو جوجل — بلا كلمة سر جديدة",
@@ -2728,5 +2717,28 @@
     "honoredContributors": "شخصيات مميزة من الجالية وأعضاء مساهمون",
     "honoredBadge": "شخصية مميزة",
     "empty": "لا توجد بيانات حالياً."
+  },
+  "paidMembership": {
+    "title": "العضوية",
+    "yourPlan": "باقتك الحالية",
+    "expiresOn": "تنتهي في",
+    "daysLeft": "متبقٍ {days} يوماً",
+    "state": {
+      "active": "فعّالة",
+      "expired": "منتهية"
+    },
+    "plans": {
+      "supporter": "داعم شهري",
+      "vip_monthly": "عضوية VIP شهرية",
+      "vip_yearly": "عضوية VIP سنوية",
+      "silver": "باقة الأعمال الفضية",
+      "gold": "باقة الأعمال الذهبية"
+    },
+    "adminTitle": "العضوية المدفوعة",
+    "adminPlanLabel": "الباقة",
+    "adminExpiryLabel": "تاريخ الانتهاء",
+    "adminNoPlan": "بلا عضوية",
+    "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
+    "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
   }
 }

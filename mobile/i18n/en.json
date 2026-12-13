@@ -1108,27 +1108,16 @@
     "scoreLine": "Your score: {score} of {total}"
   },
   "membership": {
-    "title": "Membership",
-    "yourPlan": "Your current plan",
-    "expiresOn": "Expires on",
-    "daysLeft": "{days} days left",
-    "state": {
-      "active": "Active",
-      "expired": "Expired"
-    },
-    "plans": {
-      "supporter": "Monthly supporter",
-      "vip_monthly": "VIP monthly membership",
-      "vip_yearly": "VIP yearly membership",
-      "silver": "Silver business plan",
-      "gold": "Gold business plan"
-    },
-    "adminTitle": "Paid membership",
-    "adminPlanLabel": "Plan",
-    "adminExpiryLabel": "Expiry date",
-    "adminNoPlan": "No membership",
-    "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
-    "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
+    "activateTitle": "Activate your membership in one click",
+    "activateBody": "Sign in with Facebook or Google and your basic details are filled in automatically - no new password needed.",
+    "activateCta": "Continue with Facebook",
+    "activateGoogleCta": "Continue with Google",
+    "activatePrivacy": "We only ask for your name and email. We never post on your profile and never access your friends list.",
+    "activateOrManual": "Or fill in the form manually",
+    "activateLinkedTitle": "Your account is linked",
+    "activateLinkedBody": "Complete your details to activate your membership and receive a membership number.",
+    "activateAlreadyMember": "Your membership is already active.",
+    "activateLoginFailed": "Sign-in could not be completed. Please try again."
   },
   "announcement": {
     "message": "Board members and staff: sign in with one click using Facebook or Google — no new password needed",
@@ -2728,5 +2717,28 @@
     "honoredContributors": "Distinguished Community Figures & Honored Contributors",
     "honoredBadge": "Distinguished Figure",
     "empty": "No leadership records available."
+  },
+  "paidMembership": {
+    "title": "Membership",
+    "yourPlan": "Your current plan",
+    "expiresOn": "Expires on",
+    "daysLeft": "{days} days left",
+    "state": {
+      "active": "Active",
+      "expired": "Expired"
+    },
+    "plans": {
+      "supporter": "Monthly supporter",
+      "vip_monthly": "VIP monthly membership",
+      "vip_yearly": "VIP yearly membership",
+      "silver": "Silver business plan",
+      "gold": "Gold business plan"
+    },
+    "adminTitle": "Paid membership",
+    "adminPlanLabel": "Plan",
+    "adminExpiryLabel": "Expiry date",
+    "adminNoPlan": "No membership",
+    "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
+    "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
   }
 }

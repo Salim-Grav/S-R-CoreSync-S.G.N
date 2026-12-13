@@ -1108,27 +1108,16 @@
     "scoreLine": "Jouw score: {score} van {total}"
   },
   "membership": {
-    "title": "Lidmaatschap",
-    "yourPlan": "Uw huidige pakket",
-    "expiresOn": "Verloopt op",
-    "daysLeft": "Nog {days} dagen",
-    "state": {
-      "active": "Actief",
-      "expired": "Verlopen"
-    },
-    "plans": {
-      "supporter": "Maandelijkse supporter",
-      "vip_monthly": "VIP maandlidmaatschap",
-      "vip_yearly": "VIP jaarlidmaatschap",
-      "silver": "Zilver zakelijk pakket",
-      "gold": "Goud zakelijk pakket"
-    },
-    "adminTitle": "Betaald lidmaatschap",
-    "adminPlanLabel": "Pakket",
-    "adminExpiryLabel": "Vervaldatum",
-    "adminNoPlan": "Geen lidmaatschap",
-    "adminExpiryHint": "Laat leeg om het automatisch te berekenen uit de pakketduur (30 dagen maandelijks, 365 jaarlijks).",
-    "pendingNote": "Zodra de bankoverschrijving binnenkomt, activeert het bestuur uw pakket hier."
+    "activateTitle": "Activeer je lidmaatschap met één klik",
+    "activateBody": "Log in met Facebook of Google en je basisgegevens worden automatisch ingevuld - geen nieuw wachtwoord nodig.",
+    "activateCta": "Doorgaan met Facebook",
+    "activateGoogleCta": "Doorgaan met Google",
+    "activatePrivacy": "We vragen alleen je naam en e-mailadres. We plaatsen niets op je profiel en hebben geen toegang tot je vriendenlijst.",
+    "activateOrManual": "Of vul het formulier handmatig in",
+    "activateLinkedTitle": "Je account is gekoppeld",
+    "activateLinkedBody": "Vul je gegevens in om je lidmaatschap te activeren en een lidnummer te ontvangen.",
+    "activateAlreadyMember": "Je lidmaatschap is al actief.",
+    "activateLoginFailed": "Inloggen kon niet worden voltooid. Probeer het opnieuw."
   },
   "announcement": {
     "message": "Bestuursleden en medewerkers: log in met één klik via Facebook of Google — geen nieuw wachtwoord nodig",
@@ -2728,5 +2717,28 @@
     "honoredContributors": "Vooraanstaande Gemeenschapsleden & Bijdragers",
     "honoredBadge": "Bijzonder Lid",
     "empty": "Momenteel geen bestuursgegevens beschikbaar."
+  },
+  "paidMembership": {
+    "title": "Lidmaatschap",
+    "yourPlan": "Uw huidige pakket",
+    "expiresOn": "Verloopt op",
+    "daysLeft": "Nog {days} dagen",
+    "state": {
+      "active": "Actief",
+      "expired": "Verlopen"
+    },
+    "plans": {
+      "supporter": "Maandelijkse supporter",
+      "vip_monthly": "VIP maandlidmaatschap",
+      "vip_yearly": "VIP jaarlidmaatschap",
+      "silver": "Zilver zakelijk pakket",
+      "gold": "Goud zakelijk pakket"
+    },
+    "adminTitle": "Betaald lidmaatschap",
+    "adminPlanLabel": "Pakket",
+    "adminExpiryLabel": "Vervaldatum",
+    "adminNoPlan": "Geen lidmaatschap",
+    "adminExpiryHint": "Laat leeg om het automatisch te berekenen uit de pakketduur (30 dagen maandelijks, 365 jaarlijks).",
+    "pendingNote": "Zodra de bankoverschrijving binnenkomt, activeert het bestuur uw pakket hier."
   }
 }
