@@ -17,6 +17,8 @@ vi.mock("@/lib/db", () => ({
 import { prisma } from "@/lib/db";
 import { GET as newsGET } from "@/app/api/news/route";
 import {
+  appendPartnerReadMoreLink,
+  isRelevantNews,
   normalizePostNewsCategory,
   normalizeSourceLabel,
   resolveSyncedPostOrigin,
@@ -92,5 +94,24 @@ describe("Post newsCategory, sourceLabel & pinning", () => {
         orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       })
     );
+  });
+
+  it("filters general RSS items by allowedKeywords and appends localized source link", () => {
+    expect(isRelevantNews("Nieuwe regels IND voor verblijfsvergunning", "")).toBe(true);
+    expect(isRelevantNews("ارتفاع أسعار العقارات في هولندا", "إعانة السكن")).toBe(true);
+    expect(isRelevantNews("Local football club wins match", "Sports update")).toBe(false);
+    expect(isRelevantNews("Anything", "desc", ["custom"])).toBe(false);
+    expect(isRelevantNews("Custom keyword match", "desc", ["custom"])).toBe(true);
+
+    const arBody = appendPartnerReadMoreLink("<p>ملخص</p>", "https://nos.nl/artikel/1", "ar");
+    expect(arBody).toContain("اقرأ التفاصيل الكاملة");
+    expect(arBody).toContain('href="https://nos.nl/artikel/1"');
+
+    const nlBody = appendPartnerReadMoreLink("<p>Tekst</p>", "https://nos.nl/artikel/1", "nl");
+    expect(nlBody).toContain("Lees het volledige bericht");
+    expect(nlBody).not.toContain("اقرأ");
+
+    // Idempotent if link already present
+    expect(appendPartnerReadMoreLink(arBody, "https://nos.nl/artikel/1", "ar")).toBe(arBody);
   });
 });
