@@ -48,14 +48,18 @@ export async function PUT(req: NextRequest) {
   }
 
   const enabled = await setBreakingTickerEnabled(body.enabled);
-  await recordAuditLog({
-    userId: sessionUser.id,
-    action: "settings.breaking_ticker",
-    targetTable: "AppSetting",
-    targetId: "breaking_ticker",
-    details: { enabled },
-    req,
-  }).catch(() => {});
+  try {
+    await recordAuditLog({
+      userId: sessionUser.id,
+      action: "settings.breaking_ticker",
+      targetTable: "AppSetting",
+      targetId: "breaking_ticker",
+      details: { enabled },
+      req,
+    });
+  } catch {
+    // non-fatal
+  }
 
   return NextResponse.json({ ok: true, enabled });
 }
