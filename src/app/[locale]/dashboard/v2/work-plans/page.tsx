@@ -3,13 +3,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import {
+  EMPTY_PERMISSION_FLAGS,
+  PERMISSION_FLAG_KEYS,
+  defaultFlagsForLevel,
+  type PermissionFlagKey,
+  type UserPermissionFlags,
+} from "@/lib/org-rbac";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { Building2, Calendar, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Building2, Calendar, ClipboardCheck, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 
 type Department = {
   id: string;
@@ -18,6 +25,19 @@ type Department = {
   nameNl: string;
   nameEn: string;
   _count?: { users: number; workPlans: number; posts: number };
+};
+
+type OrgUser = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  departmentId?: string | null;
+  roleLevel: number;
+  subRoleTitle: string;
+  status: string;
+  isSystemOwner: boolean;
+  department?: Department | null;
+  permissions?: UserPermissionFlags | null;
 };
 
 type WorkPlan = {
@@ -34,7 +54,7 @@ type WorkPlan = {
   tasks?: { id: string; status: string }[];
 };
 
-type FormState = {
+type PlanDialogForm = {
   departmentId: string;
   title: string;
   description: string;
@@ -43,7 +63,7 @@ type FormState = {
   status: string;
 };
 
-const emptyForm: FormState = {
+const emptyPlanDialog: PlanDialogForm = {
   departmentId: "",
   title: "",
   description: "",
@@ -59,9 +79,9 @@ function deptTitle(d: { nameAr: string; nameNl: string; nameEn: string }, locale
 }
 
 function statusTone(status: string) {
-  if (status === "completed") return "good" as const;
-  if (status === "draft") return "neutral" as const;
-  return "warn" as const;
+  if (status === "completed" || status === "active") return "good" as const;
+  if (status === "draft" || status === "pending") return "warn" as const;
+  return "bad" as const;
 }
 
 export default function V2WorkPlansPage() {
@@ -72,37 +92,139 @@ export default function V2WorkPlansPage() {
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [plans, setPlans] = useState<WorkPlan[]>([]);
+  const [users, setUsers] = useState<OrgUser[]>([]);
   const [selectedDept, setSelectedDept] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Panel 1: Assign department & 6 permission flags to a user
+  const [targetUserId, setTargetUserId] = useState("");
+  const [assignDeptId, setAssignDeptId] = useState("dept_media");
+  const [assignLevel, setAssignLevel] = useState<number>(2);
+  const [assignSubTitle, setAssignSubTitle] = useState("");
+  const [assignFlags, setAssignFlags] = useState<UserPermissionFlags>({ ...defaultFlagsForLevel(2) });
+
+  // Panel 2: Quick create work plan + optional direct volunteer task
+  const [quickPlanTitle, setQuickPlanTitle] = useState("");
+  const [quickPlanDesc, setQuickPlanDesc] = useState("");
+  const [quickPlanDeptId, setQuickPlanDeptId] = useState("dept_media");
+  const [quickTaskAssignee, setQuickTaskAssignee] = useState("");
+  const [quickTaskTitle, setQuickTaskTitle] = useState("");
+  const [quickTaskDue, setQuickTaskDue] = useState("");
+
+  // Edit Work Plan Dialog
   const [editing, setEditing] = useState<WorkPlan | "new" | null>(null);
-  const [form, setForm] = useState<FormState>(emptyForm);
+  const [form, setForm] = useState<PlanDialogForm>(emptyPlanDialog);
   const [formError, setFormError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
-      const [deptRes, planRes] = await Promise.all([
+      const [deptRes, planRes, userRes] = await Promise.all([
         v2Api<{ departments?: Department[] }>("/api/departments"),
         v2Api<{ plans?: WorkPlan[] }>(selectedDept ? `/api/work-plans?departmentId=${encodeURIComponent(selectedDept)}` : "/api/work-plans"),
+        v2Api<{ users?: OrgUser[] }>("/api/users?limit=200").catch(() => ({ users: [] })),
       ]);
-      setDepartments(deptRes.departments ?? []);
+      const depts = deptRes.departments ?? [];
+      setDepartments(depts);
       setPlans(planRes.plans ?? []);
+      setUsers(userRes.users ?? []);
+      if (depts.length > 0 && !depts.some((d) => d.id === assignDeptId)) {
+        setAssignDeptId(depts[0].id);
+        setQuickPlanDeptId(depts[0].id);
+      }
     } catch {
       setError(true);
     } finally {
       setLoading(false);
     }
-  }, [selectedDept]);
+  }, [selectedDept, assignDeptId]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  function onSelectMember(userId: string) {
+    setTargetUserId(userId);
+    const found = users.find((u) => u.id === userId);
+    if (!found) return;
+    if (found.departmentId) setAssignDeptId(found.departmentId);
+    setAssignLevel(found.roleLevel ?? 3);
+    setAssignSubTitle(found.subRoleTitle || "");
+    setAssignFlags({ ...EMPTY_PERMISSION_FLAGS, ...(found.permissions || defaultFlagsForLevel(found.roleLevel ?? 3)) });
+  }
+
+  async function submitRoleAssignment(event: React.FormEvent) {
+    event.preventDefault();
+    if (!targetUserId || !assignDeptId || !assignSubTitle.trim()) return;
+    setBusy(true);
+    setNotice("");
+    setError(false);
+    try {
+      await v2Api("/api/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: targetUserId,
+          departmentId: assignDeptId,
+          roleLevel: assignLevel,
+          subRoleTitle: assignSubTitle.trim(),
+          status: "active",
+        }),
+      });
+      await v2Api(`/api/users/${targetUserId}/permissions`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ flags: assignFlags }),
+      });
+      setNotice(tp("savedNotice"));
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitQuickPlan(event: React.FormEvent) {
+    event.preventDefault();
+    if (!quickPlanTitle.trim() || !quickPlanDeptId) return;
+    setBusy(true);
+    setNotice("");
+    setError(false);
+    try {
+      await v2Api("/api/work-plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          departmentId: quickPlanDeptId,
+          title: quickPlanTitle.trim(),
+          description: quickPlanDesc.trim() || null,
+          status: "active",
+          taskTitle: quickTaskTitle.trim() || undefined,
+          assignedTo: quickTaskAssignee || undefined,
+          dueDate: quickTaskDue || undefined,
+        }),
+      });
+      setQuickPlanTitle("");
+      setQuickPlanDesc("");
+      setQuickTaskTitle("");
+      setQuickTaskDue("");
+      setQuickTaskAssignee("");
+      setNotice(tp("savedNotice"));
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function openNew() {
-    setForm({ ...emptyForm, departmentId: selectedDept || departments[0]?.id || "" });
+    setForm({ ...emptyPlanDialog, departmentId: selectedDept || departments[0]?.id || "" });
     setFormError("");
     setEditing("new");
   }
@@ -120,7 +242,7 @@ export default function V2WorkPlansPage() {
     setEditing(plan);
   }
 
-  async function save(event: React.FormEvent) {
+  async function saveDialog(event: React.FormEvent) {
     event.preventDefault();
     if (!form.title.trim() || !form.departmentId || !editing) return;
     setBusy(true);
@@ -156,7 +278,7 @@ export default function V2WorkPlansPage() {
     }
   }
 
-  async function remove(plan: WorkPlan) {
+  async function removePlan(plan: WorkPlan) {
     if (!window.confirm(t("confirmDelete"))) return;
     setBusy(true);
     try {
@@ -172,6 +294,8 @@ export default function V2WorkPlansPage() {
       setBusy(false);
     }
   }
+
+  const departmentMembers = users.filter((u) => !selectedDept || u.departmentId === selectedDept);
 
   return (
     <V2Shell active="/dashboard/v2/work-plans" section={t("breadcrumbWorkPlans")}>
@@ -191,12 +315,14 @@ export default function V2WorkPlansPage() {
         </div>
       </V2Intro>
 
-      {error ? (
-        <V2Message text={t("error")} error />
-      ) : loading ? (
+      {notice && <V2Message text={notice} />}
+      {error && <V2Message text={t("error")} error />}
+
+      {loading ? (
         <V2Message text={t("loading")} />
       ) : (
         <div className="space-y-6">
+          {/* بطاقات المكاتب الستة */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {departments.map((dept) => {
               const active = selectedDept === dept.id;
@@ -225,6 +351,133 @@ export default function V2WorkPlansPage() {
             })}
           </div>
 
+          {/* لوحة التحكم السريعة ذات العمودين: 1. إسناد الصلاحيات | 2. إضافة خطة عمل ومهمة */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <V2Panel>
+              <h3 className="mb-4 flex items-center gap-2 text-sm font-black text-[#123b24]">
+                <UserPlus size={16} className="text-[#8a6a1f]" />
+                {tp("assignSectionTitle")}
+              </h3>
+              <form onSubmit={(e) => void submitRoleAssignment(e)} className="space-y-3">
+                <V2Field label={tp("selectMember")}>
+                  <select required value={targetUserId} onChange={(e) => onSelectMember(e.target.value)} className={v2InputClass}>
+                    <option value="">{tp("selectMemberPlaceholder")}</option>
+                    {users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {(u.name || u.email || u.id)} — {u.subRoleTitle}
+                      </option>
+                    ))}
+                  </select>
+                </V2Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <V2Field label={tOrg("fields.department")}>
+                    <select required value={assignDeptId} onChange={(e) => setAssignDeptId(e.target.value)} className={v2InputClass}>
+                      {departments.map((d) => (
+                        <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
+                      ))}
+                    </select>
+                  </V2Field>
+                  <V2Field label={tOrg("fields.roleLevel")}>
+                    <select value={String(assignLevel)} onChange={(e) => setAssignLevel(Number(e.target.value))} className={v2InputClass}>
+                      {(["1", "2", "3"] as const).map((lvl) => (
+                        <option key={lvl} value={lvl}>{tOrg(`levels.${lvl}`)}</option>
+                      ))}
+                    </select>
+                  </V2Field>
+                </div>
+                <V2Field label={tOrg("fields.subRoleTitle")}>
+                  <input required value={assignSubTitle} onChange={(e) => setAssignSubTitle(e.target.value)} className={v2InputClass} />
+                </V2Field>
+                <div>
+                  <p className="mb-2 text-xs font-black text-[#4d5a50]">{tp("grantedPermissions")}</p>
+                  <div className="grid gap-2 rounded-xl border border-[#e6ddc9] bg-[#fdfcf9] p-3 sm:grid-cols-2">
+                    {PERMISSION_FLAG_KEYS.map((key: PermissionFlagKey) => (
+                      <label key={key} className="flex items-center gap-2 text-xs font-bold text-[#203026]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(assignFlags[key])}
+                          onChange={(e) => setAssignFlags((prev) => ({ ...prev, [key]: e.target.checked }))}
+                          className="h-4 w-4 accent-[#1a5632]"
+                        />
+                        {tOrg(`flags.${key}`)}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy || !targetUserId}
+                  className="rounded-xl bg-[#123b24] px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-[#1a5632] disabled:opacity-50"
+                >
+                  {tp("saveActivateRole")}
+                </button>
+              </form>
+            </V2Panel>
+
+            <V2Panel>
+              <h3 className="mb-4 flex items-center gap-2 text-sm font-black text-[#123b24]">
+                <ClipboardCheck size={16} className="text-[#8a6a1f]" />
+                {tp("planSectionTitle")}
+              </h3>
+              <form onSubmit={(e) => void submitQuickPlan(e)} className="space-y-3">
+                <V2Field label={tOrg("fields.department")}>
+                  <select required value={quickPlanDeptId} onChange={(e) => setQuickPlanDeptId(e.target.value)} className={v2InputClass}>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
+                    ))}
+                  </select>
+                </V2Field>
+                <V2Field label={t("pages.tasks.fields.title")}>
+                  <input
+                    required
+                    value={quickPlanTitle}
+                    onChange={(e) => setQuickPlanTitle(e.target.value)}
+                    placeholder={tp("planTitlePlaceholder")}
+                    className={v2InputClass}
+                  />
+                </V2Field>
+                <V2Field label={t("pages.tasks.fields.description")}>
+                  <textarea
+                    rows={2}
+                    value={quickPlanDesc}
+                    onChange={(e) => setQuickPlanDesc(e.target.value)}
+                    placeholder={tp("planDescPlaceholder")}
+                    className={v2InputClass}
+                  />
+                </V2Field>
+                <V2Field label={tp("assignVolunteer")}>
+                  <select value={quickTaskAssignee} onChange={(e) => setQuickTaskAssignee(e.target.value)} className={v2InputClass}>
+                    <option value="">{tp("selectVolunteerPlaceholder")}</option>
+                    {users.map((u) => (
+                      <option key={u.id} value={u.id}>{u.name || u.email}</option>
+                    ))}
+                  </select>
+                </V2Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <V2Field label={tp("taskTitleDue")}>
+                    <input
+                      value={quickTaskTitle}
+                      onChange={(e) => setQuickTaskTitle(e.target.value)}
+                      placeholder={tp("taskTitlePlaceholder")}
+                      className={v2InputClass}
+                    />
+                  </V2Field>
+                  <V2Field label={tOrg("fields.dueDate")}>
+                    <input type="date" value={quickTaskDue} onChange={(e) => setQuickTaskDue(e.target.value)} className={v2InputClass} />
+                  </V2Field>
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy || !quickPlanTitle.trim()}
+                  className="rounded-xl bg-[#123b24] px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-[#1a5632] disabled:opacity-50"
+                >
+                  {tp("approvePlanSendTask")}
+                </button>
+              </form>
+            </V2Panel>
+          </div>
+
+          {/* قائمة خطط العمل */}
           <V2Panel>
             <div className="mb-4 flex items-center justify-between">
               <span className="text-xs font-black text-[#1a5632]">
@@ -233,18 +486,14 @@ export default function V2WorkPlansPage() {
                   : tOrg("fields.allDepartments")}
               </span>
               {selectedDept && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDept("")}
-                  className="text-xs font-bold text-[#8a6a1f] hover:underline"
-                >
+                <button type="button" onClick={() => setSelectedDept("")} className="text-xs font-bold text-[#8a6a1f] hover:underline">
                   {tOrg("fields.allDepartments")}
                 </button>
               )}
             </div>
 
             {plans.length === 0 ? (
-              <p className="py-10 text-center text-xs text-[#9aa399]">{tp("empty")}</p>
+              <p className="py-8 text-center text-xs text-[#9aa399]">{tp("empty")}</p>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
                 {plans.map((plan) => (
@@ -273,7 +522,7 @@ export default function V2WorkPlansPage() {
                         <V2IconButton label={t("edit")} onClick={() => openEdit(plan)} disabled={busy}>
                           <Pencil size={13} />
                         </V2IconButton>
-                        <V2IconButton label={t("delete")} onClick={() => void remove(plan)} danger disabled={busy}>
+                        <V2IconButton label={t("delete")} onClick={() => void removePlan(plan)} danger disabled={busy}>
                           <Trash2 size={13} />
                         </V2IconButton>
                       </div>
@@ -282,6 +531,66 @@ export default function V2WorkPlansPage() {
                 ))}
               </div>
             )}
+          </V2Panel>
+
+          {/* جدول الهيكل التنظيمي الفعّال حالياً */}
+          <V2Panel>
+            <h3 className="mb-4 text-sm font-black text-[#123b24]">{tp("activeOrgTitle")}</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
+                    <th className="py-2.5 text-start">{t("pages.users.table.name")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.department")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.subRoleTitle")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.status")}</th>
+                    <th className="py-2.5 text-start">{tp("activePermissionsCol")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {departmentMembers.map((u) => {
+                    const activeFlags = PERMISSION_FLAG_KEYS.filter(
+                      (k) => u.isSystemOwner || u.roleLevel <= 1 || Boolean(u.permissions?.[k])
+                    );
+                    return (
+                      <tr key={u.id} className="border-b border-[#f0ead9]">
+                        <td className="py-3 font-bold text-[#203026]">
+                          <span className="inline-flex items-center gap-1">
+                            {u.isSystemOwner && <ShieldCheck size={13} className="text-[#8a6a1f]" />}
+                            {u.name || u.email || "—"}
+                          </span>
+                        </td>
+                        <td className="py-3 text-[#4d5a50]">
+                          {u.department ? deptTitle(u.department, locale) : tOrg("fields.unassignedDept")}
+                        </td>
+                        <td className="py-3 text-[#6f7a70]">
+                          {u.subRoleTitle} ({tOrg(`levels.${u.roleLevel ?? 3}`)})
+                        </td>
+                        <td className="py-3">
+                          <V2Pill tone={statusTone(u.status)}>{tOrg(`statuses.${u.status || "active"}`)}</V2Pill>
+                        </td>
+                        <td className="py-3">
+                          {activeFlags.length === 0 ? (
+                            <span className="text-[#9aa399]">{tp("noActivePerms")}</span>
+                          ) : (
+                            <div className="flex flex-wrap gap-1">
+                              {activeFlags.map((flagKey) => (
+                                <span
+                                  key={flagKey}
+                                  className="rounded-md bg-[#f5ecd6] px-2 py-0.5 text-[10px] font-bold text-[#8a6a1f]"
+                                >
+                                  {tOrg(`flags.${flagKey}`)}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </V2Panel>
         </div>
       )}
@@ -292,7 +601,7 @@ export default function V2WorkPlansPage() {
           closeLabel={t("close")}
           onClose={() => setEditing(null)}
         >
-          <form onSubmit={(e) => void save(e)}>
+          <form onSubmit={(e) => void saveDialog(e)}>
             {formError && <V2FormError text={formError} />}
             <V2Field label={tOrg("fields.department")}>
               <select
