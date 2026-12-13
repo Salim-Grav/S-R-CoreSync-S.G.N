@@ -1,8 +1,9 @@
-import { View, Text, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Image, StyleSheet, Linking } from "react-native";
+import { View, Text, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Image, StyleSheet, Linking, Alert } from "react-native";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../constants/colors";
-import { apiFetch } from "../lib/api";
+import { CONFIG } from "../constants/config";
+import { apiFetch, getToken } from "../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../lib/i18n-context";
 
@@ -26,13 +27,40 @@ const NL_PROVINCES = [
 ];
 
 export default function ServicesScreen() {
-  const { t, isRTL } = useI18n();
+  const { t, isRTL, locale } = useI18n();
   const router = useRouter();
   const [members, setMembers] = useState<ServiceMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [province, setProvince] = useState("");
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [quota, setQuota] = useState<{
+    membershipType: string;
+    unlimited: boolean;
+    allowed: boolean;
+    freeUsesRemaining: number;
+  } | null>(null);
+
+  useEffect(() => {
+    loadQuotaStatus();
+  }, []);
+
+  const loadQuotaStatus = async () => {
+    const token = await getToken();
+    if (!token) {
+      setAuthenticated(false);
+      setQuota(null);
+      return;
+    }
+    try {
+      const res = await apiFetch("/services/usage");
+      setAuthenticated(true);
+      if (res?.quota) setQuota(res.quota);
+    } catch {
+      setAuthenticated(false);
+    }
+  };
 
   useEffect(() => {
     fetchMembers();
@@ -54,8 +82,73 @@ export default function ServicesScreen() {
     }
   };
 
+  const isSmartLocked = authenticated === false || (authenticated === true && quota !== null && !quota.allowed);
+
+  const openUpgradeOrLogin = () => {
+    if (authenticated === false) {
+      Alert.alert(t("serviceQuota.signInRequired"), "", [
+        { text: t("serviceQuota.close"), style: "cancel" },
+        { text: t("serviceQuota.registerFree"), onPress: () => router.push("/register") },
+      ]);
+      return;
+    }
+    Alert.alert(
+      quota?.membershipType === "expired" ? t("serviceQuota.expiredTitle") : t("serviceQuota.limitReachedTitle"),
+      t("serviceQuota.limitReachedDesc"),
+      [
+        { text: t("serviceQuota.close"), style: "cancel" },
+        { text: t("serviceQuota.requestRenewal"), onPress: () => Linking.openURL(`${CONFIG.APP_URL}/${locale}/pricing`) },
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
+      {/* Membership & Quota Status Banner + Smart Tools Gate */}
+      <View style={styles.quotaBannerWrap}>
+        {authenticated === false ? (
+          <TouchableOpacity onPress={() => router.push("/register")} style={[styles.alertBanner, styles.alertWarn]}>
+            <Text style={styles.alertWarnText}>
+              🔒 {t("serviceQuota.signInRequired")} — {t("serviceQuota.registerFree")}
+            </Text>
+          </TouchableOpacity>
+        ) : quota && !quota.allowed ? (
+          <TouchableOpacity onPress={() => Linking.openURL(`${CONFIG.APP_URL}/${locale}/pricing`)} style={[styles.alertBanner, styles.alertWarn]}>
+            <Text style={styles.alertWarnText}>
+              🔒 {quota.membershipType === "expired" ? t("serviceQuota.expiredTitle") : t("serviceQuota.limitReachedTitle")} — {t("serviceQuota.requestRenewal")}
+            </Text>
+          </TouchableOpacity>
+        ) : quota && !quota.unlimited ? (
+          <View style={[styles.alertBanner, styles.alertInfo]}>
+            <Text style={styles.alertInfoText}>
+              ✅ {t("serviceQuota.remainingBanner").replace("{count}", String(quota.freeUsesRemaining))}
+            </Text>
+          </View>
+        ) : quota?.unlimited ? (
+          <View style={[styles.alertBanner, styles.alertInfo]}>
+            <Text style={styles.alertInfoText}>✅ {t("serviceQuota.badgeActiveMember")}</Text>
+          </View>
+        ) : null}
+
+        <TouchableOpacity
+          onPress={() => (isSmartLocked ? openUpgradeOrLogin() : router.push("/brief-scanner"))}
+          style={[styles.smartToolCard, isSmartLocked && styles.smartToolCardLocked, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+        >
+          <Ionicons name={isSmartLocked ? "lock-closed" : "scan-outline"} size={20} color={isSmartLocked ? "#DC2626" : COLORS.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.smartToolTitle}>{t("tabs.briefScanner")}</Text>
+            <Text style={styles.smartToolSub}>
+              {isSmartLocked ? t("serviceQuota.lockedCta") : t("serviceQuota.enterService")}
+            </Text>
+          </View>
+          <View style={[styles.smartBadge, { backgroundColor: isSmartLocked ? "#DC2626" : "#198754" }]}>
+            <Text style={styles.smartBadgeText}>
+              {isSmartLocked ? t("serviceQuota.statusLocked") : t("serviceQuota.statusAvailable")}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.searchSection}>
         <View style={[styles.searchBar, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <Ionicons name="search" size={20} color={COLORS.textSecondary} />
@@ -224,4 +317,24 @@ const styles = StyleSheet.create({
   provinceTabTextActive: {
     color: "#fff",
   },
+  quotaBannerWrap: { paddingHorizontal: 16, paddingTop: 12, gap: 8, backgroundColor: COLORS.card },
+  alertBanner: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1 },
+  alertWarn: { backgroundColor: "#FFF3CD", borderColor: "#FFEEBA" },
+  alertWarnText: { fontSize: 12, fontWeight: "700", color: "#856404" },
+  alertInfo: { backgroundColor: "#D1E7DD", borderColor: "#BADBCC" },
+  alertInfoText: { fontSize: 12, fontWeight: "700", color: "#0F5132" },
+  smartToolCard: {
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  smartToolCardLocked: { opacity: 0.85, borderColor: "#FCA5A5" },
+  smartToolTitle: { fontSize: 14, fontWeight: "700", color: COLORS.text },
+  smartToolSub: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
+  smartBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  smartBadgeText: { fontSize: 11, fontWeight: "bold", color: "#fff" },
 });

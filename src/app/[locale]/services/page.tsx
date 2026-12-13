@@ -6,13 +6,14 @@ import {
   Map as MapIcon, LayoutGrid, Sparkles, FileText, GraduationCap, 
   Tag, Calculator, Scale, ShoppingBag,
   Coins, TrendingDown, ChefHat, Truck, Award, CreditCard,
-  Crown, Users, ShieldAlert, Moon, Building2, IdCard
+  Crown, Users, ShieldAlert, Moon, Building2, IdCard, Lock, CheckCircle2
 } from "lucide-react";
 import { TopBar } from "@/components/home/top-bar";
 import { SiteHeader } from "@/components/home/site-header";
 import { Link } from "@/i18n/routing";
 import { NLMap } from "@/components/home/nl-map";
 import { formatLocalizedNumber, formatLocalizedDigits } from "@/lib/language-guard";
+import { ServiceQuotaBanner, useServiceQuota } from "@/components/services/service-quota-banner";
 
 interface ServiceMember {
   id: string;
@@ -30,8 +31,15 @@ interface ServiceMember {
 
 export default function ServicesDirectoryPage() {
   const ts = useTranslations("servicesDirectory");
+  const tsq = useTranslations("serviceQuota");
   const tm = useTranslations("memberProfilePage");
   const locale = useLocale();
+  const {
+    quota,
+    authenticated,
+    showUpgradeModal,
+    setShowUpgradeModal,
+  } = useServiceQuota("general_check");
   const [members, setMembers] = useState<ServiceMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -80,6 +88,7 @@ export default function ServicesDirectoryPage() {
     icon: LucideIcon;
     badge?: string;
     color: string;
+    gated?: boolean;
   }
   interface ServiceColumn {
     title: string;
@@ -165,12 +174,14 @@ export default function ServicesDirectoryPage() {
           desc: isRtl ? "مسح وترجمة رسائل البلدية والضرائب والـ IND وفهم المطلوب فوراً" : isNl ? "Scan & vertaal officiële brieven" : "Scan & translate official letters",
           href: "/services/brief-scanner", icon: Sparkles, badge: "AI",
           color: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+          gated: true,
         },
         {
           title: isRtl ? "صانع السيرة الذاتية والرسائل" : isNl ? "CV & Motivatiebrief Maker" : "CV & Motivation Letter Builder",
           desc: isRtl ? "نماذج هولندية معتمدة ورسائل تحفيزية متوافقة مع سوق العمل" : isNl ? "Professioneel CV & motivatiebrief" : "Professional CV & cover letter",
           href: "/services/cv-builder", icon: FileText, badge: "CV",
           color: "text-teal-400 bg-teal-500/10 border-teal-500/20",
+          gated: true,
         },
         {
           title: isRtl ? "بوابة التحضير للاندماج (Inburgering)" : isNl ? "Inburgering Portaal" : "Inburgering Preparation Hub",
@@ -189,6 +200,7 @@ export default function ServicesDirectoryPage() {
           desc: isRtl ? "حساب مخصصات الإيجار والتأمين الصحي ومساعدات الأطفال لعام ٢٠٢٦" : isNl ? "Zorgtoeslag, huur & kind 2026" : "Health, rent & child benefits 2026",
           href: "/services/toeslagen-calculator", icon: Calculator, badge: "2026",
           color: "text-teal-400 bg-teal-500/10 border-teal-500/20",
+          gated: true,
         },
         {
           title: ts("spreekuurTitle"),
@@ -254,6 +266,57 @@ export default function ServicesDirectoryPage() {
           </p>
         </div>
 
+        {/* Membership & Free Trial Status Alert Bar */}
+        {authenticated === false ? (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>{tsq("signInRequired")}</span>
+            </div>
+            <Link href="/signup" className="underline font-black hover:text-amber-700 dark:hover:text-amber-100">
+              {tsq("registerFree")}
+            </Link>
+          </div>
+        ) : quota && !quota.allowed ? (
+          <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold text-rose-900 dark:text-rose-200">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>{quota.membershipType === "expired" ? tsq("expiredTitle") : tsq("limitReachedDesc")}</span>
+            </div>
+            <Link href="/pricing" className="underline font-black hover:text-rose-700 dark:hover:text-rose-100">
+              {tsq("requestRenewal")}
+            </Link>
+          </div>
+        ) : quota && !quota.unlimited ? (
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                {tsq("remainingBanner", {
+                  count: formatLocalizedDigits(quota.freeUsesRemaining, locale),
+                })}
+              </span>
+            </div>
+            <Link href="/pricing" className="underline font-black hover:text-emerald-700 dark:hover:text-emerald-100">
+              {tsq("upgradeNow")}
+            </Link>
+          </div>
+        ) : quota?.unlimited ? (
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 px-5 py-3 flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>{tsq("badgeActiveMember")}</span>
+          </div>
+        ) : null}
+
+        <ServiceQuotaBanner
+          quota={quota}
+          authenticated={authenticated}
+          showUpgradeModal={showUpgradeModal}
+          onCloseModal={() => setShowUpgradeModal(false)}
+          onOpenModal={() => setShowUpgradeModal(true)}
+          hideBadge
+        />
+
         {/* Services Hub — 4 Columns */}
         <div className="bg-slate-900/40 dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -264,14 +327,33 @@ export default function ServicesDirectoryPage() {
                 </h2>
                 {col.items.map((item) => {
                   const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block bg-white/70 dark:bg-slate-800/60 backdrop-blur rounded-2xl border border-slate-200 dark:border-slate-700 p-4 hover:border-emerald-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group"
-                    >
+                  const isLocked = Boolean(
+                    item.gated &&
+                    (authenticated === false || (authenticated === true && quota !== null && !quota.allowed))
+                  );
+
+                  const cardBody = (
+                    <>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                            {item.gated && (
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
+                                  isLocked ? "bg-rose-600" : "bg-emerald-600"
+                                }`}
+                              >
+                                {isLocked ? (
+                                  <>
+                                    <Lock className="w-2.5 h-2.5" />
+                                    {tsq("statusLocked")}
+                                  </>
+                                ) : (
+                                  tsq("statusAvailable")
+                                )}
+                              </span>
+                            )}
+                          </div>
                           <h3 className="text-sm font-bold text-slate-800 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
                             {item.title}
                           </h3>
@@ -283,13 +365,47 @@ export default function ServicesDirectoryPage() {
                           <Icon className="w-5 h-5" />
                         </div>
                       </div>
-                      {item.badge && (
-                        <div className="mt-3 flex justify-start">
-                          <span className="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-black rounded-md tracking-wide shadow-sm">
-                            {item.badge}
-                          </span>
+                      {(item.badge || item.gated) && (
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          {item.badge ? (
+                            <span className="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-black rounded-md tracking-wide shadow-sm">
+                              {item.badge}
+                            </span>
+                          ) : <span />}
+                          {isLocked ? (
+                            <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                              {tsq("lockedCta")}
+                            </span>
+                          ) : item.gated ? (
+                            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                              {tsq("enterService")}
+                            </span>
+                          ) : null}
                         </div>
                       )}
+                    </>
+                  );
+
+                  if (isLocked) {
+                    return (
+                      <button
+                        key={item.href}
+                        type="button"
+                        onClick={() => setShowUpgradeModal(true)}
+                        className="w-full text-start block bg-slate-100/80 dark:bg-slate-800/40 opacity-85 backdrop-blur rounded-2xl border border-rose-200 dark:border-rose-900/50 p-4 hover:border-rose-400 transition-all duration-200 cursor-pointer group"
+                      >
+                        {cardBody}
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block bg-white/70 dark:bg-slate-800/60 backdrop-blur rounded-2xl border border-slate-200 dark:border-slate-700 p-4 hover:border-emerald-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group"
+                    >
+                      {cardBody}
                     </Link>
                   );
                 })}

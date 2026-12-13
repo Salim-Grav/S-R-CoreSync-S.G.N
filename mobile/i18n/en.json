@@ -2665,6 +2665,13 @@
     "activeMemberOption": "Active Member (Unlimited)",
     "expiredOption": "Expired",
     "freeUsesInput": "Free Uses Used",
-    "membershipExpiresInput": "Membership Expires At"
+    "membershipExpiresInput": "Membership Expires At",
+    "registerFree": "Register Now for Free",
+    "requestRenewal": "Request Membership Renewal",
+    "statusAvailable": "Available",
+    "statusLocked": "Locked",
+    "lockedCta": "Locked - Active membership required",
+    "enterService": "Open Service",
+    "remainingBanner": "You have ({count}) free uses remaining before membership activation is required."
   }
 }

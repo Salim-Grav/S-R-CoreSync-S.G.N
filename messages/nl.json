@@ -3441,6 +3441,13 @@
     "activeMemberOption": "Actief lid (Onbeperkt)",
     "expiredOption": "Verlopen",
     "freeUsesInput": "Verbruikte beurten",
-    "membershipExpiresInput": "Vervaldatum lidmaatschap"
+    "membershipExpiresInput": "Vervaldatum lidmaatschap",
+    "registerFree": "Nu gratis registreren",
+    "requestRenewal": "Lidmaatschap verlengen",
+    "statusAvailable": "Beschikbaar",
+    "statusLocked": "Vergrendeld",
+    "lockedCta": "Vergrendeld - Actief lidmaatschap vereist",
+    "enterService": "Dienst openen",
+    "remainingBanner": "U heeft nog ({count}) gratis beurten over voordat lidmaatschap vereist is."
   }
 }

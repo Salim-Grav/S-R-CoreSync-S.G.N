@@ -2665,6 +2665,13 @@
     "activeMemberOption": "عضو فعّال (غير محدود)",
     "expiredOption": "منتهية الصلاحية",
     "freeUsesInput": "المحاولات المستهلكة",
-    "membershipExpiresInput": "تاريخ انتهاء العضوية"
+    "membershipExpiresInput": "تاريخ انتهاء العضوية",
+    "registerFree": "سجل الآن مجاناً",
+    "requestRenewal": "طلب تجديد العضوية",
+    "statusAvailable": "متاح",
+    "statusLocked": "مقفل",
+    "lockedCta": "مقفل - يتطلب عضوية فعالة",
+    "enterService": "الدخول للخدمة",
+    "remainingBanner": "متبقي لك ({count}) استخدامات مجانية قبل الحاجة لتفعيل العضوية."
   }
 }

@@ -109,6 +109,7 @@ interface BannerProps {
   showUpgradeModal: boolean;
   onCloseModal: () => void;
   onOpenModal: () => void;
+  hideBadge?: boolean;
 }
 
 export function ServiceQuotaBanner({
@@ -117,6 +118,7 @@ export function ServiceQuotaBanner({
   showUpgradeModal,
   onCloseModal,
   onOpenModal,
+  hideBadge = false,
 }: BannerProps) {
   const t = useTranslations("serviceQuota");
   const locale = useLocale() as "ar" | "en" | "nl";
@@ -135,7 +137,8 @@ export function ServiceQuotaBanner({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+      {!hideBadge && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
         {authenticated === false ? (
           <Link
             href={`/${locale}/login`}
@@ -192,7 +195,8 @@ export function ServiceQuotaBanner({
             )}
           </>
         ) : null}
-      </div>
+        </div>
+      )}
 
       {showUpgradeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">

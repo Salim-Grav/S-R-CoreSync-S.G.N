@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from "react-na
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../../constants/colors";
-import { getToken, logout } from "../../lib/api";
+import { apiFetch, getToken, logout } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 
@@ -11,6 +11,7 @@ export default function ProfileScreen() {
   const { t, isRTL } = useI18n();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [quotaBadge, setQuotaBadge] = useState<{ label: string; locked: boolean } | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -19,6 +20,21 @@ export default function ProfileScreen() {
   async function checkAuth() {
     const token = await getToken();
     setIsLoggedIn(!!token);
+    if (token) {
+      apiFetch("/services/usage")
+        .then((res) => {
+          const q = res?.quota;
+          if (!q) return;
+          if (!q.allowed) {
+            setQuotaBadge({ label: t("serviceQuota.statusLocked"), locked: true });
+          } else if (q.unlimited) {
+            setQuotaBadge({ label: t("serviceQuota.statusAvailable"), locked: false });
+          } else {
+            setQuotaBadge({ label: `${q.freeUsesRemaining}/3`, locked: false });
+          }
+        })
+        .catch(() => {});
+    }
     setChecking(false);
   }
 
@@ -103,6 +119,20 @@ export default function ProfileScreen() {
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
             <Ionicons name={item.icon} size={22} color={COLORS.primary} />
             <Text style={{ fontSize: 15, color: COLORS.text }}>{item.label}</Text>
+            {item.route === "/brief-scanner" && quotaBadge && (
+              <View
+                style={{
+                  backgroundColor: quotaBadge.locked ? "#FEE2E2" : "#D1FAE5",
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: "bold", color: quotaBadge.locked ? "#B91C1C" : "#065F46" }}>
+                  {quotaBadge.label}
+                </Text>
+              </View>
+            )}
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
         </TouchableOpacity>
@@ -131,6 +161,20 @@ export default function ProfileScreen() {
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
             <Ionicons name={item.icon} size={22} color={COLORS.primary} />
             <Text style={{ fontSize: 15, color: COLORS.text }}>{item.label}</Text>
+            {item.route === "/brief-scanner" && quotaBadge && (
+              <View
+                style={{
+                  backgroundColor: quotaBadge.locked ? "#FEE2E2" : "#D1FAE5",
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: "bold", color: quotaBadge.locked ? "#B91C1C" : "#065F46" }}>
+                  {quotaBadge.label}
+                </Text>
+              </View>
+            )}
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
         </TouchableOpacity>
