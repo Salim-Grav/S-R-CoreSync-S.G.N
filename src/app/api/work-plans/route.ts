@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { WORK_PLAN_STATUSES } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
+import { getApiMessage } from "@/lib/api-messages";
 
 export async function GET(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
@@ -70,6 +71,9 @@ export async function POST(req: NextRequest) {
   const status = WORK_PLAN_STATUSES.includes(body?.status) ? body.status : "active";
   const startDate = body?.startDate ? new Date(body.startDate) : null;
   const endDate = body?.endDate ? new Date(body.endDate) : null;
+  const taskTitle = typeof body?.taskTitle === "string" ? body.taskTitle.trim() : "";
+  const assignedTo = typeof body?.assignedTo === "string" && body.assignedTo.trim() ? body.assignedTo.trim() : null;
+  const dueDate = body?.dueDate ? new Date(body.dueDate) : null;
 
   const plan = await prisma.workPlan.create({
     data: {
@@ -87,16 +91,42 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  let createdTask = null;
+  if (taskTitle && ctx.flags.canAssignTasks) {
+    createdTask = await prisma.task.create({
+      data: {
+        planId: plan.id,
+        title: taskTitle,
+        status: "todo",
+        priority: "medium",
+        createdBy: ctx.id,
+        assignedTo,
+        dueDate: dueDate && !isNaN(dueDate.getTime()) ? dueDate : null,
+      },
+    });
+    if (assignedTo) {
+      const locale = req.cookies?.get?.("NEXT_LOCALE")?.value || "ar";
+      await prisma.notification.create({
+        data: {
+          userId: assignedTo,
+          title: getApiMessage(locale, "notification.newTask"),
+          message: getApiMessage(locale, "notification.newTaskMessage", { title: taskTitle }),
+          link: "/dashboard/v2/tasks",
+        },
+      }).catch(() => {});
+    }
+  }
+
   await recordAuditLog({
     userId: ctx.id,
     action: "work_plan.create",
     targetTable: "WorkPlan",
     targetId: plan.id,
-    details: { title: plan.title, departmentId },
+    details: { title: plan.title, departmentId, taskId: createdTask?.id || null },
     req,
   });
 
-  return NextResponse.json({ plan }, { status: 201 });
+  return NextResponse.json({ plan, task: createdTask }, { status: 201 });
 }
 
 export async function PATCH(req: NextRequest) {
