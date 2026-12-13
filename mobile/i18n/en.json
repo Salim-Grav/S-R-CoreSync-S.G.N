@@ -2710,5 +2710,12 @@
     "tickerToggleDesc": "Enable or completely disable the scrolling news ticker on the Home page",
     "tickerEnabled": "Enabled",
     "tickerDisabled": "Disabled"
+  },
+  "aboutBoard": {
+    "title": "Board & Honored Contributors",
+    "currentBoard": "Current Board of Directors",
+    "honoredContributors": "Distinguished Figures & Honored Contributors",
+    "honoredBadge": "Honored Contributor",
+    "empty": "No leadership records available."
   }
 }

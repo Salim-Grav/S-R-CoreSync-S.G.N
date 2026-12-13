@@ -88,6 +88,7 @@ export default function ProfileScreen() {
 
 
   const communityItems = [
+    { icon: "ribbon-outline" as const, label: t("aboutBoard.title"), route: "/board" },
     { icon: "wallet-outline" as const, label: t("more.donate"), route: "/donate" },
     { icon: "people-outline" as const, label: t("more.volunteer"), route: "/volunteer" },
     { icon: "documents-outline" as const, label: t("more.surveys"), route: "/surveys" },
