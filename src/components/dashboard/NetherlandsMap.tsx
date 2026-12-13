@@ -74,8 +74,8 @@ export function NetherlandsMap({
       map[p.id] = 0;
     }
     for (const item of data) {
-      const canonical = normalizeDutchProvince(item.name);
-      if (canonical && canonical !== "Other") {
+      const canonical = normalizeDutchProvince(item.name)?.id;
+      if (canonical) {
         map[canonical] = (map[canonical] || 0) + item.count;
       }
     }
@@ -94,7 +94,7 @@ export function NetherlandsMap({
   }, [countMap]);
 
   const normalizedSelected = selectedProvince
-    ? normalizeDutchProvince(selectedProvince)
+    ? (normalizeDutchProvince(selectedProvince)?.id ?? null)
     : null;
 
   const metaById = useMemo(() => {
@@ -459,3 +459,5 @@ export function NetherlandsMap({
     </div>
   );
 }
+
+export default NetherlandsMap;
