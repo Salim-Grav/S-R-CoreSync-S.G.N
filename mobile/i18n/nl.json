@@ -2694,5 +2694,12 @@
     "generalSectionTitle": "Nederlands nieuws & algemene zaken",
     "netherlandsUpdatesBadge": "Nieuws uit Nederland",
     "readArticle": "Lees artikel"
+  },
+  "provinceMap": {
+    "clickHint": "Beweeg of klik op een provincie om het aantal geregistreerde leden te zien",
+    "selectedProvinceLabel": "Geselecteerde provincie:",
+    "totalRegisteredLabel": "Totaal geregistreerde leden:",
+    "memberUnit": "leden",
+    "liveDbStatsBadge": "Live databasestatistieken"
   }
 }

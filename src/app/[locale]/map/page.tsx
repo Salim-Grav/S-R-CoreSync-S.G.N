@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { 
   MapPin, Users, Building2, Tag, Calendar, Sparkles, 
   ArrowRight, ArrowLeft, CheckCircle2, ChevronRight, Phone, MessageCircle
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import NetherlandsMap from "@/components/dashboard/NetherlandsMap";
 
 interface ProvinceData {
   id: string;
@@ -232,13 +233,49 @@ const PROVINCES: ProvinceData[] = [
 
 export default function InteractiveCommunityMapPage() {
   const locale = useLocale() as "ar" | "en" | "nl";
+  const tpm = useTranslations("provinceMap");
   const isAr = locale === "ar";
   const isNl = locale === "nl";
 
   const [selectedProvinceId, setSelectedProvinceId] = useState<string>("zuid-holland");
-  const selectedProvince = PROVINCES.find((p) => p.id === selectedProvinceId) || PROVINCES[0];
+  const [liveBySlug, setLiveBySlug] = useState<Record<string, number>>({});
+  const [liveProvinceData, setLiveProvinceData] = useState<{ name: string; isoCode?: string; count: number }[]>([]);
+  const [liveTotal, setLiveTotal] = useState<number | null>(null);
 
-  const totalRegisteredMembers = PROVINCES.reduce((acc, p) => acc + p.membersCount, 0);
+  useEffect(() => {
+    fetch("/api/public/province-stats")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && Array.isArray(d.provinceData)) {
+          setLiveProvinceData(d.provinceData);
+          const slugMap: Record<string, number> = {};
+          for (const row of d.provinceData) {
+            if (typeof row.name === "string") {
+              slugMap[row.name.toLowerCase()] = Number(row.count) || 0;
+            }
+          }
+          setLiveBySlug(slugMap);
+          setLiveTotal(typeof d.total === "number" ? d.total : 0);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const provincesWithLiveCounts = PROVINCES.map((p) => ({
+    ...p,
+    membersCount: liveTotal !== null ? (liveBySlug[p.id] ?? 0) : 0,
+  }));
+
+  const selectedProvince =
+    provincesWithLiveCounts.find((p) => p.id === selectedProvinceId) || provincesWithLiveCounts[0];
+
+  const totalRegisteredMembers =
+    liveTotal !== null
+      ? liveTotal
+      : provincesWithLiveCounts.reduce((acc, p) => acc + p.membersCount, 0);
+
+  const selectedCanonicalName =
+    PROVINCES.find((p) => p.id === selectedProvinceId)?.nameNl ?? "Zuid-Holland";
 
   const dir = isAr ? "rtl" : "ltr";
 
@@ -304,16 +341,31 @@ export default function InteractiveCommunityMapPage() {
           <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
         </div>
 
+        {/* Interactive Vector Choropleth Map */}
+        <div className="rounded-3xl overflow-hidden shadow-xl bg-slate-950 h-[480px] border border-slate-800">
+          <NetherlandsMap
+            data={liveProvinceData}
+            mapClassName="h-full"
+            selectedProvince={selectedCanonicalName}
+            onSelectProvince={(name) => setSelectedProvinceId(name.toLowerCase())}
+          />
+        </div>
+
         {/* Interactive Layout: Provinces Grid + Selected Province Detail Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Province Selector Cards (5 cols) */}
           <div className="lg:col-span-5 space-y-3">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">
-              {isAr ? "اختر المقاطعة لاستعراض البيانات:" : "Select a Province:"}
-            </h3>
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                {isAr ? "اختر المقاطعة لاستعراض البيانات:" : "Select a Province:"}
+              </h3>
+              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                {tpm("liveDbStatsBadge")}
+              </span>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 max-h-[620px] overflow-y-auto pr-1">
-              {PROVINCES.map((prov) => {
+              {provincesWithLiveCounts.map((prov) => {
                 const isSelected = prov.id === selectedProvinceId;
                 const name = isAr ? prov.nameAr : isNl ? prov.nameNl : prov.nameEn;
                 const memberCountFormatted = isAr ? formatLocalizedDigits(prov.membersCount, "ar") : prov.membersCount;

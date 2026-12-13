@@ -1,14 +1,31 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedNumber } from "@/lib/language-guard";
 
 interface NetherlandsMapProps {
-  data: { name: string; count: number }[];
+  data: { name: string; count: number; isoCode?: string }[];
   /** Extra tailwind classes applied to the outer SVG wrapper div */
   mapClassName?: string;
+  selectedProvince?: string | null;
+  onSelectProvince?: (id: string) => void;
 }
+
+const ISO_CODE_BY_ID: Record<string, string> = {
+  Groningen: "NL-GR",
+  Friesland: "NL-FR",
+  Drenthe: "NL-DR",
+  Overijssel: "NL-OV",
+  Flevoland: "NL-FL",
+  Gelderland: "NL-GE",
+  Utrecht: "NL-UT",
+  "Noord-Holland": "NL-NH",
+  "Zuid-Holland": "NL-ZH",
+  Zeeland: "NL-ZE",
+  "Noord-Brabant": "NL-NB",
+  Limburg: "NL-LI",
+};
 
 const PROVINCES = [
   { id: "Groningen",      path: "M435,53l-4,10l-1,9l3,3l5,3l5-1l9,1l11-4l7,4l4,1l-2,4l1,5l5,2l5,11l7,4l-4,4l-1,7l2,4l-1,10l4,2l10,13l13-11l5-1l-3-4l6-3l4-7l-1-7l10-10l-6-6l4-11l-3-11l5-11l-8-12l-14-11l-14-6l-10-8l-25-3l-13,6L435,53z", x: 475, y: 80,  ar: "خرونينغن",    en: "Groningen",     nl: "Groningen" },
@@ -47,10 +64,26 @@ function getTier(count: number, max: number): Tier {
   return                 TIERS[4];
 }
 
-export default function NetherlandsMap({ data, mapClassName = "max-h-[400px]" }: NetherlandsMapProps) {
+export default function NetherlandsMap({
+  data,
+  mapClassName = "max-h-[400px]",
+  selectedProvince,
+  onSelectProvince,
+}: NetherlandsMapProps) {
   const locale = useLocale() as "ar" | "en" | "nl";
+  const tpm = useTranslations("provinceMap");
   const [hovered, setHovered] = useState<string | null>(null);
+  const [internalSelected, setInternalSelected] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const activeSelectedId = selectedProvince !== undefined ? selectedProvince : internalSelected;
+
+  const handleSelect = (id: string) => {
+    if (onSelectProvince) {
+      onSelectProvince(id);
+    } else {
+      setInternalSelected((prev) => (prev === id ? null : id));
+    }
+  };
 
   const total   = useMemo(() => data.reduce((s, p) => s + p.count, 0), [data]);
   const max     = useMemo(() => Math.max(...data.map((p) => p.count), 1),    [data]);
@@ -87,6 +120,9 @@ export default function NetherlandsMap({ data, mapClassName = "max-h-[400px]" }:
   const activeCount    = hovered ? count(hovered) : 0;
   const activePct      = pct(activeCount);
   const activeTier     = getTier(activeCount, max);
+  const selectedMeta   = activeSelectedId ? PROVINCES.find((p) => p.id === activeSelectedId) : null;
+  const selectedCount  = selectedMeta ? count(selectedMeta.id) : 0;
+  const selectedIso    = selectedMeta ? ISO_CODE_BY_ID[selectedMeta.id] : null;
 
   return (
     <div
@@ -104,6 +140,8 @@ export default function NetherlandsMap({ data, mapClassName = "max-h-[400px]" }:
             const c       = count(p.id);
             const tier    = getTier(c, max);
             const isHov   = hovered === p.id;
+            const isSel   = activeSelectedId === p.id;
+            const isActive = isHov || isSel;
             // ▶ fill & filter fully inside style so CSS transitions pick them up
             return (
               <g
@@ -111,18 +149,19 @@ export default function NetherlandsMap({ data, mapClassName = "max-h-[400px]" }:
                 style={{ cursor: "pointer" }}
                 onMouseEnter={() => setHovered(p.id)}
                 onMouseLeave={() => setHovered(null)}
+                onClick={() => handleSelect(p.id)}
               >
                 <path
                   d={p.path}
                   strokeLinejoin="round"
                   style={{
-                    fill:         isHov ? tier.hover : tier.base,
-                    stroke:       isHov ? tier.ring  : "#0f172a",
-                    strokeWidth:  isHov ? 3 : 1,
-                    filter:       isHov
+                    fill:         isActive ? tier.hover : tier.base,
+                    stroke:       isSel ? "#ffffff" : isHov ? tier.ring : "#0f172a",
+                    strokeWidth:  isSel ? 3.5 : isHov ? 3 : 1,
+                    filter:       isActive
                       ? `drop-shadow(0 0 10px ${tier.ring}99)`
                       : "none",
-                    transform:    isHov ? "scale(1.012)" : "scale(1)",
+                    transform:    isActive ? "scale(1.012)" : "scale(1)",
                     transformBox:    "fill-box",
                     transformOrigin: "center",
                     transition:   "fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease, transform 0.2s ease",
@@ -215,8 +254,27 @@ export default function NetherlandsMap({ data, mapClassName = "max-h-[400px]" }:
         })}
       </div>
 
+      {/* Selected province info bar */}
+      <div className="mx-4 mb-3 rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 text-center text-xs font-bold text-slate-200">
+        {selectedMeta ? (
+          <span>
+            {tpm("selectedProvinceLabel")}{" "}
+            <span className="text-sky-400 font-black">
+              {selectedMeta[locale]} ({selectedIso})
+            </span>{" "}
+            | {tpm("totalRegisteredLabel")}{" "}
+            <strong className="text-emerald-400 font-black">
+              {locale === "ar" ? formatLocalizedNumber(selectedCount, "ar") : String(selectedCount)}
+            </strong>{" "}
+            {tpm("memberUnit")}
+          </span>
+        ) : (
+          <span className="text-slate-400">{tpm("clickHint")}</span>
+        )}
+      </div>
+
       {/* ── Tooltip ── */}
-      {hovered && activeCount > 0 && activeProvince && (
+      {hovered && activeProvince && (
         <div
           style={{
             position:        "absolute",

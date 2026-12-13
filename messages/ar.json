@@ -3470,5 +3470,12 @@
     "generalSectionTitle": "أخبار هولندا والشؤون العامة للجاليات",
     "netherlandsUpdatesBadge": "مستجدات هولندا",
     "readArticle": "قراءة الخبر"
+  },
+  "provinceMap": {
+    "clickHint": "مرر المؤشر أو اضغط على أي مقاطعة لعرض عدد الأعضاء المنتسبين",
+    "selectedProvinceLabel": "المقاطعة المختارة:",
+    "totalRegisteredLabel": "إجمالي الأعضاء المسجلين:",
+    "memberUnit": "عضو",
+    "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات"
   }
 }

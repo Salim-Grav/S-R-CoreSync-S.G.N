@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Linking, StyleSheet, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { useI18n } from "../lib/i18n-context";
+import { apiFetch } from "../lib/api";
 
 interface CommunityLocation {
   id: string;
@@ -75,16 +76,40 @@ const PROVINCES = [
   "Zuid-Holland",
   "Noord-Holland",
   "Utrecht",
-  "Noord-Brabant",
   "Gelderland",
+  "Noord-Brabant",
   "Overijssel",
+  "Flevoland",
   "Groningen",
+  "Friesland",
+  "Drenthe",
+  "Zeeland",
+  "Limburg",
 ];
 
 export default function CommunityMapScreen() {
   const { t, isRTL } = useI18n();
   const [selectedProvince, setSelectedProvince] = useState("communityMap.provinceAll");
   const [search, setSearch] = useState("");
+  const [provinceStats, setProvinceStats] = useState<{
+    total: number;
+    byName: Record<string, number>;
+    byCode: Record<string, number>;
+  } | null>(null);
+
+  useEffect(() => {
+    apiFetch("/public/province-stats")
+      .then((res) => {
+        if (res && typeof res.total === "number") {
+          setProvinceStats({
+            total: res.total,
+            byName: res.byName || {},
+            byCode: res.byCode || {},
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const filtered = LOCATIONS.filter(loc => {
     const matchProv = selectedProvince === "communityMap.provinceAll" || loc.province === selectedProvince;
@@ -143,6 +168,10 @@ export default function CommunityMapScreen() {
       >
         {PROVINCES.map((p) => {
           const isSelected = p === selectedProvince;
+          const liveCount =
+            p === "communityMap.provinceAll"
+              ? provinceStats?.total
+              : provinceStats?.byName?.[p];
           return (
             <TouchableOpacity
               key={p}
@@ -151,11 +180,23 @@ export default function CommunityMapScreen() {
             >
               <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
                 {t(p)}
+                {typeof liveCount === "number" ? ` (${liveCount})` : ""}
               </Text>
             </TouchableOpacity>
           );
         })}
       </ScrollView>
+
+      {/* Live Province Member Stats Summary */}
+      {provinceStats && (
+        <View style={{ backgroundColor: COLORS.card, borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border }}>
+          <Text style={{ fontSize: 13, fontWeight: "700", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
+            {selectedProvince === "communityMap.provinceAll"
+              ? `${t("provinceMap.totalRegisteredLabel")} ${provinceStats.total} ${t("provinceMap.memberUnit")}`
+              : `${t("provinceMap.selectedProvinceLabel")} ${selectedProvince} | ${t("provinceMap.totalRegisteredLabel")} ${provinceStats.byName[selectedProvince] ?? 0} ${t("provinceMap.memberUnit")}`}
+          </Text>
+        </View>
+      )}
 
       {/* Locations List */}
       <View style={styles.listContainer}>

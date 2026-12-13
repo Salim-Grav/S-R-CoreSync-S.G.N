@@ -2694,5 +2694,12 @@
     "generalSectionTitle": "Netherlands News & Public Affairs",
     "netherlandsUpdatesBadge": "Netherlands Updates",
     "readArticle": "Read Article"
+  },
+  "provinceMap": {
+    "clickHint": "Hover or click any province to view registered community members",
+    "selectedProvinceLabel": "Selected province:",
+    "totalRegisteredLabel": "Total registered members:",
+    "memberUnit": "members",
+    "liveDbStatsBadge": "Live database statistics"
   }
 }
