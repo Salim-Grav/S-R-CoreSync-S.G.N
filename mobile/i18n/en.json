@@ -2498,5 +2498,27 @@
         "description": "7 kg washing machine in excellent technical condition, symbolic price to support a Syrian family."
       }
     }
+  },
+  "pricingCheckout": {
+    "title": "Complete your membership",
+    "planVipMonthly": "Gold VIP membership — monthly",
+    "planVipYearly": "Gold VIP membership — yearly",
+    "planSilver": "Silver business plan",
+    "planGold": "Gold business plan",
+    "note": "Online payment is not enabled yet. Tap continue to receive the organisation's bank account and your own payment reference for a bank transfer. The membership is activated after the transfer arrives.",
+    "continue": "Continue",
+    "working": "Preparing…",
+    "cancel": "Cancel",
+    "error": "We could not create the payment request. Please try again.",
+    "bankTitle": "Bank transfer details",
+    "bankIntro": "Transfer the amount to the account below and use the payment reference in the description.",
+    "amountLabel": "Amount",
+    "referenceLabel": "Payment reference",
+    "accountNameLabel": "Account name",
+    "ibanLabel": "IBAN",
+    "bicLabel": "BIC",
+    "bankNameLabel": "Bank",
+    "bankNote": "After the transfer arrives, the admin team verifies the payment and activates the membership. Keep the reference for follow-up.",
+    "close": "Close"
   }
 }

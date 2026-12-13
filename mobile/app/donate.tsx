@@ -90,10 +90,8 @@ export default function DonateScreen() {
           <TouchableOpacity onPress={() => setPaymentMethod("bank")} style={{ flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center", backgroundColor: paymentMethod === "bank" ? COLORS.primary : COLORS.card, borderWidth: 1, borderColor: COLORS.border }}>
             <Text style={{ color: paymentMethod === "bank" ? "#fff" : COLORS.text, fontWeight: "600", fontSize: 13 }}>{t("donate.bankTransfer")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setPaymentMethod("mollie")} style={{ flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center", backgroundColor: paymentMethod === "mollie" ? COLORS.primary : COLORS.card, borderWidth: 1, borderColor: COLORS.border }}>
-            <Text style={{ color: paymentMethod === "mollie" ? "#fff" : COLORS.text, fontWeight: "600", fontSize: 13 }}>{t("donate.mollie")}</Text>
-          </TouchableOpacity>
         </View>
+        {/* الدفع الإلكتروني (Mollie) مؤجَّل — لا نعرض زراً لا يؤدي إلى دفع حقيقي. */}
       </View>
       <TouchableOpacity
         onPress={handleSubmit}

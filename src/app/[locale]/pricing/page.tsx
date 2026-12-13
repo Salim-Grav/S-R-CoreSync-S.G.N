@@ -1,43 +1,101 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { 
   Crown, Check, Sparkles, Building2, ShieldCheck, CreditCard, 
-  ArrowRight, ArrowLeft, HeartHandshake, Zap, Bell, CheckCircle2, ChevronRight
+  ArrowRight, ArrowLeft, HeartHandshake, Zap, Bell, CheckCircle2, ChevronRight, Landmark
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
-
-const DUTCH_BANKS = [
-  { id: "ing", name: "ING Bank" },
-  { id: "rabobank", name: "Rabobank" },
-  { id: "abnamro", name: "ABN AMRO" },
-  { id: "sns", name: "SNS Bank" },
-  { id: "asnbank", name: "ASN Bank" },
-  { id: "bunq", name: "bunq" },
-];
 
 export default function PricingPage() {
   const locale = useLocale() as "ar" | "en" | "nl";
   const isAr = locale === "ar";
   const isNl = locale === "nl";
+  const t = useTranslations("pricingCheckout");
 
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const [selectedBank, setSelectedBank] = useState<string>("ing");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [checkoutError, setCheckoutError] = useState(false);
+
+  /** بيانات التحويل البنكي التي يعيدها الخادم — لا نكتب أي حساب أو مرجع داخل الواجهة. */
+  const [bankInfo, setBankInfo] = useState<null | {
+    reference: string;
+    amount: string;
+    accountName: string;
+    iban: string;
+    bic: string;
+    bankName: string;
+  }>(null);
 
   const vipMonthly = "2.99";
   const vipYearly = "29.00";
 
-  const handleCheckout = () => {
+  const planIdFor = (plan: string) =>
+    plan === "vip" ? (billingCycle === "monthly" ? "vip_monthly" : "vip_yearly") : plan;
+
+  const planNameFor = (plan: string) =>
+    plan === "vip"
+      ? billingCycle === "monthly"
+        ? t("planVipMonthly")
+        : t("planVipYearly")
+      : plan === "silver"
+      ? t("planSilver")
+      : t("planGold");
+
+  const planAmountFor = (plan: string) =>
+    plan === "vip" ? (billingCycle === "monthly" ? vipMonthly : vipYearly) : plan === "silver" ? "15.00" : "49.00";
+
+  /** يعرض المبلغ بصيغة القسم: أرقام مشرقية للعربي، لاتينية لغيره. */
+  const money = (value: string) => (isAr ? `€ ${formatLocalizedDigits(value, "ar")}` : `€ ${value}`);
+
+  /**
+   * إنشاء طلب الدفع على الخادم:
+   * - إن كان مفتاح Mollie مضبوطاً يصير عندنا checkoutUrl ونحوّل المستخدم لصفحة الدفع.
+   * - إن لم يكن مضبوطاً (الوضع الحالي) يعيد الخادم بيانات التحويل البنكي + رمز مرجعي.
+   * لا "نجاح وهمي" — أي فشل يظهر كخطأ صريح للمستخدم.
+   */
+  const handleCheckout = async () => {
+    const plan = selectedPlan;
+    if (!plan) return;
     setCheckoutLoading(true);
-    setTimeout(() => {
+    setCheckoutError(false);
+    try {
+      const res = await fetch("/api/payments/create-checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: "membership", planId: planIdFor(plan), locale }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setCheckoutError(true);
+        return;
+      }
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      setBankInfo({
+        reference: String(data.paymentReference ?? ""),
+        amount: String(data.amount ?? planAmountFor(plan)),
+        accountName: String(data.bankAccount?.accountName ?? ""),
+        iban: String(data.bankAccount?.iban ?? ""),
+        bic: String(data.bankAccount?.bic ?? ""),
+        bankName: String(data.bankAccount?.bankName ?? ""),
+      });
+    } catch {
+      setCheckoutError(true);
+    } finally {
       setCheckoutLoading(false);
-      setPaymentSuccess(true);
-    }, 1500);
+    }
+  };
+
+  const closeCheckout = () => {
+    setBankInfo(null);
+    setCheckoutError(false);
+    setSelectedPlan(null);
   };
 
   const dir = isAr ? "rtl" : "ltr";
@@ -343,96 +401,100 @@ export default function PricingPage() {
           </div>
         </div>
 
-        {/* Checkout Modal (iDEAL Simulator) */}
+        {/* Checkout Modal — طلب دفع حقيقي على الخادم: تحويل بنكي بلا مفتاح، Mollie عند توفّره */}
         {selectedPlan && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-6 border border-slate-200 dark:border-slate-800 shadow-2xl animate-in zoom-in-95 duration-200">
-              {!paymentSuccess ? (
+            <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-5 border border-slate-200 dark:border-slate-800 shadow-2xl animate-in zoom-in-95 duration-200">
+              {bankInfo ? (
+                <>
+                  <div className="text-center space-y-2">
+                    <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
+                      <Landmark className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900 dark:text-white">{t("bankTitle")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{t("bankIntro")}</p>
+                  </div>
+
+                  <dl className="space-y-2 text-xs bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("amountLabel")}</dt>
+                      <dd className="font-black text-slate-900 dark:text-white">{money(bankInfo.amount)}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("referenceLabel")}</dt>
+                      <dd className="font-mono font-bold text-emerald-700 dark:text-emerald-400">{bankInfo.reference}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("accountNameLabel")}</dt>
+                      <dd className="font-bold text-slate-900 dark:text-white text-end">{bankInfo.accountName}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("ibanLabel")}</dt>
+                      <dd className="font-mono font-bold text-slate-900 dark:text-white">{bankInfo.iban}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("bicLabel")}</dt>
+                      <dd className="font-mono text-slate-900 dark:text-white">{bankInfo.bic}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-slate-500 dark:text-slate-400">{t("bankNameLabel")}</dt>
+                      <dd className="font-bold text-slate-900 dark:text-white">{bankInfo.bankName}</dd>
+                    </div>
+                  </dl>
+
+                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{t("bankNote")}</p>
+
+                  <button
+                    onClick={closeCheckout}
+                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all cursor-pointer"
+                  >
+                    {t("close")}
+                  </button>
+                </>
+              ) : (
                 <>
                   <div className="text-center space-y-2">
                     <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
                       <CreditCard className="w-6 h-6" />
                     </div>
-                    <h3 className="text-xl font-black text-slate-900 dark:text-white">
-                      {isAr ? "الدفع الآمن عبر iDEAL" : isNl ? "Veilig betalen met iDEAL" : "Secure Payment with iDEAL"}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {selectedPlan === "vip" 
-                        ? (isAr ? `اشتراك SGN VIP الذهبي (${billingCycle === "monthly" ? "٢.٩٩ € / شهر" : "٢٩.٠٠ € / سنة"})` : `SGN VIP Plus (${billingCycle === "monthly" ? "€ 2,99 / mnd" : "€ 29,00 / jr"})`)
-                        : selectedPlan === "silver" 
-                        ? (isAr ? "باقة الأعمال الفضية (١٥.٠٠ € / شهر)" : "Zilver Zakelijk (€ 15,00 / mnd)")
-                        : (isAr ? "باقة الأعمال الذهبية (٤٩.٠٠ € / شهر)" : "Goud Zakelijk (€ 49,00 / mnd)")}
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white">{t("title")}</h3>
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      {planNameFor(selectedPlan)} · {money(planAmountFor(selectedPlan))}
                     </p>
                   </div>
 
-                  {/* Bank Select */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                      {isAr ? "اختر بنكك الهولندي:" : isNl ? "Kies uw Nederlandse bank:" : "Select your Dutch Bank:"}
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {DUTCH_BANKS.map((b) => (
-                        <button
-                          key={b.id}
-                          onClick={() => setSelectedBank(b.id)}
-                          className={`p-2.5 rounded-xl border text-xs font-bold transition-all text-start cursor-pointer ${
-                            selectedBank === b.id
-                              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300"
-                              : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          {b.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4">
+                    {t("note")}
+                  </p>
+
+                  {checkoutError && (
+                    <p className="text-xs font-bold text-red-600 dark:text-red-400">{t("error")}</p>
+                  )}
 
                   <div className="space-y-2">
                     <button
                       onClick={handleCheckout}
                       disabled={checkoutLoading}
-                      className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {checkoutLoading ? (
-                        <span>{isAr ? "جاري الاتصال بالبنك..." : isNl ? "Verbinden met uw bank..." : "Connecting to bank..."}</span>
+                        <span>{t("working")}</span>
                       ) : (
                         <>
                           <ShieldCheck className="w-4 h-4" />
-                          <span>{isAr ? "تأكيد الدفع عبر التطبيق البنكي" : isNl ? "Bevestig betaling via bank app" : "Confirm via Bank App"}</span>
+                          <span>{t("continue")}</span>
                         </>
                       )}
                     </button>
 
                     <button
-                      onClick={() => setSelectedPlan(null)}
+                      onClick={closeCheckout}
                       className="w-full py-2.5 text-xs text-slate-500 hover:text-slate-700 font-semibold cursor-pointer"
                     >
-                      {isAr ? "إلغاء" : isNl ? "Annuleren" : "Cancel"}
+                      {t("cancel")}
                     </button>
                   </div>
                 </>
-              ) : (
-                <div className="text-center py-6 space-y-4">
-                  <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white">
-                    {isAr ? "تم الدفع وتفعيل الاشتراك بنجاح! 🎉" : isNl ? "Betaling geslaagd! Welkom bij VIP 🎉" : "Payment Successful! Welcome to VIP 🎉"}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {isAr 
-                      ? "تم تفعيل شارة VIP الذهبية في حسابك وبطاقتك الرقمية، ويمكنك الآن استخدام فحص الرسائل والخصومات بلا حدود."
-                      : isNl
-                      ? "Uw VIP-status is geactiveerd. U kunt nu onbeperkt brieven scannen en kortingen claimen."
-                      : "Your VIP membership is now active. Enjoy unlimited scans and community partner discounts."}
-                  </p>
-                  <button
-                    onClick={() => { setPaymentSuccess(false); setSelectedPlan(null); }}
-                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all cursor-pointer"
-                  >
-                    {isAr ? "الذهاب للخدمات" : isNl ? "Naar diensten" : "Go to Services"}
-                  </button>
-                </div>
               )}
             </div>
           </div>

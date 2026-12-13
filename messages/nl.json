@@ -3349,5 +3349,27 @@
     "legendUsers": "Nieuwe aanmeldingen",
     "legendComments": "Reacties",
     "signOut": "Uitloggen"
+  },
+  "pricingCheckout": {
+    "title": "Lidmaatschap afronden",
+    "planVipMonthly": "Gouden VIP-lidmaatschap — maandelijks",
+    "planVipYearly": "Gouden VIP-lidmaatschap — jaarlijks",
+    "planSilver": "Zilver zakelijk pakket",
+    "planGold": "Goud zakelijk pakket",
+    "note": "Online betalen is nog niet geactiveerd. Klik op doorgaan om de bankrekening van de stichting en uw eigen betalingskenmerk te ontvangen voor een overschrijving. Het lidmaatschap wordt geactiveerd zodra de betaling binnen is.",
+    "continue": "Doorgaan",
+    "working": "Bezig…",
+    "cancel": "Annuleren",
+    "error": "De betaalopdracht kon niet worden aangemaakt. Probeer het opnieuw.",
+    "bankTitle": "Gegevens voor de overschrijving",
+    "bankIntro": "Maak het bedrag over naar onderstaande rekening en vermeld het betalingskenmerk bij de omschrijving.",
+    "amountLabel": "Bedrag",
+    "referenceLabel": "Betalingskenmerk",
+    "accountNameLabel": "Rekeninghouder",
+    "ibanLabel": "IBAN",
+    "bicLabel": "BIC",
+    "bankNameLabel": "Bank",
+    "bankNote": "Zodra de overschrijving binnen is, controleert het beheer de betaling en activeert het lidmaatschap. Bewaar het kenmerk voor navraag.",
+    "close": "Sluiten"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T04:23:46.540Z",
+  "generatedAt": "2026-12-13T00:44:07.640Z",
   "files": {
     "app/[locale]/about/align/page.tsx": 35,
     "app/[locale]/courses/inburgering-quiz/page.tsx": 44,
@@ -36,7 +36,7 @@
     "app/[locale]/news/news-client.tsx": 1,
     "app/[locale]/news/page.tsx": 1,
     "app/[locale]/prayers/prayers-client.tsx": 1,
-    "app/[locale]/pricing/page.tsx": 56,
+    "app/[locale]/pricing/page.tsx": 45,
     "app/[locale]/profile/[id]/page.tsx": 13,
     "app/[locale]/profile/[id]/vault/page.tsx": 6,
     "app/[locale]/regulations/page.tsx": 4,
