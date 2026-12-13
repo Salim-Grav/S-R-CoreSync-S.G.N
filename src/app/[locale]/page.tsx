@@ -14,6 +14,9 @@ const LIST_SELECT = {
   videoId: true,
   category: true,
   source: true,
+  newsCategory: true,
+  isPinned: true,
+  sourceLabel: true,
   featured: true,
   views: true,
   locale: true,
@@ -24,16 +27,23 @@ const LIST_SELECT = {
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  let posts: any[] = [];
+  let communityPosts: any[] = [];
+  let generalPosts: any[] = [];
   let videoPosts: any[] = [];
 
   try {
-    const [rawPosts, rawVideoPosts] = await Promise.all([
+    const [rawCommunityPosts, rawGeneralPosts, rawVideoPosts] = await Promise.all([
       prisma.post.findMany({
-        // الفيديو يُعرض في قسم مستقل — استبعاده هنا يمنع ظهوره مرتين في الرئيسية
-        where: { published: true, locale, source: { not: "youtube" } },
-        orderBy: { createdAt: "desc" },
-        take: 100,
+        // الأولوية لأخبار الجالية السورية أولاً مع تثبيت الأهم
+        where: { published: true, locale, newsCategory: "community", source: { not: "youtube" } },
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        take: 40,
+        select: LIST_SELECT,
+      }),
+      prisma.post.findMany({
+        where: { published: true, locale, newsCategory: "partner_general", source: { not: "youtube" } },
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        take: 40,
         select: LIST_SELECT,
       }),
       prisma.post.findMany({
@@ -48,13 +58,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
     // Enforce strict language isolation: Arabic must have Arabic chars, En/Nl must NOT
     // ثم إزالة النسخ المكررة قبل أي تقطيع — لا نعرض نفس الخبر في قسمين.
-    posts = dedupePosts(rawPosts.filter((p) => isPureLocaleText(p.title, locale)))
+    communityPosts = dedupePosts(rawCommunityPosts.filter((p) => isPureLocaleText(p.title, locale)))
       .map((p) => ({
         ...p,
         image: resolveImage(p.image, p.title, p.category),
         category: localizeCategory(p.category || "", locale),
       }))
-      .slice(0, 20);
+      .slice(0, 16);
+
+    generalPosts = dedupePosts(rawGeneralPosts.filter((p) => isPureLocaleText(p.title, locale)))
+      .map((p) => ({
+        ...p,
+        image: resolveImage(p.image, p.title, p.category),
+        category: localizeCategory(p.category || "", locale),
+      }))
+      .slice(0, 8);
 
     videoPosts = dedupePosts(rawVideoPosts.filter((p) => isPureLocaleText(p.title, locale)))
       .map((p) => ({
@@ -67,7 +85,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     console.error("[Home] Failed to fetch posts:", e);
   }
 
+  // أولوية الواجهة الرئيسية لأخبار الجالية، مع استكمال من العام عند الحاجة في الأقسام غير العربية
+  const posts = communityPosts.length >= 6 ? communityPosts : [...communityPosts, ...generalPosts].slice(0, 16);
+
   // Single time reference for SSR and hydration (prevents relative-time mismatch).
   const renderedAt = Date.now();
-  return <HomePageClient posts={posts} videoPosts={videoPosts} renderedAt={renderedAt} />;
+  return (
+    <HomePageClient
+      posts={posts}
+      communityPosts={communityPosts}
+      generalPosts={generalPosts}
+      videoPosts={videoPosts}
+      renderedAt={renderedAt}
+    />
+  );
 }

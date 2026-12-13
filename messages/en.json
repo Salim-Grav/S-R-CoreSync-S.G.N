@@ -3463,6 +3463,12 @@
     "sourceLabelInput": "Source Label (Optional)",
     "sourceLabelHint": "Optional attribution for partner news; never forced on community posts",
     "pinNewsToggle": "Pin to top of news feed",
-    "readFullDetails": "Read full details"
+    "readFullDetails": "Read full details",
+    "communitySectionTitle": "Syrian Community News & Activities in the Netherlands",
+    "communityStatementBadge": "Community Statement / Activity",
+    "viewDetailsArrow": "Details →",
+    "generalSectionTitle": "Netherlands News & Public Affairs",
+    "netherlandsUpdatesBadge": "Netherlands Updates",
+    "readArticle": "Read Article"
   }
 }

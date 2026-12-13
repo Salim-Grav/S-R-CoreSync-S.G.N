@@ -2687,6 +2687,12 @@
     "sourceLabelInput": "اسم المصدر (اختياري)",
     "sourceLabelHint": "اختياري للمصادر الشريكة ولا يُفرض على أخبار الجالية",
     "pinNewsToggle": "تثبيت في أعلى واجهة الأخبار",
-    "readFullDetails": "اقرأ التفاصيل الكاملة"
+    "readFullDetails": "اقرأ التفاصيل الكاملة",
+    "communitySectionTitle": "أخبار وأنشطة الجالية السورية في هولندا",
+    "communityStatementBadge": "بيان / نشاط الجالية",
+    "viewDetailsArrow": "التفاصيل ←",
+    "generalSectionTitle": "أخبار هولندا والشؤون العامة للجاليات",
+    "netherlandsUpdatesBadge": "مستجدات هولندا",
+    "readArticle": "قراءة الخبر"
   }
 }

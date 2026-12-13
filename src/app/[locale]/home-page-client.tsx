@@ -13,6 +13,7 @@ import { MoreNews } from "@/components/home/more-news";
 import { LatestVideos } from "@/components/home/latest-videos";
 import { Newsletter } from "@/components/home/newsletter";
 import { HomeProvinceMap } from "@/components/home/home-province-map";
+import { CommunityPrioritySections } from "@/components/home/community-priority-sections";
 
 import { Ads } from "@/components/ads";
 import { CommunityStats } from "@/components/community-stats";
@@ -26,6 +27,9 @@ interface PostData {
   videoId: string | null;
   category: string;
   source: string;
+  newsCategory?: string;
+  isPinned?: boolean;
+  sourceLabel?: string | null;
   featured: boolean;
   views: number;
   createdAt: any;
@@ -34,12 +38,20 @@ interface PostData {
 
 interface HomePageClientProps {
   posts: PostData[];
+  communityPosts?: PostData[];
+  generalPosts?: PostData[];
   videoPosts: PostData[];
   /** Server generation timestamp; reused during hydration to avoid a relative-time mismatch. */
   renderedAt: number;
 }
 
-export function HomePageClient({ posts, videoPosts, renderedAt }: HomePageClientProps) {
+export function HomePageClient({
+  posts,
+  communityPosts = [],
+  generalPosts = [],
+  videoPosts,
+  renderedAt,
+}: HomePageClientProps) {
   const t = useTranslations();
 
   // Pure calculation from one fixed reference: SSR and hydration render identical text.
@@ -125,6 +137,7 @@ export function HomePageClient({ posts, videoPosts, renderedAt }: HomePageClient
             <Ads position="sidebar" />
           </div>
         </div>
+        <CommunityPrioritySections communityPosts={communityPosts} generalPosts={generalPosts} />
         <MoreNews posts={moreNews} />
         <LatestVideos posts={videos} />
         <Ads position="banner" className="my-6" />

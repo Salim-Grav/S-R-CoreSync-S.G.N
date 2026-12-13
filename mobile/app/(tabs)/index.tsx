@@ -54,8 +54,18 @@ export default function HomeScreen() {
   async function loadNews() {
     setLoading(true);
     try {
-      const data = await getNews(1, category || undefined, locale, newsScope || undefined);
-      setPosts(Array.isArray(data) ? data : data.posts || []);
+      if (!newsScope && !category) {
+        const [commRes, genRes] = await Promise.all([
+          getNews(1, undefined, locale, "community"),
+          getNews(1, undefined, locale, "partner_general"),
+        ]);
+        const commList = Array.isArray(commRes) ? commRes : commRes.posts || [];
+        const genList = Array.isArray(genRes) ? genRes : genRes.posts || [];
+        setPosts([...commList.slice(0, 6), ...genList.slice(0, 6)]);
+      } else {
+        const data = await getNews(1, category || undefined, locale, newsScope || undefined);
+        setPosts(Array.isArray(data) ? data : data.posts || []);
+      }
     } catch (e) {
       console.error(e);
     }
@@ -293,7 +303,12 @@ export default function HomeScreen() {
               <View style={{ padding: 14 }}>
                 <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
                   <Text style={{ fontSize: 11, color: COLORS.accent, fontWeight: "600" }}>
-                    {getCategoryTranslation(item.category)}
+                    {item.newsCategory === "partner_general"
+                      ? t("newsClassification.netherlandsUpdatesBadge")
+                      : t("newsClassification.communityStatementBadge")}
+                  </Text>
+                  <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
+                    · {getCategoryTranslation(item.category)}
                   </Text>
                   {item.isPinned ? (
                     <View style={{ backgroundColor: COLORS.accent, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>

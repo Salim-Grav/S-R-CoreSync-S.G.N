@@ -2687,6 +2687,12 @@
     "sourceLabelInput": "Bronlabel (Optioneel)",
     "sourceLabelHint": "Optioneel voor partnernieuws; nooit verplicht voor gemeenschapsnieuws",
     "pinNewsToggle": "Vastzetten bovenaan nieuwsoverzicht",
-    "readFullDetails": "Lees het volledige bericht"
+    "readFullDetails": "Lees het volledige bericht",
+    "communitySectionTitle": "Nieuws en activiteiten van de Syrische gemeenschap in Nederland",
+    "communityStatementBadge": "Verklaring / Activiteit",
+    "viewDetailsArrow": "Details →",
+    "generalSectionTitle": "Nederlands nieuws & algemene zaken",
+    "netherlandsUpdatesBadge": "Nieuws uit Nederland",
+    "readArticle": "Lees artikel"
   }
 }
