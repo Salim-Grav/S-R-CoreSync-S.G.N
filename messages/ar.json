@@ -3496,6 +3496,19 @@
     "selectedProvinceLabel": "المقاطعة المختارة:",
     "totalRegisteredLabel": "إجمالي الأعضاء المسجلين:",
     "memberUnit": "عضو",
-    "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات"
+    "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات",
+    "headerTitle": "توزع الجالية السورية في مقاطعات هولندا الاثنتي عشرة",
+    "headerSubtitle": "اضغط على أي مقاطعة في الخريطة لاستعراض عدد المنتسبين والمدن الرئيسية",
+    "geographicBadge": "إحصائيات التوزع الجغرافي",
+    "approvedProvinceBadge": "مقاطعة معتمدة ({code})",
+    "allProvincesTitle": "عموم هولندا (١٢ مقاطعة)",
+    "allProvincesSub": "Nederland - De 12 Provincies",
+    "registeredMembersLabel": "عدد الأعضاء المسجلين:",
+    "mainCitiesLabel": "المدن الرئيسية:",
+    "allCitiesSummary": "تشمل كافة المقاطعات الهولندية من خرونينغن شمالاً حتى ليمبورخ جنوباً.",
+    "joinDefaultCta": "سجّل عضويتك في مقاطعتك الآن",
+    "joinProvinceCta": "انتسب الآن كعضو في {province}",
+    "resetSelection": "عرض عموم هولندا",
+    "provincePrefilledNotice": "تم اختيار مقاطعتك ({province}) تلقائياً من الخريطة."
   }
 }

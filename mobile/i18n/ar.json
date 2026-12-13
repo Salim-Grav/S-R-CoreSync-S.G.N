@@ -2701,7 +2701,10 @@
     "selectedProvinceLabel": "المقاطعة المختارة:",
     "totalRegisteredLabel": "إجمالي الأعضاء المسجلين:",
     "memberUnit": "عضو",
-    "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات"
+    "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات",
+    "mainCitiesLabel": "المدن الرئيسية:",
+    "joinDefaultCta": "سجّل عضويتك في مقاطعتك الآن",
+    "joinProvinceCta": "انتسب الآن كعضو في {province}"
   },
   "breaking": {
     "syriaUpdates": "مستجدات سوريا",

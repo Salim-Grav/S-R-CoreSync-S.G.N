@@ -2701,7 +2701,10 @@
     "selectedProvinceLabel": "Geselecteerde provincie:",
     "totalRegisteredLabel": "Totaal geregistreerde leden:",
     "memberUnit": "leden",
-    "liveDbStatsBadge": "Live databasestatistieken"
+    "liveDbStatsBadge": "Live databasestatistieken",
+    "mainCitiesLabel": "Belangrijkste steden:",
+    "joinDefaultCta": "Registreer uw lidmaatschap in uw provincie",
+    "joinProvinceCta": "Word nu lid in {province}"
   },
   "breaking": {
     "syriaUpdates": "Syrië Updates",

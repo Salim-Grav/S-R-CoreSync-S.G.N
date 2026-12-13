@@ -3496,6 +3496,19 @@
     "selectedProvinceLabel": "Selected province:",
     "totalRegisteredLabel": "Total registered members:",
     "memberUnit": "members",
-    "liveDbStatsBadge": "Live database statistics"
+    "liveDbStatsBadge": "Live database statistics",
+    "headerTitle": "Syrian Community Distribution Across the 12 Dutch Provinces",
+    "headerSubtitle": "Click any province on the map to explore registered members and major cities",
+    "geographicBadge": "Geographic Distribution Stats",
+    "approvedProvinceBadge": "Verified Province ({code})",
+    "allProvincesTitle": "All Netherlands (12 Provinces)",
+    "allProvincesSub": "Nederland - De 12 Provincies",
+    "registeredMembersLabel": "Registered members:",
+    "mainCitiesLabel": "Main cities:",
+    "allCitiesSummary": "Covers all 12 Dutch provinces from Groningen in the north to Limburg in the south.",
+    "joinDefaultCta": "Register your membership in your province",
+    "joinProvinceCta": "Join now as a member in {province}",
+    "resetSelection": "View all Netherlands",
+    "provincePrefilledNotice": "Your province ({province}) was pre-selected from the interactive map."
   }
 }

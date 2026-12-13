@@ -3496,6 +3496,19 @@
     "selectedProvinceLabel": "Geselecteerde provincie:",
     "totalRegisteredLabel": "Totaal geregistreerde leden:",
     "memberUnit": "leden",
-    "liveDbStatsBadge": "Live databasestatistieken"
+    "liveDbStatsBadge": "Live databasestatistieken",
+    "headerTitle": "Spreiding van de Syrische Gemeenschap in de 12 Provincies",
+    "headerSubtitle": "Klik op een provincie op de kaart voor het aantal leden en de belangrijkste steden",
+    "geographicBadge": "Geografische Spreiding",
+    "approvedProvinceBadge": "Geverifieerde Provincie ({code})",
+    "allProvincesTitle": "Heel Nederland (12 Provincies)",
+    "allProvincesSub": "Nederland - De 12 Provincies",
+    "registeredMembersLabel": "Geregistreerde leden:",
+    "mainCitiesLabel": "Belangrijkste steden:",
+    "allCitiesSummary": "Omvat alle 12 Nederlandse provincies van Groningen in het noorden tot Limburg in het zuiden.",
+    "joinDefaultCta": "Registreer uw lidmaatschap in uw provincie",
+    "joinProvinceCta": "Word nu lid in {province}",
+    "resetSelection": "Toon heel Nederland",
+    "provincePrefilledNotice": "Uw provincie ({province}) is automatisch geselecteerd vanaf de kaart."
   }
 }
