@@ -42,7 +42,14 @@ export async function apiFetch(
     clearTimeout(timeoutId);
     
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Request failed");
+    if (!res.ok) {
+      const err: any = new Error(data.error || "Request failed");
+      err.status = res.status;
+      err.code = data.code || data.errorCode;
+      err.quota = data.quota;
+      err.upgradeUrl = data.upgradeUrl;
+      throw err;
+    }
     return data;
   } catch (error) {
     clearTimeout(timeoutId);

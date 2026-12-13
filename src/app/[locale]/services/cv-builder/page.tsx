@@ -10,6 +10,7 @@ import {
   Camera, Upload, X, Palette, Car, Calendar, Linkedin, Copy, Check
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { ServiceQuotaBanner, useServiceQuota } from "@/components/services/service-quota-banner";
 
 type TemplateType = "modern" | "classic" | "minimal";
 
@@ -59,6 +60,13 @@ export default function CVBuilderPage() {
   const isNl = locale === "nl";
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const {
+    quota,
+    authenticated,
+    showUpgradeModal,
+    setShowUpgradeModal,
+    consumeUse,
+  } = useServiceQuota("cv_builder");
 
   const [activeTab, setActiveTab] = useState<"form" | "letter">("form");
   const [targetJob, setTargetJob] = useState("");
@@ -233,7 +241,9 @@ export default function CVBuilderPage() {
     });
   };
 
-  const generateSollicitatiebrief = () => {
+  const generateSollicitatiebrief = async () => {
+    const allowed = await consumeUse();
+    if (!allowed) return;
     setGeneratingLetter(true);
     setTimeout(() => {
       const job = targetJob.trim() || cv.jobTitle;
@@ -325,7 +335,9 @@ ${cv.fullName}`;
     setTimeout(() => setCopiedLetter(false), 2000);
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    const allowed = await consumeUse();
+    if (!allowed) return;
     window.print();
   };
 
@@ -409,6 +421,16 @@ ${cv.fullName}`;
           </div>
 
           <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
+        </div>
+
+        <div className="no-print">
+          <ServiceQuotaBanner
+            quota={quota}
+            authenticated={authenticated}
+            showUpgradeModal={showUpgradeModal}
+            onCloseModal={() => setShowUpgradeModal(false)}
+            onOpenModal={() => setShowUpgradeModal(true)}
+          />
         </div>
 
         {/* Navigation Tabs: CV Builder vs Motivation Letter */}

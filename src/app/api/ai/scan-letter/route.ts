@@ -6,6 +6,7 @@ import { tooManyShared } from "@/lib/request-guard";
 import { generateVisionJson } from "@/lib/ai/vision";
 import { generateText } from "@/lib/ai/provider";
 import { logger } from "@/lib/logger";
+import { buildQuotaBlockedResponse, consumeServiceQuota } from "@/lib/service-quota";
 
 // حماية من الإساءة: تحليل الرسائل الرسمية خدمة عامة ومكلفة
 const scanLimiter = createSharedRateLimiter({
@@ -251,6 +252,12 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "File exceeds 6MB limit" }, { status: 413 });
       }
 
+      const quotaRes = await consumeServiceQuota(user.id, "scan_letter");
+      if (!quotaRes.ok) {
+        if (!quotaRes.quota) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return buildQuotaBlockedResponse(quotaRes.quota, req);
+      }
+
       const raw = await generateVisionJson(
         [
           { text: "Analyze this Dutch official letter and extract the structured JSON fields." },
@@ -262,7 +269,7 @@ export async function POST(req: Request) {
       if (!parsed) {
         return NextResponse.json({ error: "Could not parse AI letter analysis" }, { status: 502 });
       }
-      return NextResponse.json({ success: true, ...normalizeScanOutput(parsed, locale) });
+      return NextResponse.json({ success: true, ...normalizeScanOutput(parsed, locale), quota: quotaRes.quota });
     }
 
     // 2) Real text analysis via LLM provider
@@ -270,6 +277,13 @@ export async function POST(req: Request) {
       if (text.length > 12_000) {
         return NextResponse.json({ error: "Letter text too long" }, { status: 400 });
       }
+
+      const quotaRes = await consumeServiceQuota(user.id, "scan_letter");
+      if (!quotaRes.ok) {
+        if (!quotaRes.quota) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return buildQuotaBlockedResponse(quotaRes.quota, req);
+      }
+
       const raw = await generateText(
         `Analyze this Dutch official letter text:\n\n${text}`,
         buildScanPrompt(locale),
@@ -279,7 +293,7 @@ export async function POST(req: Request) {
       if (!parsed) {
         return NextResponse.json({ error: "Could not parse AI letter analysis" }, { status: 502 });
       }
-      return NextResponse.json({ success: true, ...normalizeScanOutput(parsed, locale) });
+      return NextResponse.json({ success: true, ...normalizeScanOutput(parsed, locale), quota: quotaRes.quota });
     }
 
     // 3) Interactive demo samples when no file/text was provided

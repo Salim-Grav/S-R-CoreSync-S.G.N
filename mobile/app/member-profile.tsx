@@ -66,12 +66,27 @@ export default function MemberProfileScreen() {
   const [userRating, setUserRating] = useState(5);
   const [userComment, setUserComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [quota, setQuota] = useState<{
+    membershipType: string;
+    unlimited: boolean;
+    freeUsesRemaining: number;
+  } | null>(null);
 
   useEffect(() => {
     loadData();
     loadRecommendations();
     loadStats();
+    loadQuota();
   }, []);
+
+  async function loadQuota() {
+    try {
+      const data = await apiFetch("/services/usage");
+      if (data?.quota) setQuota(data.quota);
+    } catch {
+      // ignore
+    }
+  }
 
   async function loadStats() {
     setLoadingStats(true);
@@ -308,6 +323,33 @@ export default function MemberProfileScreen() {
           </View>
         );
       })()}
+
+      {/* Smart Services Quota */}
+      {quota && (
+        <View style={[styles.sectionCard, { borderWidth: 1, borderColor: COLORS.border }]}>
+          <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 12 }}>
+            <Ionicons
+              name={quota.unlimited ? "shield-checkmark-outline" : "flash-outline"}
+              size={22}
+              color={quota.unlimited ? COLORS.success : COLORS.primary}
+            />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sectionTitle}>
+                {quota.unlimited
+                  ? t("serviceQuota.badgeActiveMember")
+                  : quota.membershipType === "expired"
+                  ? t("serviceQuota.badgeExpired")
+                  : t("serviceQuota.badgeFreeTrial")}
+              </Text>
+              {!quota.unlimited && (
+                <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 2 }}>
+                  {t("serviceQuota.remainingLabel")} {quota.freeUsesRemaining} {t("serviceQuota.usesUnit")}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+      )}
 
       {/* Digital ID Card Modal */}
       <Modal visible={cardVisible} animationType="slide" transparent={true} onRequestClose={() => setCardVisible(false)}>

@@ -15,6 +15,7 @@ import {
   type PermissionFlagKey,
 } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
+import { USER_MEMBERSHIP_TYPES } from "@/lib/service-quota";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
@@ -33,6 +34,9 @@ const USER_SELECT = {
   subRoleTitle: true,
   status: true,
   isSystemOwner: true,
+  membershipType: true,
+  freeUsesCount: true,
+  membershipExpiresAt: true,
   createdAt: true,
   department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
   permissions: {
@@ -253,6 +257,17 @@ export async function PATCH(req: Request) {
   if (body?.location !== undefined) data.location = body.location ? String(body.location).trim() : null;
   if (typeof body?.isSystemOwner === "boolean" && (ctx.isSystemOwner || ctx.roleLevel === 0)) {
     data.isSystemOwner = body.isSystemOwner;
+  }
+  if (ctx.isSystemOwner || ctx.roleLevel <= 1) {
+    if (USER_MEMBERSHIP_TYPES.includes(body?.membershipType)) {
+      data.membershipType = body.membershipType;
+    }
+    if (typeof body?.freeUsesCount === "number" && Number.isFinite(body.freeUsesCount) && body.freeUsesCount >= 0) {
+      data.freeUsesCount = Math.floor(body.freeUsesCount);
+    }
+    if (body?.membershipExpiresAt !== undefined) {
+      data.membershipExpiresAt = body.membershipExpiresAt ? new Date(body.membershipExpiresAt) : null;
+    }
   }
 
   const updated = await prisma.user.update({ where: { id }, data, select: USER_SELECT });

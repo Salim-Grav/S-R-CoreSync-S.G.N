@@ -10,6 +10,7 @@ import {
   Printer, Scale, Clock, X, ChevronDown
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { ServiceQuotaBanner, useServiceQuota } from "@/components/services/service-quota-banner";
 
 interface ScanResult {
   sender: string;
@@ -34,8 +35,14 @@ export default function BriefScannerPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [selectedDemo, setSelectedDemo] = useState<string | null>(null);
-  const [freeScansLeft, setFreeScansLeft] = useState(3);
-  const [showVipModal, setShowVipModal] = useState(false);
+  const {
+    quota,
+    authenticated,
+    showUpgradeModal,
+    setShowUpgradeModal,
+    consumeUse,
+    syncFromApiResult,
+  } = useServiceQuota("scan_letter");
   const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
 
   // Bezwaar & Betalingsregeling Generator state
@@ -50,8 +57,8 @@ export default function BriefScannerPage() {
   const [copiedLetter, setCopiedLetter] = useState(false);
 
   const handleScan = async (letterType?: string, imageDataUrl?: string) => {
-    if (freeScansLeft <= 0) {
-      setShowVipModal(true);
+    if (quota && !quota.allowed) {
+      setShowUpgradeModal(true);
       return;
     }
 
@@ -66,14 +73,14 @@ export default function BriefScannerPage() {
           locale,
         }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      syncFromApiResult(res.status, data);
+      if (res.ok && data.success) {
         setResult({
           ...data,
           daysLeft: data.urgency === "high" ? 14 : 42,
           referenceNumber: data.referenceNumber || "SGN-2026-BR-9941",
         });
-        setFreeScansLeft((prev) => Math.max(0, prev - 1));
       }
     } catch (err) {
       console.error(err);
@@ -193,24 +200,14 @@ Lid van de Syrische Gemeenschap in Nederland (SGN)`;
               : "Scan your letter with your phone camera to get instant action steps, deadline alerts, and generate formal objection or installment requests in Dutch."}
           </p>
 
-          {/* Usage Badge */}
-          <div className="flex items-center justify-center gap-2 pt-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {isAr ? "رصيدك المجاني المتبقي:" : isNl ? "Resterende gratis scans:" : "Remaining free scans:"}
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white">
-              {isAr ? formatLocalizedDigits(freeScansLeft, "ar") : freeScansLeft} {isAr ? "عمليات فحص" : isNl ? "scans" : "scans"}
-            </span>
-            {freeScansLeft <= 1 && (
-              <button 
-                onClick={() => setShowVipModal(true)}
-                className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <Crown className="w-3.5 h-3.5" />
-                {isAr ? "ترقية إلى VIP" : isNl ? "Upgrade naar VIP" : "Upgrade to VIP"}
-              </button>
-            )}
-          </div>
+          {/* Usage Badge + Upgrade Modal */}
+          <ServiceQuotaBanner
+            quota={quota}
+            authenticated={authenticated}
+            showUpgradeModal={showUpgradeModal}
+            onCloseModal={() => setShowUpgradeModal(false)}
+            onOpenModal={() => setShowUpgradeModal(true)}
+          />
         </div>
 
         {/* Upload & Camera Box */}
@@ -492,7 +489,10 @@ Lid van de Syrische Gemeenschap in Nederland (SGN)`;
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowBezwaarModal(true)}
+                  onClick={async () => {
+                    const allowed = await consumeUse();
+                    if (allowed) setShowBezwaarModal(true);
+                  }}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shrink-0 transition-all shadow-md cursor-pointer"
                 >
                   {isAr ? "إنشاء الخطاب الآن" : isNl ? "Brief opstellen" : "Draft Letter"}

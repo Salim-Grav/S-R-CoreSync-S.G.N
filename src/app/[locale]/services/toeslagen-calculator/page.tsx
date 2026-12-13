@@ -9,6 +9,7 @@ import {
   HelpCircle, RefreshCw, Printer, Info, Sparkles, ChevronDown, ChevronUp
 } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { ServiceQuotaBanner, useServiceQuota } from "@/components/services/service-quota-banner";
 
 type ToeslagType = "all" | "zorg" | "huur" | "kind" | "opvang";
 
@@ -17,6 +18,19 @@ export default function ToeslagenCalculatorPage() {
   const isAr = locale === "ar";
   const isNl = locale === "nl";
   const dir = isAr ? "rtl" : "ltr";
+  const {
+    quota,
+    authenticated,
+    showUpgradeModal,
+    setShowUpgradeModal,
+    consumeUse,
+  } = useServiceQuota("toeslagen_calculator");
+
+  const handlePrintReport = async () => {
+    const allowed = await consumeUse();
+    if (!allowed) return;
+    window.print();
+  };
 
   // State: Household & Income
   const [hasPartner, setHasPartner] = useState(false);
@@ -108,7 +122,7 @@ export default function ToeslagenCalculatorPage() {
             <span>{isAr ? "العودة إلى الخدمات" : isNl ? "Terug naar Diensten" : "Back to Services"}</span>
           </Link>
           <button
-            onClick={() => window.print()}
+            onClick={handlePrintReport}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
@@ -132,6 +146,13 @@ export default function ToeslagenCalculatorPage() {
               ? "Nauwkeurige berekening van zorgtoeslag, huurtoeslag en kindgebonden budget volgens de actuele normen van de Belastingdienst."
               : "Accurate calculation of healthcare, rent, and child allowances according to current Dutch Belastingdienst standards."}
           </p>
+          <ServiceQuotaBanner
+            quota={quota}
+            authenticated={authenticated}
+            showUpgradeModal={showUpgradeModal}
+            onCloseModal={() => setShowUpgradeModal(false)}
+            onOpenModal={() => setShowUpgradeModal(true)}
+          />
         </div>
 
         {/* Safety Warning Card (Terugbetalen Alert) */}

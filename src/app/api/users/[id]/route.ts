@@ -9,6 +9,7 @@ import {
   USER_STATUSES,
 } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
+import { USER_MEMBERSHIP_TYPES } from "@/lib/service-quota";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const sessionUser = await getSessionUser(req);
@@ -32,6 +33,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       subRoleTitle: true,
       status: true,
       isSystemOwner: true,
+      membershipType: true,
+      freeUsesCount: true,
+      membershipExpiresAt: true,
       bio: true,
       createdAt: true,
       department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
@@ -99,6 +103,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (USER_STATUSES.includes(body?.status)) {
     data.status = body.status;
   }
+  if (ctx.isSystemOwner || ctx.roleLevel <= 1) {
+    if (USER_MEMBERSHIP_TYPES.includes(body?.membershipType)) {
+      data.membershipType = body.membershipType;
+    }
+    if (typeof body?.freeUsesCount === "number" && Number.isFinite(body.freeUsesCount) && body.freeUsesCount >= 0) {
+      data.freeUsesCount = Math.floor(body.freeUsesCount);
+    }
+    if (body?.membershipExpiresAt !== undefined) {
+      data.membershipExpiresAt = body.membershipExpiresAt ? new Date(body.membershipExpiresAt) : null;
+    }
+  }
 
   const user = await prisma.user.update({
     where: { id },
@@ -113,6 +128,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       subRoleTitle: true,
       status: true,
       isSystemOwner: true,
+      membershipType: true,
+      freeUsesCount: true,
+      membershipExpiresAt: true,
     },
   });
 

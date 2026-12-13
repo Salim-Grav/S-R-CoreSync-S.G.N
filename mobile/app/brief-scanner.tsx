@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator, StyleSheet, Alert } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator, StyleSheet, Alert, Linking } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Speech from "expo-speech";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
+import { CONFIG } from "../constants/config";
 import { useI18n } from "../lib/i18n-context";
 import { apiFetch } from "../lib/api";
 
@@ -25,6 +26,20 @@ export default function BriefScannerScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [quota, setQuota] = useState<{
+    membershipType: string;
+    unlimited: boolean;
+    allowed: boolean;
+    freeUsesRemaining: number;
+  } | null>(null);
+
+  useEffect(() => {
+    apiFetch("/services/usage")
+      .then((res) => {
+        if (res?.quota) setQuota(res.quota);
+      })
+      .catch(() => {});
+  }, []);
 
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -74,13 +89,29 @@ export default function BriefScannerScreen() {
           locale,
         }),
       });
+      if (data?.quota) setQuota(data.quota);
       if (data.success) {
         setResult(data);
       } else {
         Alert.alert(t("briefScanner.alertErrorTitle"), t("briefScanner.alertErrorMessage"));
       }
     } catch (err: any) {
-      Alert.alert(t("briefScanner.alertNetworkTitle"), err.message);
+      if (err?.quota) setQuota(err.quota);
+      if (err?.status === 402 || err?.code === "FREE_LIMIT_REACHED" || err?.code === "MEMBERSHIP_EXPIRED") {
+        const title =
+          err?.code === "MEMBERSHIP_EXPIRED"
+            ? t("serviceQuota.expiredTitle")
+            : t("serviceQuota.limitReachedTitle");
+        Alert.alert(title, err.message || t("serviceQuota.limitReachedDesc"), [
+          { text: t("serviceQuota.close"), style: "cancel" },
+          {
+            text: t("serviceQuota.upgradeNow"),
+            onPress: () => Linking.openURL(`${CONFIG.APP_URL}/${locale}/pricing`),
+          },
+        ]);
+      } else {
+        Alert.alert(t("briefScanner.alertNetworkTitle"), err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -115,6 +146,22 @@ export default function BriefScannerScreen() {
         <Text style={[styles.subtitle, { textAlign: isRTL ? "right" : "left" }]}>
           {t("briefScanner.subtitle")}
         </Text>
+        {quota && (
+          <View style={[styles.quotaPill, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <Ionicons
+              name={quota.unlimited ? "shield-checkmark" : "sparkles"}
+              size={14}
+              color={quota.unlimited ? "#10B981" : "#F59E0B"}
+            />
+            <Text style={styles.quotaPillText}>
+              {quota.unlimited
+                ? t("serviceQuota.badgeActiveMember")
+                : quota.membershipType === "expired"
+                ? t("serviceQuota.badgeExpired")
+                : `${t("serviceQuota.remainingLabel")} ${quota.freeUsesRemaining} ${t("serviceQuota.usesUnit")}`}
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Action Buttons: Camera & Gallery */}
@@ -442,5 +489,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.text,
     lineHeight: 18,
+  },
+  quotaPill: {
+    alignItems: "center",
+    gap: 6,
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  quotaPillText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: COLORS.text,
   },
 });

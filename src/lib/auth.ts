@@ -326,6 +326,9 @@ export const authOptions = {
                 subRoleTitle: true,
                 isSystemOwner: true,
                 status: true,
+                membershipType: true,
+                freeUsesCount: true,
+                membershipExpiresAt: true,
                 permissions: true,
               },
             });
@@ -350,6 +353,9 @@ export const authOptions = {
               subRoleTitle: true,
               isSystemOwner: true,
               status: true,
+              membershipType: true,
+              freeUsesCount: true,
+              membershipExpiresAt: true,
               permissions: {
                 select: {
                   canManageDepartmentMembers: true,
@@ -369,6 +375,9 @@ export const authOptions = {
             token.subRoleTitle = fresh.subRoleTitle;
             token.isSystemOwner = fresh.isSystemOwner;
             token.status = fresh.status;
+            token.membershipType = fresh.membershipType;
+            token.freeUsesCount = fresh.freeUsesCount;
+            token.membershipExpiresAt = fresh.membershipExpiresAt ? fresh.membershipExpiresAt.toISOString() : null;
             token.permissions = fresh.permissions ?? null;
           }
         } catch {
@@ -390,6 +399,9 @@ export const authOptions = {
         (session.user as any).subRoleTitle = token.subRoleTitle ?? DEFAULT_SUB_ROLE_TITLE;
         (session.user as any).isSystemOwner = Boolean(token.isSystemOwner);
         (session.user as any).status = token.status ?? "active";
+        (session.user as any).membershipType = token.membershipType ?? "free_trial";
+        (session.user as any).freeUsesCount = token.freeUsesCount ?? 0;
+        (session.user as any).membershipExpiresAt = token.membershipExpiresAt ?? null;
         (session.user as any).permissions = token.permissions ?? null;
         (session.user as any).provider = token.provider;
         if (token.image && !session.user.image) {

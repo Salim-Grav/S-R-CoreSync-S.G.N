@@ -32,6 +32,9 @@ type UserItem = {
   subRoleTitle: string;
   status: string;
   isSystemOwner: boolean;
+  membershipType?: string;
+  freeUsesCount?: number;
+  membershipExpiresAt?: string | null;
   createdAt: string;
   department?: Department | null;
   permissions?: UserPermissionFlags | null;
@@ -63,6 +66,7 @@ export default function V2UsersPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.users");
   const tOrg = useTranslations("dashboardV2.org");
+  const tsq = useTranslations("serviceQuota");
   const locale = useLocale();
 
   const [users, setUsers] = useState<UserItem[]>([]);
@@ -272,6 +276,7 @@ export default function V2UsersPage() {
                     <th className="py-2.5 text-start">{tOrg("fields.department")}</th>
                     <th className="py-2.5 text-start">{tOrg("fields.roleLevel")}</th>
                     <th className="py-2.5 text-start">{tOrg("fields.status")}</th>
+                    <th className="py-2.5 text-start">{tsq("membershipColumn")}</th>
                     <th className="py-2.5 text-start">{tp("table.actions")}</th>
                   </tr>
                 </thead>
@@ -324,6 +329,35 @@ export default function V2UsersPage() {
                               <option key={st} value={st}>{tOrg(`statuses.${st}`)}</option>
                             ))}
                           </select>
+                        </div>
+                      </td>
+                      <td className="py-3.5">
+                        <div className="flex flex-col gap-1">
+                          <select
+                            disabled={busy}
+                            value={user.membershipType || "free_trial"}
+                            onChange={(e) => void patchUser(user, { membershipType: e.target.value })}
+                            className="rounded-lg border border-[#e6ddc9] bg-white px-2 py-1 text-[10px] font-bold text-[#203026]"
+                          >
+                            <option value="free_trial">{tsq("freeTrialOption")}</option>
+                            <option value="active_member">{tsq("activeMemberOption")}</option>
+                            <option value="expired">{tsq("expiredOption")}</option>
+                          </select>
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#6f7a70]">
+                            <span>
+                              {formatLocalizedDigits(`${user.freeUsesCount ?? 0}/3`, locale)} {tsq("usesUnit")}
+                            </span>
+                            {(user.freeUsesCount ?? 0) > 0 && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void patchUser(user, { freeUsesCount: 0 })}
+                                className="rounded bg-[#f5ecd6] px-1.5 py-0.5 font-bold text-[#8a6a1f] hover:bg-[#eadab6]"
+                              >
+                                {tsq("resetUses")}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="py-3.5">

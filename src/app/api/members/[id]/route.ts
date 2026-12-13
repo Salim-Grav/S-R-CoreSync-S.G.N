@@ -7,6 +7,7 @@ import { sendMemberStatusWhatsApp } from "@/lib/whatsapp";
 import { logActivity } from "@/lib/activity";
 import { getApiMessage } from "@/lib/api-messages";
 import { resolveMembershipUpdate } from "@/lib/membership";
+import { syncUserMembershipFromMember } from "@/lib/service-quota";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -67,6 +68,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       where: { id },
       data: updateData,
     });
+    if ((body.plan !== undefined || body.membershipExpiresAt !== undefined) && member.userId) {
+      await syncUserMembershipFromMember(member.userId, member).catch(() => {});
+    }
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
     if (status && ["accepted", "rejected"].includes(status)) {
       const targetEmail = member.email || (await prisma.user.findUnique({ where: { id: member.userId || "" } }))?.email;

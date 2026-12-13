@@ -2634,5 +2634,37 @@
     "bankNameLabel": "Bank",
     "bankNote": "Zodra de overschrijving binnen is, controleert het beheer de betaling en activeert het lidmaatschap. Bewaar het kenmerk voor navraag.",
     "close": "Sluiten"
+  },
+  "errors": {
+    "freeLimitReached": "U heeft alle 3 gratis proefbeurten voor slimme diensten gebruikt. Upgrade of activeer uw lidmaatschap voor onbeperkte toegang.",
+    "membershipExpired": "Uw lidmaatschap is verlopen. Verleng uw abonnement om slimme diensten te blijven gebruiken."
+  },
+  "serviceQuota": {
+    "badgeFreeTrial": "Gratis proefperiode",
+    "badgeActiveMember": "Actief lidmaatschap (Onbeperkt)",
+    "badgeExpired": "Lidmaatschap verlopen",
+    "remainingLabel": "Resterend gratis gebruik:",
+    "usesUnit": "keer",
+    "limitReachedTitle": "Gratis proefbeurten opgebruikt (3)",
+    "expiredTitle": "Uw lidmaatschap is verlopen",
+    "limitReachedDesc": "U heeft alle 3 gratis proefbeurten voor slimme diensten verbruikt. Upgrade uw lidmaatschap voor onbeperkte toegang.",
+    "signInRequired": "Log in om 3 gratis proefbeurten te gebruiken of uw actief lidmaatschap te benutten.",
+    "upgradeNow": "Lidmaatschap upgraden",
+    "close": "Sluiten",
+    "usageLogsTitle": "Gebruikslogboek diensten",
+    "usageLogsSubtitle": "Volg het gebruik van slimme diensten en gratis pogingen per lid",
+    "membershipColumn": "Lidmaatschap / Gebruik",
+    "resetUses": "Teller resetten",
+    "expiresAtLabel": "Verloopt op",
+    "serviceColumn": "Dienst",
+    "usedAtColumn": "Datum",
+    "totalUsesLabel": "Totaal gebruik",
+    "allServices": "Alle diensten",
+    "noLogs": "Nog geen gebruikslogboeken.",
+    "freeTrialOption": "Gratis proefperiode (3 keer)",
+    "activeMemberOption": "Actief lid (Onbeperkt)",
+    "expiredOption": "Verlopen",
+    "freeUsesInput": "Verbruikte beurten",
+    "membershipExpiresInput": "Vervaldatum lidmaatschap"
   }
 }

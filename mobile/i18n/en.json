@@ -2634,5 +2634,37 @@
     "bankNameLabel": "Bank",
     "bankNote": "After the transfer arrives, the admin team verifies the payment and activates the membership. Keep the reference for follow-up.",
     "close": "Close"
+  },
+  "errors": {
+    "freeLimitReached": "You have used all 3 free trials for smart services. Upgrade or activate your membership for unlimited access.",
+    "membershipExpired": "Your membership has expired. Please renew your subscription to continue using smart services."
+  },
+  "serviceQuota": {
+    "badgeFreeTrial": "Free Trial",
+    "badgeActiveMember": "Active Membership (Unlimited)",
+    "badgeExpired": "Membership Expired",
+    "remainingLabel": "Remaining free uses:",
+    "usesUnit": "uses",
+    "limitReachedTitle": "Free Trials Exhausted (3)",
+    "expiredTitle": "Your Membership Has Expired",
+    "limitReachedDesc": "You have used all 3 free trials for smart community services. Upgrade your membership to unlock unlimited access.",
+    "signInRequired": "Please sign in to unlock 3 free trials or use your active membership.",
+    "upgradeNow": "Upgrade Membership",
+    "close": "Close",
+    "usageLogsTitle": "Service Usage Logs",
+    "usageLogsSubtitle": "Track smart-service consumption and free trials per member",
+    "membershipColumn": "Membership / Uses",
+    "resetUses": "Reset Uses",
+    "expiresAtLabel": "Expires on",
+    "serviceColumn": "Service",
+    "usedAtColumn": "Date",
+    "totalUsesLabel": "Total Uses",
+    "allServices": "All Services",
+    "noLogs": "No service usage logs yet.",
+    "freeTrialOption": "Free Trial (3 uses)",
+    "activeMemberOption": "Active Member (Unlimited)",
+    "expiredOption": "Expired",
+    "freeUsesInput": "Free Uses Used",
+    "membershipExpiresInput": "Membership Expires At"
   }
 }

@@ -48,6 +48,9 @@ export async function POST(req: NextRequest) {
         subRoleTitle: (user as any).subRoleTitle ?? null,
         isSystemOwner: Boolean((user as any).isSystemOwner),
         status: (user as any).status ?? "active",
+        membershipType: (user as any).membershipType ?? "free_trial",
+        freeUsesCount: (user as any).freeUsesCount ?? 0,
+        membershipExpiresAt: (user as any).membershipExpiresAt ?? null,
         permissions: (user as any).permissions ?? null,
       },
       // توكن موقّع بـ HMAC مع انتهاء صلاحية — لا نُعيد معرّف المستخدم الخام أبداً

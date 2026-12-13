@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 import { translateContent } from "@/lib/ai/text";
+import { buildQuotaBlockedResponse, consumeServiceQuota } from "@/lib/service-quota";
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const user = await getSessionUser(req);
+  if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -15,9 +15,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "text and to are required" }, { status: 400 });
     }
 
+    const quotaRes = await consumeServiceQuota(user.id, "translate");
+    if (!quotaRes.ok) {
+      if (!quotaRes.quota) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return buildQuotaBlockedResponse(quotaRes.quota, req);
+    }
+
     const from = fromLang || "ar";
     const translated = await translateContent(text, from, to);
-    return NextResponse.json({ translated, from, to });
+    return NextResponse.json({ translated, from, to, quota: quotaRes.quota });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
