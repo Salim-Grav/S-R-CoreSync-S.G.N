@@ -2714,8 +2714,8 @@
   "aboutBoard": {
     "title": "Board & Honored Contributors",
     "currentBoard": "Current Board of Directors",
-    "honoredContributors": "Distinguished Figures & Honored Contributors",
-    "honoredBadge": "Honored Contributor",
+    "honoredContributors": "Distinguished Community Figures & Honored Contributors",
+    "honoredBadge": "Distinguished Figure",
     "empty": "No leadership records available."
   }
 }

@@ -101,47 +101,58 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
           </p>
         </div>
 
-        {/* ─── الأعضاء المؤسسون ─── */}
-        {founders.length > 0 && (
-          <div className="mb-14">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="h-px flex-1 bg-gray-200" />
-              <span className="text-sm font-semibold text-[#c8a84e] px-4 py-1 bg-amber-50 rounded-full border border-amber-200">
-                {t("boardFounders")}
-              </span>
-              <span className="h-px flex-1 bg-gray-200" />
-            </div>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {founders.map((member) => (
-                <MemberCard
-                  key={member.id}
-                  member={member}
-                  onSelect={setSelectedMember}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ─── الأعضاء التنفيذيون ─── */}
-        {executives.length > 0 && (
+        {/* ─── مجلس الإدارة الحالي ─── */}
+        {currentMembers.length > 0 && (
           <div className={honoredMembers.length > 0 ? "mb-16" : ""}>
-            <div className="flex items-center gap-3 mb-8">
-              <span className="h-px flex-1 bg-gray-200" />
-              <span className="text-sm font-semibold text-[#1a5632] px-4 py-1 bg-emerald-50 rounded-full border border-emerald-200">
-                {t("boardExecutives")}
-              </span>
-              <span className="h-px flex-1 bg-gray-200" />
+            <div className="mb-8 border-b-2 border-[#1a5632]/20 pb-3">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#1a5632]">
+                {t("currentBoardTitle")}
+              </h3>
             </div>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {executives.map((member) => (
-                <MemberCard
-                  key={member.id}
-                  member={member}
-                  onSelect={setSelectedMember}
-                />
-              ))}
-            </div>
+
+            {/* ─── الأعضاء المؤسسون ─── */}
+            {founders.length > 0 && (
+              <div className="mb-14">
+                <div className="flex items-center gap-3 mb-8">
+                  <span className="h-px flex-1 bg-gray-200" />
+                  <span className="text-sm font-semibold text-[#c8a84e] px-4 py-1 bg-amber-50 rounded-full border border-amber-200">
+                    {t("boardFounders")}
+                  </span>
+                  <span className="h-px flex-1 bg-gray-200" />
+                </div>
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {founders.map((member) => (
+                    <MemberCard
+                      key={member.id}
+                      member={member}
+                      onSelect={setSelectedMember}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ─── الأعضاء التنفيذيون ─── */}
+            {executives.length > 0 && (
+              <div>
+                <div className="flex items-center gap-3 mb-8">
+                  <span className="h-px flex-1 bg-gray-200" />
+                  <span className="text-sm font-semibold text-[#1a5632] px-4 py-1 bg-emerald-50 rounded-full border border-emerald-200">
+                    {t("boardExecutives")}
+                  </span>
+                  <span className="h-px flex-1 bg-gray-200" />
+                </div>
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {executives.map((member) => (
+                    <MemberCard
+                      key={member.id}
+                      member={member}
+                      onSelect={setSelectedMember}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -312,6 +323,13 @@ function MemberCard({
         </div>
       </div>
 
+      {/* شارة الشخصية المميزة */}
+      {honored && (
+        <span className="mb-3 inline-block rounded-md bg-[#fef3c7] px-2.5 py-1 text-xs font-bold text-[#92400e]">
+          {t("honoredBadge")}
+        </span>
+      )}
+
       {/* الاسم والمنصب */}
       <h3 className="text-lg font-bold text-gray-900 mb-1">
         {isRtl ? member.nameAr : (member.nameEn || "Board Member")}
@@ -322,9 +340,17 @@ function MemberCard({
         </p>
       )}
 
-      <div className="text-sm font-medium text-[#1a5632] bg-emerald-50 px-3 py-2 rounded-full mb-6 min-h-[40px] flex items-center justify-center leading-tight">
+      <div className="text-sm font-medium text-[#1a5632] bg-emerald-50 px-3 py-2 rounded-full mb-4 min-h-[40px] flex items-center justify-center leading-tight">
         {isRtl ? member.titleAr : (member.titleEn || "Board Member")}
       </div>
+
+      {honored && Array.isArray(member.bioPoints) && member.bioPoints[0] ? (
+        <p className="text-xs text-gray-600 leading-relaxed mb-5 line-clamp-3">
+          {member.bioPoints[0]}
+        </p>
+      ) : (
+        <div className="mb-2" />
+      )}
 
       {/* زر فتح السيرة */}
       <button

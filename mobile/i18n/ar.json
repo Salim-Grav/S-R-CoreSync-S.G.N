@@ -2714,8 +2714,8 @@
   "aboutBoard": {
     "title": "مجلس الإدارة والشخصيات المميزة",
     "currentBoard": "مجلس الإدارة الحالي",
-    "honoredContributors": "شخصيات مميزة / أعضاء مساهمون",
-    "honoredBadge": "شخصية مساهمة ومكرّمة",
+    "honoredContributors": "شخصيات مميزة من الجالية وأعضاء مساهمون",
+    "honoredBadge": "شخصية مميزة",
     "empty": "لا توجد بيانات حالياً."
   }
 }
