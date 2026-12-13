@@ -2672,6 +2672,8 @@
     "statusLocked": "مقفل",
     "lockedCta": "مقفل - يتطلب عضوية فعالة",
     "enterService": "الدخول للخدمة",
-    "remainingBanner": "متبقي لك ({count}) استخدامات مجانية قبل الحاجة لتفعيل العضوية."
+    "remainingBanner": "متبقي لك ({count}) استخدامات مجانية قبل الحاجة لتفعيل العضوية.",
+    "activate12Months": "تفعيل ١٢ شهراً",
+    "activate1Month": "تفعيل شهر"
   }
 }

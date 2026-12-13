@@ -390,3 +390,45 @@ export async function checkServiceAccess(
     quota,
   };
 }
+
+export function computeSubscriptionExpiry(months = 12, now: Date = new Date()): Date {
+  const safeMonths = Math.min(Math.max(Math.floor(Number(months) || 12), 1), 60);
+  const expiry = new Date(now.getTime());
+  expiry.setMonth(expiry.getMonth() + safeMonths);
+  return expiry;
+}
+
+/**
+ * TypeScript counterpart of `activateMemberSubscription($pdo, $targetUserId, $months = 12)`:
+ * activates `membershipType = "active_member"`, `status = "active"`, sets `membershipExpiresAt`,
+ * and syncs any linked Member row.
+ */
+export async function activateMemberSubscription(
+  targetUserId: string,
+  months = 12,
+  now: Date = new Date()
+): Promise<{ ok: boolean; membershipExpiresAt: Date }> {
+  const membershipExpiresAt = computeSubscriptionExpiry(months, now);
+  const updated = await prisma.user.updateMany({
+    where: { id: targetUserId },
+    data: {
+      membershipType: "active_member",
+      membershipExpiresAt,
+      status: "active",
+    },
+  });
+
+  if (updated.count > 0) {
+    await (prisma as any).member
+      ?.updateMany?.({
+        where: { userId: targetUserId },
+        data: {
+          membershipStartedAt: now,
+          membershipExpiresAt,
+        },
+      })
+      ?.catch?.(() => {});
+  }
+
+  return { ok: updated.count > 0, membershipExpiresAt };
+}

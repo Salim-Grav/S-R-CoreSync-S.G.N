@@ -30,7 +30,9 @@ import { getSessionUser } from "@/lib/mobile-auth";
 import { enforceServicePageAccess } from "../service-gate";
 import {
   FREE_SERVICE_LIMIT,
+  activateMemberSubscription,
   checkServiceAccess,
+  computeSubscriptionExpiry,
   consumeServiceQuota,
   resolveEffectiveMembership,
   syncUserMembershipFromMember,
@@ -233,5 +235,23 @@ describe("Service Quota Engine", () => {
     await expect(enforceServicePageAccess("nl", "cv_builder")).rejects.toThrow(
       "NEXT_REDIRECT:/nl/pricing?reason=limit_reached&service=cv_builder"
     );
+  });
+
+  it("activates subscription for N months and sets user active + expiry date", async () => {
+    vi.mocked((prisma as any).user.updateMany).mockResolvedValueOnce({ count: 1 });
+    const now = new Date("2026-12-13T10:00:00Z");
+    const expected = computeSubscriptionExpiry(12, now);
+
+    const res = await activateMemberSubscription("u1", 12, now);
+    expect(res.ok).toBe(true);
+    expect(res.membershipExpiresAt.getFullYear()).toBe(2027);
+    expect((prisma as any).user.updateMany).toHaveBeenCalledWith({
+      where: { id: "u1" },
+      data: {
+        membershipType: "active_member",
+        membershipExpiresAt: expected,
+        status: "active",
+      },
+    });
   });
 });

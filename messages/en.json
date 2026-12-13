@@ -3448,6 +3448,8 @@
     "statusLocked": "Locked",
     "lockedCta": "Locked - Active membership required",
     "enterService": "Open Service",
-    "remainingBanner": "You have ({count}) free uses remaining before membership activation is required."
+    "remainingBanner": "You have ({count}) free uses remaining before membership activation is required.",
+    "activate12Months": "Activate 12m",
+    "activate1Month": "Activate 1m"
   }
 }

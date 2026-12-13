@@ -343,10 +343,32 @@ export default function V2UsersPage() {
                             <option value="active_member">{tsq("activeMemberOption")}</option>
                             <option value="expired">{tsq("expiredOption")}</option>
                           </select>
-                          <div className="flex items-center gap-1.5 text-[10px] text-[#6f7a70]">
+                          {user.membershipExpiresAt && (
+                            <span className="text-[10px] text-[#6f7a70]">
+                              {tsq("expiresAtLabel")}:{" "}
+                              {formatLocalizedDigits(user.membershipExpiresAt.slice(0, 10), locale)}
+                            </span>
+                          )}
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#6f7a70]">
                             <span>
                               {formatLocalizedDigits(`${user.freeUsesCount ?? 0}/3`, locale)} {tsq("usesUnit")}
                             </span>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void patchUser(user, { activateMonths: 12 })}
+                              className="rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-[#1a5632] hover:bg-emerald-100"
+                            >
+                              {tsq("activate12Months")}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void patchUser(user, { activateMonths: 1 })}
+                              className="rounded bg-[#f5ecd6] px-1.5 py-0.5 font-bold text-[#8a6a1f] hover:bg-[#eadab6]"
+                            >
+                              {tsq("activate1Month")}
+                            </button>
                             {(user.freeUsesCount ?? 0) > 0 && (
                               <button
                                 type="button"

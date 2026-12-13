@@ -3448,6 +3448,8 @@
     "statusLocked": "Vergrendeld",
     "lockedCta": "Vergrendeld - Actief lidmaatschap vereist",
     "enterService": "Dienst openen",
-    "remainingBanner": "U heeft nog ({count}) gratis beurten over voordat lidmaatschap vereist is."
+    "remainingBanner": "U heeft nog ({count}) gratis beurten over voordat lidmaatschap vereist is.",
+    "activate12Months": "Activeer 12 mnd",
+    "activate1Month": "Activeer 1 mnd"
   }
 }

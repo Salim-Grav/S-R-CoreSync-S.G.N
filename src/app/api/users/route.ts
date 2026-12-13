@@ -15,7 +15,7 @@ import {
   type PermissionFlagKey,
 } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
-import { USER_MEMBERSHIP_TYPES } from "@/lib/service-quota";
+import { USER_MEMBERSHIP_TYPES, computeSubscriptionExpiry } from "@/lib/service-quota";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
@@ -259,10 +259,14 @@ export async function PATCH(req: Request) {
     data.isSystemOwner = body.isSystemOwner;
   }
   if (ctx.isSystemOwner || ctx.roleLevel <= 1) {
-    if (USER_MEMBERSHIP_TYPES.includes(body?.membershipType)) {
+    if (typeof body?.activateMonths === "number" && Number.isFinite(body.activateMonths) && body.activateMonths > 0) {
+      data.membershipType = "active_member";
+      data.membershipExpiresAt = computeSubscriptionExpiry(body.activateMonths);
+      data.status = "active";
+    } else if (USER_MEMBERSHIP_TYPES.includes(body?.membershipType)) {
       data.membershipType = body.membershipType;
       if (body.membershipType === "active_member" && body?.membershipExpiresAt === undefined) {
-        data.membershipExpiresAt = new Date(Date.now() + 365 * 86400_000);
+        data.membershipExpiresAt = computeSubscriptionExpiry(12);
       }
     }
     if (typeof body?.freeUsesCount === "number" && Number.isFinite(body.freeUsesCount) && body.freeUsesCount >= 0) {
