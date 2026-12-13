@@ -28,7 +28,7 @@ export default function GalleryPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/uploads?locale=${locale}`)
+    fetch(`/api/uploads?locale=${locale}&scope=community`)
       .then(r => r.json())
       .then(data => { 
         setImages(Array.isArray(data) ? data : []); 
@@ -37,13 +37,10 @@ export default function GalleryPage() {
       .catch(() => setLoading(false));
   }, [locale]);
 
-  // Filter categories
+  // Filter categories (community activities & albums only)
   const categories = [
     "الكل",
     "أخبار الجالية",
-    "أخبار هولندا",
-    "أخبار أوروبا",
-    "اقتصاد",
     "ثقافيات",
     "فعاليات",
     "مرفوعة"

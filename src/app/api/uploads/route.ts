@@ -1,24 +1,43 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { readdir } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db";
 import { hasArabicCharacters } from "@/lib/language-guard";
 import { logger } from "@/lib/logger";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url);
     const locale = url.searchParams.get("locale") || "ar";
+    const scopeParam = url.searchParams.get("scope");
     const isAr = locale === "ar";
+
+    let allowAllScope = false;
+    if (scopeParam === "all") {
+      const sessionUser = await getSessionUser(req).catch(() => null);
+      if (sessionUser?.id) {
+        if (sessionUser.role === "admin") {
+          allowAllScope = true;
+        } else {
+          const ctx = await getUserAuthContext(sessionUser.id).catch(() => null);
+          allowAllScope = Boolean(ctx && (ctx.isSystemOwner || ctx.roleLevel <= 2 || ctx.flags.canApprovePublish));
+        }
+      }
+    }
 
     const seenUrls = new Set<string>();
 
-    // 1. Get database post images strictly for THIS locale
+    // 1. Get database post images strictly for THIS locale.
+    // Public gallery (default / scope=community) shows ONLY community activities (`newsCategory = "community"`)
+    // and blocks external partner RSS/news feeds (`partner_general`).
     const posts = await prisma.post.findMany({
       where: {
         published: true,
-        image: { not: "" },
         locale,
+        AND: [{ image: { not: null } }, { image: { not: "" } }],
+        ...(allowAllScope ? {} : { newsCategory: "community" }),
       },
       orderBy: { createdAt: "desc" },
       select: {
@@ -27,6 +46,7 @@ export async function GET(req: Request) {
         slug: true,
         image: true,
         category: true,
+        newsCategory: true,
         createdAt: true,
       },
     });
@@ -34,7 +54,8 @@ export async function GET(req: Request) {
     const postImages: any[] = [];
     for (const p of posts) {
       if (!p.image || !p.image.trim()) continue;
-      
+      if (!allowAllScope && p.newsCategory && p.newsCategory !== "community") continue;
+
       const normalizedImg = p.image.trim();
       // روابط فيسبوك (fbcdn.net) موقّعة وتنتهي صلاحيتها (HTTP 403)، فلا يمكن عرضها في المعرض.
       if (normalizedImg.includes("fbcdn.net")) continue;
@@ -53,6 +74,7 @@ export async function GET(req: Request) {
         title: p.title,
         slug: p.slug || p.id,
         category: p.category,
+        newsCategory: p.newsCategory,
         createdAt: p.createdAt,
         source: "post",
       });

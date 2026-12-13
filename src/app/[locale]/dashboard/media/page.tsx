@@ -18,7 +18,7 @@ export default function MediaPage() {
   const t = useTranslations('dashboard.mediaPage');
 
   useEffect(() => {
-    fetch("/api/uploads").then(r => r.json()).then(data => {
+    fetch("/api/uploads?scope=all").then(r => r.json()).then(data => {
       setItems(Array.isArray(data) ? data : []);
       setLoading(false);
     }).catch(() => setLoading(false));

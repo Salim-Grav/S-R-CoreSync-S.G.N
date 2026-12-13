@@ -36,7 +36,7 @@ export default function V2MediaPage() {
     setLoading(true);
     setError(false);
     try {
-      setItems(await v2Api<MediaItem[]>(`/api/uploads?locale=${encodeURIComponent(locale)}`));
+      setItems(await v2Api<MediaItem[]>(`/api/uploads?locale=${encodeURIComponent(locale)}&scope=all`));
     } catch {
       setError(true);
     } finally {
