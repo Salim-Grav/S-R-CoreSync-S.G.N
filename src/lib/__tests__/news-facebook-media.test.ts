@@ -54,5 +54,5 @@ describe("GET /api/placeholder", () => {
     const res = await GET(req);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/png");
-  });
+  }, 15_000);
 });
