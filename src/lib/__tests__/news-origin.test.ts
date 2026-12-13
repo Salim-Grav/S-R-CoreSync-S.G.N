@@ -52,6 +52,22 @@ describe("Post newsCategory, sourceLabel & pinning", () => {
       newsCategory: "partner_general",
       sourceLabel: "Tweakers",
     });
+    expect(resolveSyncedPostOrigin("nu-sport")).toEqual({
+      newsCategory: "partner_general",
+      sourceLabel: "NU.nl",
+    });
+    expect(resolveSyncedPostOrigin("techcrunch-tech")).toEqual({
+      newsCategory: "partner_general",
+      sourceLabel: "TechCrunch",
+    });
+    expect(resolveSyncedPostOrigin("arstechnica-tech")).toEqual({
+      newsCategory: "partner_general",
+      sourceLabel: "Ars Technica",
+    });
+    expect(resolveSyncedPostOrigin("wired-tech")).toEqual({
+      newsCategory: "partner_general",
+      sourceLabel: "WIRED",
+    });
   });
 
   it("normalizes newsCategory and optional sourceLabel", () => {

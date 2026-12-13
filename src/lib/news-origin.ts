@@ -18,6 +18,10 @@ const PARTNER_SOURCE_LABELS: Record<string, string> = {
   "euronews-culture": "Euronews",
   "tweakers-tech": "Tweakers",
   "nu-tech": "NU.nl",
+  "nu-sport": "NU.nl",
+  "techcrunch-tech": "TechCrunch",
+  "arstechnica-tech": "Ars Technica",
+  "wired-tech": "WIRED",
 };
 
 /**
