@@ -3462,6 +3462,7 @@
     "newsCategoryPartner": "أخبار شريكة وعامة (partner_general)",
     "sourceLabelInput": "اسم المصدر (اختياري)",
     "sourceLabelHint": "اختياري للمصادر الشريكة ولا يُفرض على أخبار الجالية",
-    "pinNewsToggle": "تثبيت في أعلى واجهة الأخبار"
+    "pinNewsToggle": "تثبيت في أعلى واجهة الأخبار",
+    "readFullDetails": "اقرأ التفاصيل الكاملة"
   }
 }

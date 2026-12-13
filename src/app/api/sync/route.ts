@@ -58,7 +58,7 @@ export async function POST(req: Request) {
           type: "rss",
           url: parsedUrl.toString(),
           enabled: true,
-          category: typeof body.category === "string" && body.category.trim() ? body.category.trim() : "أخبار هولندا",
+          category: typeof body.category === "string" && body.category.trim() ? body.category.trim() : "أخبار هولندا", // i18n-ignore — قيمة تصنيف مخزّنة في Post، ليست نص واجهة
           translate: body.translate !== false,
           isOfficialPartner: Boolean(body.isOfficialPartner),
           newsCategory: "partner_general",

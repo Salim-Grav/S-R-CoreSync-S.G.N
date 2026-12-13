@@ -2686,6 +2686,7 @@
     "newsCategoryPartner": "Partner- & algemeen nieuws (partner_general)",
     "sourceLabelInput": "Bronlabel (Optioneel)",
     "sourceLabelHint": "Optioneel voor partnernieuws; nooit verplicht voor gemeenschapsnieuws",
-    "pinNewsToggle": "Vastzetten bovenaan nieuwsoverzicht"
+    "pinNewsToggle": "Vastzetten bovenaan nieuwsoverzicht",
+    "readFullDetails": "Lees het volledige bericht"
   }
 }

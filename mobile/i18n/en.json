@@ -2686,6 +2686,7 @@
     "newsCategoryPartner": "Partner & General News (partner_general)",
     "sourceLabelInput": "Source Label (Optional)",
     "sourceLabelHint": "Optional attribution for partner news; never forced on community posts",
-    "pinNewsToggle": "Pin to top of news feed"
+    "pinNewsToggle": "Pin to top of news feed",
+    "readFullDetails": "Read full details"
   }
 }

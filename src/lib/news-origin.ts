@@ -1,3 +1,5 @@
+import { getApiMessage } from "@/lib/api-messages";
+
 export const POST_NEWS_CATEGORIES = ["community", "partner_general"] as const;
 export type PostNewsCategory = (typeof POST_NEWS_CATEGORIES)[number];
 
@@ -25,22 +27,22 @@ const PARTNER_SOURCE_LABELS: Record<string, string> = {
 };
 
 export const DEFAULT_ALLOWED_KEYWORDS = [
-  "سوري",
-  "سوريا",
-  "الجالية",
-  "هولندا",
-  "إقامة",
-  "لجوء",
-  "تجنيس",
-  "بلدية",
-  "ضرائب",
-  "توسلاخن",
-  "عمل",
-  "سكن",
-  "اندماج",
-  "تعليم",
-  "أوروبا",
-  "تأمين صحي",
+  "سوري", // i18n-ignore
+  "سوريا", // i18n-ignore
+  "الجالية", // i18n-ignore
+  "هولندا", // i18n-ignore
+  "إقامة", // i18n-ignore
+  "لجوء", // i18n-ignore
+  "تجنيس", // i18n-ignore
+  "بلدية", // i18n-ignore
+  "ضرائب", // i18n-ignore
+  "توسلاخن", // i18n-ignore
+  "عمل", // i18n-ignore
+  "سكن", // i18n-ignore
+  "اندماج", // i18n-ignore
+  "تعليم", // i18n-ignore
+  "أوروبا", // i18n-ignore
+  "تأمين صحي", // i18n-ignore
   "syrië",
   "syrisch",
   "syriër",
@@ -96,12 +98,8 @@ export function appendPartnerReadMoreLink(
   if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return htmlBody;
   if (htmlBody.includes(sourceUrl)) return htmlBody;
 
-  const label =
-    locale === "nl"
-      ? "Lees het volledige bericht"
-      : locale === "en"
-      ? "Read full details"
-      : "اقرأ التفاصيل الكاملة";
+  const targetLocale = locale === "nl" || locale === "en" ? locale : "ar";
+  const label = getApiMessage(targetLocale, "newsClassification.readFullDetails");
 
   const safeHref = escapeHtmlAttr(sourceUrl);
   return `${htmlBody}\n\n<p><a href="${safeHref}" target="_blank" rel="nofollow noopener noreferrer">${label}</a></p>`;
