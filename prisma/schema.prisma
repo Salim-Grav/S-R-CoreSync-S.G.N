@@ -57,6 +57,8 @@ model User {
   subRoleTitle      String             @default("عضو منتسب")
   status              String             @default("active")
   isSystemOwner       Boolean            @default(false)
+  provinceCode        String?
+  membershipNumber    String?            @unique
   membershipType      String             @default("free_trial")
   freeUsesCount       Int                @default(0)
   membershipExpiresAt DateTime?
@@ -88,6 +90,7 @@ model User {
 
   @@index([departmentId])
   @@index([roleLevel, status])
+  @@index([provinceCode, status])
   @@index([membershipType, membershipExpiresAt])
 }
 
@@ -769,13 +772,16 @@ model BoardMember {
   /// حساب الموقع المرتبط بهذا العضو (User.id)
   userId      String?
   /// الدور الذي يُمنح للحساب عند الربط: admin | moderator | contributor | member
-  role        String   @default("member")
-  invitedAt   DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  role         String   @default("member")
+  category     String   @default("current_board")
+  displayOrder Int      @default(1)
+  invitedAt    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@map("board_members")
   @@unique([userId])
+  @@index([category, displayOrder])
 }
 
 model FAQ {
