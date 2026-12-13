@@ -32,6 +32,18 @@ model Session {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model Department {
+  id        String     @id @default(cuid())
+  nameAr    String
+  nameNl    String
+  nameEn    String
+  slug      String     @unique
+  createdAt DateTime   @default(now())
+  users     User[]
+  workPlans WorkPlan[]
+  posts     Post[]
+}
+
 model User {
   id                String             @id @default(cuid())
   name              String?
@@ -40,12 +52,18 @@ model User {
   image             String?
   password          String?
   role              String             @default("member")
-  roleId            String?
+  departmentId      String?
+  roleLevel         Int                @default(3)
+  subRoleTitle      String             @default("عضو منتسب")
+  status            String             @default("active")
+  isSystemOwner     Boolean            @default(false)
   bio               String?
   phone             String?
   location          String?
   website           String?
   createdAt         DateTime           @default(now())
+  department        Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  permissions       UserPermission?
   accounts          Account[]
   courses           Course[]
   courseEnrollments CourseEnrollment[]
@@ -55,11 +73,17 @@ model User {
   liveStreams       LiveStream[]
   members           Member?
   posts             Post[]
+  approvedPosts     Post[]             @relation("PostApprover")
   pushTokens        PushToken[]
   serviceReviews    ServiceReview[]    @relation("UserReviews")
   sessions          Session[]
-  roleRel           Role?              @relation(fields: [roleId], references: [id])
-  permissions       UserPermission[]
+  workPlansCreated  WorkPlan[]
+  assignedTasks     Task[]             @relation("TaskAssignee")
+  createdTasks      Task[]             @relation("TaskAssigner")
+  auditLogs         AuditLog[]
+
+  @@index([departmentId])
+  @@index([roleLevel, status])
 }
 
 model VerificationToken {
@@ -71,41 +95,50 @@ model VerificationToken {
 }
 
 model Post {
-  id             String     @id @default(cuid())
+  id             String      @id @default(cuid())
   title          String
-  slug           String?    @unique
+  slug           String?     @unique
   content        String
   excerpt        String?
   image          String?
   videoId        String?
-  category       String     @default("أخبار الجالية")
+  category       String      @default("أخبار الجالية")
   tags           String?
-  source         String?    @default("الجالية السورية في هولندا")
-  featured       Boolean    @default(false)
-  views          Int        @default(0)
-  published      Boolean    @default(true)
-  membersOnly    Boolean    @default(false)
+  source         String?     @default("الجالية السورية في هولندا")
+  featured       Boolean     @default(false)
+  views          Int         @default(0)
+  published      Boolean     @default(true)
+  status         String      @default("published")
+  publishedAt    DateTime?
+  membersOnly    Boolean     @default(false)
   authorId       String?
+  departmentId   String?
+  approvedById   String?
   province       String?
   city           String?
   relatedEventId String?
   relatedTaskId  String?
   sourceKey      String?
-  locale         String     @default("ar")
+  locale         String      @default("ar")
   titleNl        String?
   titleEn        String?
+  bodyNl         String?
+  bodyEn         String?
   summary        String?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   comments       Comment[]
   favorites      Favorite[]
-  author         User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author         User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  approvedBy     User?       @relation("PostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
 
   @@index([published, createdAt])
   @@index([category, published, createdAt])
   @@index([source, published])
   @@index([featured, published])
   @@index([locale, published, createdAt])
+  @@index([departmentId, status])
   @@unique([sourceKey, locale])
 }
 
@@ -253,11 +286,30 @@ model JobApplication {
   @@index([status])
 }
 
-model Task {
-  id           String            @id @default(cuid())
+model WorkPlan {
+  id           String     @id @default(cuid())
+  departmentId String
+  createdById  String
   title        String
   description  String?
-  status       String            @default("pending")
+  startDate    DateTime?
+  endDate      DateTime?
+  status       String     @default("active")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy    User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  tasks        Task[]
+
+  @@index([departmentId, status])
+}
+
+model Task {
+  id           String            @id @default(cuid())
+  planId       String?
+  title        String
+  description  String?
+  status       String            @default("todo")
   priority     String            @default("medium")
   assignedTo   String?
   createdBy    String?
@@ -266,7 +318,13 @@ model Task {
   updatedAt    DateTime          @updatedAt
   city         String?
   province     String?
+  plan         WorkPlan?         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  assignee     User?             @relation("TaskAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  assigner     User?             @relation("TaskAssigner", fields: [createdBy], references: [id], onDelete: SetNull)
   applications TaskApplication[]
+
+  @@index([planId, status])
+  @@index([assignedTo, status])
 }
 
 model Contact {
@@ -505,25 +563,30 @@ model PushToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model Role {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String?
-  permissions String   @default("[]")
-  isSystem    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  users       User[]
+model UserPermission {
+  userId                     String  @id
+  canManageDepartmentMembers Boolean @default(false)
+  canCreateWorkPlans         Boolean @default(false)
+  canAssignTasks             Boolean @default(false)
+  canWriteContent            Boolean @default(false)
+  canApprovePublish          Boolean @default(false)
+  canViewReports             Boolean @default(false)
+  user                       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model UserPermission {
-  id         String  @id @default(cuid())
-  userId     String
-  permission String
-  granted    Boolean @default(true)
-  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  targetTable String?
+  targetId    String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
-  @@unique([userId, permission])
+  @@index([userId, createdAt])
+  @@index([targetTable, targetId])
 }
 
 model ChatMessage {
