@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 interface Task { id: string; title: string; description: string | null; status: string; priority: string; assignedTo: string | null; dueDate: string | null; createdAt: string; }
 interface AppUser { id: string; name: string | null; email: string | null; }
 
-const statusColors: Record<string, string> = { pending: "bg-amber-100 text-amber-700", in_progress: "bg-blue-100 text-blue-700", completed: "bg-green-100 text-green-700" };
+const statusColors: Record<string, string> = { todo: "bg-amber-100 text-amber-700", in_progress: "bg-blue-100 text-blue-700", review: "bg-purple-100 text-purple-700", done: "bg-green-100 text-green-700" };
 const priorityColors: Record<string, string> = { low: "text-gray-400", medium: "text-amber-500", high: "text-red-500" };
 
 export default function TasksPage() {
@@ -52,9 +52,10 @@ export default function TasksPage() {
   };
 
   const statusLabel: Record<string, string> = {
-    pending: t("filterPending"),
+    todo: t("filterPending"),
     in_progress: t("filterInProgress"),
-    completed: t("filterCompleted"),
+    review: t("filterInProgress"),
+    done: t("filterCompleted"),
   };
 
   const filtered = tasks.filter(t => filter === "all" || t.status === filter);
@@ -86,7 +87,7 @@ export default function TasksPage() {
       </form>
 
       <div className="flex gap-2 mb-4 flex-wrap">
-        {["all", "pending", "in_progress", "completed"].map(s => (
+        {["all", "todo", "in_progress", "review", "done"].map(s => (
           <button key={s} onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-xl text-sm border transition-colors ${filter === s ? "bg-[#1a5632] text-white border-[#1a5632]" : "text-gray-600 hover:bg-gray-50"}`}>
             {s === "all" ? t("filterAll") : statusLabel[s]}
           </button>
@@ -97,7 +98,7 @@ export default function TasksPage() {
         {filtered.map(task => (
           <div key={task.id} className="bg-white rounded-xl border p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-0">
-              <button onClick={() => updateStatus(task.id, task.status === "completed" ? "pending" : "completed")} className={`flex-shrink-0 w-5 h-5 rounded-full border-2 ${task.status === "completed" ? "bg-green-500 border-green-500" : "border-gray-300"} flex items-center justify-center`}>
+              <button onClick={() => updateStatus(task.id, task.status === "done" ? "todo" : "done")} className={`flex-shrink-0 w-5 h-5 rounded-full border-2 ${task.status === "done" ? "bg-green-500 border-green-500" : "border-gray-300"} flex items-center justify-center`}>
                 {task.status === "completed" && <CheckCircle className="w-4 h-4 text-white" />}
               </button>
               <div className="min-w-0">

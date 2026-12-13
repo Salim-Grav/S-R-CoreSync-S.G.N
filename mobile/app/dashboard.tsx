@@ -1,5 +1,6 @@
 import { View, Text, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import { COLORS } from "../constants/colors";
 import { getStats } from "../lib/stats";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,6 +8,7 @@ import { useI18n } from "../lib/i18n-context";
 import { toArabicDigits } from "../lib/prayers";
 
 export default function DashboardScreen() {
+  const router = useRouter();
   const { t, locale, isRTL } = useI18n();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -108,6 +110,26 @@ export default function DashboardScreen() {
           </View>
         ))}
       </View>
+
+      <TouchableOpacity
+        onPress={() => router.push("/work-plans")}
+        style={{
+          backgroundColor: COLORS.primary,
+          borderRadius: 16,
+          padding: 16,
+          flexDirection: isRTL ? "row-reverse" : "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 10 }}>
+          <Ionicons name="briefcase-outline" size={20} color="#edd28a" />
+          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 14 }}>
+            {t("dashboardV2.pages.workPlans.title")}
+          </Text>
+        </View>
+        <Ionicons name={isRTL ? "chevron-back" : "chevron-forward"} size={18} color="#edd28a" />
+      </TouchableOpacity>
     </ScrollView>
   );
 }

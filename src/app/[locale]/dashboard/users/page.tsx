@@ -7,8 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { formatDate } from "@/lib/date";
 
-interface User { id: string; name: string | null; email: string | null; role: string; roleId: string | null; createdAt: string; }
-interface Role { id: string; name: string; description: string | null; isSystem: boolean; }
+interface User { id: string; name: string | null; email: string | null; role: string; roleLevel: number; status: string; createdAt: string; }
 
 export default function UsersPage() {
   const t = useTranslations("dashboard.usersPage");
@@ -19,7 +18,6 @@ export default function UsersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [roles, setRoles] = useState<Role[]>([]);
   const PAGE_SIZE = 50;
 
   const role = (session?.user as any)?.role;
@@ -35,31 +33,27 @@ export default function UsersPage() {
     params.set("offset", String(page * PAGE_SIZE));
     if (search) params.set("search", search);
 
-    const [usersRes, rolesRes] = await Promise.all([
-      fetch(`/api/users?${params}`),
-      fetch("/api/roles").catch(() => null),
-    ]);
+    const usersRes = await fetch(`/api/users?${params}`);
     const usersData = await usersRes.json();
     if (usersData.users) { setUsers(usersData.users); setTotal(usersData.total); }
     else if (Array.isArray(usersData)) { setUsers(usersData); setTotal(usersData.length); }
-    if (rolesRes && rolesRes.ok) setRoles(await rolesRes.json());
   };
   useEffect(() => { if (status === "authenticated" && role === "admin") fetchData(); }, [status, role, page, search]);
 
-  const updateRole = async (id: string, newRole: string) => {
+  const updateRoleLevel = async (id: string, roleLevel: number) => {
     const res = await fetch("/api/users", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, role: newRole }),
+      body: JSON.stringify({ id, roleLevel }),
     });
     if (res.ok) fetchData();
   };
 
-  const assignRole = async (id: string, roleId: string | null) => {
-    const res = await fetch(`/api/users/${id}`, {
-      method: "PUT",
+  const updateStatus = async (id: string, nextStatus: string) => {
+    const res = await fetch("/api/users", {
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roleId }),
+      body: JSON.stringify({ id, status: nextStatus }),
     });
     if (res.ok) fetchData();
   };
@@ -105,31 +99,29 @@ export default function UsersPage() {
                   <td className="px-4 py-3 text-gray-600">{u.email}</td>
                   <td className="px-4 py-3">
                     <select
-                      value={u.role}
-                      onChange={e => updateRole(u.id, e.target.value)}
+                      value={String(u.roleLevel ?? 3)}
+                      onChange={e => updateRoleLevel(u.id, Number(e.target.value))}
                       title={t("changeRole")}
                       aria-label={t("changeRole")}
                       className="text-xs border rounded-lg px-2 py-1 bg-white"
                     >
-                      <option value="member">member</option>
-                      <option value="editor">editor</option>
-                      <option value="admin">admin</option>
-                      <option value="moderator">moderator</option>
-                      <option value="contributor">contributor</option>
+                      <option value="0">0</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
                     </select>
                   </td>
                   <td className="px-4 py-3">
                     <select
-                      value={u.roleId || ""}
-                      onChange={e => assignRole(u.id, e.target.value || null)}
+                      value={u.status || "active"}
+                      onChange={e => updateStatus(u.id, e.target.value)}
                       title={t("assignRole")}
                       aria-label={t("assignRole")}
                       className="text-xs border rounded-lg px-2 py-1 bg-white"
                     >
-                      <option value="">—</option>
-                      {roles.map(r => (
-                        <option key={r.id} value={r.id}>{r.name} {r.isSystem ? t("systemSuffix") : ""}</option>
-                      ))}
+                      <option value="pending">pending</option>
+                      <option value="active">active</option>
+                      <option value="suspended">suspended</option>
                     </select>
                   </td>
                   <td className="px-4 py-3 text-gray-400 text-xs">{formatDate(u.createdAt, locale)}</td>
