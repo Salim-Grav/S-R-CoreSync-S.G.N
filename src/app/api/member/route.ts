@@ -10,6 +10,7 @@ import { SITE_URL } from "@/lib/site";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
+import { resolveProvinceCode } from "@/lib/member-activation";
 
 // حدّ معدّل لطلبات الانتساب: كان المسار بلا أي حدّ سوى تكرار رقم الواتساب
 const memberLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 60 * 60 * 1000, name: "member-apply" });
@@ -67,12 +68,47 @@ export async function POST(req: Request) {
 
     const session = await getServerSession(authOptions);
     // منع تعديل بريد العضو بنفسه: إن كان هناك جلسة، يُفرض البريد من حساب الدخول
-    const memberEmailForDb = session?.user?.email ? session.user.email : (email || null);
-    const last = await prisma.member.findFirst({ orderBy: { memberNumber: "desc" }, select: { memberNumber: true } });
-    const memberNumber = (last?.memberNumber ?? 0) + 1;
+    const memberEmailForDb = session?.user?.email
+      ? session.user.email.trim().toLowerCase()
+      : (typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null);
+
+    const provinceCode = resolveProvinceCode(nlProvincie, nlCity);
+    let linkedUserId: string | null = session?.user?.id || null;
+
+    if (linkedUserId) {
+      if (provinceCode) {
+        await prisma.user.update({
+          where: { id: linkedUserId },
+          data: { provinceCode, location: nlCity, phone: whatsapp },
+        }).catch(() => {});
+      }
+    } else if (memberEmailForDb) {
+      const existingUser = await prisma.user.findUnique({
+        where: { email: memberEmailForDb },
+        select: { id: true, members: { select: { id: true } } },
+      });
+      if (existingUser && !existingUser.members) {
+        linkedUserId = existingUser.id;
+      } else if (!existingUser) {
+        const createdPendingUser = await prisma.user.create({
+          data: {
+            name: nameAr || nameNl,
+            email: memberEmailForDb,
+            phone: whatsapp,
+            location: nlCity,
+            provinceCode,
+            role: "member",
+            status: "pending",
+            membershipNumber: null,
+          },
+        });
+        linkedUserId = createdPendingUser.id;
+      }
+    }
+
     const member = await prisma.member.create({
       data: {
-        memberNumber,
+        memberNumber: null,
         nameAr,
         nameNl,
         birthYear: parsedBirthYear,
@@ -89,7 +125,8 @@ export async function POST(req: Request) {
         skills: skills || null,
         maritalStatus: maritalStatus || null,
         agreed: agreed !== false,
-        userId: session?.user?.id || null,
+        status: "pending",
+        userId: linkedUserId,
       },
     });
 

@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import { getApiMessage } from "@/lib/api-messages";
 import { resolveMembershipUpdate } from "@/lib/membership";
 import { syncUserMembershipFromMember } from "@/lib/service-quota";
+import { syncMemberApproval } from "@/lib/member-activation";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -64,10 +65,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       }
       Object.assign(updateData, membership.data);
     }
-    const member = await prisma.member.update({
+    let member = await prisma.member.update({
       where: { id },
       data: updateData,
     });
+    if (status || nlProvincie !== undefined || nlCity !== undefined) {
+      await syncMemberApproval({ memberId: id, nextStatus: status ?? member.status }).catch(() => {});
+      member = (await prisma.member.findUnique({ where: { id } })) ?? member;
+    }
     if ((body.plan !== undefined || body.membershipExpiresAt !== undefined) && member.userId) {
       await syncUserMembershipFromMember(member.userId, member).catch(() => {});
     }

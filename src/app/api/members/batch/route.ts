@@ -6,6 +6,8 @@ import { logActivity } from "@/lib/activity";
 import { sendStatusChangeEmail } from "@/lib/email";
 import { sendMemberStatusWhatsApp } from "@/lib/whatsapp";
 import { getApiMessage } from "@/lib/api-messages";
+import { syncMemberApproval } from "@/lib/member-activation";
+import { invalidateProvinceStatsCache } from "@/lib/province-stats-cache";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -24,12 +26,14 @@ export async function POST(req: Request) {
       for (const id of ids) {
         await logActivity(id, "delete", err('activity.batchDelete'), session.user.id);
       }
+      invalidateProvinceStatsCache();
       return NextResponse.json({ message: err('api.deleted') });
     }
     if (action === "status" && status) {
       const members = await prisma.member.findMany({ where: { id: { in: ids } } });
       await prisma.member.updateMany({ where: { id: { in: ids } }, data: { status, notes: notes || undefined } });
       for (const m of members) {
+        await syncMemberApproval({ memberId: m.id, nextStatus: status }).catch(() => {});
         await logActivity(m.id, `status->${status}`, notes || undefined, session.user.id);
         const email = m.email || (await prisma.user.findUnique({ where: { id: m.userId || "" } }))?.email;
         if (email) sendStatusChangeEmail(email, m.nameAr, status, m.id, notes);
