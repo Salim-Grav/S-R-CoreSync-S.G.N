@@ -99,9 +99,20 @@ export async function linkBoardMemberToUser(
 /**
  * يُستدعى بعد إضافة/تعديل عضو: يربطه تلقائياً بحساب موجود بنفس البريد
  * ويمنحه الدور المحدد، حتى لو لم يضغط المشرف زر الربط يدوياً.
+ *
+ * 🔐 حماية: لا يسرق الربط من حساب آخر. لو العضو مرتبط مسبقاً بحساب مختلف،
+ * نرفض (return null) ولا ننقل الربط. النقل يتم فقط بتدخّل صريح من المشرف
+ * عبر `linkBoardMemberToUser` من لوحة المجلس.
  */
 export async function autoLinkByEmail(memberId: string, email: string | null | undefined, role: string) {
   if (!email) return null;
+
+  const existing = await (prisma as any).boardMember.findUnique({
+    where: { id: memberId },
+    select: { userId: true },
+  });
+  if (existing?.userId) return null;
+
   const account = await findUserByEmail(email);
   if (!account) return null;
   return linkBoardMemberToUser(memberId, account.id, role);

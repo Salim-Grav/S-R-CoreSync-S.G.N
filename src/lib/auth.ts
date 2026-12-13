@@ -243,7 +243,7 @@ export const authOptions = {
 
         // ربط تلقائي: نبحث عن عضو المجلس إمّا ببريد الدخول أو بحسابه المرتبط.
         // المطابقة بـ userId مهمة لأن بريد Google قد يختلف عن البريد المسجّل
-        // للعضو (حساب أساسي + اسم مستعار)، وهو ما caused فقدان صلاحية admin.
+        // للعضو (حساب أساسي + اسم مستعار)، وهو ما كان يسبب فقدان صلاحية admin.
         //
         // 🔐 لكن الربط يمنح الدور (حتى admin) — فلا يجوز أن يعتمد على بريد
         // لم يُثبت المزوّد ملكيته. نحسب درجة الثقة من تصريح المزوّد، ونرفض
@@ -261,7 +261,7 @@ export const authOptions = {
             const trust = sourceEmailTrust({ provider: account?.provider, profile });
             const allowed = shouldAutoLink({ trust, allowUnverified: allowUnverifiedAutoLink() });
 
-            if (!alreadyLinked) {
+            if (!boardMember.userId) {
               if (allowed) {
                 await autoLinkByEmail(boardMember.id, email, boardMember.role);
               } else {
@@ -270,6 +270,12 @@ export const authOptions = {
                   `board auto-link blocked: member=${boardMember.id} provider=${account?.provider ?? "unknown"} trust=${trust}`
                 );
               }
+            } else if (!alreadyLinked) {
+              // العضو مرتبط بحساب آخر: لا نقل للربط بالبريد (قد يكون بريداً لم يُثبت).
+              logger.warn(
+                "Auth",
+                `board auto-link skipped: member=${boardMember.id} already linked to another account`
+              );
             }
             const linked = await prisma.user.findUnique({
               where: { id: user.id },
