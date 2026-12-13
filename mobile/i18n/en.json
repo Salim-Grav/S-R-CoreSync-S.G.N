@@ -2701,5 +2701,13 @@
     "totalRegisteredLabel": "Total registered members:",
     "memberUnit": "members",
     "liveDbStatsBadge": "Live database statistics"
+  },
+  "breaking": {
+    "syriaUpdates": "Syria Updates",
+    "welcomeFallback": "Welcome to the official platform of the Syrian Community in the Netherlands",
+    "tickerToggleTitle": "Breaking News & Syria Updates Ticker",
+    "tickerToggleDesc": "Enable or completely disable the scrolling news ticker on the Home page",
+    "tickerEnabled": "Enabled",
+    "tickerDisabled": "Disabled"
   }
 }

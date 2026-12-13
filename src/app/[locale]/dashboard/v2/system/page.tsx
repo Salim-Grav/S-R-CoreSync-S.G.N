@@ -21,6 +21,7 @@ type Health = {
 export default function V2SystemPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.system");
+  const tb = useTranslations("breaking");
   const locale = useLocale();
 
   const [health, setHealth] = useState<Health | null>(null);
@@ -32,15 +33,24 @@ export default function V2SystemPage() {
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncNotice, setSyncNotice] = useState("");
   const [syncError, setSyncError] = useState("");
+  const [tickerEnabled, setTickerEnabled] = useState(true);
+  const [tickerBusy, setTickerBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
-      const [healthRes, sourcesRes] = await Promise.all([
+      const [healthRes, sourcesRes, tickerRes] = await Promise.all([
         fetch("/api/health?sources=true", { cache: "no-store" }),
         fetch("/api/sync", { cache: "no-store" }),
+        fetch("/api/breaking-ticker?locale=ar", { cache: "no-store" }),
       ]);
+      if (tickerRes.ok) {
+        const tickerData = await tickerRes.json().catch(() => null);
+        if (tickerData && typeof tickerData.enabled === "boolean") {
+          setTickerEnabled(tickerData.enabled);
+        }
+      }
       if (!healthRes.ok) throw new Error("health");
       setHealth(await healthRes.json());
       if (sourcesRes.ok) {
@@ -60,6 +70,22 @@ export default function V2SystemPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function toggleBreakingTicker(next: boolean) {
+    setTickerBusy(true);
+    try {
+      await v2Api("/api/breaking-ticker", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: next }),
+      });
+      setTickerEnabled(next);
+    } catch {
+      setSyncError(tp("syncFailed"));
+    } finally {
+      setTickerBusy(false);
+    }
+  }
 
   async function runSync() {
     if (!source || syncBusy) return;
@@ -226,6 +252,24 @@ export default function V2SystemPage() {
               )}
             </V2Panel>
           )}
+
+          <V2Panel title={tb("tickerToggleTitle")} note={tb("tickerToggleDesc")}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <V2Pill tone={tickerEnabled ? "good" : "warn"}>
+                {tickerEnabled ? tb("tickerEnabled") : tb("tickerDisabled")}
+              </V2Pill>
+              <button
+                type="button"
+                disabled={tickerBusy}
+                onClick={() => void toggleBreakingTicker(!tickerEnabled)}
+                className={`rounded-xl px-4 py-2 text-xs font-black text-white transition-colors disabled:opacity-50 ${
+                  tickerEnabled ? "bg-rose-700 hover:bg-rose-800" : "bg-[#1a5632] hover:bg-[#123b24]"
+                }`}
+              >
+                {tickerEnabled ? tb("tickerDisabled") : tb("tickerEnabled")}
+              </button>
+            </div>
+          </V2Panel>
         </div>
       )}
     </V2Shell>

@@ -2701,5 +2701,13 @@
     "totalRegisteredLabel": "إجمالي الأعضاء المسجلين:",
     "memberUnit": "عضو",
     "liveDbStatsBadge": "إحصائيات مباشرة من قاعدة البيانات"
+  },
+  "breaking": {
+    "syriaUpdates": "مستجدات سوريا",
+    "welcomeFallback": "أهلاً بكم في الموقع الرسمي لمنظمة الجالية السورية في هولندا",
+    "tickerToggleTitle": "شريط الأخبار العاجلة ومستجدات سوريا",
+    "tickerToggleDesc": "تشغيل أو إيقاف الشريط المتحرك أعلى الصفحة الرئيسية (تلفزيون سوريا RSS وإعلانات الجالية المثبتة)",
+    "tickerEnabled": "مُفعّل",
+    "tickerDisabled": "معطّل"
   }
 }

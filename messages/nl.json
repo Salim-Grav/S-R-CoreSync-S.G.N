@@ -88,7 +88,13 @@
   "breaking": {
     "label": "LAATSTE NIEUWS",
     "fallback": "Geen breaking news op dit moment",
-    "items": []
+    "items": [],
+    "syriaUpdates": "Syrië Updates",
+    "welcomeFallback": "Welkom op het officiële platform van de Syrische Gemeenschap in Nederland",
+    "tickerToggleTitle": "Nieuwsticker & Updates",
+    "tickerToggleDesc": "Schakel de lopende nieuwsticker op de startpagina in of volledig uit",
+    "tickerEnabled": "Ingeschakeld",
+    "tickerDisabled": "Uitgeschakeld"
   },
   "categories": {
     "communityNews": "Gemeenschapsnieuws",

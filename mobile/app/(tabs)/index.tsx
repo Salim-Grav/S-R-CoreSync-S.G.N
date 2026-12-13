@@ -1,9 +1,9 @@
-import { View, Text, FlatList, TouchableOpacity, Image, ActivityIndicator, TextInput, ScrollView } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, Image, ActivityIndicator, TextInput, ScrollView, Linking } from "react-native";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../../constants/colors";
 import { getNews } from "../../lib/news";
-import { getImageUrl } from "../../lib/api";
+import { apiFetch, getImageUrl } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
@@ -17,6 +17,19 @@ export default function HomeScreen() {
   const [category, setCategory] = useState("");
   const [newsScope, setNewsScope] = useState<"" | "community" | "partner_general">("");
   const [search, setSearch] = useState("");
+  const [ticker, setTicker] = useState<{
+    enabled: boolean;
+    source: string;
+    items: { id: string; title: string; url?: string | null; slug?: string | null; external?: boolean }[];
+  } | null>(null);
+
+  useEffect(() => {
+    apiFetch(`/breaking-ticker?locale=${locale}`)
+      .then((res) => {
+        if (res && typeof res.enabled === "boolean") setTicker(res);
+      })
+      .catch(() => {});
+  }, [locale]);
 
   const categories = [
     { key: "all", apiValue: "" },
@@ -78,6 +91,32 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
+      {/* Controllable Breaking News Ticker */}
+      {ticker?.enabled && ticker.items.length > 0 && (
+        <View style={{ backgroundColor: "#8b1e1e", paddingHorizontal: 12, paddingVertical: 8, flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 8 }}>
+          <View style={{ backgroundColor: "#fff", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+            <Text style={{ fontSize: 11, fontWeight: "bold", color: "#8b1e1e" }}>
+              {ticker.source === "syria_tv" ? t("breaking.syriaUpdates") : t("breaking.label")}
+            </Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 16 }}>
+            {ticker.items.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                onPress={() => {
+                  if (item.external && item.url) Linking.openURL(item.url);
+                  else if (item.slug) router.push(`/news/${item.slug}`);
+                }}
+              >
+                <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }} numberOfLines={1}>
+                  • {locale === "ar" ? toArabicDigits(item.title) : item.title}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       {/* Search bar */}
       <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
         <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", backgroundColor: COLORS.card, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 12 }}>

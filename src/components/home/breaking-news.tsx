@@ -6,11 +6,13 @@ import { Link } from "@/i18n/routing";
 import { Loader2, Radio } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 
-interface TickerPost {
+interface TickerItem {
   id: string;
   title: string;
-  slug: string;
+  url: string | null;
+  slug: string | null;
   category: string;
+  external: boolean;
 }
 
 interface BreakingNewsProps {
@@ -22,16 +24,21 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
   const t = useTranslations();
   const locale = useLocale();
   const isRtl = locale === "ar";
-  const [posts, setPosts] = useState<TickerPost[]>([]);
+  const [items, setItems] = useState<TickerItem[]>([]);
+  const [source, setSource] = useState<"syria_tv" | "community" | "fallback" | "disabled">("community");
+  const [enabled, setEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
-  const excludeKey = excludeSlugs.join("\u0001");
+  const excludeKey = excludeSlugs.join(",");
 
   useEffect(() => {
-    const excluded = new Set(excludeKey ? excludeKey.split("\u0001") : []);
-    fetch(`/api/news?limit=15&locale=${locale}`)
-      .then(r => r.json())
-      .then(data => {
-        setPosts(((data.posts || []) as TickerPost[]).filter(p => !excluded.has(p.slug)));
+    const params = new URLSearchParams({ locale });
+    if (excludeKey) params.set("exclude", excludeKey);
+    fetch(`/api/breaking-ticker?${params.toString()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        setEnabled(data?.enabled !== false);
+        setSource(data?.source || "community");
+        setItems(Array.isArray(data?.items) ? data.items : []);
         setLoading(false);
       })
       .catch(() => {
@@ -39,44 +46,76 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
       });
   }, [locale, excludeKey]);
 
+  if (!enabled) return null;
+
   if (loading) {
     return (
-      <div className="bg-red-600 text-white h-10 flex items-center justify-center">
+      <div className="bg-[#8b1e1e] text-white h-10 flex items-center justify-center">
         <Loader2 className="w-4 h-4 animate-spin text-white/80" />
       </div>
     );
   }
 
-  if (!posts.length) return null;
+  if (!items.length) return null;
+
+  const badgeLabel =
+    source === "syria_tv" ? t("breaking.syriaUpdates") : t("breaking.label");
 
   return (
-    <div className="bg-red-600 text-white overflow-hidden border-b border-red-700 select-none" dir={isRtl ? "rtl" : "ltr"}>
+    <div className="bg-[#8b1e1e] text-white overflow-hidden border-b border-red-900 select-none" dir={isRtl ? "rtl" : "ltr"}>
       <div className="max-w-7xl mx-auto flex items-center h-10 relative">
         {/* التسمية الثابتة */}
-        <div className="bg-red-700 text-white px-4 h-full flex items-center gap-2 font-bold text-sm z-20 shadow-md flex-shrink-0">
-          <Radio className="w-4 h-4 animate-pulse text-white" />
-          <span>{t("breaking.label")}</span>
+        <div className="bg-white text-[#8b1e1e] px-3.5 h-full flex items-center gap-2 font-black text-xs sm:text-sm z-20 shadow-md flex-shrink-0">
+          <Radio className="w-4 h-4 animate-pulse" />
+          <span>{badgeLabel}</span>
         </div>
 
-        {/* الشريط المتحرك التفاعلي */}
+        {/* الشريط المتحرك التفاعلي (يتوقف عند التمرير بالماوس) */}
         <div className="flex-1 overflow-hidden relative h-full flex items-center">
-          <div 
-            className="flex gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous"
-          >
-            {/* نكرر القائمة مرتين للحصول على تأثير شريط مستمر لا نهائي */}
-            {[...posts, ...posts].map((post, index) => (
-              <Link 
-                key={`${post.id}-${index}`}
-                href={`/news/${post.slug}`}
-                className="flex items-center gap-3 text-sm font-semibold hover:text-red-200 transition-colors text-white"
-              >
-                <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
-                  {post.category}
+          <div className="flex gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous">
+            {[...items, ...items].map((item, index) => {
+              const label = formatLocalizedDigits(item.title, locale);
+              if (item.external && item.url) {
+                return (
+                  <a
+                    key={`${item.id}-${index}`}
+                    href={item.url}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    className="flex items-center gap-3 text-sm font-semibold hover:text-red-200 transition-colors text-white"
+                  >
+                    <span>{label}</span>
+                    <span className="text-red-300 mx-2">•</span>
+                  </a>
+                );
+              }
+              if (item.slug) {
+                return (
+                  <Link
+                    key={`${item.id}-${index}`}
+                    href={`/news/${item.slug}`}
+                    className="flex items-center gap-3 text-sm font-semibold hover:text-red-200 transition-colors text-white"
+                  >
+                    {item.category && (
+                      <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
+                        {item.category}
+                      </span>
+                    )}
+                    <span>{label}</span>
+                    <span className="text-red-300 mx-2">•</span>
+                  </Link>
+                );
+              }
+              return (
+                <span
+                  key={`${item.id}-${index}`}
+                  className="flex items-center gap-3 text-sm font-semibold text-white"
+                >
+                  <span>{label}</span>
+                  <span className="text-red-300 mx-2">•</span>
                 </span>
-                <span>{formatLocalizedDigits(post.title, locale)}</span>
-                <span className="text-red-300 mx-2">✦</span>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

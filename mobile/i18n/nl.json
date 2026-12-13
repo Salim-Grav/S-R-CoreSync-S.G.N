@@ -2701,5 +2701,13 @@
     "totalRegisteredLabel": "Totaal geregistreerde leden:",
     "memberUnit": "leden",
     "liveDbStatsBadge": "Live databasestatistieken"
+  },
+  "breaking": {
+    "syriaUpdates": "Syrië Updates",
+    "welcomeFallback": "Welkom op het officiële platform van de Syrische Gemeenschap in Nederland",
+    "tickerToggleTitle": "Nieuwsticker & Updates",
+    "tickerToggleDesc": "Schakel de lopende nieuwsticker op de startpagina in of volledig uit",
+    "tickerEnabled": "Ingeschakeld",
+    "tickerDisabled": "Uitgeschakeld"
   }
 }
