@@ -119,7 +119,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Noord-Holland",
     "x": 247.5,
     "y": 297.2,
-    "ar": "أمستردام",
+    "ar": "أمستردام", // i18n-ignore
     "en": "Amsterdam",
     "nl": "Amsterdam"
   },
@@ -128,7 +128,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Zuid-Holland",
     "x": 165.1,
     "y": 363.4,
-    "ar": "لاهاي",
+    "ar": "لاهاي", // i18n-ignore
     "en": "The Hague",
     "nl": "Den Haag"
   },
@@ -137,7 +137,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Zuid-Holland",
     "x": 189.3,
     "y": 395.8,
-    "ar": "روتردام",
+    "ar": "روتردام", // i18n-ignore
     "en": "Rotterdam",
     "nl": "Rotterdam"
   },
@@ -146,7 +146,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Utrecht",
     "x": 277.2,
     "y": 358.9,
-    "ar": "أوتريخت",
+    "ar": "أوتريخت", // i18n-ignore
     "en": "Utrecht",
     "nl": "Utrecht"
   },
@@ -155,7 +155,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Noord-Brabant",
     "x": 324.7,
     "y": 502.1,
-    "ar": "إيندهوفن",
+    "ar": "إيندهوفن", // i18n-ignore
     "en": "Eindhoven",
     "nl": "Eindhoven"
   },
@@ -164,7 +164,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Groningen",
     "x": 474.5,
     "y": 104.8,
-    "ar": "خرونينغن",
+    "ar": "خرونينغن", // i18n-ignore
     "en": "Groningen",
     "nl": "Groningen"
   },
@@ -173,7 +173,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Limburg",
     "x": 355,
     "y": 630.5,
-    "ar": "ماستريخت",
+    "ar": "ماستريخت", // i18n-ignore
     "en": "Maastricht",
     "nl": "Maastricht"
   },
@@ -182,7 +182,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Flevoland",
     "x": 296.8,
     "y": 300.9,
-    "ar": "ألميره",
+    "ar": "ألميره", // i18n-ignore
     "en": "Almere",
     "nl": "Almere"
   },
@@ -191,7 +191,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Gelderland",
     "x": 383.3,
     "y": 382.3,
-    "ar": "آرنهم",
+    "ar": "آرنهم", // i18n-ignore
     "en": "Arnhem",
     "nl": "Arnhem"
   },
@@ -200,7 +200,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Overijssel",
     "x": 519.2,
     "y": 329.8,
-    "ar": "إنسخيده",
+    "ar": "إنسخيده", // i18n-ignore
     "en": "Enschede",
     "nl": "Enschede"
   },
@@ -209,7 +209,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Drenthe",
     "x": 473.9,
     "y": 156.4,
-    "ar": "أسن",
+    "ar": "أسن", // i18n-ignore
     "en": "Assen",
     "nl": "Assen"
   },
@@ -218,7 +218,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Zeeland",
     "x": 71,
     "y": 489.5,
-    "ar": "ميديلبورخ",
+    "ar": "ميديلبورخ", // i18n-ignore
     "en": "Middelburg",
     "nl": "Middelburg"
   },
@@ -227,7 +227,7 @@ export const NL_MAP_CITY_PINS: CityPin[] = [
     "provinceId": "Friesland",
     "x": 369.8,
     "y": 109,
-    "ar": "ليوفاردن",
+    "ar": "ليوفاردن", // i18n-ignore
     "en": "Leeuwarden",
     "nl": "Leeuwarden"
   }
