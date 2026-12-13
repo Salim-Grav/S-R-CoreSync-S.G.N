@@ -300,6 +300,7 @@ curl -X POST http://localhost:3000/api/sync
 - **اللوحة:** `/[locale]/dashboard/board` — حقول بريد/جوال/دور لكل عضو، زرّا دعوة (بريد/واتساب)، وقائمة لربط الحساب يدوياً.
 - **الربط التلقائي:** عند دخول أي حساب OAuth ببريد مطابق لبريد عضو المجلس، يُربط `User.id` بالسجل ويُمنح الدور المحدد (`src/lib/auth.ts` → `jwt`).
 - **الدور الافتراضي:** `member`؛ القيم المسموحة: `admin | moderator | contributor | member` (`src/lib/board-admin.ts`).
+- 🔐 **الربط التلقائي ببريد موثّق فقط (١٣ كانون الأول ٢٠٢٦):** قدّم `jwt` في `src/lib/auth.ts` ببوابة `src/lib/email-trust.ts`. البريد يُعتبر موثّقاً إذا صرّح المزوّد بذلك (Google/Apple `email_verified`) أو كان المزوّد لا يُرجع إلا بريداً موثّقاً (Facebook / Azure AD). **دخول بكلمة سر (Credentials) أو مزوّد بلا تصريح ⇒ لا ربط تلقائي ولا منح دور** (يُسجَّل `warn`). العضو المرتبط مسبقاً لا يُعاد ربطه. مخرج طارئ: `AUTOLINK_ALLOW_UNVERIFIED=1` على Vercel (افتراضياً مغلق) — استخدمه فقط إن تعطّل دخول عضو إدارة بسبب مزوّد لا يرسل حالة التوثيق، ثم أزل العضو/أعد الربط يدوياً من `/[locale]/dashboard/board`.
 - **الدعوة:** `POST /api/board/[id]/invite` بجسم `{ channel: "email" | "whatsapp", locale }` — ترسل رابط `/login` وتسجّل `invitedAt`.
 - **🔒 الخصوصية:** `GET /api/board` عام، لكنه **يحذف** `email/phone/userId/role/invitedAt` للزائر؛ هذه الحقول تُرسل للمشرف فقط.
 - **مفاتيح i18n:** namespace `boardAdmin` في `messages/*.json` و`mobile/i18n/*.json` (قوالب الدعوة + نصوص اللوحة).

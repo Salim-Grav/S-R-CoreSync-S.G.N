@@ -6,6 +6,7 @@ import AzureADProvider from "next-auth/providers/azure-ad";
 import AppleProvider from "next-auth/providers/apple";
 import { prisma } from "./db";
 import { autoLinkByEmail } from "./board-admin";
+import { allowUnverifiedAutoLink, shouldAutoLink, sourceEmailTrust } from "./email-trust";
 import { logger } from "@/lib/logger";
 import bcrypt from "bcryptjs";
 
@@ -235,7 +236,7 @@ export const authOptions = {
       return true;
     },
 
-    async jwt({ token, user, account }: any) {
+    async jwt({ token, user, account, profile }: any) {
       if (user) {
         token.id = user.id;
         let role = (user as any).role || "member";
@@ -243,6 +244,11 @@ export const authOptions = {
         // ربط تلقائي: نبحث عن عضو المجلس إمّا ببريد الدخول أو بحسابه المرتبط.
         // المطابقة بـ userId مهمة لأن بريد Google قد يختلف عن البريد المسجّل
         // للعضو (حساب أساسي + اسم مستعار)، وهو ما caused فقدان صلاحية admin.
+        //
+        // 🔐 لكن الربط يمنح الدور (حتى admin) — فلا يجوز أن يعتمد على بريد
+        // لم يُثبت المزوّد ملكيته. نحسب درجة الثقة من تصريح المزوّد، ونرفض
+        // الربط إن لم يكن البريد موثّقاً (مثلاً دخول بكلمة سر بعد تسجيل ببريد
+        // عضو مجلس). المخرج الطارئ: AUTOLINK_ALLOW_UNVERIFIED=1.
         try {
           const email = user.email ? String(user.email).toLowerCase() : null;
           const boardMember = await (prisma as any).boardMember.findFirst({
@@ -251,8 +257,19 @@ export const authOptions = {
               : { userId: user.id },
           });
           if (boardMember) {
-            if (!boardMember.userId || boardMember.userId === user.id) {
-              await autoLinkByEmail(boardMember.id, email, boardMember.role);
+            const alreadyLinked = boardMember.userId === user.id;
+            const trust = sourceEmailTrust({ provider: account?.provider, profile });
+            const allowed = shouldAutoLink({ trust, allowUnverified: allowUnverifiedAutoLink() });
+
+            if (!alreadyLinked) {
+              if (allowed) {
+                await autoLinkByEmail(boardMember.id, email, boardMember.role);
+              } else {
+                logger.warn(
+                  "Auth",
+                  `board auto-link blocked: member=${boardMember.id} provider=${account?.provider ?? "unknown"} trust=${trust}`
+                );
+              }
             }
             const linked = await prisma.user.findUnique({
               where: { id: user.id },
@@ -266,6 +283,7 @@ export const authOptions = {
 
         token.role = role;
         token.image = user.image;
+        token.emailTrust = sourceEmailTrust({ provider: account?.provider, profile });
       }
       if (account) {
         token.provider = account.provider;
