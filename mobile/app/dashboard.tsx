@@ -5,7 +5,7 @@ import { COLORS } from "../constants/colors";
 import { getStats } from "../lib/stats";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../lib/i18n-context";
-import { toArabicDigits } from "../lib/prayers";
+import { formatMobileDigits } from "../lib/prayers";
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function DashboardScreen() {
 
   const formatDigits = (val: number | string) => {
     const str = typeof val === "number" ? val.toLocaleString() : String(val);
-    return locale === "ar" ? toArabicDigits(str) : str;
+    return formatMobileDigits(str, locale);
   };
 
   if (loading) {

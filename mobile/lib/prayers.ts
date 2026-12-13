@@ -48,6 +48,19 @@ export function toArabicDigits(str: string | number | null | undefined): string 
   return s.replace(/[0-9]/g, (d) => ARABIC_DIGITS[parseInt(d, 10)] ?? d);
 }
 
+/** Converts Eastern Arabic digits (٠-٩ / ۰-۹) to standard 0-9 digits for en/nl. */
+export function toStandardNumbers(str: string | number | null | undefined): string {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/** Applies Eastern Arabic digits in `ar`, and standard 0-9 digits in `en`/`nl`. */
+export function formatMobileDigits(str: string | number | null | undefined, locale: string): string {
+  return locale === "ar" ? toArabicDigits(str) : toStandardNumbers(str);
+}
+
 const d2r = (d: number) => (d * Math.PI) / 180;
 const r2d = (r: number) => (r * 180) / Math.PI;
 
@@ -184,16 +197,16 @@ export function calculatePrayerTimes(cityId: string = "amsterdam", targetDate: D
   return {
     city,
     date: amsDate.toISOString().split("T")[0],
-    hijriDate: locale === "ar" ? toArabicDigits(hijriFormatted) : hijriFormatted,
-    fajr: locale === "ar" ? toArabicDigits(rawTimes.fajr) : rawTimes.fajr,
-    sunrise: locale === "ar" ? toArabicDigits(rawTimes.sunrise) : rawTimes.sunrise,
-    dhuhr: locale === "ar" ? toArabicDigits(rawTimes.dhuhr) : rawTimes.dhuhr,
-    asr: locale === "ar" ? toArabicDigits(rawTimes.asr) : rawTimes.asr,
-    maghrib: locale === "ar" ? toArabicDigits(rawTimes.maghrib) : rawTimes.maghrib,
-    isha: locale === "ar" ? toArabicDigits(rawTimes.isha) : rawTimes.isha,
+    hijriDate: formatMobileDigits(hijriFormatted, locale),
+    fajr: formatMobileDigits(rawTimes.fajr, locale),
+    sunrise: formatMobileDigits(rawTimes.sunrise, locale),
+    dhuhr: formatMobileDigits(rawTimes.dhuhr, locale),
+    asr: formatMobileDigits(rawTimes.asr, locale),
+    maghrib: formatMobileDigits(rawTimes.maghrib, locale),
+    isha: formatMobileDigits(rawTimes.isha, locale),
     nextPrayer: {
       key: nextP.key,
-      time: locale === "ar" ? toArabicDigits(nextP.str) : nextP.str,
+      time: formatMobileDigits(nextP.str, locale),
       remainingMinutes: remainingMins,
     }
   };

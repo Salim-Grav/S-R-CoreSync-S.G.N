@@ -7,7 +7,7 @@ import { apiFetch, getImageUrl } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
-import { toArabicDigits } from "../../lib/prayers";
+import { formatMobileDigits } from "../../lib/prayers";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -109,7 +109,7 @@ export default function HomeScreen() {
                 }}
               >
                 <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }} numberOfLines={1}>
-                  • {locale === "ar" ? toArabicDigits(item.title) : item.title}
+                  • {formatMobileDigits(item.title, locale)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -365,16 +365,16 @@ export default function HomeScreen() {
                   ) : null}
                 </View>
                 <Text style={{ fontSize: 15, fontWeight: "bold", color: COLORS.text, marginBottom: 6, lineHeight: 22 }}>
-                  {locale === "ar" ? toArabicDigits(item.title) : item.title}
+                  {formatMobileDigits(item.title, locale)}
                 </Text>
                 {item.excerpt && (
                   <Text style={{ fontSize: 13, color: COLORS.textSecondary, lineHeight: 19, marginBottom: 8 }} numberOfLines={2}>
-                    {locale === "ar" ? toArabicDigits(item.excerpt) : item.excerpt}
+                    {formatMobileDigits(item.excerpt, locale)}
                   </Text>
                 )}
                 {item.summary && (
                   <Text style={{ fontSize: 12, color: COLORS.primary, lineHeight: 18, marginBottom: 8 }} numberOfLines={2}>
-                    ✨ {locale === "ar" ? toArabicDigits(item.summary) : item.summary}
+                    ✨ {formatMobileDigits(item.summary, locale)}
                   </Text>
                 )}
                 <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>

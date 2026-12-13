@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { useI18n } from "../lib/i18n-context";
 import { apiFetch } from "../lib/api";
-import { toArabicDigits } from "../lib/prayers";
+import { formatMobileDigits } from "../lib/prayers";
 
 type OpsSummary = {
   windowDays: number;
@@ -46,7 +46,7 @@ export default function AIOpsScreen() {
 
   const digits = (val: number | string) => {
     const str = typeof val === "number" ? val.toLocaleString() : String(val);
-    return locale === "ar" ? toArabicDigits(str) : str;
+    return formatMobileDigits(str, locale);
   };
 
   const load = useCallback(async () => {

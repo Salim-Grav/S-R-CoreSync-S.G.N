@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { apiFetch } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
-import { toArabicDigits } from "../lib/prayers";
+import { formatMobileDigits } from "../lib/prayers";
 
 interface Department {
   id: string;
@@ -87,7 +87,7 @@ export default function WorkPlansMobileScreen() {
     }
   }
 
-  const fmt = (val: string | number) => (locale === "ar" ? toArabicDigits(String(val)) : String(val));
+  const fmt = (val: string | number) => formatMobileDigits(String(val), locale);
   const deptName = (d?: { nameAr: string; nameNl: string; nameEn: string } | null) =>
     !d ? "" : locale === "nl" ? d.nameNl : locale === "en" ? d.nameEn : d.nameAr;
 

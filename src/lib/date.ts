@@ -1,4 +1,15 @@
 /**
+ * Converts Eastern Arabic-Indic (٠-٩) and Extended Arabic-Indic (۰-۹) digits
+ * to standard Western digits (0-9) for non-Arabic locales (en/nl).
+ */
+export function toStandardNumbers(str: string | number | undefined | null): string {
+  if (str === undefined || str === null) return "";
+  return String(str)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/**
  * Formats a Date object or ISO date string into a localized format.
  *
  * For Arabic (ar), it forces Eastern Arabic numerals using "ar-EG-u-nu-arab".
@@ -25,7 +36,8 @@ export function formatDate(
     resolvedLocale = locale;
   }
 
-  return d.toLocaleDateString(resolvedLocale, options);
+  const formatted = d.toLocaleDateString(resolvedLocale, options);
+  return locale === "ar" ? formatted : toStandardNumbers(formatted);
 }
 
 /**
@@ -51,5 +63,6 @@ export function formatTime(
     resolvedLocale = locale;
   }
 
-  return d.toLocaleTimeString(resolvedLocale, options);
+  const formatted = d.toLocaleTimeString(resolvedLocale, options);
+  return locale === "ar" ? formatted : toStandardNumbers(formatted);
 }

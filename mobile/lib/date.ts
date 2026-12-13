@@ -1,3 +1,5 @@
+import { toStandardNumbers } from "./prayers";
+
 /**
  * Formats a Date object or ISO date string into a localized format.
  *
@@ -26,10 +28,12 @@ export function formatDate(
   }
 
   try {
-    return d.toLocaleDateString(resolvedLocale, options);
+    const out = d.toLocaleDateString(resolvedLocale, options);
+    return locale === "ar" ? out : toStandardNumbers(out);
   } catch (e) {
     // Fallback if the js engine doesn't support the full options/locale string
-    return d.toLocaleDateString(locale === "ar" ? "ar" : locale === "nl" ? "nl" : "en", options);
+    const out = d.toLocaleDateString(locale === "ar" ? "ar" : locale === "nl" ? "nl" : "en", options);
+    return locale === "ar" ? out : toStandardNumbers(out);
   }
 }
 
@@ -57,8 +61,10 @@ export function formatTime(
   }
 
   try {
-    return d.toLocaleTimeString(resolvedLocale, options);
+    const out = d.toLocaleTimeString(resolvedLocale, options);
+    return locale === "ar" ? out : toStandardNumbers(out);
   } catch (e) {
-    return d.toLocaleTimeString(locale === "ar" ? "ar" : locale === "nl" ? "nl" : "en", options);
+    const out = d.toLocaleTimeString(locale === "ar" ? "ar" : locale === "nl" ? "nl" : "en", options);
+    return locale === "ar" ? out : toStandardNumbers(out);
   }
 }
