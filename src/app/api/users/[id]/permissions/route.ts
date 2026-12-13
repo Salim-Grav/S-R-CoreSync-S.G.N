@@ -1,49 +1,103 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { authorize } from "@/lib/server-permissions";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
 import { prisma } from "@/lib/db";
+import {
+  canActorManageTarget,
+  EMPTY_PERMISSION_FLAGS,
+  PERMISSION_FLAG_KEYS,
+  type PermissionFlagKey,
+} from "@/lib/organization";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "users.edit_role"))) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canManageDepartmentMembers) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { id } = await params;
-  const permissions = await prisma.userPermission.findMany({
-    where: { userId: id },
-    select: { permission: true, granted: true },
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      roleLevel: true,
+      departmentId: true,
+      isSystemOwner: true,
+      permissions: {
+        select: {
+          canManageDepartmentMembers: true,
+          canCreateWorkPlans: true,
+          canAssignTasks: true,
+          canWriteContent: true,
+          canApprovePublish: true,
+          canViewReports: true,
+        },
+      },
+    },
   });
+  if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  return NextResponse.json(permissions);
+  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && user.departmentId !== ctx.departmentId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  return NextResponse.json({
+    userId: user.id,
+    roleLevel: user.roleLevel,
+    departmentId: user.departmentId,
+    flags: user.permissions ?? { ...EMPTY_PERMISSION_FLAGS },
+  });
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "users.edit_role"))) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canManageDepartmentMembers) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const { id } = await params;
-    const { permissions } = await req.json();
+  const { id } = await params;
+  const target = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, roleLevel: true, departmentId: true, isSystemOwner: true },
+  });
+  if (!target) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    // Replace all permissions for this user
-    await prisma.userPermission.deleteMany({ where: { userId: id } });
+  const allowed = canActorManageTarget(
+    {
+      id: ctx.id,
+      roleLevel: ctx.roleLevel,
+      departmentId: ctx.departmentId,
+      isSystemOwner: ctx.isSystemOwner,
+      canManageDepartmentMembers: ctx.flags.canManageDepartmentMembers,
+    },
+    target
+  );
+  if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-    if (permissions && permissions.length > 0) {
-      await prisma.userPermission.createMany({
-        data: permissions.map((p: { permission: string; granted: boolean }) => ({
-          userId: id,
-          permission: p.permission,
-          granted: p.granted ?? true,
-        })),
-      });
-    }
-
-    return NextResponse.json({ message: "Permissions updated" });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  const body = await req.json().catch(() => ({}));
+  const rawFlags = body?.flags ?? body ?? {};
+  const nextFlags: Record<PermissionFlagKey, boolean> = { ...EMPTY_PERMISSION_FLAGS };
+  for (const key of PERMISSION_FLAG_KEYS) {
+    nextFlags[key] = Boolean(rawFlags[key]);
   }
+
+  const updated = await prisma.userPermission.upsert({
+    where: { userId: id },
+    update: nextFlags,
+    create: { userId: id, ...nextFlags },
+  });
+
+  await recordAuditLog({
+    userId: ctx.id,
+    action: "permissions.update",
+    targetTable: "UserPermission",
+    targetId: id,
+    details: nextFlags,
+    req,
+  });
+
+  return NextResponse.json({ message: "Permissions updated", flags: updated });
 }

@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { authorize } from "@/lib/server-permissions";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
 import { prisma } from "@/lib/db";
+import {
+  canActorManageTarget,
+  normalizeRoleLevel,
+  roleFromLevel,
+  USER_STATUSES,
+} from "@/lib/organization";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "users.view"))) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canManageDepartmentMembers) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -17,39 +24,96 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       id: true,
       name: true,
       email: true,
+      phone: true,
+      location: true,
       role: true,
-      roleId: true,
+      departmentId: true,
+      roleLevel: true,
+      subRoleTitle: true,
+      status: true,
+      isSystemOwner: true,
       bio: true,
       createdAt: true,
-      permissions: { select: { permission: true, granted: true } },
+      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+      permissions: true,
     },
   });
 
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && user.departmentId !== ctx.departmentId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   return NextResponse.json(user);
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "users.edit_role"))) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canManageDepartmentMembers) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const { id } = await params;
-    const { role, roleId } = await req.json();
+  const { id } = await params;
+  const target = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, roleLevel: true, departmentId: true, isSystemOwner: true },
+  });
+  if (!target) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const user = await prisma.user.update({
-      where: { id },
-      data: {
-        ...(role !== undefined && { role }),
-        ...(roleId !== undefined && { roleId }),
-      },
-      select: { id: true, name: true, email: true, role: true, roleId: true },
-    });
+  const body = await req.json().catch(() => ({}));
+  const nextLevel = body?.roleLevel !== undefined ? normalizeRoleLevel(body.roleLevel) : undefined;
+  const allowed = canActorManageTarget(
+    {
+      id: ctx.id,
+      roleLevel: ctx.roleLevel,
+      departmentId: ctx.departmentId,
+      isSystemOwner: ctx.isSystemOwner,
+      canManageDepartmentMembers: ctx.flags.canManageDepartmentMembers,
+    },
+    target,
+    nextLevel
+  );
+  if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-    return NextResponse.json(user);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  const data: Record<string, unknown> = {};
+  if (nextLevel !== undefined) {
+    data.roleLevel = nextLevel;
+    data.role = roleFromLevel(nextLevel);
   }
+  if (body?.departmentId !== undefined && (ctx.isSystemOwner || ctx.roleLevel <= 1)) {
+    data.departmentId = body.departmentId || null;
+  }
+  if (typeof body?.subRoleTitle === "string" && body.subRoleTitle.trim()) {
+    data.subRoleTitle = body.subRoleTitle.trim();
+  }
+  if (USER_STATUSES.includes(body?.status)) {
+    data.status = body.status;
+  }
+
+  const user = await prisma.user.update({
+    where: { id },
+    data,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      departmentId: true,
+      roleLevel: true,
+      subRoleTitle: true,
+      status: true,
+      isSystemOwner: true,
+    },
+  });
+
+  await recordAuditLog({
+    userId: ctx.id,
+    action: "user.update",
+    targetTable: "User",
+    targetId: id,
+    details: data,
+    req,
+  });
+
+  return NextResponse.json(user);
 }
