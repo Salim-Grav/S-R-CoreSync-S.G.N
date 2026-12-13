@@ -2,8 +2,25 @@ import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Linking, StyleSheet, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
+import { CONFIG } from "../constants/config";
 import { useI18n } from "../lib/i18n-context";
 import { apiFetch } from "../lib/api";
+import { formatMobileDigits } from "../lib/prayers";
+
+const PROVINCE_META: Record<string, { isoCode: string; color: string; ar: string; en: string; nl: string; cities: { ar: string; en: string; nl: string } }> = {
+  "Groningen":     { isoCode: "NL-GR", color: "#bce784", ar: "خرونينغن",    en: "Groningen",     nl: "Groningen",     cities: { ar: "خرونينغن، دلفزايل، فيندام", en: "Groningen, Delfzijl, Veendam", nl: "Groningen, Delfzijl, Veendam" } },
+  "Friesland":     { isoCode: "NL-FR", color: "#93c5fd", ar: "فريزلاند",    en: "Friesland",     nl: "Friesland",     cities: { ar: "ليوفاردن، سنيك، هيرينفين", en: "Leeuwarden, Sneek, Heerenveen", nl: "Leeuwarden, Sneek, Heerenveen" } },
+  "Drenthe":       { isoCode: "NL-DR", color: "#d8b4fe", ar: "درينته",      en: "Drenthe",       nl: "Drenthe",       cities: { ar: "أسن، إيمين، هوخيفين", en: "Assen, Emmen, Hoogeveen", nl: "Assen, Emmen, Hoogeveen" } },
+  "Overijssel":    { isoCode: "NL-OV", color: "#fdba74", ar: "أوفرايسل",    en: "Overijssel",    nl: "Overijssel",    cities: { ar: "إنسخيده، زفوله، ديفينتر", en: "Enschede, Zwolle, Deventer", nl: "Enschede, Zwolle, Deventer" } },
+  "Flevoland":     { isoCode: "NL-FL", color: "#c4b5fd", ar: "فليفولاند",   en: "Flevoland",     nl: "Flevoland",     cities: { ar: "ألميره، ليليستاد، إيميلورد", en: "Almere, Lelystad, Emmeloord", nl: "Almere, Lelystad, Emmeloord" } },
+  "Noord-Holland": { isoCode: "NL-NH", color: "#fde047", ar: "شمال هولندا", en: "North Holland", nl: "Noord-Holland", cities: { ar: "أمستردام، هارلم، ألكمار، زاندام", en: "Amsterdam, Haarlem, Alkmaar, Zaandam", nl: "Amsterdam, Haarlem, Alkmaar, Zaandam" } },
+  "Utrecht":       { isoCode: "NL-UT", color: "#bef264", ar: "أوتريخت",     en: "Utrecht",       nl: "Utrecht",       cities: { ar: "أوتريخت، أمرسفورت، زايست", en: "Utrecht, Amersfoort, Zeist", nl: "Utrecht, Amersfoort, Zeist" } },
+  "Zuid-Holland":  { isoCode: "NL-ZH", color: "#f9a8d4", ar: "جنوب هولندا", en: "South Holland", nl: "Zuid-Holland",  cities: { ar: "روتردام، لاهاي، ليدن، دلفت", en: "Rotterdam, The Hague, Leiden, Delft", nl: "Rotterdam, Den Haag, Leiden, Delft" } },
+  "Gelderland":    { isoCode: "NL-GE", color: "#fb923c", ar: "خيلدرلاند",   en: "Gelderland",    nl: "Gelderland",    cities: { ar: "آرنهم، نايميخن، أبلدورن", en: "Arnhem, Nijmegen, Apeldoorn", nl: "Arnhem, Nijmegen, Apeldoorn" } },
+  "Zeeland":       { isoCode: "NL-ZE", color: "#6ee7b7", ar: "زيلاند",      en: "Zeeland",       nl: "Zeeland",       cities: { ar: "ميديلبورخ، فليسينغن، خوس", en: "Middelburg, Vlissingen, Goes", nl: "Middelburg, Vlissingen, Goes" } },
+  "Noord-Brabant": { isoCode: "NL-NB", color: "#7dd3fc", ar: "شمال برابنت", en: "North Brabant", nl: "Noord-Brabant", cities: { ar: "إيندهوفن، تيلبورغ، بريدا", en: "Eindhoven, Tilburg, Breda", nl: "Eindhoven, Tilburg, Breda" } },
+  "Limburg":       { isoCode: "NL-LI", color: "#e879f9", ar: "ليمبورخ",     en: "Limburg",       nl: "Limburg",       cities: { ar: "ماستريخت، فينلو، رورموند", en: "Maastricht, Venlo, Roermond", nl: "Maastricht, Venlo, Roermond" } },
+};
 
 interface CommunityLocation {
   id: string;
@@ -88,7 +105,8 @@ const PROVINCES = [
 ];
 
 export default function CommunityMapScreen() {
-  const { t, isRTL } = useI18n();
+  const { t, isRTL, locale } = useI18n();
+  const activeLocale = (locale === "nl" || locale === "en" ? locale : "ar") as "ar" | "en" | "nl";
   const [selectedProvince, setSelectedProvince] = useState("communityMap.provinceAll");
   const [search, setSearch] = useState("");
   const [provinceStats, setProvinceStats] = useState<{
@@ -172,31 +190,57 @@ export default function CommunityMapScreen() {
             p === "communityMap.provinceAll"
               ? provinceStats?.total
               : provinceStats?.byName?.[p];
+          const meta = PROVINCE_META[p];
           return (
             <TouchableOpacity
               key={p}
               onPress={() => setSelectedProvince(p)}
-              style={[styles.chip, isSelected && styles.chipSelected]}
+              style={[styles.chip, isSelected && styles.chipSelected, { flexDirection: "row", alignItems: "center", gap: 6 }]}
             >
+              {meta && (
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: meta.color, borderWidth: 1, borderColor: "#1e293b55" }} />
+              )}
               <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
-                {t(p)}
-                {typeof liveCount === "number" ? ` (${liveCount})` : ""}
+                {meta ? meta[activeLocale] : t(p)}
+                {typeof liveCount === "number" ? ` (${formatMobileDigits(String(liveCount), locale)})` : ""}
               </Text>
             </TouchableOpacity>
           );
         })}
       </ScrollView>
 
-      {/* Live Province Member Stats Summary */}
-      {provinceStats && (
-        <View style={{ backgroundColor: COLORS.card, borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border }}>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
-            {selectedProvince === "communityMap.provinceAll"
-              ? `${t("provinceMap.totalRegisteredLabel")} ${provinceStats.total} ${t("provinceMap.memberUnit")}`
-              : `${t("provinceMap.selectedProvinceLabel")} ${selectedProvince} | ${t("provinceMap.totalRegisteredLabel")} ${provinceStats.byName[selectedProvince] ?? 0} ${t("provinceMap.memberUnit")}`}
-          </Text>
-        </View>
-      )}
+      {/* Live Province Member Stats Summary + Join CTA */}
+      {provinceStats && (() => {
+        const meta = PROVINCE_META[selectedProvince];
+        const liveVal = meta ? (provinceStats.byName[selectedProvince] ?? 0) : provinceStats.total;
+        const joinUrl = meta
+          ? `${CONFIG.APP_URL}/${locale}/join?province=${meta.isoCode}`
+          : `${CONFIG.APP_URL}/${locale}/join`;
+        return (
+          <View style={{ backgroundColor: COLORS.card, borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border, gap: 8 }}>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
+              {meta
+                ? `${t("provinceMap.selectedProvinceLabel")} ${meta[activeLocale]} (${meta.isoCode}) | ${t("provinceMap.totalRegisteredLabel")} ${formatMobileDigits(String(liveVal), locale)} ${t("provinceMap.memberUnit")}`
+                : `${t("provinceMap.totalRegisteredLabel")} ${formatMobileDigits(String(liveVal), locale)} ${t("provinceMap.memberUnit")}`}
+            </Text>
+            {meta && (
+              <Text style={{ fontSize: 12, color: COLORS.textSecondary, textAlign: isRTL ? "right" : "left" }}>
+                {t("provinceMap.mainCitiesLabel")} {meta.cities[activeLocale]}
+              </Text>
+            )}
+            <TouchableOpacity
+              onPress={() => Linking.openURL(joinUrl)}
+              style={{ backgroundColor: COLORS.primary, borderRadius: 10, paddingVertical: 10, alignItems: "center", marginTop: 2 }}
+            >
+              <Text style={{ color: "#fff", fontSize: 13, fontWeight: "800" }}>
+                {meta
+                  ? t("provinceMap.joinProvinceCta").replace("{province}", meta[activeLocale])
+                  : t("provinceMap.joinDefaultCta")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        );
+      })()}
 
       {/* Locations List */}
       <View style={styles.listContainer}>

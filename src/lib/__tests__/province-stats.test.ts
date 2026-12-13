@@ -41,6 +41,17 @@ describe("12-Province Netherlands Map & Live DB Stats", () => {
     expect(built.byName["Zuid-Holland"]).toBe(14);
   });
 
+  it("provides pastel map color and localized main cities for all 12 provinces", () => {
+    expect(DUTCH_PROVINCES).toHaveLength(12);
+    for (const p of DUTCH_PROVINCES) {
+      expect(p.isoCode).toMatch(/^NL-[A-Z]{2}$/);
+      expect(p.color).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(p.cities.ar.length).toBeGreaterThan(3);
+      expect(p.cities.en.length).toBeGreaterThan(3);
+      expect(p.cities.nl.length).toBeGreaterThan(3);
+    }
+  });
+
   it("aggregates Member + unlinked active User rows in GET /api/public/province-stats", async () => {
     vi.mocked((prisma as any).member.findMany).mockResolvedValueOnce([
       { nlProvincie: "Zuid-Holland", nlCity: "Den Haag" },

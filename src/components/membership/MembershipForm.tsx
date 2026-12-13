@@ -2,12 +2,14 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useRouter } from "@/i18n/routing";
 import { CheckCircle, Camera, WandSparkles, Sparkles, Badge, Loader2, Check } from "lucide-react";
 import { FreeSyrianFlag, DutchFlag } from "@/components/flags";
 import { SgnLogo } from "@/components/sgn-logo";
 import ActivateCard from "./ActivateCard";
+import { normalizeDutchProvince } from "@/lib/nl-provinces";
 
 interface FormData {
   nameAr: string;
@@ -55,10 +57,13 @@ function Logo() {
 
 export default function MembershipForm() {
   const t = useTranslations("membership");
-  const locale = useLocale();
+  const tpm = useTranslations("provinceMap");
+  const locale = useLocale() as "ar" | "en" | "nl";
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(emptyForm);
+  const [prefilledProvinceName, setPrefilledProvinceName] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [scanning, setScanning] = useState(false);
@@ -91,6 +96,18 @@ export default function MembershipForm() {
       return unchanged ? prev : next;
     });
   }, [session]);
+
+  // تعبئة تلقائية للمقاطعة عند القدوم من الخريطة التفاعلية (?province=NL-NH)
+  useEffect(() => {
+    const provParam = searchParams.get("province");
+    if (!provParam) return;
+    const matched = normalizeDutchProvince(provParam);
+    if (!matched) return;
+    setPrefilledProvinceName(matched[locale] || matched.id);
+    setForm((prev) =>
+      prev.nlProvincie ? prev : { ...prev, nlProvincie: matched.id }
+    );
+  }, [searchParams, locale]);
 
   useEffect(() => {
     fetch("/api/settings/membership").then(r => r.json()).then(setSettings).catch(() => {});
@@ -368,6 +385,12 @@ export default function MembershipForm() {
         </div>
 
         <div className="bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl p-8 md:p-16 relative border border-white/50">
+          {prefilledProvinceName && (
+            <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 flex items-center gap-2">
+              <Check className="w-4 h-4 shrink-0" />
+              <span>{tpm("provincePrefilledNotice", { province: prefilledProvinceName })}</span>
+            </div>
+          )}
           {msg && (
             <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-bold shadow-lg z-10 flex items-center gap-2 transition-all ${
               status === "error" ? "bg-red-500 text-white" : "bg-emerald-600 text-white"

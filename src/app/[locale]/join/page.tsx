@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -40,5 +41,9 @@ export default async function JoinPage({ params }: Props) {
     console.error("[Join] member lookup failed:", err);
   }
 
-  return <MembershipForm />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-stone-50" />}>
+      <MembershipForm />
+    </Suspense>
+  );
 }

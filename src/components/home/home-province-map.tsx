@@ -2,39 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 import NetherlandsMap from "@/components/dashboard/NetherlandsMap";
-import { Users, MapPin, TrendingUp } from "lucide-react";
+import { MapPin, RotateCcw, Users, ArrowRight, ArrowLeft } from "lucide-react";
 import { formatLocalizedNumber } from "@/lib/language-guard";
+import { DUTCH_PROVINCES, normalizeDutchProvince } from "@/lib/nl-provinces";
 
 interface ProvinceData {
   name: string;
+  isoCode?: string;
   count: number;
 }
 
 interface StatsResponse {
   total: number;
   provinceData: ProvinceData[];
+  byCode?: Record<string, number>;
+  byName?: Record<string, number>;
 }
 
-const PROVINCE_LABELS: Record<string, { ar: string; en: string; nl: string }> = {
-  "Groningen":    { ar: "خرونينغن",    en: "Groningen",    nl: "Groningen" },
-  "Friesland":   { ar: "فريزلاند",    en: "Friesland",    nl: "Friesland" },
-  "Drenthe":     { ar: "درينته",      en: "Drenthe",      nl: "Drenthe" },
-  "Overijssel":  { ar: "أوفرايسل",   en: "Overijssel",   nl: "Overijssel" },
-  "Flevoland":   { ar: "فليفولاند",   en: "Flevoland",    nl: "Flevoland" },
-  "Gelderland":  { ar: "خيلدرلاند",  en: "Gelderland",   nl: "Gelderland" },
-  "Utrecht":     { ar: "أوتريخت",    en: "Utrecht",      nl: "Utrecht" },
-  "Noord-Holland": { ar: "شمال هولندا", en: "North Holland", nl: "Noord-Holland" },
-  "Zuid-Holland":  { ar: "جنوب هولندا", en: "South Holland", nl: "Zuid-Holland" },
-  "Zeeland":     { ar: "زيلاند",     en: "Zeeland",      nl: "Zeeland" },
-  "Noord-Brabant": { ar: "شمال برابنت", en: "North Brabant", nl: "Noord-Brabant" },
-  "Limburg":     { ar: "ليمبورخ",    en: "Limburg",      nl: "Limburg" },
-};
-
-// ─── بيانات احتياطية فارغة ────────────────────────────────────────────────
-// ⚠️ كان هنا ٤٢٥ عضواً وهمياً بتوزيع مصطنع على المقاطعات، وكانت تُعرض للزائر
-// حتى تصل البيانات الحقيقية (أو إذا فشل الطلب). أُزيلت: عرض أرقام غير حقيقية
-// للجالية أخطر من عرض صفر. الأرقام الآن تأتي من قاعدة البيانات فقط.
 const FALLBACK_DATA: StatsResponse = {
   total: 0,
   provinceData: [],
@@ -42,161 +28,173 @@ const FALLBACK_DATA: StatsResponse = {
 
 export function HomeProvinceMap() {
   const locale = useLocale() as "ar" | "en" | "nl";
-  const t = useTranslations("communityStats");
-  // Start with fallback data so map renders immediately
+  const isRtl = locale === "ar";
+  const tpm = useTranslations("provinceMap");
   const [stats, setStats] = useState<StatsResponse>(FALLBACK_DATA);
-  const [loading, setLoading] = useState(false); // no spinner needed
+  const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
 
   useEffect(() => {
-    // Silently refresh from the real API in background
     fetch("/api/public/province-stats?t=" + Date.now())
       .then((r) => r.json())
       .then((d: StatsResponse) => {
-        // Only update if real data has members
-        if (d && d.total > 0 && d.provinceData?.length > 0) {
+        if (d && typeof d.total === "number" && Array.isArray(d.provinceData)) {
           setStats(d);
         }
       })
-      .catch(() => {
-        // Fallback data remains on error — no action needed
-      });
+      .catch(() => {});
   }, []);
 
-  const topProvince = stats?.provinceData?.[0];
-  const topProvinceLabel = topProvince
-    ? (PROVINCE_LABELS[topProvince.name]?.[locale] || topProvince.name)
-    : "—";
+  const selectedMeta = selectedProvince ? normalizeDutchProvince(selectedProvince) : null;
+  const selectedCount = selectedMeta
+    ? (stats.byName?.[selectedMeta.id] ??
+        stats.provinceData.find((p) => p.name === selectedMeta.id)?.count ??
+        0)
+    : stats.total;
+
+  const joinHref = selectedMeta ? `/join?province=${selectedMeta.isoCode}` : "/join";
 
   return (
-    <section className="relative overflow-hidden max-w-7xl mx-auto px-4 pb-16 mt-0">
-      {/* Section Header */}
-      <div className="flex flex-col items-center text-center mb-10">
-        <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-4 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-900/30 shadow-sm mb-4">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <MapPin className="w-3.5 h-3.5" />
-          {locale === "ar" ? "التوزيع الجغرافي للأعضاء" : locale === "nl" ? "Geografische Verdeling" : "Geographic Distribution"}
+    <section
+      className="max-w-7xl mx-auto px-4 pb-16 mt-2"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      <div className="rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100/80 dark:from-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
+        {/* Section Header (replaces top banner from artwork) */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-4 py-1.5 rounded-full border border-emerald-200/60 dark:border-emerald-900/30 mb-3">
+            <MapPin className="w-3.5 h-3.5" />
+            <span>{tpm("liveDbStatsBadge")}</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            {tpm("headerTitle")}
+          </h2>
+          <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto">
+            {tpm("headerSubtitle")}
+          </p>
         </div>
-        <h2 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tight">
-          {locale === "ar"
-            ? "الجالية السورية في مقاطعات هولندا"
-            : locale === "nl"
-            ? "Syrische Gemeenschap in Nederlandse Provincies"
-            : "Syrian Community Across Dutch Provinces"}
-        </h2>
-        <p className="mt-3 text-gray-500 dark:text-gray-400 text-sm max-w-xl">
-          {locale === "ar"
-            ? "خريطة تفاعلية تُظهر توزيع أعضاء الجالية السورية في المقاطعات الهولندية الـ 12"
-            : locale === "nl"
-            ? "Interactieve kaart die de spreiding van Syrische gemeenschapsleden over de 12 provincies toont"
-            : "Interactive map showing the spread of Syrian community members across the 12 Dutch provinces"}
-        </p>
-      </div>
 
-      <div className="grid lg:grid-cols-3 gap-8 items-start">
-        {/* Map — bigger */}
-        <div className="lg:col-span-2 rounded-3xl overflow-hidden shadow-2xl bg-slate-950 h-[520px]">
-          {loading ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="flex flex-col items-center gap-3 text-gray-400">
-                <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm font-medium">
-                  {locale === "ar" ? "جاري تحميل الخريطة..." : locale === "nl" ? "Kaart laden..." : "Loading map..."}
+        {/* Two-column Modern Layout: Pastel Interactive SVG Map + Glass Info Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          {/* Custom Pastel Interactive SVG Map */}
+          <div className="lg:col-span-7 h-[460px] sm:h-[520px]">
+            <NetherlandsMap
+              data={stats.provinceData}
+              mapClassName="h-full"
+              selectedProvince={selectedProvince}
+              onSelectProvince={(id) =>
+                setSelectedProvince((prev) => (prev === id ? null : id))
+              }
+            />
+          </div>
+
+          {/* Interactive Info Panel */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 space-y-5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full text-xs font-bold border border-blue-200/50 dark:border-blue-800/40">
+                  {selectedMeta && (
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-slate-700/30"
+                      style={{ backgroundColor: selectedMeta.color }}
+                    />
+                  )}
+                  <span>
+                    {selectedMeta
+                      ? tpm("approvedProvinceBadge", { code: selectedMeta.isoCode })
+                      : tpm("geographicBadge")}
+                  </span>
+                </span>
+
+                {selectedMeta && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProvince(null)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#1a5632] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{tpm("resetSelection")}</span>
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <h3 className="text-2xl font-black text-slate-900 dark:text-white leading-snug">
+                  {selectedMeta ? selectedMeta[locale] : tpm("allProvincesTitle")}
+                </h3>
+                <p className="text-xs font-medium text-slate-400 mt-1" dir="ltr">
+                  {selectedMeta ? `${selectedMeta.nl} (${selectedMeta.isoCode})` : tpm("allProvincesSub")}
+                </p>
+              </div>
+
+              {/* Live DB Member Counter Box */}
+              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 flex items-center justify-between border border-slate-200/80 dark:border-slate-700">
+                <span className="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300">
+                  <Users className="w-4 h-4 text-[#0f766e] dark:text-emerald-400" />
+                  <span>{tpm("registeredMembersLabel")}</span>
+                </span>
+                <span
+                  className="text-3xl font-black text-[#0f766e] dark:text-emerald-400"
+                  style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
+                >
+                  {formatLocalizedNumber(selectedCount, locale)}
                 </span>
               </div>
-            </div>
-          ) : (
-            <div className="w-full h-full">
-              <NetherlandsMap data={stats?.provinceData || []} mapClassName="h-full" />
-            </div>
-          )}
-        </div>
 
-        {/* Sidebar stats */}
-        <div className="space-y-4">
-          {/* Total members card */}
-          <div className="bg-white dark:bg-gray-900/60 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow">
-                <Users className="w-5 h-5 text-white" />
+              {/* Main Cities */}
+              <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-emerald-50/40 dark:bg-emerald-950/20 rounded-xl p-3.5 border border-emerald-200/40 dark:border-emerald-900/30">
+                <span className="font-black text-slate-800 dark:text-white block mb-1">
+                  {tpm("mainCitiesLabel")}
+                </span>
+                <span>
+                  {selectedMeta ? selectedMeta.cities[locale] : tpm("allCitiesSummary")}
+                </span>
               </div>
-              <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                {locale === "ar" ? "إجمالي الأعضاء" : locale === "nl" ? "Totaal leden" : "Total Members"}
-              </p>
-            </div>
-            <p
-              className="text-4xl font-black text-gray-900 dark:text-white"
-              style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
-            >
-              {loading ? "—" : (locale === "ar" ? formatLocalizedNumber(stats?.total ?? 0, "ar") : String(stats?.total ?? 0))}
-            </p>
-          </div>
 
-          {/* Top province card */}
-          <div className="bg-white dark:bg-gray-900/60 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow">
-                <TrendingUp className="w-5 h-5 text-white" />
-              </div>
-              <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                {locale === "ar" ? "أكثر مقاطعة أعضاءً" : locale === "nl" ? "Meeste leden" : "Top Province"}
-              </p>
-            </div>
-            <p className="text-2xl font-black text-gray-900 dark:text-white">{topProvinceLabel}</p>
-            {topProvince && (
-              <p
-                className="text-sm text-emerald-600 dark:text-emerald-400 font-bold mt-1"
-                style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
+              {/* Join CTA Button with ?province=NL-XX Auto-Prefill */}
+              <Link
+                href={joinHref}
+                className="flex items-center justify-center gap-2 w-full bg-[#1a5632] hover:bg-[#0f3d23] text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-sm text-sm"
               >
-                {locale === "ar" ? formatLocalizedNumber(topProvince.count, "ar") : String(topProvince.count)} {locale === "ar" ? "عضو" : locale === "nl" ? "leden" : "members"}
-              </p>
-            )}
-          </div>
+                <span>
+                  {selectedMeta
+                    ? tpm("joinProvinceCta", { province: selectedMeta[locale] })
+                    : tpm("joinDefaultCta")}
+                </span>
+                {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+              </Link>
+            </div>
 
-          {/* Top 5 provinces list */}
-          <div className="bg-white dark:bg-gray-900/60 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm">
-            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
-              {locale === "ar" ? "أكبر 5 مقاطعات" : locale === "nl" ? "Top 5 provincies" : "Top 5 Provinces"}
-            </h4>
-            <div className="space-y-3">
-              {loading
-                ? Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="h-6 bg-gray-100 dark:bg-gray-800 rounded animate-pulse" />
-                  ))
-                : stats?.provinceData.slice(0, 5).map((p, i) => {
-                    const label = PROVINCE_LABELS[p.name]?.[locale] || p.name;
-                    const max = stats.provinceData[0]?.count || 1;
-                    const pct = Math.round((p.count / max) * 100);
-                    return (
-                      <div key={p.name} className="flex items-center gap-3">
-                        <span
-                          className="text-xs font-black text-gray-400 w-4"
-                          style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
-                        >
-                          #{locale === "ar" ? formatLocalizedNumber(i + 1, "ar") : String(i + 1)}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-baseline mb-1">
-                            <span className="text-xs font-bold text-gray-700 dark:text-gray-300 truncate">{label}</span>
-                            <span
-                              className="text-xs font-black text-emerald-600 dark:text-emerald-400 ms-2 shrink-0"
-                              style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
-                            >
-                              {locale === "ar" ? formatLocalizedNumber(p.count, "ar") : String(p.count)}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+            {/* Compact Pastel Province Quick Picker */}
+            <div className="bg-white/90 dark:bg-slate-900/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div className="flex flex-wrap gap-1.5 justify-center">
+                {DUTCH_PROVINCES.map((p) => {
+                  const isActive = selectedMeta?.id === p.id;
+                  const countVal = stats.byName?.[p.id] ?? 0;
+                  return (
+                    <button
+                      key={p.isoCode}
+                      type="button"
+                      onClick={() =>
+                        setSelectedProvince((prev) => (prev === p.id ? null : p.id))
+                      }
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                        isActive
+                          ? "border-slate-900 dark:border-white bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
+                          : "border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-400"
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-slate-800/30 shrink-0"
+                        style={{ backgroundColor: p.color }}
+                      />
+                      <span>{p[locale]}</span>
+                      {countVal > 0 && (
+                        <span className="opacity-75">({formatLocalizedNumber(countVal, locale)})</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
