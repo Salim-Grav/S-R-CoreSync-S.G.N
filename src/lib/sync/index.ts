@@ -7,6 +7,7 @@ import { syncArticleToDb } from "./db-sync"
 import { detectSourceLanguage } from "./translator"
 import { prisma } from "../db"
 import { logger } from "@/lib/logger"
+import { isRelevantNews } from "@/lib/news-origin"
 
 export type { SyncSource, ExtractedArticle, SyncResult, SyncConfig }
 export { DEFAULT_SOURCES }
@@ -124,8 +125,22 @@ export async function runSync(
     }
 
     try {
-      const extracted = await extractArticles(source, limitPerSource)
-      result.fetched = extracted.length
+      const rawExtracted = await extractArticles(source, limitPerSource)
+      result.fetched = rawExtracted.length
+
+      // المصادر العامة غير الشريكة تُصفّى أولاً بالكلمات المفتاحية وتدخل كـ pending_review في المكتب الإعلامي
+      const extracted =
+        source.isOfficialPartner === false
+          ? rawExtracted.filter((article) => {
+              const matched = isRelevantNews(
+                article.title,
+                article.excerpt || article.content,
+                source.allowedKeywords
+              )
+              if (!matched) result.skipped++
+              return matched
+            })
+          : rawExtracted
 
       // الأحدث أولاً ثم السقف — المزامنة تخدم الجديد أساساً
       const newest = [...extracted]
@@ -209,7 +224,11 @@ export async function runSync(
               return
             }
 
-            const syncResult = await syncArticleToDb(finalArticle, category, targetLocale)
+            const syncResult = await syncArticleToDb(finalArticle, category, targetLocale, {
+              isOfficialPartner: source.isOfficialPartner !== false,
+              newsCategory: source.newsCategory,
+              sourceLabel: source.sourceLabel,
+            })
             if (syncResult.status === "new") result.new++
             else if (syncResult.status === "updated") result.updated++
             else result.skipped++

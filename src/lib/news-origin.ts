@@ -24,20 +24,113 @@ const PARTNER_SOURCE_LABELS: Record<string, string> = {
   "wired-tech": "WIRED",
 };
 
+export const DEFAULT_ALLOWED_KEYWORDS = [
+  "سوري",
+  "سوريا",
+  "الجالية",
+  "هولندا",
+  "إقامة",
+  "لجوء",
+  "تجنيس",
+  "بلدية",
+  "ضرائب",
+  "توسلاخن",
+  "عمل",
+  "سكن",
+  "اندماج",
+  "تعليم",
+  "أوروبا",
+  "تأمين صحي",
+  "syrië",
+  "syrisch",
+  "syriër",
+  "syrian",
+  "syria",
+  "nederland",
+  "netherlands",
+  "ind",
+  "verblijfsvergunning",
+  "inburgering",
+  "belastingdienst",
+  "toeslag",
+  "gemeente",
+  "asiel",
+  "vluchteling",
+  "woning",
+  "huurtoeslag",
+  "zorgtoeslag",
+  "arbeidsmarkt",
+] as const;
+
+export function isRelevantNews(
+  title: string,
+  description: string = "",
+  allowedKeywords: readonly string[] = DEFAULT_ALLOWED_KEYWORDS
+): boolean {
+  if (!allowedKeywords || allowedKeywords.length === 0) return true;
+  const plainDesc = description.replace(/<[^>]+>/g, " ");
+  const haystack = `${title} ${plainDesc}`.toLowerCase();
+  return allowedKeywords.some((kw) => {
+    const clean = String(kw || "").trim().toLowerCase();
+    return clean.length > 0 && haystack.includes(clean);
+  });
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Appends a localized "Read full details" attribution link inside the article body
+ * for external partner/general posts (respecting strict locale isolation).
+ */
+export function appendPartnerReadMoreLink(
+  htmlBody: string,
+  sourceUrl?: string | null,
+  locale: string = "ar"
+): string {
+  if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return htmlBody;
+  if (htmlBody.includes(sourceUrl)) return htmlBody;
+
+  const label =
+    locale === "nl"
+      ? "Lees het volledige bericht"
+      : locale === "en"
+      ? "Read full details"
+      : "اقرأ التفاصيل الكاملة";
+
+  const safeHref = escapeHtmlAttr(sourceUrl);
+  return `${htmlBody}\n\n<p><a href="${safeHref}" target="_blank" rel="nofollow noopener noreferrer">${label}</a></p>`;
+}
+
 /**
  * Classifies synced sources into SGN community (`community`, no forced source label)
  * vs external partner/general news (`partner_general`, optional attribution label).
  */
-export function resolveSyncedPostOrigin(sourceName: string | null | undefined): {
+export function resolveSyncedPostOrigin(
+  sourceName: string | null | undefined,
+  overrideNewsCategory?: PostNewsCategory,
+  overrideSourceLabel?: string | null
+): {
   newsCategory: PostNewsCategory;
   sourceLabel: string | null;
 } {
+  if (overrideNewsCategory) {
+    return {
+      newsCategory: overrideNewsCategory,
+      sourceLabel: normalizeSourceLabel(overrideSourceLabel ?? PARTNER_SOURCE_LABELS[sourceName || ""] ?? null),
+    };
+  }
   if (!sourceName) {
     return { newsCategory: "community", sourceLabel: null };
   }
   const label = PARTNER_SOURCE_LABELS[sourceName];
   if (label) {
-    return { newsCategory: "partner_general", sourceLabel: label };
+    return { newsCategory: "partner_general", sourceLabel: normalizeSourceLabel(overrideSourceLabel ?? label) };
   }
-  return { newsCategory: "community", sourceLabel: null };
+  return { newsCategory: "community", sourceLabel: normalizeSourceLabel(overrideSourceLabel ?? null) };
 }

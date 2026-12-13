@@ -10,6 +10,14 @@ export interface SyncSource {
   translate?: boolean
   /** لغة المادة الأصلية — صريحة حتى لا يُخزَّن نص هولندي في القسم الإنجليزي */
   sourceLanguage?: "ar" | "nl" | "en"
+  /** مصدر شريك رسمي يُنشر مباشرة (false = تصفية بالكلمات المفتاحية + مراجعة pending_review) */
+  isOfficialPartner?: boolean
+  /** تصنيف الواجهة المستهدف عند المزامنة */
+  newsCategory?: "community" | "partner_general"
+  /** اسم المصدر الاختياري للعرض في المصادر الشريكة */
+  sourceLabel?: string
+  /** كلمات مفتاحية مسموحة عند تفعيل التصفية للمصادر العامة غير الشريكة */
+  allowedKeywords?: string[]
 }
 
 export interface ExtractedArticle {

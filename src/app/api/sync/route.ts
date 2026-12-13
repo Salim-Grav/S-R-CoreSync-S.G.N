@@ -36,10 +36,37 @@ export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}))
 
-    // اختيار المصادر: `source: "youtube"` أو `sources: ["sy-nl.org", "youtube"]`
-    // أو `sources: [{...}]` بكائنات كاملة (للتوافق مع الاستدعاءات القديمة).
+    // اختيار المصادر: `feedUrl` (مصدر RSS مخصص مع تصفية وpending_review) أو `source` أو `sources`.
     let targets: typeof DEFAULT_SOURCES | undefined
-    if (Array.isArray(body.sources) && body.sources.length > 0) {
+    if (typeof body.feedUrl === "string" && body.feedUrl.trim()) {
+      let parsedUrl: URL;
+      try {
+        parsedUrl = new URL(body.feedUrl.trim());
+      } catch {
+        return NextResponse.json({ error: "Invalid feedUrl" }, { status: 400 });
+      }
+      if (parsedUrl.protocol !== "https:" || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|::1)/i.test(parsedUrl.hostname)) {
+        return NextResponse.json({ error: "Unsafe or non-HTTPS feedUrl" }, { status: 400 });
+      }
+      const sourceName =
+        typeof body.sourceName === "string" && body.sourceName.trim()
+          ? body.sourceName.trim().slice(0, 100)
+          : parsedUrl.hostname;
+      targets = [
+        {
+          name: sourceName.toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
+          type: "rss",
+          url: parsedUrl.toString(),
+          enabled: true,
+          category: typeof body.category === "string" && body.category.trim() ? body.category.trim() : "أخبار هولندا",
+          translate: body.translate !== false,
+          isOfficialPartner: Boolean(body.isOfficialPartner),
+          newsCategory: "partner_general",
+          sourceLabel: sourceName,
+          allowedKeywords: Array.isArray(body.allowedKeywords) ? body.allowedKeywords.map(String) : undefined,
+        },
+      ];
+    } else if (Array.isArray(body.sources) && body.sources.length > 0) {
       targets = body.sources.every((s: unknown) => typeof s === "string")
         ? DEFAULT_SOURCES.filter((s) => (body.sources as string[]).includes(s.name))
         : (body.sources as typeof DEFAULT_SOURCES)

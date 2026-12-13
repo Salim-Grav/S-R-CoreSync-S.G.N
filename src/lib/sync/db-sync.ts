@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger"
 import { computeSourceKey, keyTag, appendKeyTag } from "./source-key"
 import { isGenericImageUrl, tagValue } from "@/lib/post-dedup"
 import { sanitizeSyncedContent } from "@/lib/sanitize-html"
-import { resolveSyncedPostOrigin } from "@/lib/news-origin"
+import { appendPartnerReadMoreLink, resolveSyncedPostOrigin, type PostNewsCategory } from "@/lib/news-origin"
 
 function generateContentHash(article: ExtractedArticle): string {
   const content = `${article.title}|${article.excerpt}|${article.sourceUrl}`
@@ -165,10 +165,17 @@ async function isSharedImage(
   return false
 }
 
+export interface SyncArticleOptions {
+  isOfficialPartner?: boolean
+  newsCategory?: PostNewsCategory
+  sourceLabel?: string | null
+}
+
 export async function syncArticleToDb(
   article: ExtractedArticle,
   category: string,
-  locale: string = "ar"
+  locale: string = "ar",
+  options?: SyncArticleOptions
 ): Promise<{ status: "new" | "updated" | "skipped"; id?: string }> {
   const contentHash = generateContentHash(article)
 
@@ -311,11 +318,32 @@ export async function syncArticleToDb(
 
   // 🛡️ تنقية عند الكتابة أيضاً: المحتوى يأتي من مصادر خارجية ويُخزَّن ثم يُحقن
   // في الصفحة. التنقية عند القراءة موجودة، لكن منع التخزين نفسه يزيل الخطر من الجذر.
-  const origin = resolveSyncedPostOrigin(article.source)
+  const origin = resolveSyncedPostOrigin(
+    article.source,
+    options?.newsCategory,
+    options?.sourceLabel
+  )
+  const isOfficialPartner = options?.isOfficialPartner !== false
+  const postStatus = isOfficialPartner ? "published" : "pending_review"
+  const isPublished = isOfficialPartner
+  const safeContent = sanitizeSyncedContent(finalContent)
+  const enrichedContent =
+    origin.newsCategory === "partner_general"
+      ? appendPartnerReadMoreLink(safeContent, article.sourceUrl, locale)
+      : safeContent
+
+  const mediaDept =
+    origin.newsCategory === "partner_general"
+      ? await (prisma as any).department?.findUnique?.({
+          where: { slug: "media" },
+          select: { id: true },
+        }).catch(() => null)
+      : null
+
   const post = await prisma.post.create({
     data: {
       title: article.title,
-      content: sanitizeSyncedContent(finalContent),
+      content: enrichedContent,
       excerpt: article.excerpt || null,
       image: finalImage,
       videoId: article.videoId || null,
@@ -325,8 +353,11 @@ export async function syncArticleToDb(
       source: article.source || article.sourceUrl,
       newsCategory: origin.newsCategory,
       sourceLabel: origin.sourceLabel,
+      departmentId: mediaDept?.id ?? null,
+      status: postStatus,
       featured: false,
-      published: true,
+      published: isPublished,
+      publishedAt: isPublished ? safePublishDate(article.publishedAt) : null,
       slug: slug || undefined,
       authorId,
       locale,
