@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { authorize } from "@/lib/server-permissions";
-import { ALL_PERMISSIONS } from "@/lib/permissions";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
+import { PERMISSION_FLAG_KEYS } from "@/lib/organization";
 import { generateText } from "@/lib/ai/provider";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
@@ -12,12 +11,13 @@ import { logger } from "@/lib/logger";
 const permLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-suggest-permissions", failClosed: true });
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "roles.manage"))) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canManageDepartmentMembers) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const limited = await tooManyShared(permLimiter, session.user.id);
+  const limited = await tooManyShared(permLimiter, ctx.id);
   if (limited) return limited;
 
   try {
@@ -27,20 +27,24 @@ export async function POST(req: NextRequest) {
     }
 
     const systemPrompt = `You are a system security architect for SGN (Syrian community in the Netherlands).
-Analyze the following role name and description, and select the appropriate permissions from the list of available system permissions.
-You MUST output your response strictly as a JSON object of format:
+Analyze the following organizational sub-role title and description, and suggest the appropriate roleLevel (1=Leadership, 2=Department Head, 3=Member/Volunteer) and which of the 6 permission flags should be enabled.
+Output strictly as JSON:
 {
-  "permissions": ["permission1", "permission2"],
-  "reasonAr": "تفسير بالعربية لسبب اختيار هذه الصلاحيات بناءً على الوصف المدخل"
+  "roleLevel": 2,
+  "flags": {
+    "canManageDepartmentMembers": false,
+    "canCreateWorkPlans": true,
+    "canAssignTasks": true,
+    "canWriteContent": false,
+    "canApprovePublish": false,
+    "canViewReports": true
+  },
+  "reasonAr": "تفسير موجز بالعربية لسبب اختيار المستوى والصلاحيات"
 }
 
-Available system permissions are:
-${JSON.stringify(ALL_PERMISSIONS, null, 2)}
+Available flags: ${JSON.stringify(PERMISSION_FLAG_KEYS)}`;
 
-Only select permissions that are directly relevant to the role's description to maintain security. Do not suggest administrative permissions (like "roles.manage" or "settings.edit") unless the role is clearly an administrator.`;
-
-    const userPrompt = `Role Name: "${name}"
-Description: "${description || 'No description provided.'}"`;
+    const userPrompt = `Sub-role / Title: "${name}"\nDescription: "${description || "No description provided."}"`;
 
     const aiResponse = await generateText(
       userPrompt,
@@ -48,13 +52,10 @@ Description: "${description || 'No description provided.'}"`;
       { responseFormat: "json" }
     );
 
-    // Parse the JSON returned from Ollama
     let parsed;
     try {
       parsed = JSON.parse(aiResponse);
     } catch {
-      // Fallback if parsing fails
-      // Look for JSON block in the text
       const match = aiResponse.match(/\{[\s\S]*\}/);
       if (match) {
         parsed = JSON.parse(match[0]);
@@ -65,7 +66,7 @@ Description: "${description || 'No description provided.'}"`;
 
     return NextResponse.json(parsed);
   } catch (e: unknown) {
-    logger.error("API/ai/suggest-permissions", "AI Role suggestion error:", e);
+    logger.error("API/ai/suggest-permissions", "AI permission suggestion error:", e);
     return NextResponse.json({ error: "Failed to suggest permissions" }, { status: 500 });
   }
 }

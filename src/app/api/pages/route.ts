@@ -1,62 +1,136 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { requireAuthorize } from "@/lib/auth-helpers";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
 import { getApiMessage } from "@/lib/api-messages";
 import { triggerSocialShare } from "@/lib/sync/social-share";
 import { createSystemNotification } from "@/lib/notifications/service";
+import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus } from "@/lib/organization";
+import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 
 function t(req: Request, key: string) {
-  const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+  const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
   return getApiMessage(locale, key);
 }
 
-export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "pages.create"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const posts = await prisma.post.findMany({ orderBy: { createdAt: "desc" } });
+function canSeeContentPanel(ctx: NonNullable<Awaited<ReturnType<typeof getUserAuthContext>>>): boolean {
+  return ctx.isSystemOwner || ctx.roleLevel <= 1 || ctx.flags.canWriteContent || ctx.flags.canApprovePublish;
+}
+
+export async function GET(req: Request) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !canSeeContentPanel(ctx)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const statusFilter = searchParams.get("status");
+  const deptFilter = searchParams.get("departmentId");
+
+  const where: any = {};
+  if (statusFilter && POST_WORKFLOW_STATUSES.includes(statusFilter as any)) {
+    where.status = statusFilter;
+  }
+
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+  if (isTop) {
+    if (deptFilter) where.departmentId = deptFilter;
+  } else {
+    // مسؤولو وكتّاب المكتب يشاهدون مقالات مكتبهم ومقالاتهم الشخصية
+    where.OR = [
+      ...(ctx.departmentId ? [{ departmentId: ctx.departmentId }] : []),
+      { authorId: ctx.id },
+    ];
+  }
+
+  const posts = await prisma.post.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+      author: { select: { id: true, name: true, email: true } },
+      approvedBy: { select: { id: true, name: true } },
+    },
+  });
   return NextResponse.json(posts);
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "pages.create"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { title, content, excerpt, image, category, tags, source, featured, slug, publishTo, membersOnly, suggestionId } = await req.json();
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canWriteContent) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const body = await req.json().catch(() => ({}));
+  const {
+    title, content, excerpt, image, category, tags, source, featured,
+    slug, publishTo, membersOnly, suggestionId, departmentId,
+    titleNl, titleEn, bodyNl, bodyEn, status: requestedStatus,
+  } = body;
+
+  const isApprover = ctx.isSystemOwner || ctx.roleLevel <= 1 || ctx.flags.canApprovePublish;
+  let finalStatus: PostWorkflowStatus = "draft";
+  if (requestedStatus === "pending_review") {
+    finalStatus = "pending_review";
+  } else if (requestedStatus === "published") {
+    finalStatus = isApprover ? "published" : "pending_review";
+  }
+
+  const isPublished = finalStatus === "published";
+  const resolvedDeptId =
+    ctx.isSystemOwner || ctx.roleLevel <= 1
+      ? (typeof departmentId === "string" && departmentId.trim() ? departmentId.trim() : ctx.departmentId)
+      : ctx.departmentId;
+
   const post = await prisma.post.create({
     data: {
       title,
       content,
       excerpt: excerpt || null,
       image: image || null,
-      category: category || t(req, 'nav.communityNews'),
+      category: category || t(req, "nav.communityNews"),
       tags: tags || null,
-      source: source || t(req, 'site.title'),
-      featured: featured || false,
-      membersOnly: membersOnly || false,
-      slug: slug || title.trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").toLowerCase().slice(0, 80),
-      authorId: (session.user as any).id,
+      source: source || t(req, "site.title"),
+      featured: isApprover ? Boolean(featured) : false,
+      membersOnly: Boolean(membersOnly),
+      published: isPublished,
+      status: finalStatus,
+      publishedAt: isPublished ? new Date() : null,
+      approvedById: isPublished ? ctx.id : null,
+      departmentId: resolvedDeptId || null,
+      titleNl: titleNl || null,
+      titleEn: titleEn || null,
+      bodyNl: bodyNl || null,
+      bodyEn: bodyEn || null,
+      slug: slug || title.trim().replace(/[^\w\s\u0600-\u06FF-]/g, "").replace(/\s+/g, "-").toLowerCase().slice(0, 80),
+      authorId: ctx.id,
+    },
+    include: {
+      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+      author: { select: { id: true, name: true, email: true } },
+      approvedBy: { select: { id: true, name: true } },
     },
   });
 
-  // A suggested draft is marked as applied only when the editor actually saves the post.
   if (typeof suggestionId === "string" && suggestionId) {
     try {
       const approval = await prisma.aIApproval.findFirst({
-        where: { id: suggestionId, kind: "content_draft", status: "pending", requestedBy: session.user.id },
+        where: { id: suggestionId, kind: "content_draft", status: "pending", requestedBy: ctx.id },
         select: { id: true },
       });
       if (approval) {
         await prisma.aIApproval.update({
           where: { id: approval.id },
-          data: { status: "approved", reviewedBy: session.user.id, reviewedAt: new Date(), reviewNote: t(req, 'ai.contentDraftAppliedActivity') },
+          data: { status: "approved", reviewedBy: ctx.id, reviewedAt: new Date(), reviewNote: t(req, "ai.contentDraftAppliedActivity") },
         });
         await prisma.activityLog.create({
           data: {
-            memberId: session.user.id as string,
-            userId: session.user.id as string,
-            action: t(req, 'ai.contentDraftAppliedActivity'),
+            memberId: ctx.id,
+            userId: ctx.id,
+            action: t(req, "ai.contentDraftAppliedActivity"),
             details: post.title.slice(0, 200),
           },
         });
@@ -66,26 +140,58 @@ export async function POST(req: Request) {
     }
   }
 
-  // Trigger social media sharing webhook if platforms are selected
-  if (publishTo && Array.isArray(publishTo) && publishTo.length > 0) {
-    triggerSocialShare(post, publishTo);
-  }
+  await recordAuditLog({
+    userId: ctx.id,
+    action: isPublished ? "post.create_publish" : "post.create_draft",
+    targetTable: "Post",
+    targetId: post.id,
+    details: { title: post.title, status: finalStatus, departmentId: resolvedDeptId },
+    req,
+  });
 
-  // Trigger system and push notifications for all users
-  createSystemNotification({
-    type: "post",
-    title: post.title,
-    descriptionOrContent: post.excerpt || post.content || "",
-    link: `/news/${post.slug}`,
-  }).catch(err => logger.error("API/pages", "Error sending notification for post:", err));
+  if (isPublished) {
+    if (publishTo && Array.isArray(publishTo) && publishTo.length > 0) {
+      triggerSocialShare(post, publishTo);
+    }
+    createSystemNotification({
+      type: "post",
+      title: post.title,
+      descriptionOrContent: post.excerpt || post.content || "",
+      link: `/news/${post.slug}`,
+    }).catch((err) => logger.error("API/pages", "Error sending notification for post:", err));
+  }
 
   return NextResponse.json(post);
 }
 
 export async function PATCH(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "pages.edit"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { id, title, content, excerpt, image, category, tags, source, featured, published, slug, membersOnly } = await req.json();
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || (!ctx.flags.canWriteContent && !ctx.flags.canApprovePublish)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const body = await req.json().catch(() => ({}));
+  const {
+    id, title, content, excerpt, image, category, tags, source,
+    featured, published, slug, membersOnly, status: requestedStatus,
+    departmentId, titleNl, titleEn, bodyNl, bodyEn, publishTo,
+  } = body;
+
+  const existing = await prisma.post.findUnique({ where: { id } });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+  if (!isTop && existing.departmentId && ctx.departmentId && existing.departmentId !== ctx.departmentId && existing.authorId !== ctx.id) {
+    return NextResponse.json({ error: "Forbidden for another department" }, { status: 403 });
+  }
+
+  const wantsPublish = requestedStatus === "published" || published === true;
+  const isApprover = isTop || ctx.flags.canApprovePublish;
+  if (wantsPublish && !isApprover) {
+    return NextResponse.json({ error: "Approval permission (canApprovePublish) required to publish" }, { status: 403 });
+  }
+
   const data: any = {};
   if (title !== undefined) data.title = title;
   if (content !== undefined) data.content = content;
@@ -94,18 +200,92 @@ export async function PATCH(req: Request) {
   if (category !== undefined) data.category = category;
   if (tags !== undefined) data.tags = tags;
   if (source !== undefined) data.source = source;
-  if (featured !== undefined) data.featured = featured;
-  if (published !== undefined) data.published = published;
   if (slug !== undefined) data.slug = slug;
   if (membersOnly !== undefined) data.membersOnly = membersOnly;
-  const post = await prisma.post.update({ where: { id }, data });
+  if (titleNl !== undefined) data.titleNl = titleNl || null;
+  if (titleEn !== undefined) data.titleEn = titleEn || null;
+  if (bodyNl !== undefined) data.bodyNl = bodyNl || null;
+  if (bodyEn !== undefined) data.bodyEn = bodyEn || null;
+  if (departmentId !== undefined && isTop) data.departmentId = departmentId || null;
+
+  if (featured !== undefined && isApprover) {
+    data.featured = Boolean(featured);
+  }
+
+  if (requestedStatus !== undefined && POST_WORKFLOW_STATUSES.includes(requestedStatus)) {
+    data.status = requestedStatus;
+    data.published = requestedStatus === "published";
+    if (requestedStatus === "published") {
+      data.approvedById = ctx.id;
+      data.publishedAt = existing.publishedAt || new Date();
+    }
+  } else if (published !== undefined) {
+    data.published = Boolean(published);
+    data.status = published ? "published" : "draft";
+    if (published) {
+      data.approvedById = ctx.id;
+      data.publishedAt = existing.publishedAt || new Date();
+    }
+  }
+
+  const post = await prisma.post.update({
+    where: { id },
+    data,
+    include: {
+      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+      author: { select: { id: true, name: true, email: true } },
+      approvedBy: { select: { id: true, name: true } },
+    },
+  });
+
+  const newlyPublished = !existing.published && post.published;
+  await recordAuditLog({
+    userId: ctx.id,
+    action: newlyPublished ? "post.approve_publish" : "post.update",
+    targetTable: "Post",
+    targetId: post.id,
+    details: { title: post.title, status: post.status },
+    req,
+  });
+
+  if (newlyPublished) {
+    if (publishTo && Array.isArray(publishTo) && publishTo.length > 0) {
+      triggerSocialShare(post, publishTo);
+    }
+    createSystemNotification({
+      type: "post",
+      title: post.title,
+      descriptionOrContent: post.excerpt || post.content || "",
+      link: `/news/${post.slug}`,
+    }).catch((err) => logger.error("API/pages", "Error sending notification for post:", err));
+  }
+
   return NextResponse.json(post);
 }
 
 export async function DELETE(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "pages.delete"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx || !ctx.flags.canApprovePublish) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const { id } = await req.json();
+  const existing = await prisma.post.findUnique({ where: { id }, select: { id: true, title: true, departmentId: true } });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && existing.departmentId && existing.departmentId !== ctx.departmentId) {
+    return NextResponse.json({ error: "Forbidden for another department" }, { status: 403 });
+  }
+
   await prisma.post.delete({ where: { id } });
+  await recordAuditLog({
+    userId: ctx.id,
+    action: "post.delete",
+    targetTable: "Post",
+    targetId: id,
+    details: { title: existing.title },
+    req,
+  });
   return NextResponse.json({ success: true });
 }
