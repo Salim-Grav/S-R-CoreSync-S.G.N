@@ -3,104 +3,126 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
-import { ALL_PERMISSIONS, PERMISSION_GROUPS, type Permission } from "@/lib/permissions";
+import {
+  PERMISSION_FLAG_KEYS,
+  type PermissionFlagKey,
+  type UserPermissionFlags,
+} from "@/lib/permissions";
+import {
+  EMPTY_PERMISSION_FLAGS,
+  defaultFlagsForLevel,
+} from "@/lib/organization";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { KeyRound, Pencil, Plus, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
+import { KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+
+type Department = { id: string; slug: string; nameAr: string; nameNl: string; nameEn: string };
 
 type UserItem = {
   id: string;
   name: string | null;
   email: string | null;
   role: string;
-  roleId?: string | null;
+  departmentId?: string | null;
+  roleLevel: number;
+  subRoleTitle: string;
+  status: string;
+  isSystemOwner: boolean;
   createdAt: string;
+  department?: Department | null;
+  permissions?: UserPermissionFlags | null;
 };
-type RoleItem = {
-  id: string;
-  name: string;
-  description?: string | null;
-  permissions: string;
-  isSystem?: boolean;
-};
-type RoleForm = { name: string; description: string; permissions: string[] };
-const emptyRole: RoleForm = { name: "", description: "", permissions: [] };
 
-function parsePermissions(value: string | null | undefined): string[] {
-  try {
-    const parsed = JSON.parse(value || "[]");
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
+type NewUserForm = {
+  name: string;
+  email: string;
+  password: string;
+  departmentId: string;
+  roleLevel: number;
+  subRoleTitle: string;
+  status: string;
+};
+
+function deptTitle(d: { nameAr: string; nameNl: string; nameEn: string }, locale: string) {
+  if (locale === "nl") return d.nameNl;
+  if (locale === "en") return d.nameEn;
+  return d.nameAr;
+}
+
+function statusTone(status: string) {
+  if (status === "active") return "good" as const;
+  if (status === "suspended") return "bad" as const;
+  return "warn" as const;
 }
 
 export default function V2UsersPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.users");
+  const tOrg = useTranslations("dashboardV2.org");
   const locale = useLocale();
 
-  const [tab, setTab] = useState<"users" | "roles">("users");
   const [users, setUsers] = useState<UserItem[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [usersTotal, setUsersTotal] = useState(0);
-  const [roles, setRoles] = useState<RoleItem[]>([]);
   const [query, setQuery] = useState("");
+  const [deptFilter, setDeptFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
 
   const [permUser, setPermUser] = useState<UserItem | null>(null);
-  const [selectedPerms, setSelectedPerms] = useState<string[]>([]);
-  const [editingRole, setEditingRole] = useState<RoleItem | "new" | null>(null);
-  const [roleForm, setRoleForm] = useState<RoleForm>(emptyRole);
+  const [flags, setFlags] = useState<UserPermissionFlags>({ ...EMPTY_PERMISSION_FLAGS });
+  const [creating, setCreating] = useState(false);
+  const [newUser, setNewUser] = useState<NewUserForm>({
+    name: "",
+    email: "",
+    password: "",
+    departmentId: "",
+    roleLevel: 3,
+    subRoleTitle: "",
+    status: "active",
+  });
 
-  const loadUsers = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
-      const params = new URLSearchParams({ limit: "50" });
+      const params = new URLSearchParams({ limit: "100" });
       if (query.trim()) params.set("search", query.trim());
-      const data = await v2Api<{ users?: UserItem[]; total?: number }>(`/api/users?${params.toString()}`);
-      setUsers(data.users ?? []);
-      setUsersTotal(data.total ?? 0);
+      if (deptFilter) params.set("departmentId", deptFilter);
+      const [usersData, deptData] = await Promise.all([
+        v2Api<{ users?: UserItem[]; total?: number }>(`/api/users?${params.toString()}`),
+        v2Api<{ departments?: Department[] }>("/api/departments"),
+      ]);
+      setUsers(usersData.users ?? []);
+      setUsersTotal(usersData.total ?? 0);
+      setDepartments(deptData.departments ?? []);
     } catch {
       setError(true);
     } finally {
       setLoading(false);
     }
-  }, [query]);
-
-  const loadRoles = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      setRoles(await v2Api<RoleItem[]>("/api/roles"));
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  }, [query, deptFilter]);
 
   useEffect(() => {
-    if (tab === "users") void loadUsers();
-    else void loadRoles();
-  }, [tab, loadUsers, loadRoles]);
+    void loadData();
+  }, [loadData]);
 
-  async function changeRole(user: UserItem, role: string) {
+  async function patchUser(user: UserItem, patch: Record<string, unknown>) {
     setBusy(true);
+    setError(false);
     try {
       await v2Api("/api/users", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: user.id, role }),
+        body: JSON.stringify({ id: user.id, ...patch }),
       });
-      await loadUsers();
+      await loadData();
     } catch {
       setError(true);
     } finally {
@@ -117,7 +139,7 @@ export default function V2UsersPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: user.id }),
       });
-      await loadUsers();
+      await loadData();
     } catch {
       setError(true);
     } finally {
@@ -129,11 +151,11 @@ export default function V2UsersPage() {
     setBusy(true);
     setFormError("");
     try {
-      const list = await v2Api<{ permission: string; granted: boolean }[]>(`/api/users/${user.id}/permissions`);
-      setSelectedPerms(list.filter((item) => item.granted).map((item) => item.permission));
+      const data = await v2Api<{ flags: UserPermissionFlags }>(`/api/users/${user.id}/permissions`);
+      setFlags({ ...EMPTY_PERMISSION_FLAGS, ...data.flags });
       setPermUser(user);
     } catch {
-      setFormError(t("saveFailed"));
+      setFlags({ ...defaultFlagsForLevel(user.roleLevel) });
       setPermUser(user);
     } finally {
       setBusy(false);
@@ -149,9 +171,10 @@ export default function V2UsersPage() {
       await v2Api(`/api/users/${permUser.id}/permissions`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ permissions: selectedPerms.map((permission) => ({ permission, granted: true })) }),
+        body: JSON.stringify({ flags }),
       });
       setPermUser(null);
+      await loadData();
     } catch {
       setFormError(t("saveFailed"));
     } finally {
@@ -159,114 +182,66 @@ export default function V2UsersPage() {
     }
   }
 
-  function openNewRole() {
-    setRoleForm(emptyRole);
-    setFormError("");
-    setEditingRole("new");
-  }
-
-  function openEditRole(role: RoleItem) {
-    setRoleForm({ name: role.name, description: role.description ?? "", permissions: parsePermissions(role.permissions) });
-    setFormError("");
-    setEditingRole(role);
-  }
-
-  async function saveRole(event: React.FormEvent) {
+  async function submitNewUser(event: React.FormEvent) {
     event.preventDefault();
-    if (!roleForm.name.trim() || !editingRole) return;
     setBusy(true);
     setFormError("");
     try {
-      const payload = { name: roleForm.name, description: roleForm.description, permissions: roleForm.permissions };
-      if (editingRole === "new") {
-        await v2Api("/api/roles", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        await v2Api("/api/roles", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editingRole.id, ...payload }),
-        });
-      }
-      setEditingRole(null);
-      await loadRoles();
-    } catch {
-      setFormError(t("saveFailed"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function removeRole(role: RoleItem) {
-    if (!window.confirm(t("confirmDelete"))) return;
-    setBusy(true);
-    try {
-      await v2Api("/api/roles", {
-        method: "DELETE",
+      await v2Api("/api/users", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: role.id }),
+        body: JSON.stringify({
+          ...newUser,
+          departmentId: newUser.departmentId || null,
+          permissions: defaultFlagsForLevel(newUser.roleLevel),
+        }),
       });
-      await loadRoles();
-    } catch {
-      setError(true);
+      setCreating(false);
+      setNewUser({
+        name: "",
+        email: "",
+        password: "",
+        departmentId: "",
+        roleLevel: 3,
+        subRoleTitle: "",
+        status: "active",
+      });
+      await loadData();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : t("saveFailed"));
     } finally {
       setBusy(false);
     }
-  }
-
-  function permissionCheckbox(permission: Permission) {
-    const checked = selectedPerms.includes(permission);
-    return (
-      <label key={permission} className="flex items-center gap-2 text-[11px] text-[#4d5a50]">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={() => setSelectedPerms((prev) => checked ? prev.filter((p) => p !== permission) : [...prev, permission])}
-          className="h-3.5 w-3.5 accent-[#1a5632]"
-        />
-        {t(`permissions.${permission}`)}
-      </label>
-    );
   }
 
   return (
     <V2Shell active="/dashboard/v2/users" section={t("breadcrumbUsers")}>
       <V2Intro title={tp("title")} note={tp("note")}>
-        <div className="flex items-center gap-2">
-          <div className="flex rounded-xl border border-[#e6ddc9] bg-white p-1 shadow-sm">
-            {(["users", "roles"] as const).map((key) => (
-              <button
-                key={key}
-                onClick={() => setTab(key)}
-                className={`rounded-lg px-3 py-1.5 text-[11px] font-black transition-colors ${
-                  tab === key ? "bg-[#123b24] text-white" : "text-[#6f7a70] hover:bg-[#f5ecd6]"
-                }`}
-              >
-                {tp(`tabs.${key}`)}
-              </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={deptFilter}
+            onChange={(e) => setDeptFilter(e.target.value)}
+            className="rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 text-xs font-bold text-[#203026] shadow-sm"
+          >
+            <option value="">{tOrg("fields.allDepartments")}</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
             ))}
+          </select>
+          <div className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 shadow-sm">
+            <Search size={15} className="text-[#8a6a1f]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tp("searchPlaceholder")}
+              className="w-36 bg-transparent text-xs outline-none"
+            />
           </div>
-          {tab === "users" && (
-            <div className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 shadow-sm">
-              <Search size={15} className="text-[#8a6a1f]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={tp("searchPlaceholder")}
-                className="w-36 bg-transparent text-xs outline-none"
-              />
-            </div>
-          )}
-          {tab === "roles" && (
-            <V2PrimaryButton label={tp("createRole")} onClick={openNewRole}>
-              <Plus size={15} />
-            </V2PrimaryButton>
-          )}
+          <V2PrimaryButton label={tOrg("fields.createUser")} onClick={() => { setFormError(""); setCreating(true); }}>
+            <Plus size={15} />
+          </V2PrimaryButton>
           <button
-            onClick={() => void (tab === "users" ? loadUsers() : loadRoles())}
+            onClick={() => void loadData()}
             title={t("retry")}
             aria-label={t("retry")}
             className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#6f7a70] shadow-sm hover:bg-[#f5ecd6]"
@@ -280,7 +255,7 @@ export default function V2UsersPage() {
         <V2Message text={t("error")} error />
       ) : loading ? (
         <V2Message text={t("loading")} />
-      ) : tab === "users" ? (
+      ) : (
         <V2Panel>
           <p className="mb-4 text-xs font-black text-[#1a5632]">
             {tp("total")}: {formatLocalizedDigits(usersTotal, locale)}
@@ -289,43 +264,78 @@ export default function V2UsersPage() {
             <p className="py-10 text-center text-xs text-[#9aa399]">{tp("emptyUsers")}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-sm">
+              <table className="w-full min-w-[820px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
-                    <th className="py-2.5 text-right">{tp("table.name")}</th>
-                    <th className="py-2.5 text-right">{tp("table.email")}</th>
-                    <th className="py-2.5 text-right">{tp("table.role")}</th>
-                    <th className="py-2.5 text-right">{tp("table.joined")}</th>
-                    <th className="py-2.5 text-right">{tp("table.actions")}</th>
+                    <th className="py-2.5 text-start">{tp("table.name")}</th>
+                    <th className="py-2.5 text-start">{tp("table.email")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.department")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.roleLevel")}</th>
+                    <th className="py-2.5 text-start">{tOrg("fields.status")}</th>
+                    <th className="py-2.5 text-start">{tp("table.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((user) => (
                     <tr key={user.id} className="border-b border-[#f0ead9]">
-                      <td className="py-3.5 font-bold text-[#203026]">{user.name || "—"}</td>
+                      <td className="py-3.5">
+                        <div className="flex items-center gap-1.5 font-bold text-[#203026]">
+                          {user.isSystemOwner && <ShieldCheck size={14} className="text-[#8a6a1f]" />}
+                          <span>{user.name || "—"}</span>
+                        </div>
+                        <p className="text-[10px] text-[#8a958b]">{user.subRoleTitle}</p>
+                      </td>
                       <td className="py-3.5 text-xs text-[#6f7a70]" dir="ltr">{user.email || "—"}</td>
                       <td className="py-3.5">
                         <select
                           disabled={busy}
-                          value={user.role === "admin" || user.role === "member" ? user.role : "member"}
-                          onChange={(e) => void changeRole(user, e.target.value)}
-                          className="rounded-lg border border-[#e6ddc9] bg-white px-2 py-1 text-[11px] font-black text-[#1a5632]"
+                          value={user.departmentId || ""}
+                          onChange={(e) => void patchUser(user, { departmentId: e.target.value || null })}
+                          className="rounded-lg border border-[#e6ddc9] bg-white px-2 py-1 text-[11px] font-bold text-[#203026]"
                         >
-                          <option value="member">{tp("roles.member")}</option>
-                          <option value="admin">{tp("roles.admin")}</option>
+                          <option value="">{tOrg("fields.unassignedDept")}</option>
+                          {departments.map((d) => (
+                            <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
+                          ))}
                         </select>
                       </td>
-                      <td className="py-3.5 text-[10px] tabular-nums text-[#8a958b]">
-                        {formatLocalizedDigits(user.createdAt.slice(0, 10), locale)}
+                      <td className="py-3.5">
+                        <select
+                          disabled={busy || user.isSystemOwner}
+                          value={String(user.roleLevel ?? 3)}
+                          onChange={(e) => void patchUser(user, { roleLevel: Number(e.target.value) })}
+                          className="rounded-lg border border-[#e6ddc9] bg-white px-2 py-1 text-[11px] font-black text-[#1a5632]"
+                        >
+                          {(["0", "1", "2", "3"] as const).map((lvl) => (
+                            <option key={lvl} value={lvl}>{tOrg(`levels.${lvl}`)}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="py-3.5">
+                        <div className="flex items-center gap-1.5">
+                          <V2Pill tone={statusTone(user.status)}>{tOrg(`statuses.${user.status}`)}</V2Pill>
+                          <select
+                            disabled={busy || user.isSystemOwner}
+                            value={user.status || "active"}
+                            onChange={(e) => void patchUser(user, { status: e.target.value })}
+                            className="rounded-lg border border-[#e6ddc9] bg-white px-1.5 py-0.5 text-[10px] text-[#4d5a50]"
+                          >
+                            {(["pending", "active", "suspended"] as const).map((st) => (
+                              <option key={st} value={st}>{tOrg(`statuses.${st}`)}</option>
+                            ))}
+                          </select>
+                        </div>
                       </td>
                       <td className="py-3.5">
                         <div className="flex items-center gap-1.5">
                           <V2IconButton label={tp("permissions")} onClick={() => void openPerms(user)} disabled={busy}>
                             <KeyRound size={13} />
                           </V2IconButton>
-                          <V2IconButton label={t("delete")} onClick={() => void removeUser(user)} danger disabled={busy}>
-                            <Trash2 size={13} />
-                          </V2IconButton>
+                          {!user.isSystemOwner && (
+                            <V2IconButton label={t("delete")} onClick={() => void removeUser(user)} danger disabled={busy}>
+                              <Trash2 size={13} />
+                            </V2IconButton>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -335,54 +345,24 @@ export default function V2UsersPage() {
             </div>
           )}
         </V2Panel>
-      ) : (
-        <div className="grid gap-5 lg:grid-cols-2">
-          {roles.length === 0 ? (
-            <V2Message text={tp("emptyRoles")} />
-          ) : (
-            roles.map((role) => (
-              <V2Panel key={role.id}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="flex items-center gap-2 text-sm font-black text-[#203026]">
-                      <Shield size={15} className="text-[#8a6a1f]" />
-                      {role.name}
-                    </h2>
-                    {role.description && <p className="mt-2 text-xs text-[#8a958b]">{role.description}</p>}
-                    <p className="mt-2 text-[10px] text-[#9aa399]">
-                      {tp("permissionCount")}: {formatLocalizedDigits(parsePermissions(role.permissions).length, locale)}
-                    </p>
-                  </div>
-                  {!role.isSystem && (
-                    <div className="flex items-center gap-1.5">
-                      <V2IconButton label={t("edit")} onClick={() => openEditRole(role)} disabled={busy}>
-                        <Pencil size={13} />
-                      </V2IconButton>
-                      <V2IconButton label={t("delete")} onClick={() => void removeRole(role)} danger disabled={busy}>
-                        <Trash2 size={13} />
-                      </V2IconButton>
-                    </div>
-                  )}
-                </div>
-              </V2Panel>
-            ))
-          )}
-        </div>
       )}
 
       {permUser && (
         <V2Dialog title={tp("editPermissions")} closeLabel={t("close")} onClose={() => setPermUser(null)}>
           <form onSubmit={(event) => void savePerms(event)}>
             {formError && <V2FormError text={formError} />}
-            <p className="mb-4 text-xs text-[#6f7a70]">{permUser.name || permUser.email}</p>
-            <div className="max-h-[50vh] space-y-4 overflow-y-auto rounded-xl border border-[#f0ead9] p-4">
-              {PERMISSION_GROUPS.map((group) => (
-                <div key={group.module}>
-                  <p className="mb-2 text-[11px] font-black text-[#8a6a1f]">{t(`modules.${group.module}`)}</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {group.permissions.map(permissionCheckbox)}
-                  </div>
-                </div>
+            <p className="mb-4 text-xs font-bold text-[#203026]">{permUser.name || permUser.email}</p>
+            <div className="space-y-3 rounded-xl border border-[#f0ead9] p-4">
+              {PERMISSION_FLAG_KEYS.map((key: PermissionFlagKey) => (
+                <label key={key} className="flex items-center gap-3 text-xs font-bold text-[#203026]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(flags[key])}
+                    onChange={(e) => setFlags((prev) => ({ ...prev, [key]: e.target.checked }))}
+                    className="h-4 w-4 accent-[#1a5632]"
+                  />
+                  {tOrg(`flags.${key}`)}
+                </label>
               ))}
             </div>
             <V2FormActions
@@ -395,56 +375,91 @@ export default function V2UsersPage() {
         </V2Dialog>
       )}
 
-      {editingRole && (
-        <V2Dialog
-          title={editingRole === "new" ? tp("createRole") : tp("editRole")}
-          closeLabel={t("close")}
-          onClose={() => setEditingRole(null)}
-        >
-          <form onSubmit={(event) => void saveRole(event)}>
+      {creating && (
+        <V2Dialog title={tOrg("fields.createUser")} closeLabel={t("close")} onClose={() => setCreating(false)}>
+          <form onSubmit={(event) => void submitNewUser(event)}>
             {formError && <V2FormError text={formError} />}
-            <V2Field label={tp("fields.roleName")}>
-              <input required disabled={editingRole !== "new"} value={roleForm.name} onChange={(e) => setRoleForm((prev) => ({ ...prev, name: e.target.value }))} className={v2InputClass} />
+            <V2Field label={tp("table.name")}>
+              <input
+                required
+                value={newUser.name}
+                onChange={(e) => setNewUser((p) => ({ ...p, name: e.target.value }))}
+                className={v2InputClass}
+              />
             </V2Field>
-            <V2Field label={tp("fields.roleDescription")}>
-              <input value={roleForm.description} onChange={(e) => setRoleForm((prev) => ({ ...prev, description: e.target.value }))} className={v2InputClass} />
-            </V2Field>
-            <div className="max-h-[40vh] space-y-4 overflow-y-auto rounded-xl border border-[#f0ead9] p-4">
-              {PERMISSION_GROUPS.map((group) => (
-                <div key={group.module}>
-                  <p className="mb-2 text-[11px] font-black text-[#8a6a1f]">{t(`modules.${group.module}`)}</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {group.permissions.map((permission) => {
-                      const checked = roleForm.permissions.includes(permission);
-                      return (
-                        <label key={permission} className="flex items-center gap-2 text-[11px] text-[#4d5a50]">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => setRoleForm((prev) => ({
-                              ...prev,
-                              permissions: checked
-                                ? prev.permissions.filter((p) => p !== permission)
-                                : [...prev.permissions, permission],
-                            }))}
-                            className="h-3.5 w-3.5 accent-[#1a5632]"
-                          />
-                          {t(`permissions.${permission}`)}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tp("table.email")}>
+                <input
+                  required
+                  type="email"
+                  dir="ltr"
+                  value={newUser.email}
+                  onChange={(e) => setNewUser((p) => ({ ...p, email: e.target.value }))}
+                  className={v2InputClass}
+                />
+              </V2Field>
+              <V2Field label={tOrg("fields.password")}>
+                <input
+                  required
+                  minLength={8}
+                  type="password"
+                  dir="ltr"
+                  value={newUser.password}
+                  onChange={(e) => setNewUser((p) => ({ ...p, password: e.target.value }))}
+                  className={v2InputClass}
+                />
+              </V2Field>
             </div>
-            <p className="mt-3 text-[10px] text-[#9aa399]">
-              {tp("allCount")}: {formatLocalizedDigits(ALL_PERMISSIONS.length, locale)}
-            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.department")}>
+                <select
+                  value={newUser.departmentId}
+                  onChange={(e) => setNewUser((p) => ({ ...p, departmentId: e.target.value }))}
+                  className={v2InputClass}
+                >
+                  <option value="">{tOrg("fields.unassignedDept")}</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
+                  ))}
+                </select>
+              </V2Field>
+              <V2Field label={tOrg("fields.roleLevel")}>
+                <select
+                  value={String(newUser.roleLevel)}
+                  onChange={(e) => setNewUser((p) => ({ ...p, roleLevel: Number(e.target.value) }))}
+                  className={v2InputClass}
+                >
+                  {(["1", "2", "3"] as const).map((lvl) => (
+                    <option key={lvl} value={lvl}>{tOrg(`levels.${lvl}`)}</option>
+                  ))}
+                </select>
+              </V2Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.subRoleTitle")}>
+                <input
+                  value={newUser.subRoleTitle}
+                  onChange={(e) => setNewUser((p) => ({ ...p, subRoleTitle: e.target.value }))}
+                  className={v2InputClass}
+                />
+              </V2Field>
+              <V2Field label={tOrg("fields.status")}>
+                <select
+                  value={newUser.status}
+                  onChange={(e) => setNewUser((p) => ({ ...p, status: e.target.value }))}
+                  className={v2InputClass}
+                >
+                  {(["pending", "active", "suspended"] as const).map((st) => (
+                    <option key={st} value={st}>{tOrg(`statuses.${st}`)}</option>
+                  ))}
+                </select>
+              </V2Field>
+            </div>
             <V2FormActions
               saveLabel={t("save")}
               cancelLabel={t("cancel")}
               busy={busy}
-              onCancel={() => setEditingRole(null)}
+              onCancel={() => setCreating(false)}
             />
           </form>
         </V2Dialog>

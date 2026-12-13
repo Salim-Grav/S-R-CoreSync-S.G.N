@@ -13,24 +13,46 @@ import { ArrowLeft, ArrowRight, CheckSquare, Pencil, Plus, RefreshCw, Trash2 } f
 
 type Task = {
   id: string;
+  planId?: string | null;
   title: string;
   description?: string | null;
   status: string;
   priority: string;
   assignedTo?: string | null;
+  dueDate?: string | null;
   createdAt: string;
+  plan?: { id: string; title: string } | null;
 };
 
 type AccountOption = { id: string; name?: string | null; email?: string | null };
+type PlanOption = { id: string; title: string };
 
-type FormState = { title: string; description: string; priority: string; status: string; assignedTo: string };
-const emptyForm: FormState = { title: "", description: "", priority: "medium", status: "pending", assignedTo: "" };
+type FormState = {
+  title: string;
+  description: string;
+  priority: string;
+  status: string;
+  assignedTo: string;
+  planId: string;
+  dueDate: string;
+};
 
-function columnOf(status: string): "pending" | "progress" | "done" {
+const emptyForm: FormState = {
+  title: "",
+  description: "",
+  priority: "medium",
+  status: "todo",
+  assignedTo: "",
+  planId: "",
+  dueDate: "",
+};
+
+function columnOf(status: string): "todo" | "in_progress" | "review" | "done" {
   const value = status.toLowerCase();
-  if (/progress|doing|active/.test(value)) return "progress";
-  if (/done|complete|closed/.test(value)) return "done";
-  return "pending";
+  if (value === "in_progress" || value === "doing") return "in_progress";
+  if (value === "review") return "review";
+  if (value === "done" || value === "completed" || value === "closed") return "done";
+  return "todo";
 }
 
 function priorityOf(priority: string) {
@@ -43,11 +65,13 @@ function priorityOf(priority: string) {
 export default function V2TasksPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.tasks");
+  const tOrg = useTranslations("dashboardV2.org");
   const locale = useLocale();
   const isRtl = locale === "ar";
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [users, setUsers] = useState<AccountOption[]>([]);
+  const [plans, setPlans] = useState<PlanOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -74,10 +98,15 @@ export default function V2TasksPage() {
   useEffect(() => {
     void (async () => {
       try {
-        const result = await v2Api<{ users?: AccountOption[] }>("/api/users?limit=200");
-        setUsers(result.users ?? []);
+        const [uRes, pRes] = await Promise.all([
+          v2Api<{ users?: AccountOption[] }>("/api/users?limit=200").catch(() => ({ users: [] })),
+          v2Api<{ plans?: PlanOption[] }>("/api/work-plans").catch(() => ({ plans: [] })),
+        ]);
+        setUsers(uRes.users ?? []);
+        setPlans(pRes.plans ?? []);
       } catch {
         setUsers([]);
+        setPlans([]);
       }
     })();
   }, []);
@@ -107,8 +136,10 @@ export default function V2TasksPage() {
       title: task.title,
       description: task.description ?? "",
       priority: task.priority,
-      status: task.status,
+      status: columnOf(task.status),
       assignedTo: task.assignedTo ?? "",
+      planId: task.planId ?? "",
+      dueDate: task.dueDate ? task.dueDate.slice(0, 10) : "",
     });
     setFormError("");
     setEditing(task);
@@ -124,17 +155,23 @@ export default function V2TasksPage() {
     setBusy(true);
     setFormError("");
     try {
+      const payload = {
+        ...form,
+        planId: form.planId || null,
+        assignedTo: form.assignedTo || null,
+        dueDate: form.dueDate || null,
+      };
       if (editing === "new") {
         await v2Api("/api/tasks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
       } else {
         await v2Api("/api/tasks", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editing.id, ...form }),
+          body: JSON.stringify({ id: editing.id, ...payload }),
         });
       }
       setEditing(null);
@@ -179,10 +216,11 @@ export default function V2TasksPage() {
     }
   }
 
-  const columns: { key: "pending" | "progress" | "done"; status: string }[] = [
-    { key: "pending", status: "pending" },
-    { key: "progress", status: "in_progress" },
-    { key: "done", status: "completed" },
+  const columns: { key: "todo" | "in_progress" | "review" | "done"; next?: string }[] = [
+    { key: "todo", next: "in_progress" },
+    { key: "in_progress", next: "review" },
+    { key: "review", next: "done" },
+    { key: "done" },
   ];
 
   return (
@@ -208,13 +246,13 @@ export default function V2TasksPage() {
       ) : loading ? (
         <V2Message text={t("loading")} />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {columns.map((column) => {
             const items = tasks.filter((task) => columnOf(task.status) === column.key);
             return (
-              <section key={column.key} className="rounded-2xl border border-[#e6ddc9] bg-white p-5 shadow-sm">
+              <section key={column.key} className="rounded-2xl border border-[#e6ddc9] bg-white p-4 shadow-sm">
                 <div className="mb-4 flex items-center justify-between border-b border-[#f0ead9] pb-3">
-                  <h2 className="text-sm font-black">{tp(`columns.${column.key}`)}</h2>
+                  <h2 className="text-sm font-black">{tOrg(`taskStatuses.${column.key}`)}</h2>
                   <span className="rounded-full bg-[#f5ecd6] px-2.5 py-1 text-[10px] font-black text-[#8a6a1f]">
                     {formatLocalizedDigits(items.length, locale)}
                   </span>
@@ -227,39 +265,44 @@ export default function V2TasksPage() {
                     {items.map((task) => {
                       const priority = priorityOf(task.priority);
                       return (
-                        <article key={task.id} className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-4">
-                          <div className="flex items-start justify-between gap-3">
+                        <article key={task.id} className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3.5">
+                          <div className="flex items-start justify-between gap-2">
                             <h3 className="text-sm font-bold leading-snug text-[#203026]">{task.title}</h3>
                             <V2Pill tone={priority.tone}>{tp(`priority.${priority.key}`)}</V2Pill>
                           </div>
+                          {task.plan && (
+                            <p className="mt-1 text-[10px] font-bold text-[#1a5632]">{task.plan.title}</p>
+                          )}
                           {task.description && (
                             <p className="mt-2 text-xs leading-relaxed text-[#8a958b]">{task.description}</p>
                           )}
                           <p className="mt-2 text-[10px] font-bold text-[#8a6a1f]">
                             {tp("assignedTo", { name: accountLabel(task.assignedTo) })}
                           </p>
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0ead9] pt-3">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0ead9] pt-2.5">
                             <span className="text-[10px] tabular-nums text-[#9aa399]">
-                              {formatLocalizedDigits(task.createdAt.slice(0, 10), locale)}
+                              {formatLocalizedDigits((task.dueDate || task.createdAt).slice(0, 10), locale)}
                             </span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <V2IconButton label={t("edit")} onClick={() => openEdit(task)} disabled={busy}>
                                 <Pencil size={13} />
                               </V2IconButton>
                               <V2IconButton label={t("delete")} onClick={() => void remove(task)} danger disabled={busy}>
                                 <Trash2 size={13} />
                               </V2IconButton>
-                              {column.key !== "done" && (
+                              {column.next && (
                                 <button
                                   disabled={busy}
-                                  onClick={() => void move(task, column.status)}
+                                  onClick={() => void move(task, column.next!)}
                                   className="flex items-center gap-1 text-[11px] font-black text-[#1a5632] hover:underline disabled:opacity-50"
                                 >
-                                  {tp(column.key === "pending" ? "start" : "complete")}
-                                  {column.key === "pending" ? (
-                                    isRtl ? <ArrowLeft size={13} className="rotate-180" /> : <ArrowRight size={13} />
-                                  ) : (
+                                  {tOrg(`taskStatuses.${column.next}`)}
+                                  {column.next === "done" ? (
                                     <CheckSquare size={13} />
+                                  ) : isRtl ? (
+                                    <ArrowLeft size={13} className="rotate-180" />
+                                  ) : (
+                                    <ArrowRight size={13} />
                                   )}
                                 </button>
                               )}
@@ -300,7 +343,15 @@ export default function V2TasksPage() {
                 className={v2InputClass}
               />
             </V2Field>
-            <div className="mt-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.workPlan")}>
+                <select value={form.planId} onChange={(e) => setField("planId", e.target.value)} className={v2InputClass}>
+                  <option value="">{tOrg("fields.unassignedDept")}</option>
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>{p.title}</option>
+                  ))}
+                </select>
+              </V2Field>
               <V2Field label={tp("assignedToLabel")}>
                 <select value={form.assignedTo} onChange={(e) => setField("assignedTo", e.target.value)} className={v2InputClass}>
                   <option value="">{tp("unassigned")}</option>
@@ -318,7 +369,7 @@ export default function V2TasksPage() {
                 </select>
               </V2Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <V2Field label={tp("fields.priority")}>
                 <select value={form.priority} onChange={(e) => setField("priority", e.target.value)} className={v2InputClass}>
                   <option value="low">{tp("priority.low")}</option>
@@ -328,10 +379,18 @@ export default function V2TasksPage() {
               </V2Field>
               <V2Field label={tp("fields.status")}>
                 <select value={form.status} onChange={(e) => setField("status", e.target.value)} className={v2InputClass}>
-                  <option value="pending">{tp("columns.pending")}</option>
-                  <option value="in_progress">{tp("columns.progress")}</option>
-                  <option value="completed">{tp("columns.done")}</option>
+                  {(["todo", "in_progress", "review", "done"] as const).map((st) => (
+                    <option key={st} value={st}>{tOrg(`taskStatuses.${st}`)}</option>
+                  ))}
                 </select>
+              </V2Field>
+              <V2Field label={tOrg("fields.dueDate")}>
+                <input
+                  type="date"
+                  value={form.dueDate}
+                  onChange={(e) => setField("dueDate", e.target.value)}
+                  className={v2InputClass}
+                />
               </V2Field>
             </div>
             <V2FormActions

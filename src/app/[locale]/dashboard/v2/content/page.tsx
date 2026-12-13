@@ -20,13 +20,22 @@ type Post = {
   category?: string | null;
   views?: number | null;
   published?: boolean;
+  status?: string;
+  departmentId?: string | null;
+  titleNl?: string | null;
+  titleEn?: string | null;
+  bodyNl?: string | null;
+  bodyEn?: string | null;
   featured?: boolean;
   membersOnly?: boolean;
   image?: string | null;
   tags?: string | null;
   source?: string | null;
   createdAt: string;
+  department?: { id: string; nameAr: string; nameNl: string; nameEn: string } | null;
 };
+
+type Department = { id: string; nameAr: string; nameNl: string; nameEn: string };
 
 const SHARE_PLATFORMS = ["facebook", "instagram", "x", "telegram", "whatsapp", "youtube", "tiktok"] as const;
 
@@ -35,19 +44,25 @@ type Draft = { title: string; excerpt: string; content: string; tags: string };
 type FormState = {
   title: string; excerpt: string; content: string; category: string;
   slug: string; image: string; tags: string; source: string;
+  departmentId: string; status: string;
+  titleNl: string; titleEn: string; bodyNl: string; bodyEn: string;
   featured: boolean; membersOnly: boolean; publishTo: string[];
 };
 const emptyForm: FormState = {
   title: "", excerpt: "", content: "", category: "", slug: "", image: "", tags: "", source: "",
+  departmentId: "", status: "draft",
+  titleNl: "", titleEn: "", bodyNl: "", bodyEn: "",
   featured: false, membersOnly: false, publishTo: [],
 };
 
 export default function V2ContentPage() {
   const t = useTranslations("dashboardV2");
   const tp = useTranslations("dashboardV2.pages.content");
+  const tOrg = useTranslations("dashboardV2.org");
   const locale = useLocale();
 
   const [posts, setPosts] = useState<Post[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -65,7 +80,12 @@ export default function V2ContentPage() {
     setLoading(true);
     setError(false);
     try {
-      setPosts(await v2Api<Post[]>("/api/pages"));
+      const [postData, deptData] = await Promise.all([
+        v2Api<Post[]>("/api/pages"),
+        v2Api<{ departments?: Department[] }>("/api/departments").catch(() => ({ departments: [] })),
+      ]);
+      setPosts(postData);
+      setDepartments(deptData.departments ?? []);
     } catch {
       setError(true);
     } finally {
@@ -97,6 +117,12 @@ export default function V2ContentPage() {
       image: post.image ?? "",
       tags: post.tags ?? "",
       source: post.source ?? "",
+      departmentId: post.departmentId ?? "",
+      status: post.status ?? (post.published ? "published" : "draft"),
+      titleNl: post.titleNl ?? "",
+      titleEn: post.titleEn ?? "",
+      bodyNl: post.bodyNl ?? "",
+      bodyEn: post.bodyEn ?? "",
       featured: Boolean(post.featured),
       membersOnly: Boolean(post.membersOnly),
       publishTo: [],
@@ -329,8 +355,8 @@ export default function V2ContentPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <V2Pill tone={post.published ? "good" : "neutral"}>
-                        {post.published ? tp("published") : tp("hidden")}
+                      <V2Pill tone={post.status === "published" || post.published ? "good" : post.status === "pending_review" ? "warn" : "neutral"}>
+                        {tOrg(`postStatuses.${post.status || (post.published ? "published" : "draft")}`)}
                       </V2Pill>
                       <V2IconButton label={t("edit")} onClick={() => openEdit(post)} disabled={busy}>
                         <Pencil size={13} />
@@ -343,7 +369,7 @@ export default function V2ContentPage() {
                         onClick={() => void togglePublished(post)}
                         className="rounded-lg border border-[#e6ddc9] px-3 py-1.5 text-[11px] font-black text-[#1a5632] hover:bg-[#f5ecd6] disabled:opacity-50"
                       >
-                        {post.published ? tp("hide") : tp("publish")}
+                        {post.published ? tp("hide") : tOrg("fields.approvePublish")}
                       </button>
                     </div>
                   </div>
@@ -428,6 +454,39 @@ export default function V2ContentPage() {
             <V2Field label={tp("fields.content")}>
               <textarea required rows={6} value={form.content} onChange={(e) => setField("content", e.target.value)} className={v2InputClass} />
             </V2Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.department")}>
+                <select value={form.departmentId} onChange={(e) => setField("departmentId", e.target.value)} className={v2InputClass}>
+                  <option value="">{tOrg("fields.unassignedDept")}</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{locale === "nl" ? d.nameNl : locale === "en" ? d.nameEn : d.nameAr}</option>
+                  ))}
+                </select>
+              </V2Field>
+              <V2Field label={tOrg("fields.status")}>
+                <select value={form.status} onChange={(e) => setField("status", e.target.value)} className={v2InputClass}>
+                  <option value="draft">{tOrg("fields.saveDraft")}</option>
+                  <option value="pending_review">{tOrg("fields.sendToReview")}</option>
+                  <option value="published">{tOrg("fields.approvePublish")}</option>
+                </select>
+              </V2Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.titleNl")}>
+                <input dir="ltr" value={form.titleNl} onChange={(e) => setField("titleNl", e.target.value)} className={v2InputClass} />
+              </V2Field>
+              <V2Field label={tOrg("fields.titleEn")}>
+                <input dir="ltr" value={form.titleEn} onChange={(e) => setField("titleEn", e.target.value)} className={v2InputClass} />
+              </V2Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <V2Field label={tOrg("fields.bodyNl")}>
+                <textarea rows={3} dir="ltr" value={form.bodyNl} onChange={(e) => setField("bodyNl", e.target.value)} className={v2InputClass} />
+              </V2Field>
+              <V2Field label={tOrg("fields.bodyEn")}>
+                <textarea rows={3} dir="ltr" value={form.bodyEn} onChange={(e) => setField("bodyEn", e.target.value)} className={v2InputClass} />
+              </V2Field>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <V2Field label={tp("fields.category")}>
                 <input value={form.category} onChange={(e) => setField("category", e.target.value)} className={v2InputClass} />
