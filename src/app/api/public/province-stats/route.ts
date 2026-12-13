@@ -1,60 +1,52 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
-
-const PROVINCE_MAP: Record<string, string> = {
-  "zuid-holland":  "Zuid-Holland",
-  "noord-holland": "Noord-Holland",
-  "utrecht":       "Utrecht",
-  "gelderland":    "Gelderland",
-  "noord-brabant": "Noord-Brabant",
-  "overijssel":    "Overijssel",
-  "flevoland":     "Flevoland",
-  "groningen":     "Groningen",
-  "friesland":     "Friesland",
-  "drenthe":       "Drenthe",
-  "zeeland":       "Zeeland",
-  "limburg":       "Limburg",
-};
-
-function normalizeProvince(p: string): string {
-  if (!p) return "غير محدد";
-  const trimmed = p.trim();
-  return PROVINCE_MAP[trimmed.toLowerCase()] ?? trimmed;
-}
-
-/**
- * ⚠️ ملاحظة مهمة (لا تُعِدها): كان هنا دالة `ensureSeeded()` تحذف **كل** أعضاء
- * الجالية وتزرع ٤٢٥ عضواً وهمياً إذا كان العدد مختلفاً عن ٤٢٥. كانت معرَّفة
- * لكن غير مستدعاة — أي قنبلة موقوتة تمسح قاعدة الإنتاج لحظة استدعائها.
- * أُزيلت نهائياً. البيانات الحقيقية تأتي من قاعدة البيانات فقط.
- */
+import { buildAllTwelveProvinceStats, normalizeDutchProvince } from "@/lib/nl-provinces";
 
 // ─── Module-level cache (5 min) — يقلّل الاستعلامات على القاعدة ──────────────
-type ProvinceStats = { total: number; provinceData: { name: string; count: number }[] };
+type ProvinceStats = {
+  total: number;
+  provinceData: { name: string; isoCode: string; count: number }[];
+  byCode: Record<string, number>;
+  byName: Record<string, number>;
+};
 
 let cache: { data: ProvinceStats; time: number } | null = null;
 const TTL = 5 * 60 * 1000;
 
 async function buildStats(): Promise<ProvinceStats> {
-  const total = await prisma.member.count();
-  const members = await prisma.member.findMany({
-    select: { nlProvincie: true },
-  });
+  const [members, unlinkedActiveUsers] = await Promise.all([
+    prisma.member.findMany({
+      where: { status: { not: "rejected" } },
+      select: { nlProvincie: true, nlCity: true },
+    }),
+    prisma.user.findMany({
+      where: { status: "active", members: null, location: { not: null } },
+      select: { location: true },
+    }),
+  ]);
 
   const provMap: Record<string, number> = {};
-  members.forEach((p) => {
-    const name = normalizeProvince(p.nlProvincie ?? "");
-    if (name !== "غير محدد") {
-      provMap[name] = (provMap[name] || 0) + 1;
+  let total = 0;
+
+  for (const m of members) {
+    total++;
+    const matched = normalizeDutchProvince(m.nlProvincie) ?? normalizeDutchProvince(m.nlCity);
+    if (matched) {
+      provMap[matched.id] = (provMap[matched.id] || 0) + 1;
     }
-  });
+  }
 
-  const provinceData = Object.entries(provMap)
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count);
+  for (const u of unlinkedActiveUsers) {
+    const matched = normalizeDutchProvince(u.location);
+    if (matched) {
+      provMap[matched.id] = (provMap[matched.id] || 0) + 1;
+      total++;
+    }
+  }
 
-  return { total, provinceData };
+  const { provinceData, byName, byCode } = buildAllTwelveProvinceStats(provMap);
+  return { total, provinceData, byCode, byName };
 }
 
 export async function GET() {
