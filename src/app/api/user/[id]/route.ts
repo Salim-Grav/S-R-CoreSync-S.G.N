@@ -33,8 +33,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  // Normalize: pick first member record for convenience
-  const member = user.members?.[0] ?? null;
+  // User.members is a 1-to-1 relation (Member | null), not an array
+  const member = user.members ?? null;
 
   return NextResponse.json({ ...user, member });
 }

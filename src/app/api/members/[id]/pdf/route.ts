@@ -4,22 +4,54 @@ import PDFDocument from "pdfkit";
 import { getApiMessage } from "@/lib/api-messages";
 
 import { getSessionUser } from "@/lib/mobile-auth";
+import { signPdfDownloadToken, verifyPdfDownloadToken } from "@/lib/mobile-token";
 
 function t(_req: Request, key: string) {
   const locale = (_req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
   return getApiMessage(locale, key);
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  // 🔒 لا نقبل `?token=<User.id>` مطلقاً: كان أي شخص يعرف معرّف مستخدم
-  // (وهو مكشوف في /api/members/services) يستطيع تنزيل السيرة الذاتية
-  // وبيانات التواصل والملاحظات الداخلية للعضو. الجلسة الموثّقة فقط.
+export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser(_req);
-
   if (!user) {
     return NextResponse.json({ error: t(_req, 'api.unauthorized') }, { status: 401 });
   }
   const { id } = await params;
+  const member = await prisma.member.findUnique({ where: { id }, select: { id: true, userId: true, isCvPublic: true, status: true, showInPublicProfile: true } });
+  if (!member) return NextResponse.json({ error: t(_req, 'api.memberNotFound') }, { status: 404 });
+
+  const isOwner = member.userId === user.id;
+  const isAdmin = user.role === "admin";
+  const isPublic = member.isCvPublic && member.status === "accepted" && member.showInPublicProfile;
+  if (!isOwner && !isAdmin && !isPublic) {
+    return NextResponse.json({ error: t(_req, 'api.unauthorized') }, { status: 401 });
+  }
+
+  const dl = signPdfDownloadToken(user.id, member.id);
+  return NextResponse.json({ dl });
+}
+
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const url = new URL(_req.url);
+  const dlParam = url.searchParams.get("dl");
+
+  // 🔒 لا نقبل `?token=<User.id>` مطلقاً: إما جلسة موثّقة أو رمز تنزيل قصير العمر مقصور على نفس العضو.
+  let user = await getSessionUser(_req);
+  if (!user && dlParam) {
+    const dlUserId = verifyPdfDownloadToken(dlParam, id);
+    if (dlUserId) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: dlUserId },
+        select: { id: true, name: true, email: true, role: true },
+      });
+      if (dbUser) user = { id: dbUser.id, name: dbUser.name, email: dbUser.email, role: dbUser.role || "member" };
+    }
+  }
+
+  if (!user) {
+    return NextResponse.json({ error: t(_req, 'api.unauthorized') }, { status: 401 });
+  }
   const member = await prisma.member.findUnique({ where: { id } });
   if (!member) return NextResponse.json({ error: t(_req, 'api.memberNotFound') }, { status: 404 });
 
@@ -53,6 +85,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const valueColor = "#111827";
     const lineH = 22;
 
+    const canSeePrivate = isOwner || isAdmin;
     const pairs = [
       ["nameAr", "الاسم بالعربية"],
       ["nameNl", "الاسم بهولندية"],
@@ -61,8 +94,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       ["originCity", "محافظة المنشأ"],
       ["nlProvincie", "المقاطعة"],
       ["nlCity", "مدينة السكن"],
-      ["whatsapp", "واتساب"],
-      ["email", "البريد الإلكتروني"],
+      ...(canSeePrivate ? [["whatsapp", "واتساب"], ["email", "البريد الإلكتروني"]] : []),
     ];
 
     let y = doc.y + 5;
@@ -99,7 +131,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       .text(`تاريخ التقديم: ${new Date(member.createdAt).toLocaleDateString("ar-EG-u-nu-arab")}`, 40, doc.y, { width: colW });
     doc.text(`الحالة: ${statusLabels[member.status || "pending"] || member.status}`, rightX, doc.y - 10, { width: colW });
 
-    if (member.notes) {
+    if (canSeePrivate && member.notes) {
       doc.moveDown(0.5);
       doc.font("Helvetica-Bold").fontSize(10).fillColor("#92400e").text("ملاحظات:");
       doc.font("Helvetica").fontSize(9).fillColor(valueColor).text(member.notes, { width: 510 });

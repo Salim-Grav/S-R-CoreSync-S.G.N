@@ -19,13 +19,13 @@ export async function GET(req: NextRequest) {
     if (type) where.type = type;
     if (category) where.category = category;
     if (province && province !== "all") where.province = province;
-    if (city) where.city = { contains: city, mode: "insensitive" };
+    if (city) where.city = { contains: city };
     if (q) {
       where.OR = [
-        { titleAr: { contains: q, mode: "insensitive" } },
-        { titleNl: { contains: q, mode: "insensitive" } },
-        { titleEn: { contains: q, mode: "insensitive" } },
-        { city: { contains: q, mode: "insensitive" } },
+        { titleAr: { contains: q } },
+        { titleNl: { contains: q } },
+        { titleEn: { contains: q } },
+        { city: { contains: q } },
       ];
     }
 

@@ -1,28 +1,31 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { ollamaGenerate } from "@/lib/ai/ollama";
+import { generateText } from "@/lib/ai/provider";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: تحسين/ترجمة النصوص عبر موديل لغوي
-const polishLimiter = createSharedRateLimiter({ maxRequests: 20, windowMs: 60_000, name: "gemini-polish-text", failClosed: true });
+const polishLimiter = createSharedRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+  name: "gemini-polish-text",
+  failClosed: true,
+});
 
 export async function POST(req: Request) {
-  // هذه المسار مكلف (نموذج لغوي) — لا يسمح للأشخاص غير المسجلين بتنفيذه
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // حدّ لكل مستخدم لا لكل IP
   const limited = await tooManyShared(polishLimiter, session.user.id);
   if (limited) return limited;
 
   try {
     const { text, action } = await req.json();
-    if (!text) {
+    if (!text || typeof text !== "string") {
       return NextResponse.json({ error: "text is required" }, { status: 400 });
     }
     let systemPrompt: string;
@@ -35,10 +38,10 @@ export async function POST(req: Request) {
     } else {
       return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     }
-    const result = await ollamaGenerate([{ text }], systemPrompt);
+    const result = await generateText(text, systemPrompt);
     return NextResponse.json({ result });
-  } catch (e: any) {
+  } catch (e: unknown) {
     logger.error("API/gemini/polish-text", "AI polish-text error:", e);
-    return NextResponse.json({ error: e.message || "AI processing failed" }, { status: 500 });
+    return NextResponse.json({ error: "AI processing failed" }, { status: 500 });
   }
 }

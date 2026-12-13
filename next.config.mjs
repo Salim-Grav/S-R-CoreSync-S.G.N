@@ -7,15 +7,12 @@ const nextConfig = {
   // 🚨 كان `ignoreBuildErrors: true` — أي خطأ TypeScript في مسارات المصادقة
   // أو قاعدة البيانات كان يُنشر للإنتاج كما هو. الفحص الآن إلزامي (`npm run typecheck` نظيف).
   typescript: { ignoreBuildErrors: false },
-  outputFileTracingIncludes: {
-    "/**": ["./prisma/dev.db"],
-  },
+  ...(process.env.BUILD_STANDALONE === "true" ? { output: "standalone" } : {}),
   serverExternalPackages: [],
   transpilePackages: ["next-auth"],
   allowedDevOrigins: [
     "localhost",
     "127.0.0.1",
-    "beer-singing-occupation-eugene.trycloudflare.com",
     ...(process.env.ALLOWED_DEV_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean) ?? []),
   ],
   reactStrictMode: true,

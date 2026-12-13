@@ -12,7 +12,8 @@ export async function GET() {
 
   const donations = await prisma.donation.findMany({ orderBy: { createdAt: "desc" } });
   const cell = (value: unknown) => {
-    const text = value == null ? "" : String(value);
+    const raw = value == null ? "" : String(value);
+    const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const header = ["id", "name", "email", "phone", "amount", "currency", "paymentMethod", "status", "paidAt", "createdAt"];

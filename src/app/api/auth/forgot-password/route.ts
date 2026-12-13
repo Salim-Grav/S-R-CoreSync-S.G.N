@@ -5,6 +5,7 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: منع إغراق بريد المستخدمين برسائل إعادة التعيين
 const forgotLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 15 * 60_000, name: "forgot-password", failClosed: true });
@@ -19,14 +20,15 @@ export async function POST(req: Request) {
   if (limited) return limited;
 
   try {
-    const { email } = await req.json();
-    if (!email) return NextResponse.json({ error: t(req, 'api.emailRequired') }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    const rawEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!rawEmail) return NextResponse.json({ error: t(req, 'api.emailRequired') }, { status: 400 });
 
-    const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+    const user = await prisma.user.findUnique({ where: { email: rawEmail } });
 
     // 🔒 لا نكشف وجود البريد من عدمه (User enumeration): نفس الرد دائماً.
     // إن لم يكن هناك حساب نُعيد رسالة النجاح نفسها دون إرسال أي بريد.
-    if (!user) {
+    if (!user || !user.email) {
       return NextResponse.json({ message: t(req, 'api.emailSent') });
     }
 
@@ -41,8 +43,9 @@ export async function POST(req: Request) {
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
     try {
       await sendPasswordResetEmail(user.email, token, locale);
-    } catch {
-      return NextResponse.json({ error: t(req, 'api.smtpError') }, { status: 500 });
+    } catch (err) {
+      // Log SMTP failure without turning this endpoint into a user-enumeration oracle.
+      logger.error("API/auth/forgot-password", "SMTP send failed:", err);
     }
 
     return NextResponse.json({ message: t(req, 'api.emailSent') });

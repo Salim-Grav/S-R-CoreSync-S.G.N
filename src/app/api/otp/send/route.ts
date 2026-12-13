@@ -6,6 +6,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { attemptsKeyFor, clearFailedAttempts } from "@/lib/otp-attempts";
+import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: إرسال OTP مكلف (واتساب) — ٥ رسائل كل ١٠ دقائق لكل IP
 const otpLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send", failClosed: true });
@@ -24,14 +25,15 @@ export async function POST(req: Request) {
 
   try {
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
-    const { identifier } = await req.json();
-    if (!identifier) {
+    const body = await req.json().catch(() => ({}));
+    const rawId = typeof body?.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
+    if (!rawId) {
       return NextResponse.json({ error: tReq(req, 'api.otpIdentifierRequired') }, { status: 400 });
     }
+    const identifier = rawId;
 
     // حدّ لكل وجهة حتى لا يُغرق أحد مستلماً برسائل حتى لو تغيّر الـIP
-    const destKey = String(identifier).trim().toLowerCase();
-    const destLimited = await tooManyShared(otpDestLimiter, destKey);
+    const destLimited = await tooManyShared(otpDestLimiter, identifier);
     if (destLimited) return destLimited;
 
     // Generate 6-digit code (cryptographically secure)
@@ -89,7 +91,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ message: tReq(req, 'api.otpSent'), expiresIn: 300 });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    logger.error("API/otp/send", e);
+    return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });
   }
 }

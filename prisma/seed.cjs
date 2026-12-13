@@ -19,35 +19,48 @@ console.log(`🌱 Seeding database at: ${dbUrl}`);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const adminPassword = await bcrypt.hash("admin123", 12);
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@sy-nl.org" },
-    update: {},
-    create: {
-      name: "الإدارة",
-      email: "admin@sy-nl.org",
-      password: adminPassword,
-      role: "admin",
-    },
-  });
+  const isProductionDb = Boolean(
+    (process.env.USE_TURSO === "1" || isProd) &&
+      tursoUrl &&
+      tursoUrl !== "undefined" &&
+      tursoToken &&
+      tursoToken !== "undefined"
+  );
 
-  const memberPassword = await bcrypt.hash("member123", 12);
-  await prisma.user.upsert({
-    where: { email: "member@sy-nl.org" },
-    update: {},
-    create: {
-      name: "عضو الجالية",
-      email: "member@sy-nl.org",
-      password: memberPassword,
-      role: "member",
-    },
-  });
+  if (isProductionDb) {
+    console.log("🛡️ Production/Turso database detected — skipping demo users, boardMember.deleteMany, and member.deleteMany.");
+  }
 
-  console.log("Users created: admin@sy-nl.org / admin123");
+  let admin = null;
+  if (!isProductionDb) {
+    const adminPassword = await bcrypt.hash("admin123", 12);
+    admin = await prisma.user.upsert({
+      where: { email: "admin@sy-nl.org" },
+      update: {},
+      create: {
+        name: "الإدارة",
+        email: "admin@sy-nl.org",
+        password: adminPassword,
+        role: "admin",
+      },
+    });
 
-  const isProductionDb = tursoUrl && tursoUrl !== "undefined" && tursoToken && tursoToken !== "undefined";
+    const memberPassword = await bcrypt.hash("member123", 12);
+    await prisma.user.upsert({
+      where: { email: "member@sy-nl.org" },
+      update: {},
+      create: {
+        name: "عضو الجالية",
+        email: "member@sy-nl.org",
+        password: memberPassword,
+        role: "member",
+      },
+    });
 
-  if (!isProductionDb && process.env.SEED_MOCK_DATA === "true") {
+    console.log("Users created: admin@sy-nl.org / admin123");
+  }
+
+  if (!isProductionDb && process.env.SEED_MOCK_DATA === "true" && admin) {
     // Create sample news articles (upsert to preserve synced articles)
     const posts = [
       {
@@ -233,8 +246,9 @@ async function main() {
   }
   console.log(`5 default roles seeded`);
 
-  // Seed board members — 23 عضواً بالبيانات الحقيقية الكاملة
-  await prisma.boardMember.deleteMany();
+  // Seed board members only in non-production DBs to prevent wiping live board records
+  if (!isProductionDb) {
+    await prisma.boardMember.deleteMany();
   const boardMembers = [
       {
         nameAr: "عبد المنعم الشامان",
@@ -663,10 +677,11 @@ async function main() {
     console.warn("Could not load board mapping file, using defaults:", e.message);
   }
 
-  await prisma.boardMember.createMany({
-    data: boardMembers
-  });
-  console.log(`تم إدخال بيانات ${boardMembers.length} عضواً من أعضاء مجلس الإدارة بنجاح ✅`);
+    await prisma.boardMember.createMany({
+      data: boardMembers
+    });
+    console.log(`تم إدخال بيانات ${boardMembers.length} عضواً من أعضاء مجلس الإدارة بنجاح ✅`);
+  }
 
   // Seed initial FAQs
   const initialFaqs = [
@@ -699,8 +714,9 @@ async function main() {
   }
   console.log(`تم بذر ${initialFaqs.length} من الأسئلة الشائعة بنجاح ✅`);
 
-  // بذر بيانات أعضاء مزودي خدمات مهنية لتشغيل دليل الخدمات
-  await prisma.member.deleteMany();
+  // بذر بيانات أعضاء مزودي خدمات مهنية لتشغيل دليل الخدمات (في التطوير فقط!)
+  if (!isProductionDb && process.env.SEED_MOCK_DATA === "true") {
+    await prisma.member.deleteMany();
   const mockMembers = [
     {
       nameAr: "عبد الله اليوسف",
@@ -742,10 +758,11 @@ async function main() {
     }
   ];
 
-  for (const member of mockMembers) {
-    await prisma.member.create({ data: member });
+    for (const member of mockMembers) {
+      await prisma.member.create({ data: member });
+    }
+    console.log(`تم إدخال بيانات ${mockMembers.length} من مزودي الخدمات المهنية بنجاح ✅`);
   }
-  console.log(`تم إدخال بيانات ${mockMembers.length} من مزودي الخدمات المهنية بنجاح ✅`);
 }
 
 function getRoleDesc(name) {

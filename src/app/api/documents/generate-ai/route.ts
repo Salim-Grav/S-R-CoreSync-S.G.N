@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isAdmin, isEditor } from "@/lib/auth-helpers";
 import { generateText } from "@/lib/ai/provider";
 import { SGN_ORGANIZATION_INFO, BOARD_OFFICERS } from "@/lib/documents/templates";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
@@ -27,10 +28,14 @@ interface GenerateDocumentRequest {
 }
 
 export async function POST(req: NextRequest) {
-  // توليد المستندات مكلف (نموذج نصي مدفوع) — لا يسمح للأشخاص غير المسجلين بتنفيذه
+  // توليد المستندات الإدارية للمشرفين والمحررين فقط
   const session = await getServerSession(authOptions);
+  const role = (session?.user as any)?.role;
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!(isAdmin(role) || isEditor(role))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   // حدّ لكل مستخدم لا لكل IP
@@ -43,13 +48,13 @@ export async function POST(req: NextRequest) {
       documentType = "volunteer_agreement",
       userPrompt = "",
       language = "nl",
-      secondPartyName = "Maher Aslan",
-      secondPartyRole = "Vrijwilliger Media & Communicatie",
-      secondPartyAddress = "Johanna Westerdijkstraat 14",
-      secondPartyCity = "Rijswijk",
-      secondPartyPostcode = "2286JB",
-      secondPartyEmail = "mahernet88@gmail.com",
-      secondPartyPhone = "0641173391",
+      secondPartyName = "—",
+      secondPartyRole = "Vrijwilliger",
+      secondPartyAddress = "—",
+      secondPartyCity = "—",
+      secondPartyPostcode = "—",
+      secondPartyEmail = "—",
+      secondPartyPhone = "—",
       department = "Media & Communicatie",
       hoursPerWeek = "10-12",
       signatoryName = "Abd al-Munem Shaman",
@@ -168,10 +173,10 @@ Draft all articles thoroughly with zero placeholders.
     }
 
     return NextResponse.json({ success: true, document: generatedJson });
-  } catch (err: any) {
+  } catch (err: unknown) {
     logger.error("API/documents/generate-ai", "Document AI generation error:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to generate document" },
+      { error: "Failed to generate document" },
       { status: 500 }
     );
   }

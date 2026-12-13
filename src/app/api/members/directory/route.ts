@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   if (q) {
     where.OR = [
       { nameAr: { contains: q } },
-      { nameNl: { contains: q, mode: "insensitive" } },
+      { nameNl: { contains: q } },
       { nlCity: { contains: q } },
     ];
   }

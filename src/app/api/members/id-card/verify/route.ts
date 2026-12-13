@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { authorize } from "@/lib/server-permissions";
 import { prisma } from "@/lib/db";
 import { decryptBuffer } from "@/lib/crypto";
-import { ollamaGenerate } from "@/lib/ai/ollama";
+import { generateVisionJson } from "@/lib/ai/vision";
 import fs from "fs/promises";
 import path from "path";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
@@ -16,7 +16,7 @@ const verifyLimiter = createSharedRateLimiter({ maxRequests: 15, windowMs: 60_00
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await authorize(session.user.id, "volunteers.view"))) {
+  if (!session?.user?.id || !(await authorize(session.user.id, "users.view"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -56,9 +56,10 @@ export async function POST(req: NextRequest) {
     const decryptedBuffer = decryptBuffer(encryptedContent);
     const base64Image = decryptedBuffer.toString("base64");
 
-    // Detect file type
-    const extension = member.encryptedIdCard.split(".").reverse()[1]?.toLowerCase() || "jpeg";
-    const contentType = extension === "pdf" ? "application/pdf" : `image/${extension}`;
+    // Detect file type cleanly for both data: URIs (name=jpg.enc) and paths/URLs
+    const dataExtMatch = member.encryptedIdCard.match(/^data:.*name=([a-z0-9]+)\.enc;/i);
+    const extension = (dataExtMatch?.[1] || member.encryptedIdCard.split(".").reverse()[1] || "jpeg").toLowerCase();
+    const contentType = extension === "pdf" ? "application/pdf" : `image/${extension === "jpg" ? "jpeg" : extension}`;
 
     if (contentType === "application/pdf") {
       return NextResponse.json({ error: "AI verification only supports image formats, not PDF files directly" }, { status: 400 });
@@ -76,13 +77,12 @@ You MUST output your response strictly as a JSON object:
 
     const userPrompt = "Analyze this ID card image and extract the full name and birth year of the cardholder.";
 
-    const aiResponse = await ollamaGenerate(
+    const aiResponse = await generateVisionJson(
       [
         { text: userPrompt },
         { inlineData: { mimeType: contentType, data: base64Image } }
       ],
       systemPrompt,
-      "application/json"
     );
 
     let parsed;
@@ -117,8 +117,8 @@ You MUST output your response strictly as a JSON object:
       }
     });
 
-  } catch (e: any) {
+  } catch (e: unknown) {
     logger.error("API/members/id-card/verify", "AI ID verification error:", e);
-    return NextResponse.json({ error: e.message || "AI Verification failed" }, { status: 500 });
+    return NextResponse.json({ error: "AI Verification failed" }, { status: 500 });
   }
 }

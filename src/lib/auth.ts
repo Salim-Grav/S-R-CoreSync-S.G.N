@@ -57,11 +57,12 @@ async function persistFacebookToken(account: any, email?: string | null) {
 }
 
 const isRateLimited = (identifier: string): boolean => {
-  const attempt = loginAttempts.get(identifier);
+  const key = identifier.trim().toLowerCase();
+  const attempt = loginAttempts.get(key);
   if (!attempt) return false;
 
   if (Date.now() > attempt.resetTime) {
-    loginAttempts.delete(identifier);
+    loginAttempts.delete(key);
     return false;
   }
 
@@ -69,11 +70,18 @@ const isRateLimited = (identifier: string): boolean => {
 };
 
 const recordLoginAttempt = (identifier: string) => {
-  const attempt = loginAttempts.get(identifier);
-  if (!attempt) {
-    loginAttempts.set(identifier, {
+  const key = identifier.trim().toLowerCase();
+  const now = Date.now();
+  if (loginAttempts.size > 500) {
+    for (const [k, v] of loginAttempts) {
+      if (now > v.resetTime) loginAttempts.delete(k);
+    }
+  }
+  const attempt = loginAttempts.get(key);
+  if (!attempt || now > attempt.resetTime) {
+    loginAttempts.set(key, {
       count: 1,
-      resetTime: Date.now() + LOCKOUT_DURATION,
+      resetTime: now + LOCKOUT_DURATION,
     });
   } else {
     attempt.count++;
@@ -168,24 +176,25 @@ export const authOptions = {
         // حساب الإدارة يُنشأ من متغيّرات البيئة عبر prisma/seed أو يدوياً بكلمة سر مشفّرة.
 
         // Check rate limiting for other credentials
-        if (isRateLimited(credentials.email)) {
-          logger.warn("Auth", `Rate limit exceeded for ${credentials.email}`);
+        const normalizedEmail = credentials.email.trim().toLowerCase();
+        if (isRateLimited(normalizedEmail)) {
+          logger.warn("Auth", `Rate limit exceeded for ${normalizedEmail}`);
           return null;
         }
 
         try {
           const user = await prisma.user.findUnique({
-            where: { email: credentials.email.trim().toLowerCase() },
+            where: { email: normalizedEmail },
           });
 
           if (!user || !user.password) {
-            recordLoginAttempt(credentials.email);
+            recordLoginAttempt(normalizedEmail);
             return null;
           }
 
           const valid = await bcrypt.compare(credentials.password, user.password);
           if (!valid) {
-            recordLoginAttempt(credentials.email);
+            recordLoginAttempt(normalizedEmail);
             return null;
           }
 
@@ -198,7 +207,7 @@ export const authOptions = {
           };
         } catch (err) {
           logger.error("Auth", "Database authorize error:", err);
-          recordLoginAttempt(credentials.email);
+          recordLoginAttempt(normalizedEmail);
           return null;
         }
       },
@@ -213,21 +222,41 @@ export const authOptions = {
         account?.provider === "azure-ad" ||
         account?.provider === "apple"
       ) {
+        const normalizedEmail = user?.email ? String(user.email).trim().toLowerCase() : "";
+        if (!normalizedEmail) return false;
+
         try {
           const existingUser = await prisma.user.findUnique({
-            where: { email: user.email! },
+            where: { email: normalizedEmail },
+            include: {
+              accounts: {
+                where: { provider: account.provider },
+                select: { providerAccountId: true },
+              },
+            },
           });
+
+          if (account.provider === "google" && existingUser) {
+            // Prevent pre-hijacking: do not silently link Google onto an unverified password account.
+            if (profile?.email_verified === false) return false;
+            const hasProviderLink = existingUser.accounts.length > 0;
+            if (!hasProviderLink && existingUser.password && !existingUser.emailVerified) {
+              logger.warn("Auth", `Blocked unverified account linking for ${normalizedEmail}`);
+              return false;
+            }
+          }
 
           if (existingUser) {
             if (!existingUser.image && user.image) {
               await prisma.user.update({
-                where: { email: user.email! },
+                where: { id: existingUser.id },
                 data: { image: user.image },
               });
             }
           }
         } catch (error) {
           logger.error("Auth", "signIn callback error:", error);
+          return false;
         }
       }
       // نخزّن توكن فيسبوك الطازج قبل إصدار جلسة JWT، لأن NextAuth لا يحدّث

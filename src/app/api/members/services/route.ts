@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -33,9 +32,9 @@ export async function GET(req: Request) {
     where.nlProvincie = province;
   }
 
-  // واتساب الشخص غير مدرج إلا للمسجّلين — userId ما يُعاد أبداً.
-  const session = await getServerSession(authOptions);
-  const canSeeWhatsApp = !!session?.user?.id;
+  // واتساب و userId يظهران للمستخدمين المسجلين فقط (ويب + موبايل)
+  const viewer = await getSessionUser(req);
+  const isAuthed = !!viewer?.id;
 
   const select: any = {
     id: true,
@@ -50,21 +49,24 @@ export async function GET(req: Request) {
     serviceReviews: {
       select: {
         rating: true,
-      }
-    }
+      },
+    },
   };
-  if (canSeeWhatsApp) select.whatsapp = true;
+  if (isAuthed) {
+    select.whatsapp = true;
+    select.userId = true;
+  }
 
   const members = await prisma.member.findMany({
     where,
     select,
     orderBy: [
       { isPremiumService: "desc" },
-      { createdAt: "desc" }
+      { createdAt: "desc" },
     ],
   });
 
-  const formatted = members.map(m => {
+  const formatted = members.map((m) => {
     const total = m.serviceReviews.length;
     const avg = total > 0 ? m.serviceReviews.reduce((acc, r) => acc + r.rating, 0) / total : 0;
     return {

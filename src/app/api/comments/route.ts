@@ -4,6 +4,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireAuthorize } from "@/lib/auth-helpers";
 import { getApiMessage } from "@/lib/api-messages";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
+
+const commentLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "comments-post" });
+const commentLikeLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "comments-like" });
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -56,11 +61,26 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: Request) {
+  const limited = await tooManyShared(commentLimiter, clientKey(req));
+  if (limited) return limited;
+
   try {
-    const { postId, author, content, userId, parentId } = await req.json();
-    if (!postId || !author || !content) return NextResponse.json({ error: t(req, 'api.allFieldsRequired') }, { status: 400 });
+    const session = await getServerSession(authOptions);
+    const body = await req.json().catch(() => ({}));
+    const postId = typeof body?.postId === "string" ? body.postId.trim() : "";
+    const rawAuthor = typeof body?.author === "string" ? body.author.trim().slice(0, 80) : "";
+    const content = typeof body?.content === "string" ? body.content.trim() : "";
+    const parentId = typeof body?.parentId === "string" && body.parentId.trim() ? body.parentId.trim() : null;
+
+    // Never trust userId from the client request body; always bind to verified session.
+    const verifiedUserId = session?.user?.id || null;
+    const author = verifiedUserId ? (session?.user?.name?.trim() || rawAuthor) : rawAuthor;
+
+    if (!postId || !author || !content || content.length > 2000) {
+      return NextResponse.json({ error: t(req, 'api.allFieldsRequired') }, { status: 400 });
+    }
     const comment = await prisma.comment.create({
-      data: { postId, author, content, userId: userId || null, parentId: parentId || null, approved: true },
+      data: { postId, author, content, userId: verifiedUserId, parentId, approved: true },
     });
 
     const post = await prisma.post.findUnique({
@@ -71,7 +91,7 @@ export async function POST(req: Request) {
 
     if (parentId) {
       const parent = await prisma.comment.findUnique({ where: { id: parentId } });
-      if (parent?.userId && parent.userId !== userId) {
+      if (parent?.userId && parent.userId !== verifiedUserId) {
         await prisma.notification.create({
           data: {
             userId: parent.userId,
@@ -83,7 +103,7 @@ export async function POST(req: Request) {
       }
     }
 
-    if (post?.authorId && post.authorId !== userId && !parentId) {
+    if (post?.authorId && post.authorId !== verifiedUserId && !parentId) {
       await prisma.notification.create({
         data: {
           userId: post.authorId,
@@ -106,6 +126,11 @@ export async function PATCH(req: Request) {
   const { id, approved, like } = body;
 
   if (like) {
+    const limited = await tooManyShared(commentLikeLimiter, clientKey(req));
+    if (limited) return limited;
+    if (typeof id !== "string" || !id) {
+      return NextResponse.json({ error: "Invalid comment id" }, { status: 400 });
+    }
     const comment = await prisma.comment.update({ where: { id }, data: { likes: { increment: 1 } } });
     return NextResponse.json({ likes: comment.likes });
   }

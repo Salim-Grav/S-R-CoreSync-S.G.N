@@ -183,8 +183,13 @@ export default function MemberProfileScreen() {
 
   async function downloadPdf() {
     if (!member || !token) return;
-    const downloadUrl = `${API_URL}/members/${member.id}/pdf?token=${token}`;
     try {
+      const data = await apiFetch(`/members/${member.id}/pdf`, { method: "POST" });
+      if (!data?.dl) {
+        Alert.alert(t("common.error"), "Failed to generate download link");
+        return;
+      }
+      const downloadUrl = `${API_URL}/members/${member.id}/pdf?dl=${encodeURIComponent(data.dl)}`;
       const supported = await Linking.canOpenURL(downloadUrl);
       if (supported) {
         await Linking.openURL(downloadUrl);

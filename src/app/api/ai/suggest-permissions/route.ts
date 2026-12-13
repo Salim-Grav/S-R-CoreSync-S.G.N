@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { authorize } from "@/lib/server-permissions";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
-import { ollamaGenerate } from "@/lib/ai/ollama";
+import { generateText } from "@/lib/ai/provider";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
@@ -42,10 +42,10 @@ Only select permissions that are directly relevant to the role's description to 
     const userPrompt = `Role Name: "${name}"
 Description: "${description || 'No description provided.'}"`;
 
-    const aiResponse = await ollamaGenerate(
-      [{ text: userPrompt }],
+    const aiResponse = await generateText(
+      userPrompt,
       systemPrompt,
-      "application/json"
+      { responseFormat: "json" }
     );
 
     // Parse the JSON returned from Ollama
@@ -64,8 +64,8 @@ Description: "${description || 'No description provided.'}"`;
     }
 
     return NextResponse.json(parsed);
-  } catch (e: any) {
+  } catch (e: unknown) {
     logger.error("API/ai/suggest-permissions", "AI Role suggestion error:", e);
-    return NextResponse.json({ error: e.message || "Failed to suggest permissions" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to suggest permissions" }, { status: 500 });
   }
 }

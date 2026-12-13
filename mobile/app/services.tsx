@@ -143,21 +143,25 @@ export default function ServicesScreen() {
                 </View>
 
                 <View style={{ flexDirection: "row", gap: 8 }}>
-                  <TouchableOpacity
-                    style={[styles.contactBtn, { backgroundColor: COLORS.primary }]}
-                    onPress={() => router.push({ pathname: "/direct-chat", params: { userId: item.userId, name: item.nameAr } })}
-                  >
-                    <Ionicons name="chatbubble-outline" size={18} color="#fff" />
-                    <Text style={styles.contactBtnText}>{t("directory.chat")}</Text>
-                  </TouchableOpacity>
+                  {item.userId ? (
+                    <TouchableOpacity
+                      style={[styles.contactBtn, { backgroundColor: COLORS.primary }]}
+                      onPress={() => router.push({ pathname: "/direct-chat", params: { userId: item.userId, name: item.nameAr } })}
+                    >
+                      <Ionicons name="chatbubble-outline" size={18} color="#fff" />
+                      <Text style={styles.contactBtnText}>{t("directory.chat")}</Text>
+                    </TouchableOpacity>
+                  ) : null}
 
-                  <TouchableOpacity
-                    style={styles.contactBtn}
-                    onPress={() => Linking.openURL(`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, '')}`)}
-                  >
-                    <Ionicons name="logo-whatsapp" size={18} color="#fff" />
-                    <Text style={styles.contactBtnText}>WhatsApp</Text>
-                  </TouchableOpacity>
+                  {item.whatsapp ? (
+                    <TouchableOpacity
+                      style={styles.contactBtn}
+                      onPress={() => Linking.openURL(`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, '')}`)}
+                    >
+                      <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+                      <Text style={styles.contactBtnText}>WhatsApp</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </View>
             </View>

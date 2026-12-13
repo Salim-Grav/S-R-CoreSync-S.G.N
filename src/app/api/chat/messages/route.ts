@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const user = await getSessionUser(req);
+  if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { searchParams } = new URL(req.url);
@@ -13,7 +12,7 @@ export async function GET(req: Request) {
   if (!withId) {
     return NextResponse.json({ error: "Query param 'with' is required" }, { status: 400 });
   }
-  const userId = session.user.id;
+  const userId = user.id;
   const messages = await prisma.chatMessage.findMany({
     where: {
       OR: [

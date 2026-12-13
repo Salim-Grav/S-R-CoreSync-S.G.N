@@ -143,20 +143,87 @@ const LETTER_ANALYSIS_PROMPT = `أنت خبير محترف ومترجم قانو
 
 تنبيه مهم: تحدّث بالعربية الفصحى البسيطة والمهنية، وحافظ على تنسيق جميل ونقاط واضحة.`;
 
-async function imageUrlToBase64(url: string): Promise<{ mimeType: string; data: string }> {
-  if (url.startsWith("data:")) {
-    const match = url.match(/^data:([^;]+);base64,(.+)$/);
-    if (match) {
-      return { mimeType: match[1], data: match[2] };
+const MAX_REMOTE_IMAGE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_IMAGE_MIMES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"]);
+
+function isPrivateOrLocalHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h === "::1" || h === "0.0.0.0" || h.endsWith(".local") || h.endsWith(".internal")) {
+    return true;
+  }
+  const ipv4 = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (ipv4) {
+    const [, a, b] = ipv4.map(Number);
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+  }
+  if (/^(fc|fd|fe80):/i.test(h)) return true;
+  return false;
+}
+
+function isAllowedDocumentHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  if (isPrivateOrLocalHost(h)) return false;
+  if (h.endsWith(".public.blob.vercel-storage.com") || h.endsWith(".vercel-storage.com")) return true;
+  const appUrls = [process.env.NEXT_PUBLIC_APP_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]
+    .filter((v): v is string => Boolean(v));
+  for (const raw of appUrls) {
+    try {
+      const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+      if (u.hostname.toLowerCase() === h) return true;
+    } catch {
+      /* ignore */
     }
   }
+  return false;
+}
 
-  const res = await fetch(url);
+async function imageUrlToBase64(url: string): Promise<{ mimeType: string; data: string }> {
+  if (url.startsWith("data:")) {
+    const match = url.match(/^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
+    if (!match) {
+      throw new Error("Unsupported image data URI");
+    }
+    const approxBytes = Math.floor((match[2].length * 3) / 4);
+    if (approxBytes > MAX_REMOTE_IMAGE_BYTES) {
+      throw new Error("Image too large");
+    }
+    return { mimeType: match[1].toLowerCase(), data: match[2] };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("Invalid image URL");
+  }
+  if (parsed.protocol !== "https:" || !isAllowedDocumentHost(parsed.hostname)) {
+    throw new Error("Disallowed image host");
+  }
+
+  const res = await fetch(parsed.href, {
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!res.ok) throw new Error("Failed to fetch image");
+
+  const mimeType = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (!ALLOWED_IMAGE_MIMES.has(mimeType)) {
+    throw new Error("Invalid image content-type");
+  }
+  const declaredLen = Number(res.headers.get("content-length") || 0);
+  if (declaredLen > MAX_REMOTE_IMAGE_BYTES) {
+    throw new Error("Image too large");
+  }
+
   const arrayBuffer = await res.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
-  const mimeType = res.headers.get("content-type") || "image/jpeg";
-  const data = buffer.toString("base64");
+  if (arrayBuffer.byteLength > MAX_REMOTE_IMAGE_BYTES) {
+    throw new Error("Image too large");
+  }
+  const data = Buffer.from(arrayBuffer).toString("base64");
   return { mimeType, data };
 }
 

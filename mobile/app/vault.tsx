@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Image, StyleSheet, Modal } from "react-native";
 import { useEffect, useState } from "react";
 import { COLORS } from "../constants/colors";
-import { apiFetch } from "../lib/api";
+import { apiFetch, getToken } from "../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../lib/i18n-context";
 import * as ImagePicker from "expo-image-picker";
@@ -65,10 +65,11 @@ export default function VaultScreen() {
         type: "image/jpeg",
       } as any);
 
-      const uploadRes = await fetch(`${API_URL}/upload`, {
+      const token = await getToken();
+      const uploadRes = await fetch(`${API_URL}/member/vault/upload`, {
         method: "POST",
         body: formData,
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       const uploadData = await uploadRes.json();
 

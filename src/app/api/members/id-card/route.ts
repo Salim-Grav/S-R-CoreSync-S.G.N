@@ -11,8 +11,8 @@ import { logger } from "@/lib/logger";
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   
-  // Verify user has permission to verify members / view identities
-  if (!session?.user?.id || !(await authorize(session.user.id, "volunteers.view"))) {
+  // Restrict sensitive encrypted ID card decryption to admins / users.view holders.
+  if (!session?.user?.id || !(await authorize(session.user.id, "users.view"))) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 

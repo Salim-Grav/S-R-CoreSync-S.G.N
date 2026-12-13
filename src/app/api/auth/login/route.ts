@@ -4,21 +4,24 @@ import bcrypt from "bcryptjs";
 import { signMobileToken } from "@/lib/mobile-token";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { logger } from "@/lib/logger";
 
 // 🔐 حماية من تخمين كلمة السر: ٨ محاولات كل ١٠ دقائق لكل IP + بريد
 const loginLimiter = createSharedRateLimiter({ maxRequests: 8, windowMs: 10 * 60_000, name: "mobile-login", failClosed: true });
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password } = await req.json();
-    if (!email || !password) {
+    const body = await req.json().catch(() => ({}));
+    const rawEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    if (!rawEmail || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    const limited = await tooManyShared(loginLimiter, clientKey(req, String(email).toLowerCase()));
+    const limited = await tooManyShared(loginLimiter, clientKey(req, rawEmail));
     if (limited) return limited;
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: rawEmail } });
     if (!user || !user.password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
@@ -30,10 +33,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
-      // توكن موقّع بـ HMAC — لا نُعيد معرّف المستخدم الخام أبداً
+      // توكن موقّع بـ HMAC مع انتهاء صلاحية — لا نُعيد معرّف المستخدم الخام أبداً
       token: signMobileToken(user.id),
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    logger.error("API/auth/login", e);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

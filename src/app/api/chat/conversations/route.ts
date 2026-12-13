@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 
-export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+export async function GET(req: Request) {
+  const sessionUser = await getSessionUser(req);
+  if (!sessionUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const userId = session.user.id;
+  const userId = sessionUser.id;
   const messages = await prisma.chatMessage.findMany({
     where: {
       OR: [{ senderId: userId }, { receiverId: userId }],
@@ -23,7 +22,9 @@ export async function GET() {
   const conversations = await Promise.all(
     Array.from(partnerIds).map(async (partnerId) => {
       const partnerMessages = messages.filter(
-        (m: { senderId: string; receiverId: string; read: boolean; createdAt: Date; message: string; id: string }) => (m.senderId === partnerId && m.receiverId === userId) || (m.senderId === userId && m.receiverId === partnerId)
+        (m: { senderId: string; receiverId: string; read: boolean; createdAt: Date; message: string; id: string }) =>
+          (m.senderId === partnerId && m.receiverId === userId) ||
+          (m.senderId === userId && m.receiverId === partnerId)
       );
       const lastMessage = partnerMessages[0];
       const unreadCount = partnerMessages.filter(

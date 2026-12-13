@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const locale: Locale = LOCALES.includes(localeCookie as Locale) ? (localeCookie as Locale) : "ar";
   const t = (key: string, vars?: Record<string, string>) => getApiMessage(locale, key, vars);
 
-  if (!userId || !(await requireAuthorize(userId, "volunteers.view"))) {
+  if (!userId || !(await requireAuthorize(userId, "users.view"))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const limited = await tooManyShared(reviewLimiter, userId);
@@ -84,9 +84,10 @@ export async function POST(req: Request) {
       encryptedContent = await response.text();
     }
 
-    const extension = member.encryptedIdCard.split(".").reverse()[1]?.toLowerCase() || "jpeg";
+    const dataExtMatch = member.encryptedIdCard.match(/^data:.*name=([a-z0-9]+)\.enc;/i);
+    const extension = (dataExtMatch?.[1] || member.encryptedIdCard.split(".").reverse()[1] || "jpeg").toLowerCase();
     if (extension === "pdf") throw new Error("pdf unsupported");
-    const contentType = `image/${extension}`;
+    const contentType = `image/${extension === "jpg" ? "jpeg" : extension}`;
     const base64Image = decryptBuffer(encryptedContent).toString("base64");
 
     const raw = await generateVisionJson(

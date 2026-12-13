@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     // من هذا المسار تُزال ليُعاد جلب صورة المقال الحقيقية عند المزامنة.
     // لم نعد نكتب صوراً حسب التصنيف لأنها كانت تظهر خطأً لعشرات المقالات.
     const result = await client.execute({
-      sql: "UPDATE posts SET image = NULL WHERE image LIKE 'https://images.unsplash.com/%'",
+      sql: 'UPDATE "Post" SET image = NULL WHERE image LIKE \'https://images.unsplash.com/%\'',
     });
 
     client.close();

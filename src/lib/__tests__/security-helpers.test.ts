@@ -45,8 +45,15 @@ describe("mobile-token (توقيع توكن الموبايل)", () => {
     process.env.MOBILE_TOKEN_SECRET = "unit-test-secret";
     expect(verifyMobileToken("")).toBeNull();
     expect(verifyMobileToken("only.two")).toBeNull();
-    expect(verifyMobileToken("v2.user-1.sig")).toBeNull();
-    expect(verifyMobileToken("v1..sig")).toBeNull();
+    expect(verifyMobileToken("v2.user-1.9999999999.sig")).toBeNull();
+    expect(verifyMobileToken("v1..9999999999.sig")).toBeNull();
+    expect(verifyMobileToken("v1.user-1.sig")).toBeNull();
+  });
+
+  it("rejects expired tokens", () => {
+    process.env.MOBILE_TOKEN_SECRET = "unit-test-secret";
+    const expired = signMobileToken("user-1", -10);
+    expect(verifyMobileToken(expired)).toBeNull();
   });
 });
 

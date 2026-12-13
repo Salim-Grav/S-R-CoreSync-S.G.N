@@ -15,6 +15,15 @@ function safeThemeColor(value: string | null | undefined): string {
   return /^#[0-9a-f]{3,8}$/i.test(value || "") ? (value as string) : "#1a5632";
 }
 
+function safeCtaHref(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/") || trimmed.startsWith("#") || /^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);
@@ -41,7 +50,16 @@ export default async function LandingPageView({ params }: Props) {
   const page = await prisma.landingPage.findFirst({ where: { slug: decodedSlug, published: true } });
   if (!page) notFound();
 
-  const features = page.features ? JSON.parse(page.features) : [];
+  let features: Array<{ title?: string; description?: string; icon?: string }> = [];
+  if (page.features) {
+    try {
+      const parsed = JSON.parse(page.features);
+      if (Array.isArray(parsed)) features = parsed;
+    } catch {
+      features = [];
+    }
+  }
+  const safeCta = safeCtaHref(page.ctaLink);
   const theme = safeThemeColor(page.themeColor);
   // 🚨 كانت تُحقن كما هي → XSS مخزّن لكل زائر. الآن بنفس مُنقّي المقالات.
   const safeContent = sanitizeArticleHtml(page.content);
@@ -76,8 +94,8 @@ export default async function LandingPageView({ params }: Props) {
           {page.heroSubheadline && (
             <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8">{page.heroSubheadline}</p>
           )}
-          {page.ctaText && page.ctaLink && (
-            <a href={page.ctaLink} className="inline-flex items-center gap-2 px-8 py-3.5 bg-white font-bold rounded-xl text-sm hover:bg-white/90 transition-all hover:shadow-lg text-[var(--theme)]">
+          {page.ctaText && safeCta && (
+            <a href={safeCta} className="inline-flex items-center gap-2 px-8 py-3.5 bg-white font-bold rounded-xl text-sm hover:bg-white/90 transition-all hover:shadow-lg text-[var(--theme)]">
               {page.ctaText} <ChevronRight className="w-4 h-4" />
             </a>
           )}
@@ -104,10 +122,10 @@ export default async function LandingPageView({ params }: Props) {
         </section>
       )}
 
-      {page.ctaText && page.ctaLink && (
+      {page.ctaText && safeCta && (
         <section className="py-20 px-4 text-center bg-[var(--theme-bg-light)]">
           <div className="max-w-xl mx-auto">
-            <a href={page.ctaLink} className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl text-white text-lg hover:shadow-lg transition-all bg-[var(--theme)]">
+            <a href={safeCta} className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl text-white text-lg hover:shadow-lg transition-all bg-[var(--theme)]">
               {page.ctaText} <ChevronRight className="w-5 h-5" />
             </a>
           </div>

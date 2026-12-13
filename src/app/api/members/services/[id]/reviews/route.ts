@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 import { logger } from "@/lib/logger";
 import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
@@ -51,12 +50,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const sessionUser = await getSessionUser(req);
+  if (!sessionUser?.id) {
     return NextResponse.json({ error: t(req, "api.unauthorized") }, { status: 401 });
   }
 
-  const limited = await tooManyShared(reviewLimiter, session.user.id);
+  const limited = await tooManyShared(reviewLimiter, sessionUser.id);
   if (limited) return limited;
 
   try {
@@ -82,13 +81,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: t(req, "api.notFound") }, { status: 404 });
     }
 
-    if (member.userId === session.user.id) {
+    if (member.userId === sessionUser.id) {
       return NextResponse.json({ error: t(req, "api.reviewSelf") }, { status: 400 });
     }
 
     // تقييم واحد لكل مستخدم لكل خدمة: التحديث بدل التكرار.
     const existing = await prisma.serviceReview.findFirst({
-      where: { serviceId: id, reviewerId: session.user.id },
+      where: { serviceId: id, reviewerId: sessionUser.id },
       select: { id: true },
     });
 
@@ -100,7 +99,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       : await prisma.serviceReview.create({
           data: {
             serviceId: id,
-            reviewerId: session.user.id,
+            reviewerId: sessionUser.id,
             rating,
             comment: comment || null,
           },

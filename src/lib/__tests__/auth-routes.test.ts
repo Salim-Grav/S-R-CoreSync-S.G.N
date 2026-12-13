@@ -107,13 +107,25 @@ describe("POST /api/auth/register", () => {
       postJSON("http://localhost/api/auth/register", {
         name: "Dup",
         email: "dup@test.com",
-        password: "secret",
+        password: "secret123",
       })
     );
     expect(res.status).toBe(409);
   });
 
-  it("creates the user and returns 201", async () => {
+  it("rejects weak passwords shorter than 8 characters", async () => {
+    const res = await registerPOST(
+      postJSON("http://localhost/api/auth/register", {
+        name: "Short",
+        email: "short@test.com",
+        password: "123",
+      })
+    );
+    expect(res.status).toBe(400);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("creates the user with normalized email and returns 201", async () => {
     findUnique.mockResolvedValue(null);
     vi.mocked(bcrypt.hash as any).mockResolvedValue("hashed-pw" as never);
     create.mockResolvedValue({ id: "new1", name: "New", email: "new@test.com" } as any);
@@ -121,14 +133,18 @@ describe("POST /api/auth/register", () => {
     const res = await registerPOST(
       postJSON("http://localhost/api/auth/register", {
         name: "New",
-        email: "new@test.com",
-        password: "secret",
+        email: " New@Test.com ",
+        password: "secret123",
       })
     );
     expect(res.status).toBe(201);
     const data = await res.json();
     expect(data.id).toBe("new1");
-    expect(create).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ email: "new@test.com" }),
+      })
+    );
   });
 });
 
@@ -144,7 +160,7 @@ describe("POST /api/auth/signup", () => {
       postJSON("http://localhost/api/auth/signup", {
         name: "Dup",
         email: "inuse@test.com",
-        password: "secret",
+        password: "secret123",
       })
     );
     expect(res.status).toBe(400);
@@ -159,7 +175,7 @@ describe("POST /api/auth/signup", () => {
       postJSON("http://localhost/api/auth/signup", {
         name: "Sign",
         email: "sign@test.com",
-        password: "secret",
+        password: "secret123",
       })
     );
     expect(res.status).toBe(200);

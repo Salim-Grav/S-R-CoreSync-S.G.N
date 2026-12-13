@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isAdmin, isEditor } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { createSharedRateLimiter } from "@/lib/rate-limit";
+import { tooManyShared } from "@/lib/request-guard";
+
+const bazaarLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60 * 60_000, name: "bazaar-create" });
 
 // GET - جلب منتجات بازار الأسر المنتجة
 export async function GET(req: NextRequest) {
@@ -14,7 +19,7 @@ export async function GET(req: NextRequest) {
     const where: any = { isActive: true };
 
     if (category) where.category = category;
-    if (city) where.city = { contains: city, mode: "insensitive" };
+    if (city) where.city = { contains: city };
 
     const items = await prisma.bazaarItem.findMany({
       where,
@@ -33,9 +38,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const limited = await tooManyShared(bazaarLimiter, session.user.id);
+    if (limited) return limited;
 
     const body = await req.json();
     const {
@@ -44,18 +51,23 @@ export async function POST(req: NextRequest) {
       whatsapp, delivery, image, badgeAr, badgeNl, badgeEn,
     } = body;
 
-    if (!titleAr || !titleNl || !category || !producerName || !city || !price || !unit || !whatsapp) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    const parsedPrice = Number(price);
+    if (!titleAr || !titleNl || !category || !producerName || !city || !Number.isFinite(parsedPrice) || parsedPrice < 0 || !unit || !whatsapp) {
+      return NextResponse.json({ error: "Missing or invalid required fields" }, { status: 400 });
     }
+
+    const role = (session.user as any)?.role;
+    const isStaff = isAdmin(role) || isEditor(role);
 
     const item = await prisma.bazaarItem.create({
       data: {
         titleAr, titleNl, titleEn: titleEn || titleNl,
         category, producerName, city, province: province || city,
-        price: Number(price), unit,
+        price: parsedPrice, unit,
         descriptionAr, descriptionNl, descriptionEn,
-        whatsapp, delivery: delivery || false, image,
+        whatsapp, delivery: Boolean(delivery), image,
         badgeAr, badgeNl, badgeEn,
+        isActive: isStaff,
       },
     });
 

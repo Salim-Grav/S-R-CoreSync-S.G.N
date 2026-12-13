@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const user = await getSessionUser(req);
+  if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -15,7 +14,7 @@ export async function POST(req: Request) {
   }
 
   const member = await prisma.member.findUnique({
-    where: { userId: session.user.id },
+    where: { userId: user.id },
   });
 
   if (!member) {
@@ -34,14 +33,14 @@ export async function POST(req: Request) {
       },
     });
     return NextResponse.json(registration);
-  } catch (e) {
+  } catch {
     return NextResponse.json({ error: "Already registered" }, { status: 400 });
   }
 }
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const user = await getSessionUser(req);
+  if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -49,7 +48,7 @@ export async function GET(req: Request) {
   const eventId = searchParams.get("eventId");
 
   const member = await prisma.member.findUnique({
-    where: { userId: session.user.id },
+    where: { userId: user.id },
   });
 
   if (!member) {
