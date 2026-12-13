@@ -123,6 +123,22 @@ describe("crypto (تشفير مستندات الخزنة)", () => {
     parts[2] = parts[2].replace(/^./, parts[2][0] === "a" ? "b" : "a");
     expect(() => decryptBuffer(parts.join(":"))).toThrow();
   });
+
+  it("still decrypts buffers encrypted with NEXTAUTH_SECRET after ENCRYPTION_SECRET is added", () => {
+    const prevEnc = process.env.ENCRYPTION_SECRET;
+    const prevAuth = process.env.NEXTAUTH_SECRET;
+    delete process.env.ENCRYPTION_SECRET;
+    process.env.NEXTAUTH_SECRET = "previous-nextauth-secret-12345";
+    const encryptedWithAuth = encryptBuffer(Buffer.from("legacy-nextauth-doc", "utf8"));
+
+    process.env.ENCRYPTION_SECRET = "new-dedicated-encryption-secret-67890";
+    expect(decryptBuffer(encryptedWithAuth).toString("utf8")).toBe("legacy-nextauth-doc");
+
+    if (prevEnc === undefined) delete process.env.ENCRYPTION_SECRET;
+    else process.env.ENCRYPTION_SECRET = prevEnc;
+    if (prevAuth === undefined) delete process.env.NEXTAUTH_SECRET;
+    else process.env.NEXTAUTH_SECRET = prevAuth;
+  });
 });
 
 describe("rate-limit (حدّ الطلبات)", () => {

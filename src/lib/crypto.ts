@@ -23,16 +23,18 @@ const LEGACY_KEY = crypto
   .update('sgn-default-super-secret-key-2026')
   .digest();
 
+let cachedSecret: string | null = null;
 let cachedKey: Buffer | null = null;
 
 function getSecretKey(): Buffer {
-  if (cachedKey) return cachedKey;
-  const secret = process.env.ENCRYPTION_SECRET || process.env.NEXTAUTH_SECRET;
-  if (!secret || secret.trim().length < 16) {
+  const secret = (process.env.ENCRYPTION_SECRET || process.env.NEXTAUTH_SECRET || "").trim();
+  if (secret.length < 16) {
     throw new Error(
       'ENCRYPTION_SECRET (or NEXTAUTH_SECRET) is missing or too short (min 16 chars). Refusing to encrypt ID documents with a publicly known default key.'
     );
   }
+  if (cachedKey && cachedSecret === secret) return cachedKey;
+  cachedSecret = secret;
   cachedKey = crypto.createHash('sha256').update(secret).digest();
   return cachedKey;
 }
@@ -65,6 +67,16 @@ export function decryptBuffer(encryptedString: string): Buffer {
   try {
     return decryptWith(getSecretKey(), iv, tag, encrypted);
   } catch (error) {
+    // توافق خلفي: إذا تم تدوير ENCRYPTION_SECRET بعد تشفير ملفات سابقة بـ NEXTAUTH_SECRET
+    const nextAuthSecret = process.env.NEXTAUTH_SECRET?.trim();
+    if (process.env.ENCRYPTION_SECRET && nextAuthSecret && nextAuthSecret.length >= 16) {
+      try {
+        const nextAuthKey = crypto.createHash('sha256').update(nextAuthSecret).digest();
+        return decryptWith(nextAuthKey, iv, tag, encrypted);
+      } catch {
+        /* continue to LEGACY_KEY */
+      }
+    }
     // توافق خلفي مع الملفات المشفّرة قبل إزالة المفتاح الافتراضي.
     try {
       return decryptWith(LEGACY_KEY, iv, tag, encrypted);
