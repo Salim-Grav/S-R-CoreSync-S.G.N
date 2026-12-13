@@ -86,7 +86,12 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ quota, logs });
+  return NextResponse.json({
+    allowed: quota.allowed,
+    remaining: quota.unlimited ? "unlimited" : quota.freeUsesRemaining,
+    quota,
+    logs,
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -110,7 +115,12 @@ export async function POST(req: NextRequest) {
     if (!quota.allowed) {
       return buildQuotaBlockedResponse(quota, req);
     }
-    return NextResponse.json({ ok: true, quota });
+    return NextResponse.json({
+      ok: true,
+      allowed: quota.allowed,
+      remaining: quota.unlimited ? "unlimited" : quota.freeUsesRemaining,
+      quota,
+    });
   }
 
   const result = await consumeServiceQuota(sessionUser.id, serviceSlug);
@@ -121,5 +131,10 @@ export async function POST(req: NextRequest) {
     return buildQuotaBlockedResponse(result.quota, req);
   }
 
-  return NextResponse.json({ ok: true, quota: result.quota });
+  return NextResponse.json({
+    ok: true,
+    allowed: Boolean(result.quota?.allowed),
+    remaining: result.quota?.unlimited ? "unlimited" : (result.quota?.freeUsesRemaining ?? 0),
+    quota: result.quota,
+  });
 }
