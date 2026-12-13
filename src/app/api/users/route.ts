@@ -7,12 +7,13 @@ import { getApiMessage } from "@/lib/api-messages";
 import {
   canActorManageTarget,
   defaultFlagsForLevel,
+  DEFAULT_SUB_ROLE_TITLE,
   normalizeRoleLevel,
   PERMISSION_FLAG_KEYS,
   roleFromLevel,
   USER_STATUSES,
   type PermissionFlagKey,
-} from "@/lib/organization";
+} from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 
 function t(req: Request, key: string) {
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
     : ctx.departmentId;
   const subRoleTitle = typeof body?.subRoleTitle === "string" && body.subRoleTitle.trim()
     ? body.subRoleTitle.trim()
-    : "عضو منتسب";
+    : DEFAULT_SUB_ROLE_TITLE;
   const status = USER_STATUSES.includes(body?.status) ? body.status : "active";
 
   if (!name || !email || password.length < 8) {
@@ -222,6 +223,14 @@ export async function PATCH(req: Request) {
     nextLevel
   );
   if (!allowed) {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "UNAUTHORIZED_ATTEMPT",
+      targetTable: "User",
+      targetId: id,
+      details: { reason: "hierarchy_violation_patch", nextLevel },
+      req,
+    });
     return NextResponse.json({ error: "Forbidden by organizational hierarchy" }, { status: 403 });
   }
 
@@ -290,6 +299,14 @@ export async function DELETE(req: Request) {
     target
   );
   if (!allowed) {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "UNAUTHORIZED_ATTEMPT",
+      targetTable: "User",
+      targetId: id,
+      details: { reason: "hierarchy_violation_delete" },
+      req,
+    });
     return NextResponse.json({ error: "Forbidden by organizational hierarchy" }, { status: 403 });
   }
 

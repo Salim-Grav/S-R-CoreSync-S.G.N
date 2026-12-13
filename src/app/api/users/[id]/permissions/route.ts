@@ -7,7 +7,7 @@ import {
   EMPTY_PERMISSION_FLAGS,
   PERMISSION_FLAG_KEYS,
   type PermissionFlagKey,
-} from "@/lib/organization";
+} from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -75,7 +75,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     },
     target
   );
-  if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!allowed) {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "UNAUTHORIZED_ATTEMPT",
+      targetTable: "UserPermission",
+      targetId: id,
+      details: { reason: "hierarchy_violation_permissions" },
+      req,
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const rawFlags = body?.flags ?? body ?? {};
