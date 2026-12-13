@@ -192,6 +192,11 @@ export const authOptions = {
             return null;
           }
 
+          if (user.status === "suspended" || user.status === "pending") {
+            logger.warn("Auth", `Blocked login for ${user.status} account: ${normalizedEmail}`);
+            return null;
+          }
+
           const valid = await bcrypt.compare(credentials.password, user.password);
           if (!valid) {
             recordLoginAttempt(normalizedEmail);
@@ -203,6 +208,11 @@ export const authOptions = {
             email: user.email,
             name: user.name,
             role: user.role,
+            roleLevel: user.roleLevel,
+            departmentId: user.departmentId,
+            subRoleTitle: user.subRoleTitle,
+            isSystemOwner: user.isSystemOwner,
+            status: user.status,
             image: user.image,
           };
         } catch (err) {
@@ -308,7 +318,15 @@ export const authOptions = {
             }
             const linked = await prisma.user.findUnique({
               where: { id: user.id },
-              select: { role: true },
+              select: {
+                role: true,
+                roleLevel: true,
+                departmentId: true,
+                subRoleTitle: true,
+                isSystemOwner: true,
+                status: true,
+                permissions: true,
+              },
             });
             role = linked?.role || role;
           }
@@ -320,6 +338,42 @@ export const authOptions = {
         token.image = user.image;
         token.emailTrust = sourceEmailTrust({ provider: account?.provider, profile });
       }
+      if (token.id) {
+        try {
+          const fresh = await prisma.user.findUnique({
+            where: { id: String(token.id) },
+            select: {
+              role: true,
+              roleLevel: true,
+              departmentId: true,
+              subRoleTitle: true,
+              isSystemOwner: true,
+              status: true,
+              permissions: {
+                select: {
+                  canManageDepartmentMembers: true,
+                  canCreateWorkPlans: true,
+                  canAssignTasks: true,
+                  canWriteContent: true,
+                  canApprovePublish: true,
+                  canViewReports: true,
+                },
+              },
+            },
+          });
+          if (fresh) {
+            token.role = fresh.role;
+            token.roleLevel = fresh.roleLevel;
+            token.departmentId = fresh.departmentId;
+            token.subRoleTitle = fresh.subRoleTitle;
+            token.isSystemOwner = fresh.isSystemOwner;
+            token.status = fresh.status;
+            token.permissions = fresh.permissions ?? null;
+          }
+        } catch {
+          // نحتفظ ببيانات التوكن الحالية عند انقطاع عارض
+        }
+      }
       if (account) {
         token.provider = account.provider;
       }
@@ -330,6 +384,12 @@ export const authOptions = {
       if (session.user) {
         (session.user as any).id = token.id;
         (session.user as any).role = token.role;
+        (session.user as any).roleLevel = token.roleLevel ?? 3;
+        (session.user as any).departmentId = token.departmentId ?? null;
+        (session.user as any).subRoleTitle = token.subRoleTitle ?? "عضو منتسب";
+        (session.user as any).isSystemOwner = Boolean(token.isSystemOwner);
+        (session.user as any).status = token.status ?? "active";
+        (session.user as any).permissions = token.permissions ?? null;
         (session.user as any).provider = token.provider;
         if (token.image && !session.user.image) {
           session.user.image = token.image as string;

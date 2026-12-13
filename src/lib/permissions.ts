@@ -1,7 +1,22 @@
+import {
+  EMPTY_PERMISSION_FLAGS,
+  FULL_PERMISSION_FLAGS,
+  PERMISSION_FLAG_KEYS,
+  type PermissionFlagKey,
+  type UserPermissionFlags,
+} from "./organization";
+
+export { PERMISSION_FLAG_KEYS, type PermissionFlagKey, type UserPermissionFlags };
+
+/**
+ * الصلاحيات الوظيفية في مسارات الـ API (تُفحص عبر البنية الجديدة:
+ * مستوى الدور 0..3 + مصفوفة الصلاحيات الستة المباشرة في UserPermission).
+ */
 export type Permission =
   | "news.create" | "news.edit" | "news.delete" | "news.publish" | "news.feature"
   | "events.create" | "events.edit" | "events.delete" | "events.publish"
   | "tasks.create" | "tasks.edit" | "tasks.delete" | "tasks.assign"
+  | "work_plans.create" | "work_plans.edit" | "work_plans.delete"
   | "comments.approve" | "comments.delete" | "comments.manage"
   | "ads.create" | "ads.edit" | "ads.delete"
   | "surveys.create" | "surveys.edit" | "surveys.delete" | "surveys.view_results"
@@ -9,83 +24,103 @@ export type Permission =
   | "pages.create" | "pages.edit" | "pages.delete" | "pages.publish"
   | "users.view" | "users.edit_role" | "users.delete"
   | "settings.view" | "settings.edit"
-  | "roles.manage"
+  | "departments.manage"
   | "volunteers.view" | "volunteers.manage"
   | "subscribers.view" | "subscribers.export"
   | "landing.create" | "landing.edit" | "landing.delete" | "landing.publish"
   | "regulations.edit"
-  | "faqs.manage";
+  | "faqs.manage"
+  | "audit.view";
 
-export const ALL_PERMISSIONS: Permission[] = [
-  "news.create", "news.edit", "news.delete", "news.publish", "news.feature",
-  "events.create", "events.edit", "events.delete", "events.publish",
-  "tasks.create", "tasks.edit", "tasks.delete", "tasks.assign",
-  "comments.approve", "comments.delete", "comments.manage",
-  "ads.create", "ads.edit", "ads.delete",
-  "surveys.create", "surveys.edit", "surveys.delete", "surveys.view_results",
-  "media.upload", "media.delete",
-  "pages.create", "pages.edit", "pages.delete", "pages.publish",
-  "users.view", "users.edit_role", "users.delete",
-  "settings.view", "settings.edit",
-  "roles.manage",
-  "volunteers.view", "volunteers.manage",
-  "subscribers.view", "subscribers.export",
-  "landing.create", "landing.edit", "landing.delete", "landing.publish",
-  "regulations.edit",
-  "faqs.manage",
-];
-
-export const ROLE_DEFAULTS: Record<string, Permission[]> = {
-  admin: [...ALL_PERMISSIONS],
-  editor: [
-    "news.create", "news.edit", "news.publish", "news.feature",
-    "events.create", "events.edit", "events.publish",
-    "tasks.create", "tasks.edit", "tasks.assign",
-    "comments.approve",
-    "media.upload", "media.delete",
-    "pages.create", "pages.edit", "pages.publish",
-    "volunteers.view",
-    "subscribers.view",
-    "landing.publish",
-  ],
-  moderator: [
-    "comments.approve", "comments.delete", "comments.manage",
-    "news.edit",
-    "events.edit",
-    "volunteers.view",
-  ],
-  contributor: [
-    "news.create", "news.edit",
-    "events.create", "events.edit",
-  ],
-  member: [],
+/** خريطة ربط الصلاحيات التفصيلية بالحقول الستة في `user_permissions` (أو القيادة فقط لـ `ownerOnly`). */
+export const PERMISSION_TO_FLAG: Record<Permission, PermissionFlagKey | "ownerOnly"> = {
+  "news.create": "canWriteContent",
+  "news.edit": "canWriteContent",
+  "news.delete": "canApprovePublish",
+  "news.publish": "canApprovePublish",
+  "news.feature": "canApprovePublish",
+  "pages.create": "canWriteContent",
+  "pages.edit": "canWriteContent",
+  "pages.delete": "canApprovePublish",
+  "pages.publish": "canApprovePublish",
+  "media.upload": "canWriteContent",
+  "media.delete": "canApprovePublish",
+  "landing.create": "canWriteContent",
+  "landing.edit": "canWriteContent",
+  "landing.delete": "canApprovePublish",
+  "landing.publish": "canApprovePublish",
+  "comments.approve": "canWriteContent",
+  "comments.delete": "canApprovePublish",
+  "comments.manage": "canApprovePublish",
+  "tasks.create": "canAssignTasks",
+  "tasks.edit": "canAssignTasks",
+  "tasks.delete": "canAssignTasks",
+  "tasks.assign": "canAssignTasks",
+  "work_plans.create": "canCreateWorkPlans",
+  "work_plans.edit": "canCreateWorkPlans",
+  "work_plans.delete": "canCreateWorkPlans",
+  "events.create": "canCreateWorkPlans",
+  "events.edit": "canCreateWorkPlans",
+  "events.delete": "canCreateWorkPlans",
+  "events.publish": "canApprovePublish",
+  "surveys.create": "canCreateWorkPlans",
+  "surveys.edit": "canCreateWorkPlans",
+  "surveys.delete": "canCreateWorkPlans",
+  "surveys.view_results": "canViewReports",
+  "regulations.edit": "canCreateWorkPlans",
+  "faqs.manage": "canCreateWorkPlans",
+  "users.view": "canManageDepartmentMembers",
+  "users.edit_role": "canManageDepartmentMembers",
+  "users.delete": "canManageDepartmentMembers",
+  "volunteers.view": "canManageDepartmentMembers",
+  "volunteers.manage": "canManageDepartmentMembers",
+  "subscribers.view": "canViewReports",
+  "subscribers.export": "canViewReports",
+  "audit.view": "canViewReports",
+  "settings.view": "ownerOnly",
+  "settings.edit": "ownerOnly",
+  "departments.manage": "ownerOnly",
+  "ads.create": "ownerOnly",
+  "ads.edit": "ownerOnly",
+  "ads.delete": "ownerOnly",
 };
 
-export function getRolePermissions(role: string): Permission[] {
-  return ROLE_DEFAULTS[role] || [];
+export interface RbacSubject {
+  roleLevel?: number | null;
+  role?: string | null;
+  status?: string | null;
+  isSystemOwner?: boolean | null;
+  flags?: Partial<UserPermissionFlags> | null;
 }
 
-export function hasPermission(role: string, userPermissions: string[], permission: Permission): boolean {
-  if (role === "admin") return true;
-  if (userPermissions.includes(permission)) return true;
-  return getRolePermissions(role).includes(permission);
+export function resolveFlags(subject: RbacSubject): UserPermissionFlags {
+  if (subject.status && subject.status !== "active") {
+    return { ...EMPTY_PERMISSION_FLAGS };
+  }
+  const level = subject.roleLevel ?? (subject.role === "admin" ? 1 : subject.role === "editor" ? 2 : 3);
+  if (subject.isSystemOwner || level <= 1 || subject.role === "admin") {
+    return { ...FULL_PERMISSION_FLAGS };
+  }
+  return {
+    canManageDepartmentMembers: Boolean(subject.flags?.canManageDepartmentMembers),
+    canCreateWorkPlans: Boolean(subject.flags?.canCreateWorkPlans),
+    canAssignTasks: Boolean(subject.flags?.canAssignTasks),
+    canWriteContent: Boolean(subject.flags?.canWriteContent),
+    canApprovePublish: Boolean(subject.flags?.canApprovePublish),
+    canViewReports: Boolean(subject.flags?.canViewReports),
+  };
 }
 
-export const PERMISSION_GROUPS: { module: string; permissions: Permission[] }[] = [
-  { module: "news", permissions: ["news.create", "news.edit", "news.delete", "news.publish", "news.feature"] },
-  { module: "events", permissions: ["events.create", "events.edit", "events.delete", "events.publish"] },
-  { module: "tasks", permissions: ["tasks.create", "tasks.edit", "tasks.delete", "tasks.assign"] },
-  { module: "comments", permissions: ["comments.approve", "comments.delete", "comments.manage"] },
-  { module: "ads", permissions: ["ads.create", "ads.edit", "ads.delete"] },
-  { module: "surveys", permissions: ["surveys.create", "surveys.edit", "surveys.delete", "surveys.view_results"] },
-  { module: "media", permissions: ["media.upload", "media.delete"] },
-  { module: "pages", permissions: ["pages.create", "pages.edit", "pages.delete", "pages.publish"] },
-  { module: "users", permissions: ["users.view", "users.edit_role", "users.delete"] },
-  { module: "settings", permissions: ["settings.view", "settings.edit"] },
-  { module: "roles", permissions: ["roles.manage"] },
-  { module: "volunteers", permissions: ["volunteers.view", "volunteers.manage"] },
-  { module: "subscribers", permissions: ["subscribers.view", "subscribers.export"] },
-  { module: "landing", permissions: ["landing.create", "landing.edit", "landing.delete", "landing.publish"] },
-  { module: "regulations", permissions: ["regulations.edit"] },
-  { module: "faqs", permissions: ["faqs.manage"] },
-];
+export function hasFlag(subject: RbacSubject, flag: PermissionFlagKey): boolean {
+  return resolveFlags(subject)[flag];
+}
+
+export function hasCapability(subject: RbacSubject, permission: Permission): boolean {
+  if (subject.status && subject.status !== "active") return false;
+  const level = subject.roleLevel ?? (subject.role === "admin" ? 1 : subject.role === "editor" ? 2 : 3);
+  if (subject.isSystemOwner || level <= 1 || subject.role === "admin") return true;
+
+  const required = PERMISSION_TO_FLAG[permission];
+  if (!required || required === "ownerOnly") return false;
+  return Boolean(subject.flags?.[required]);
+}

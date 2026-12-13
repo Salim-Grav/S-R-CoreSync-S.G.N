@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { levelFromRole } from "@/lib/organization";
 
 /**
  * أدوات إدارة بيانات التواصل والربط لأعضاء مجلس الإدارة.
@@ -90,7 +91,10 @@ export async function linkBoardMemberToUser(
   // تغيير دور حساب إلى أدنى يتم صراحةً من لوحة المستخدمين.
   const nextRole = normalizeRole(role);
   if (account.role !== nextRole && !(account.role === "admin" && nextRole !== "admin")) {
-    await prisma.user.update({ where: { id: userId }, data: { role: nextRole } });
+    await prisma.user.update({
+      where: { id: userId },
+      data: { role: nextRole, roleLevel: levelFromRole(nextRole) },
+    });
     account.role = nextRole;
   }
   return account;

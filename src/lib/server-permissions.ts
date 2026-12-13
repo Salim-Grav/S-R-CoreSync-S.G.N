@@ -1,26 +1,94 @@
 import { prisma } from "@/lib/db";
-import type { Permission } from "./permissions";
-import { hasPermission } from "./permissions";
+import {
+  hasCapability,
+  hasFlag,
+  resolveFlags,
+  type Permission,
+  type PermissionFlagKey,
+  type UserPermissionFlags,
+} from "./permissions";
+
+export interface AuthContext {
+  id: string;
+  name: string | null;
+  email: string | null;
+  role: string;
+  roleLevel: number;
+  departmentId: string | null;
+  subRoleTitle: string;
+  status: string;
+  isSystemOwner: boolean;
+  flags: UserPermissionFlags;
+}
+
+export async function getUserAuthContext(userId: string | undefined): Promise<AuthContext | null> {
+  if (!userId) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      roleLevel: true,
+      departmentId: true,
+      subRoleTitle: true,
+      status: true,
+      isSystemOwner: true,
+      permissions: {
+        select: {
+          canManageDepartmentMembers: true,
+          canCreateWorkPlans: true,
+          canAssignTasks: true,
+          canWriteContent: true,
+          canApprovePublish: true,
+          canViewReports: true,
+        },
+      },
+    },
+  });
+
+  if (!user) return null;
+
+  const flags = resolveFlags({
+    roleLevel: user.roleLevel,
+    role: user.role,
+    status: user.status,
+    isSystemOwner: user.isSystemOwner,
+    flags: user.permissions,
+  });
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    roleLevel: user.roleLevel,
+    departmentId: user.departmentId,
+    subRoleTitle: user.subRoleTitle,
+    status: user.status,
+    isSystemOwner: user.isSystemOwner,
+    flags,
+  };
+}
 
 export async function authorize(
   userId: string | undefined,
   permission: Permission
 ): Promise<boolean> {
-  if (!userId) return false;
+  const ctx = await getUserAuthContext(userId);
+  if (!ctx) return false;
+  return hasCapability(ctx, permission);
+}
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      role: true,
-      permissions: { where: { granted: true }, select: { permission: true } },
-    },
-  });
-
-  if (!user) return false;
-  if (user.role === "admin") return true;
-
-  const explicitPerms = user.permissions.map((p: { permission: string }) => p.permission);
-  return hasPermission(user.role, explicitPerms, permission);
+export async function authorizeFlag(
+  userId: string | undefined,
+  flag: PermissionFlagKey
+): Promise<boolean> {
+  const ctx = await getUserAuthContext(userId);
+  if (!ctx) return false;
+  return hasFlag(ctx, flag);
 }
 
 export function getModuleFromPermission(perm: Permission): string {

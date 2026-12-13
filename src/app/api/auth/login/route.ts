@@ -21,9 +21,15 @@ export async function POST(req: NextRequest) {
     const limited = await tooManyShared(loginLimiter, clientKey(req, rawEmail));
     if (limited) return limited;
 
-    const user = await prisma.user.findUnique({ where: { email: rawEmail } });
+    const user = await prisma.user.findUnique({
+      where: { email: rawEmail },
+      include: { permissions: true },
+    });
     if (!user || !user.password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    }
+    if (user.status === "suspended" || user.status === "pending") {
+      return NextResponse.json({ error: "Account is not active" }, { status: 403 });
     }
 
     const valid = await bcrypt.compare(password, user.password);
@@ -32,7 +38,18 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        roleLevel: (user as any).roleLevel ?? 3,
+        departmentId: (user as any).departmentId ?? null,
+        subRoleTitle: (user as any).subRoleTitle ?? null,
+        isSystemOwner: Boolean((user as any).isSystemOwner),
+        status: (user as any).status ?? "active",
+        permissions: (user as any).permissions ?? null,
+      },
       // توكن موقّع بـ HMAC مع انتهاء صلاحية — لا نُعيد معرّف المستخدم الخام أبداً
       token: signMobileToken(user.id),
     });
