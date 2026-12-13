@@ -49,7 +49,7 @@ export default function BriefScannerPage() {
   );
   const [copiedLetter, setCopiedLetter] = useState(false);
 
-  const handleScan = async (letterType?: string) => {
+  const handleScan = async (letterType?: string, imageDataUrl?: string) => {
     if (freeScansLeft <= 0) {
       setShowVipModal(true);
       return;
@@ -60,7 +60,11 @@ export default function BriefScannerPage() {
       const res = await fetch("/api/ai/scan-letter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letterType, locale }),
+        body: JSON.stringify({
+          ...(letterType ? { letterType } : {}),
+          ...(imageDataUrl ? { image: imageDataUrl } : {}),
+          locale,
+        }),
       });
       const data = await res.json();
       if (data.success) {
@@ -82,14 +86,15 @@ export default function BriefScannerPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Create local preview
     const reader = new FileReader();
     reader.onload = (uploadEvent) => {
-      setUploadedImagePreview(uploadEvent.target?.result as string);
+      const dataUrl = uploadEvent.target?.result;
+      if (typeof dataUrl === "string") {
+        setUploadedImagePreview(dataUrl);
+        handleScan(undefined, dataUrl);
+      }
     };
     reader.readAsDataURL(file);
-
-    handleScan("general");
   };
 
   // Generate formal Dutch letter

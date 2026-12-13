@@ -5,7 +5,7 @@ import * as Speech from "expo-speech";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { useI18n } from "../lib/i18n-context";
-import { CONFIG } from "../constants/config";
+import { apiFetch } from "../lib/api";
 
 interface ScanResult {
   sender: string;
@@ -36,10 +36,14 @@ export default function BriefScannerScreen() {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 0.8,
+      base64: true,
     });
     if (!res.canceled && res.assets[0]?.uri) {
-      setImageUri(res.assets[0].uri);
-      analyzeLetter(res.assets[0].uri);
+      const asset = res.assets[0];
+      setImageUri(asset.uri);
+      const mime = asset.mimeType || "image/jpeg";
+      const imageDataUrl = asset.base64 ? `data:${mime};base64,${asset.base64}` : undefined;
+      analyzeLetter(asset.uri, undefined, imageDataUrl);
     }
   };
 
@@ -48,26 +52,28 @@ export default function BriefScannerScreen() {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 0.8,
+      base64: true,
     });
     if (!res.canceled && res.assets[0]?.uri) {
-      setImageUri(res.assets[0].uri);
-      analyzeLetter(res.assets[0].uri);
+      const asset = res.assets[0];
+      setImageUri(asset.uri);
+      const mime = asset.mimeType || "image/jpeg";
+      const imageDataUrl = asset.base64 ? `data:${mime};base64,${asset.base64}` : undefined;
+      analyzeLetter(asset.uri, undefined, imageDataUrl);
     }
   };
 
-  const analyzeLetter = async (uri?: string, sampleType?: string) => {
+  const analyzeLetter = async (_uri?: string, sampleType?: string, imageDataUrl?: string) => {
     setLoading(true);
     setResult(null);
     try {
-      const response = await fetch(`${CONFIG.API_URL}/ai/scan-letter`, {
+      const data = await apiFetch("/ai/scan-letter", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          letterType: sampleType || "cjib",
+          ...(imageDataUrl ? { image: imageDataUrl } : { letterType: sampleType || "cjib" }),
           locale,
         }),
       });
-      const data = await response.json();
       if (data.success) {
         setResult(data);
       } else {
