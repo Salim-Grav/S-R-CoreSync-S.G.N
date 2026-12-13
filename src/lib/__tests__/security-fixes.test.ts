@@ -14,6 +14,7 @@ vi.mock("@/lib/db", () => ({
     user: { findUnique: vi.fn() },
     member: { findUnique: vi.fn() },
     memberDocument: { create: vi.fn(), findMany: vi.fn() },
+    appSetting: { upsert: vi.fn(), findUnique: vi.fn() },
   },
 }));
 
@@ -26,6 +27,8 @@ import { POST as bazaarPOST } from "@/app/api/bazaar/route";
 import { POST as commentsPOST } from "@/app/api/comments/route";
 import { GET as userGET } from "@/app/api/user/[id]/route";
 import { POST as vaultPOST } from "@/app/api/member/vault/route";
+import { POST as scanLetterPOST } from "@/app/api/ai/scan-letter/route";
+import { saveFacebookPageToken, resolveFacebookPageToken } from "../facebook-token";
 
 const mockedSession = vi.mocked(getServerSession);
 
@@ -141,5 +144,44 @@ describe("Vault URL validation (SSRF / XSS guard)", () => {
       })
     );
     expect(res2.status).toBe(400);
+  });
+});
+
+describe("Encrypted Facebook page token storage & scan-letter auth", () => {
+  it("encrypts and resolves Facebook page token via AppSetting on Vercel", async () => {
+    const prevVercel = process.env.VERCEL;
+    process.env.VERCEL = "1";
+    process.env.ENCRYPTION_SECRET = "0123456789abcdef0123456789abcdef";
+
+    let savedValue = "";
+    vi.mocked((prisma as any).appSetting.upsert).mockImplementation(async ({ create }: any) => {
+      savedValue = create.value;
+      return { key: create.key, value: savedValue };
+    });
+    vi.mocked((prisma as any).appSetting.findUnique).mockImplementation(async () => ({
+      value: savedValue,
+    }));
+
+    await saveFacebookPageToken("EAAB_TEST_PAGE_TOKEN");
+    expect(savedValue).not.toContain("EAAB_TEST_PAGE_TOKEN");
+    expect(await resolveFacebookPageToken()).toBe("EAAB_TEST_PAGE_TOKEN");
+
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+  });
+
+  it("rejects unauthenticated and malformed image requests on POST /api/ai/scan-letter", async () => {
+    const unauthRes = await scanLetterPOST(
+      postJSON("http://localhost/api/ai/scan-letter", { letterType: "cjib" })
+    );
+    expect(unauthRes.status).toBe(401);
+
+    mockedSession.mockResolvedValue({ user: { id: "u1", role: "member" } } as any);
+    const badImgRes = await scanLetterPOST(
+      postJSON("http://localhost/api/ai/scan-letter", {
+        image: "data:text/html;base64,PHNjcmlwdD4=",
+      })
+    );
+    expect(badImgRes.status).toBe(400);
   });
 });
