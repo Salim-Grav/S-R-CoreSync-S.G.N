@@ -497,7 +497,7 @@ function extractYoutube(xml: string, source: SyncSource): ExtractedArticle[] {
   return articles
 }
 
-export async function extractArticles(source: SyncSource): Promise<ExtractedArticle[]> {
+export async function extractArticles(source: SyncSource, maxResults?: number): Promise<ExtractedArticle[]> {
   switch (source.type) {
     case "rss": {
       const raw = await fetchPage(source.url)
@@ -516,7 +516,7 @@ export async function extractArticles(source: SyncSource): Promise<ExtractedArti
     }
     case "facebook": {
       const since = source.since ? new Date(source.since) : undefined
-      return extractFacebook(source, since)
+      return extractFacebook(source, since, maxResults)
     }
     default:
       throw new Error(`Unknown source type: ${(source as SyncSource).type}`)
