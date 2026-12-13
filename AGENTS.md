@@ -93,13 +93,16 @@ SGN/                          # ← Web app (Next.js 16 + i18n + Tailwind)
 | `MOBILE_TOKEN_SECRET` | توقيع توكن الموبايل (HMAC). |
 | `BLOB_READ_WRITE_TOKEN` | **(اختياري لكن مُوصى به)** تخزين صور المزامنة في Vercel Blob بدل الـhotlink — يُفعَّل تلقائياً عند وجوده فقط (`src/lib/sync/media.ts`). إن غاب: الصور تبقى روابط خارجية عبر `/api/media`. |
 | `REDIS_URL` + `REDIS_TOKEN` | **(اختياري، مُوصى به على Vercel)** Upstash Redis REST لحدّ الطلبات المشترك بين النسخ (`src/lib/redis.ts` + `src/lib/rate-limit.ts` `createSharedRateLimiter`). يُقبَل أيضاً `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. إن غاب: ذاكرة محلية لكل نسخة؛ وإن فشل Redis وهو مضبوط: المسارات الحساسة `failClosed` ترفض، البقية تعود للذاكرة. |
-| `MOLLIE_API_KEY` | **(اختياري، مطلوب للدفع الحقيقي)** مفتاح Mollie `test_…`/`live_…`. بدونه `/api/payments/create-checkout` يرجع تحويل بنكي مباشر، و`/api/payments/webhook` يرجع `503`. |
 | `GROQ_API_KEY` + `AI_PROVIDER=groq` | كل ميزات الذكاء الاصطناعي. |
 | `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | مزامنة فيسبوك + زر ربط الصفحة. |
 | `SMTP_*` | بريد إعادة تعيين كلمة السر. |
 | `WHATSAPP_TOKEN` + `WHATSAPP_INSTANCE_ID` | إرسال رموز OTP. |
 
 > 🚨 **قاعدة دائمة:** لا تكتب أي سرّ داخل الكود (لا كقيمة افتراضية ولا fallback). أي سرّ يُضاف كمتغيّر بيئة فقط.
+
+> 💳 **المدفوعات الإلكترونية (Mollie / iDEAL) — مؤجّلة (١٣ كانون الأول ٢٠٢٦):**
+> الكود موجود ومُختبَر (`/api/payments/create-checkout`, `/api/payments/webhook`, `src/lib/payments/mollie.ts`) لكن **لا صفحة في الموقع تنادي `create-checkout`** — صفحة `/pricing` ما زالت محاكاة، وصفحة `/donate` تسجّل تبرعاً بحالة `pending` وترجّع تحويلاً بنكياً.
+> لذلك **`MOLLIE_API_KEY` ليس مطلوباً ولا مضبوطاً** في `.env` ولا على Vercel، وليس ضمن جدول المتغيّرات أعلاه. لا تُضفه إلا بعد ربط الواجهة بالدفع الحقيقي (وقتها يُضاف السطر هنا وفي `.env.example`).
 
 ## 🔄 Auto-update the Client URL
 

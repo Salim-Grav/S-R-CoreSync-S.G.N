@@ -184,7 +184,7 @@ Post.image (مصدر خارجي)
    - **إشعار الإدارة بعد التأكيد فقط** (`paid`): `Notification` لكل `admin`, link `/dashboard/v2/finance`, مفاتيح i18n `api.paymentConfirmed*`, `api.paymentType*` في `messages/{ar,en,nl}` (لا نصوص مُضمَّنة).
    - **Idempotency:** `AppSetting` key `mollie:payment:<id>`; المعالجة المكرّرة no-op؛ حجز ذرّي بـ`create` الفريد؛ عند فشل التطبيق يُحرَّر الحجز ويُعاد `5xx` لإعادة المحاولة.
    - **`refunded`/`charged_back`:** إن وُجد `donationId` في السجل يُعلَّم التبرّع `refunded`؛ الحالات الأخرى (`open`,`pending`,`failed`,`canceled`,`expired`) no-op.
-   - **بلا مفتاح Mollie:** `503`. **`create-checkout`:** `metadata{userId,type,planId}` موجودة + `isMollieKeyConfigured`. **اختبارات:** `mollie.test.ts` + `mollie-webhook-route.test.ts`. **متبقّي:** تجربة فعلية بمفتاح `test_` من Mollie وإضافة `MOLLIE_API_KEY` للإنتاج.
+   - **بلا مفتاح Mollie:** `503`. **`create-checkout`:** `metadata{userId,type,planId}` موجودة + `isMollieKeyConfigured`. **اختبارات:** `mollie.test.ts` + `mollie-webhook-route.test.ts`. **مؤجَّل بقرار صاحب المشروع (١٣ كانون الأول ٢٠٢٦):** الدفع الإلكتروني **غير مفعَّل** ولم يُضبط `MOLLIE_API_KEY` في `.env` ولا على Vercel. **السبب:** لا صفحة في الموقع تنادي `create-checkout` — `/pricing` زرّها محاكاة (`setTimeout` ثم «تم الدفع») و`/donate` يسجّل تبرعاً `pending` ويرجّع تحويلاً بنكياً. لذلك أُزيل `MOLLIE_API_KEY` من `.env.example` ومن جدول متغيّرات `AGENTS.md`. لتفعيله لاحقاً: ربط الواجهة بالمسار + إضافة المفتاح + إعادة النشر + تجربة `test_`.
 6. **تقليل PII العام**: إزالة `userId`/`birthYear`/`gender` من الردود العامة، وطلب تسجيل دخول لعرض الواتساب.
 
 ### المرحلة ب — الصور والأداء (أسبوعان)

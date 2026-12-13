@@ -53,14 +53,8 @@ export async function POST(req: Request) {
       });
     }
 
-    if (paymentMethod === "mollie") {
-      return NextResponse.json({
-        success: true,
-        donationId: donation.id,
-        paymentUrl: "https://mollie.com/pay/placeholder",
-      });
-    }
-
+    // الدفع الإلكتروني (Mollie) مؤجَّل: لا نرجّع أي رابط دفع وهمي — كل تبرّع يُسجَّل
+    // بحالة pending مع بيانات التحويل البنكي حتى يُفعَّل الدفع الحقيقي عبر الواجهة.
     return NextResponse.json({
       success: true,
       donationId: donation.id,
