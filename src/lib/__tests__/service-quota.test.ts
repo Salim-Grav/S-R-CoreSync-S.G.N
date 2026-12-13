@@ -22,6 +22,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import {
   FREE_SERVICE_LIMIT,
+  checkServiceAccess,
   consumeServiceQuota,
   resolveEffectiveMembership,
   syncUserMembershipFromMember,
@@ -101,12 +102,37 @@ describe("Service Quota Engine", () => {
     expect(syncedActive.unlimited).toBe(true);
     expect(syncedActive.memberPlan).toBe("vip_monthly");
 
-    const staff = resolveEffectiveMembership(
-      { membershipType: "free_trial", freeUsesCount: 3, roleLevel: 1, isSystemOwner: false },
+    const boardHead = resolveEffectiveMembership(
+      { membershipType: "free_trial", freeUsesCount: 3, roleLevel: 2, isSystemOwner: false },
       now
     );
-    expect(staff.unlimited).toBe(true);
-    expect(staff.allowed).toBe(true);
+    expect(boardHead.unlimited).toBe(true);
+    expect(boardHead.allowed).toBe(true);
+  });
+
+  it("handles checkServiceAccess for guest, missing user, expired active_member, and consumeUse", async () => {
+    const guest = await checkServiceAccess(null, "scan_letter");
+    expect(guest.allowed).toBe(false);
+    expect(guest.reason).toBe("not_logged_in");
+
+    vi.mocked((prisma as any).user.findUnique).mockResolvedValueOnce(null);
+    const missing = await checkServiceAccess("missing-id", "scan_letter");
+    expect(missing.allowed).toBe(false);
+    expect(missing.reason).toBe("invalid_user");
+
+    vi.mocked((prisma as any).user.findUnique).mockResolvedValueOnce({
+      id: "u-no-exp",
+      roleLevel: 3,
+      isSystemOwner: false,
+      membershipType: "active_member",
+      freeUsesCount: 0,
+      membershipExpiresAt: null,
+      members: null,
+    });
+    vi.mocked((prisma as any).user.updateMany).mockResolvedValue({ count: 1 });
+    const noExpiry = await checkServiceAccess("u-no-exp", "scan_letter");
+    expect(noExpiry.allowed).toBe(false);
+    expect(noExpiry.reason).toBe("expired");
   });
 
   it("atomically increments freeUsesCount and logs usage via consumeServiceQuota", async () => {

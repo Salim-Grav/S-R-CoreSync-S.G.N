@@ -261,6 +261,9 @@ export async function PATCH(req: Request) {
   if (ctx.isSystemOwner || ctx.roleLevel <= 1) {
     if (USER_MEMBERSHIP_TYPES.includes(body?.membershipType)) {
       data.membershipType = body.membershipType;
+      if (body.membershipType === "active_member" && body?.membershipExpiresAt === undefined) {
+        data.membershipExpiresAt = new Date(Date.now() + 365 * 86400_000);
+      }
     }
     if (typeof body?.freeUsesCount === "number" && Number.isFinite(body.freeUsesCount) && body.freeUsesCount >= 0) {
       data.freeUsesCount = Math.floor(body.freeUsesCount);

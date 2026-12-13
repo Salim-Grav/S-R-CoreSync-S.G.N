@@ -78,13 +78,13 @@ export function resolveEffectiveMembership(
   } else if (memberPlan && memberState === "expired") {
     effectiveType = "expired";
     effectiveExpiry = toValidDate(row.members?.membershipExpiresAt) ?? effectiveExpiry;
-  } else if (effectiveType === "active_member" && effectiveExpiry && effectiveExpiry.getTime() <= now.getTime()) {
+  } else if (effectiveType === "active_member" && (!effectiveExpiry || effectiveExpiry.getTime() <= now.getTime())) {
     effectiveType = "expired";
   }
 
   const isStaffUnlimited =
     Boolean(row.isSystemOwner) ||
-    (typeof row.roleLevel === "number" && Number.isFinite(row.roleLevel) && row.roleLevel <= 1);
+    (typeof row.roleLevel === "number" && Number.isFinite(row.roleLevel) && row.roleLevel <= 2);
 
   if (isStaffUnlimited || effectiveType === "active_member") {
     return {
@@ -302,6 +302,10 @@ export function buildQuotaBlockedResponse(quota: ServiceQuotaSnapshot, req?: Req
   return NextResponse.json(
     {
       error: message,
+      msg: message,
+      allowed: false,
+      remaining: 0,
+      reason: isExpired ? "expired" : "limit_reached",
       code: quota.reason ?? "FREE_LIMIT_REACHED",
       errorCode: quota.reason ?? "FREE_LIMIT_REACHED",
       quota,
@@ -309,4 +313,80 @@ export function buildQuotaBlockedResponse(quota: ServiceQuotaSnapshot, req?: Req
     },
     { status: 402 }
   );
+}
+
+export interface ServiceAccessCheckResult {
+  allowed: boolean;
+  remaining?: "unlimited" | number;
+  reason?: "not_logged_in" | "invalid_user" | "expired" | "limit_reached";
+  msg?: string;
+  quota?: ServiceQuotaSnapshot | null;
+}
+
+/**
+ * TypeScript counterpart of `checkServiceAccess($pdo, $userId, $serviceSlug, $consumeUse)`:
+ * checks login, board/developer bypass (roleLevel <= 2), active expiry, and the 3-use limit.
+ */
+export async function checkServiceAccess(
+  userId: string | null | undefined,
+  serviceSlug: string,
+  consumeUse = false,
+  locale = "ar",
+  now: Date = new Date()
+): Promise<ServiceAccessCheckResult> {
+  if (!userId) {
+    return {
+      allowed: false,
+      reason: "not_logged_in",
+      msg: getApiMessage(locale, "serviceQuota.signInRequired"),
+    };
+  }
+
+  if (consumeUse) {
+    const res = await consumeServiceQuota(userId, serviceSlug, now);
+    if (!res.quota) {
+      return {
+        allowed: false,
+        reason: "invalid_user",
+        msg: getApiMessage(locale, "errors.membershipExpired"),
+      };
+    }
+    if (!res.ok) {
+      const isExpired = res.quota.reason === "MEMBERSHIP_EXPIRED";
+      return {
+        allowed: false,
+        reason: isExpired ? "expired" : "limit_reached",
+        msg: getApiMessage(locale, isExpired ? "errors.membershipExpired" : "errors.freeLimitReached"),
+        quota: res.quota,
+      };
+    }
+    return {
+      allowed: true,
+      remaining: res.quota.unlimited ? "unlimited" : res.quota.freeUsesRemaining,
+      quota: res.quota,
+    };
+  }
+
+  const quota = await getUserServiceQuota(userId, now);
+  if (!quota) {
+    return {
+      allowed: false,
+      reason: "invalid_user",
+      msg: getApiMessage(locale, "errors.membershipExpired"),
+    };
+  }
+  if (!quota.allowed) {
+    const isExpired = quota.reason === "MEMBERSHIP_EXPIRED";
+    return {
+      allowed: false,
+      reason: isExpired ? "expired" : "limit_reached",
+      msg: getApiMessage(locale, isExpired ? "errors.membershipExpired" : "errors.freeLimitReached"),
+      quota,
+    };
+  }
+  return {
+    allowed: true,
+    remaining: quota.unlimited ? "unlimited" : quota.freeUsesRemaining,
+    quota,
+  };
 }
