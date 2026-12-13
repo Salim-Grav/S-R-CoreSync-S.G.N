@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import fs from "fs";
-import path from "path";
+import { saveFacebookPageToken } from "@/lib/facebook-token";
 import { logger } from "@/lib/logger";
 
 /**
@@ -74,23 +73,8 @@ export async function GET(request: Request) {
 
     const pageAccessToken = page.access_token;
 
-    // 3. Save the pageAccessToken to .env file (محلياً فقط؛ على Vercel يُضبط من اللوحة)
-    const envPath = path.join(process.cwd(), ".env");
-    let envContent = "";
-    if (fs.existsSync(envPath)) {
-      envContent = fs.readFileSync(envPath, "utf-8");
-    }
-
-    if (envContent.includes("FACEBOOK_PAGE_TOKEN=")) {
-      envContent = envContent.replace(
-        /FACEBOOK_PAGE_TOKEN=.*(\r?\n|$)/,
-        `FACEBOOK_PAGE_TOKEN="${pageAccessToken}"$1`
-      );
-    } else {
-      envContent += `\nFACEBOOK_PAGE_TOKEN="${pageAccessToken}"\n`;
-    }
-
-    fs.writeFileSync(envPath, envContent);
+    // 3. Save encrypted pageAccessToken in DB (works on Vercel) + local .env when writable
+    await saveFacebookPageToken(pageAccessToken);
 
     return NextResponse.redirect(new URL("/dashboard/v2/facebook-sync?success=token_saved", request.url));
   } catch (error) {

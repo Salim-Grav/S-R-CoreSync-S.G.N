@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { requireAuthorize } from "@/lib/auth-helpers"
 import { runSync } from "@/lib/sync"
+import { resolveFacebookPageToken } from "@/lib/facebook-token"
 import { getApiMessage } from "@/lib/api-messages"
 
 function fbMsg(req: Request, key: string, vars?: Record<string, string>) {
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
   }
 
   const pageId = process.env.FACEBOOK_PAGE_ID
-  const token = process.env.FACEBOOK_PAGE_TOKEN
+  const token = await resolveFacebookPageToken()
   const pageSlug = process.env.FACEBOOK_PAGE_SLUG || "DeSyrischeGemeenschapInNederland"
   const appId = process.env.FACEBOOK_CLIENT_ID || "1490681598681536"
   let tokenValid = false

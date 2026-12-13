@@ -10,6 +10,7 @@
 
 import type { SyncSource, ExtractedArticle } from "./types"
 import { downloadMedia } from "./media"
+import { resolveFacebookPageToken } from "@/lib/facebook-token"
 
 const GRAPH_API = "https://graph.facebook.com/v19.0"
 const PAGE_NAME = "الجالية السورية في هولندا"
@@ -231,8 +232,7 @@ export async function extractFacebook(
   since?: Date
 ): Promise<ExtractedArticle[]> {
   const pageId = process.env.FACEBOOK_PAGE_ID
-  const rawToken = process.env.FACEBOOK_PAGE_TOKEN || ""
-  const token = rawToken.replace(/^(?:FACEBOOK_PAGE_TOKEN=)+/, "").replace(/["']/g, "").trim()
+  const token = await resolveFacebookPageToken()
 
   if (!pageId || !token) {
     throw new Error(

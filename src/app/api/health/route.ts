@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { safeEqualStrings } from "@/lib/secure-secret";
+import { resolveFacebookPageToken } from "@/lib/facebook-token";
 
 export const dynamic = "force-dynamic";
 
@@ -134,8 +135,9 @@ export async function GET(request: NextRequest) {
 
   // فحص توكن فيسبوك عند الطلب فقط (`?sources=true`)
   const wantsSources = request.nextUrl.searchParams.get("sources") === "true";
-  if (wantsSources && process.env.FACEBOOK_PAGE_TOKEN) {
-    const token = process.env.FACEBOOK_PAGE_TOKEN.replace(/^["']|["']$/g, "").trim();
+  const fbToken = wantsSources ? await resolveFacebookPageToken() : "";
+  if (wantsSources && fbToken) {
+    const token = fbToken;
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
