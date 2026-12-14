@@ -371,7 +371,7 @@ ${cv.fullName}`;
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-[1440px] w-full mx-auto space-y-8">
         {/* Back Navigation & Top Actions */}
         <div className="flex items-center justify-between no-print">
           <Link

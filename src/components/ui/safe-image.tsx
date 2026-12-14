@@ -66,6 +66,7 @@ export default function SafeImage({
         loading={isPriority ? "eager" : loading}
         priority={isPriority}
         onError={handleError}
+        referrerPolicy="no-referrer"
         className={className}
       />
     )
@@ -82,6 +83,7 @@ export default function SafeImage({
       sizes={sizes}
       decoding="async"
       onError={handleError}
+      referrerPolicy="no-referrer"
       className={className}
     />
   )

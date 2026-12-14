@@ -29,6 +29,15 @@ describe("sanitizeArticleHtml fbcdn proxy rewrite", () => {
     expect(out).toContain("/api/media?u=https%3A%2F%2Fscontent-ams2-1.xx.fbcdn.net");
     expect(out).not.toContain('src="https://scontent-ams2-1.xx.fbcdn.net');
   });
+
+  it("يضيف referrerpolicy=no-referrer لصور المحتوى الخارجية حتى لا تُحجب بالـ hotlink", () => {
+    const out = sanitizeArticleHtml('<p>خبر</p><img src="https://cdn.example.org/photo.jpg" alt="pic" />');
+    expect(out).toContain('src="https://cdn.example.org/photo.jpg"');
+    expect(out).toContain('referrerpolicy="no-referrer"');
+    // الصورة المحلية لا تحتاج الخاصية
+    const local = sanitizeArticleHtml('<img src="/images/news/a.webp" alt="local" />');
+    expect(local).not.toContain("referrerpolicy");
+  });
 });
 
 describe("GET /api/placeholder", () => {

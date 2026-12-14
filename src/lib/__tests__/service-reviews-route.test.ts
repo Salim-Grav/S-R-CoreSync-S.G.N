@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+const guardMock = vi.hoisted(() => vi.fn(async (): Promise<null | Response> => null));
+vi.mock("@/lib/feature-flags", () => ({ guardFeatureApi: guardMock }));
+
 vi.mock("next-auth", () => ({
   getServerSession: vi.fn(),
 }));
@@ -49,6 +52,8 @@ function postJSON(body: unknown) {
 }
 
 beforeEach(() => {
+  guardMock.mockReset();
+  guardMock.mockResolvedValue(null);
   sessionMock.mockReset();
   sessionMock.mockResolvedValue({ user: { id: "u1" } });
 
@@ -160,5 +165,31 @@ describe("GET /api/members/services/[id]/reviews", () => {
     const data = await res.json();
     expect(Array.isArray(data.reviews)).toBe(true);
     expect(db.serviceReview.findMany.mock.calls[0][0].take).toBe(100);
+  });
+});
+
+describe("حماية تقييمات الخدمات بمفتاح map", () => {
+  it("يستدعي guardFeatureApi('map') في GET وPOST", async () => {
+    await reviewGET(new NextRequest("http://localhost/api/members/services/svc1/reviews"), { params });
+    expect(guardMock).toHaveBeenCalledWith("map");
+    guardMock.mockClear();
+    await reviewPOST(postJSON({ rating: 5 }), { params });
+    expect(guardMock).toHaveBeenCalledWith("map");
+  });
+
+  it("يعيد رد المنع (403) من البوابة كما هو دون لمس قاعدة البيانات", async () => {
+    const { NextResponse } = await import("next/server");
+    guardMock.mockResolvedValue(
+      NextResponse.json({ code: "FEATURE_DISABLED", featureKey: "map" }, { status: 403 })
+    );
+    const getRes = await reviewGET(
+      new NextRequest("http://localhost/api/members/services/svc1/reviews"),
+      { params }
+    );
+    expect(getRes.status).toBe(403);
+    const postRes = await reviewPOST(postJSON({ rating: 5 }), { params });
+    expect(postRes.status).toBe(403);
+    expect(db.serviceReview.findMany).not.toHaveBeenCalled();
+    expect(db.serviceReview.create).not.toHaveBeenCalled();
   });
 });

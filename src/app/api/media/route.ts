@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
+import { isMediaProxyAllowed } from "@/lib/media-allowlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,23 +8,9 @@ export const dynamic = "force-dynamic";
 /**
  * بروكسي صور المصادر: يمنع الاعتماد على الـ hotlink، ويوحّد الشكل والمقاس،
  * ويستفيد من كاش Vercel (Cache-Control طويل للرد الناجح فقط).
- * القائمة البيضاء تمنع تحويل السيرفر إلى بروكسي مفتوح.
+ * القائمة البيضاء في `@/lib/media-allowlist` مشتركة مع `image-fallback` حتى
+ * لا ترسل الواجهة إلى البروكسي صورةً من نطاق غير مدرج (كانت تُستبدل ببطاقة خضراء).
  */
-const ALLOWED_DOMAINS = [
-  "euronews.com",
-  "nos.nl",
-  "nu.nl",
-  "tweakers.net",
-  "techcrunch.com",
-  "wired.com",
-  "arstechnica.com",
-  "zyrosite.com",
-  "youtube.com",
-  "ytimg.com",
-  "fbcdn.net",
-  "vercel-storage.com",
-  "sy-nl.org",
-];
 
 /** أحجام جاهزة بدل مقاس واحد ثابت للجميع. */
 const SIZE_PRESETS: Record<string, { width: number; height: number }> = {
@@ -39,11 +26,6 @@ const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const MAX_INPUT_PIXELS = 40_000_000;
 /** أقصى عدد تحويلات (redirect) نتبعها، مع التحقق من كل مضيف. */
 const MAX_REDIRECTS = 3;
-
-function isAllowed(host: string): boolean {
-  const value = host.toLowerCase().replace(/^www\./, "");
-  return ALLOWED_DOMAINS.some((domain) => value === domain || value.endsWith(`.${domain}`));
-}
 
 function placeholderRedirect(req: NextRequest, title: string, category: string) {
   const params = new URLSearchParams();
@@ -74,7 +56,7 @@ async function safeFetch(startUrl: string, headers: Record<string, string>): Pro
     } catch {
       return { ok: false };
     }
-    if (!["http:", "https:"].includes(parsed.protocol) || !isAllowed(parsed.hostname)) return { ok: false };
+    if (!["http:", "https:"].includes(parsed.protocol) || !isMediaProxyAllowed(parsed.hostname)) return { ok: false };
 
     const res = await fetch(current, {
       redirect: "manual",
@@ -138,7 +120,7 @@ export async function GET(req: NextRequest) {
   } catch {
     return fallback();
   }
-  if (!["http:", "https:"].includes(source.protocol) || !isAllowed(source.hostname)) {
+  if (!["http:", "https:"].includes(source.protocol) || !isMediaProxyAllowed(source.hostname)) {
     return fallback();
   }
 

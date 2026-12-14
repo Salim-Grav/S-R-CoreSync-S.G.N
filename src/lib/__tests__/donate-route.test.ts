@@ -11,6 +11,12 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("@/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
+// بوابة الخدمة (solidarity) مغلقة افتراضياً وتُختبر في feature-flags-membership.test.ts —
+// هنا نمرّر الطلب لاختبار منطق التبرع نفسه.
+vi.mock("@/lib/feature-flags", () => ({
+  guardFeatureApi: vi.fn(async () => null),
+}));
+
 vi.mock("@/lib/rate-limit", () => ({
   createSharedRateLimiter: () => ({
     isLimited: async () => false,

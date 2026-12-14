@@ -4,6 +4,7 @@
  */
 import type { SyntheticEvent } from "react";
 import { isGenericImageUrl } from "./post-dedup";
+import { isMediaProxyAllowedUrl } from "./media-allowlist";
 
 /** Helper to wrap text in SVG placeholders */
 function splitTextIntoLines(text: string, maxCharPerLine: number = 30): string[] {
@@ -218,8 +219,14 @@ function hasUsableImage(img?: string | null): boolean {
 }
 
 /**
- * كل صورة خارجية تمرّ من بروكسي الموقع (/api/media) بدل طلبها مباشرة،
- * فيتحمّلها كاش Vercel ويحوّلها WebP محلياً — بلا حاجة لكتابة ملفات على السيرفر.
+ * الصور الخارجية من النطاقات المدرجة في قائمة بروكسي الصور (`MEDIA_PROXY_DOMAINS`)
+ * تمرّ عبر `/api/media` فيتحمّلها كاش Vercel ويحوّلها WebP محلياً — بلا حاجة
+ * لكتابة ملفات على السيرفر.
+ *
+ * أما صورة من نطاق خارج القائمة فتُعاد مباشرة إلى المتصفح (مع
+ * `referrerPolicy="no-referrer"` في `SafeImage`) بدل تمريرها بالبروكسي:
+ * البروكسي يرفض النطاقات غير المدرجة ويحوّل إلى placeholder أخضر، فكانت صور
+ * صحيحة تماماً تظهر كبطاقة خضراء فارغة.
  * الصور المحلية (/images/news, /uploads) تمرّ كما هي.
  */
 export function remoteMediaUrl(
@@ -227,9 +234,11 @@ export function remoteMediaUrl(
   title?: string | null,
   category?: string | null
 ): string | null {
-  if (!img || !/^https?:\/\//i.test(img.trim()) || isGenericImageUrl(img)) return null;
+  const clean = img?.trim();
+  if (!clean || !/^https?:\/\//i.test(clean) || isGenericImageUrl(clean)) return null;
+  if (!isMediaProxyAllowedUrl(clean)) return clean;
   const params = new URLSearchParams();
-  params.set("u", img.trim());
+  params.set("u", clean);
   if (title) params.set("t", String(title).slice(0, 120));
   if (category) params.set("c", String(category).slice(0, 60));
   return `/api/media?${params.toString()}`;

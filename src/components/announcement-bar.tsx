@@ -65,7 +65,7 @@ export default function AnnouncementBar() {
       role="region"
       aria-label={t("message")}
     >
-      <div className="mx-auto max-w-7xl px-3 sm:px-4">
+      <div className="mx-auto max-w-[1440px] w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-2 py-2 text-center">
           <Megaphone className="w-4 h-4 flex-shrink-0 opacity-90" aria-hidden />
           <p className="text-[12px] sm:text-xs font-semibold leading-snug">

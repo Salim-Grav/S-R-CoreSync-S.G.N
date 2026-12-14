@@ -56,16 +56,47 @@ function isGoodTitle(text: string): boolean {
   return true
 }
 
+/** فكّ أشهر الكيانات في قيم السمات (روابط الاستعلامات غالباً `&amp;`) */
+function decodeAttrEntities(value: string): string {
+  return value
+    .replace(/&amp;/gi, "&")
+    .replace(/&#0*38;|&#x0*26;/gi, "&")
+    .trim()
+}
+
+/** خلاصات كثيرة ترسل HTML مهرَّباً (&lt;img ...&gt;) بدل CDATA — نفكّه قبل الاستخراج */
+function decodeEscapedMarkup(raw: string): string {
+  if (raw.includes("<") || !/&lt;[a-z!/]/i.test(raw)) return raw
+  return raw
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&apos;|&#x0*27;/gi, "'")
+    .replace(/&nbsp;/gi, " ")
+}
+
+/** أول رابط صورة حقيقي في وسم <img> (src ثم data-src للتحميل الكسول) */
+function pickImgTagUrl(tagHtml: string): string {
+  for (const attr of ["src", "data-src", "data-original", "data-lazy-src"]) {
+    const m = tagHtml.match(new RegExp(`\\s${attr}=["']([^"']+)["']`, "i"))
+    if (!m?.[1]) continue
+    let url = decodeAttrEntities(m[1])
+    if (url.startsWith("//")) url = `https:${url}`
+    if (/^https?:\/\//i.test(url)) return url
+  }
+  return ""
+}
+
 function extractImagesFromHtml(html: string, excludeYtThumbs = false): string[] {
   const urls: string[] = []
   const seen = new Set<string>()
-  const imgRegex = /<img[^>]+src=["']([^"']+)["']/gi
+  const imgRegex = /<img\b[^>]*>/gi
   let m: RegExpExecArray | null
   while ((m = imgRegex.exec(html)) !== null) {
-    const url = m[1]
+    const url = pickImgTagUrl(m[0])
+    if (!url) continue
     const lowerUrl = url.toLowerCase()
     if (
-      url.startsWith("http") &&
       !/logo/i.test(lowerUrl) &&
       !/icon/i.test(lowerUrl) &&
       !lowerUrl.includes("favicon") &&
@@ -393,21 +424,36 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
  */
 export function extractRssImageUrls(item: string, content: string, channelImage: string | null): string[] {
   const candidates: string[] = []
+  // 1) وسوم الوسائط: <enclosure> و<media:content> و<media:thumbnail> (تعمل أيضاً داخل <media:group>)
   const tagPattern = /<(?:enclosure|media:content|media:thumbnail)\b([^>]*)>/gi
   let tag: RegExpExecArray | null
   while ((tag = tagPattern.exec(item)) !== null) {
     const attrs = tag[1]
-    const url = attrs.match(/\burl=["']([^"']+)["']/i)?.[1]
-    const type = attrs.match(/\btype=["']([^"']+)["']/i)?.[1] || ""
-    const medium = attrs.match(/\bmedium=["']([^"']+)["']/i)?.[1] || ""
-    if (!url) continue
-    if (type && !type.toLowerCase().startsWith("image/")) continue
-    if (medium && medium.toLowerCase() !== "image") continue
-    candidates.push(url.trim())
+    const rawUrl = attrs.match(/\burl=["']([^"']+)["']/i)?.[1]
+    if (!rawUrl) continue
+    const url = decodeAttrEntities(rawUrl)
+    const type = (attrs.match(/\btype=["']([^"']+)["']/i)?.[1] || "").trim().toLowerCase()
+    const medium = (attrs.match(/\bmedium=["']([^"']+)["']/i)?.[1] || "").trim().toLowerCase()
+    if (type && !/^image(\/|$)/.test(type)) continue
+    if (medium && medium !== "image") continue
+    candidates.push(url)
   }
+  // 2) صيغة Atom: <link rel="enclosure" type="image/..." href="...">
+  const linkPattern = /<link\b([^>]*)>/gi
+  while ((tag = linkPattern.exec(item)) !== null) {
+    const attrs = tag[1]
+    if (!/\brel=["']enclosure["']/i.test(attrs)) continue
+    const rawUrl = attrs.match(/\bhref=["']([^"']+)["']/i)?.[1]
+    const type = (attrs.match(/\btype=["']([^"']+)["']/i)?.[1] || "").trim().toLowerCase()
+    if (!rawUrl) continue
+    if (type && !/^image(\/|$)/.test(type)) continue
+    candidates.push(decodeAttrEntities(rawUrl))
+  }
+  // 3) صور <img> داخل description / content:encoded / content
   for (const url of extractImagesFromHtml(content, true)) candidates.push(url)
 
-  const blocked = channelImage ? [channelImage.trim()] : []
+  const normalizedChannel = channelImage ? decodeAttrEntities(channelImage) : null
+  const blocked = normalizedChannel ? [normalizedChannel] : []
   return dedupeImages(candidates).filter((raw) => {
     const url = raw.trim()
     if (!/^https?:\/\//i.test(url)) return false
@@ -427,8 +473,20 @@ function extractRSS(xml: string, source: SyncSource): ExtractedArticle[] {
     const item = m[1]
     const title = cleanText(item.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/)?.[1] || "")
     const link = (item.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/)?.[1] || "").trim()
-    const c = item.match(/<(?:content:encoded|content|description)>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/(?:content:encoded|content|description)>/)
-    const content = c?.[1]?.trim() || ""
+    // نجمع كل حقول النص (description / content:encoded / content) بدل أول حقل فقط:
+    // كثير من الخلاصات تضع الصورة في <description> والمتن في <content:encoded> (أو العكس).
+    const blocks: Record<string, string> = {}
+    const blockPattern = /<(content:encoded|content|description)\b[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/\1>/gi
+    let bm: RegExpExecArray | null
+    while ((bm = blockPattern.exec(item)) !== null) {
+      const key = bm[1].toLowerCase()
+      const value = decodeEscapedMarkup((bm[2] || "").trim())
+      if (value && (!blocks[key] || value.length > blocks[key].length)) blocks[key] = value
+    }
+    const content = blocks["content:encoded"] || blocks["content"] || blocks["description"] || ""
+    const allContentHtml = [blocks["content:encoded"], blocks["content"], blocks["description"]]
+      .filter((v): v is string => Boolean(v))
+      .join("\n")
     const pubDate = item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1]?.trim()
     const guid = cleanText(
       item.match(/<guid[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/guid>/)?.[1] || ""
@@ -437,7 +495,7 @@ function extractRSS(xml: string, source: SyncSource): ExtractedArticle[] {
     if (!title || title.length < 5) continue
     
     // صور العنصر فقط — لا صورة القناة ولا شعار الموقع
-    const mediaUrls = extractRssImageUrls(item, content, channelImage)
+    const mediaUrls = extractRssImageUrls(item, allContentHtml, channelImage)
 
     const videoIds = extractVideoIdsFromHtml(content)
     const textContent = content.replace(/<[^>]+>/g, "").trim()

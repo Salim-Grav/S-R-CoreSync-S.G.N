@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { guardFeatureApi } from "@/lib/feature-flags";
+import { getStaffSessionRole } from "@/lib/staff-session";
 import {
   PARTNER_COOKIE_NAME,
   verifyPartnerVerifyToken,
@@ -21,11 +20,10 @@ const verifyCardLimiter = createSharedRateLimiter({
   name: "public-card-verify",
 });
 
-const PARTNER_ONLY_ROLES = new Set(["admin", "editor"]);
-
 /**
- * التحقق من البطاقة متاح للشركاء فقط:
- * - طاقم الموقع (جلسة admin/editor) مسموح له دائماً، أو
+ * التحقق من البطاقة متاح للشركاء والطاقم فقط:
+ * - طاقم الموقع (جلسة admin/editor) مسموح له دائماً — حتى عندما تكون خدمة
+ *   `verify_card` متوقفة مؤقتاً في الواجهة العامة (التحقق الداخلي من لوحة التحكم)، أو
  * - كوكي جلسة شريك موقعة صالحة (تُمنح عبر /api/membership-cards/partner-access).
  */
 type VerifierMode = "partner" | "staff";
@@ -34,26 +32,21 @@ async function getVerifierMode(req: NextRequest): Promise<VerifierMode | null> {
   if (verifyPartnerVerifyToken(req.cookies.get(PARTNER_COOKIE_NAME)?.value)) {
     return "partner";
   }
-  try {
-    const session = await getServerSession(authOptions);
-    const role = (session?.user as { role?: unknown } | undefined)?.role;
-    if (session?.user && typeof role === "string" && PARTNER_ONLY_ROLES.has(role)) {
-      return "staff";
-    }
-  } catch {
-    // لا جلسة متاحة — نكمل برفض الطلب
-  }
+  if (await getStaffSessionRole()) return "staff";
   return null;
 }
 
 async function handleLookup(rawCode: string, req: NextRequest) {
-  const flagBlock = await guardFeatureApi("verify_card");
-  if (flagBlock) return flagBlock;
+  const verifierMode = await getVerifierMode(req);
+  // مفتاح الخدمة يحمي مسار الشركاء والزوار فقط؛ الطاقم يتجاوزه للتحقق الداخلي.
+  if (verifierMode !== "staff") {
+    const flagBlock = await guardFeatureApi("verify_card");
+    if (flagBlock) return flagBlock;
+  }
 
   const limited = await tooManyShared(verifyCardLimiter, clientKey(req));
   if (limited) return limited;
 
-  const verifierMode = await getVerifierMode(req);
   if (!verifierMode) {
     return NextResponse.json(
       {

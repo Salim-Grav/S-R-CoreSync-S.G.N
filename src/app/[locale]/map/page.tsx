@@ -281,7 +281,7 @@ export default function InteractiveCommunityMapPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
-      <div className="max-w-7xl mx-auto space-y-10">
+      <div className="max-w-[1440px] w-full mx-auto space-y-10">
         {/* Back Navigation */}
         <div>
           <Link

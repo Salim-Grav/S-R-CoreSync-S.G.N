@@ -44,6 +44,15 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 768, 1024, 1280, 1536],
     remotePatterns: [
+      // صور الأخبار الخارجية: نسمح بأي نطاق عبر https أو http حتى لا يرفضها محسّن الصور
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
+      },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
@@ -153,7 +162,7 @@ const nextConfig = {
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
             "style-src 'self' 'unsafe-inline' https:",
-            "img-src 'self' data: blob: https:",
+            "img-src 'self' data: blob: https: http:",
             "font-src 'self' data: https:",
             "media-src 'self' blob: https:",
             "connect-src 'self' https: wss:",

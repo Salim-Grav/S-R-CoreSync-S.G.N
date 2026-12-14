@@ -6,6 +6,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
 import { normalizeRating, normalizeComment, isCommentTooLong } from "@/lib/reviews";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 /**
  * تقييمات مزوّدي الخدمات.
@@ -25,6 +26,10 @@ function t(req: Request, key: string) {
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  // تقييمات مزوّدي الخدمات جزء من خدمة خريطة المراكز ودليل الأعضاء (map)
+  const flagBlock = await guardFeatureApi("map");
+  if (flagBlock) return flagBlock;
+
   const { id } = await params;
   try {
     const reviews = await prisma.serviceReview.findMany({
@@ -49,6 +54,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const flagBlock = await guardFeatureApi("map");
+  if (flagBlock) return flagBlock;
+
   const { id } = await params;
   const sessionUser = await getSessionUser(req);
   if (!sessionUser?.id) {

@@ -101,6 +101,14 @@ function withFlagOverrides(overrides: Record<string, { isEnabled: boolean; isVis
   );
 }
 
+/** يفعّل مفتاحاً واحداً (ويترك البقية على الافتراضي) لاختبارات المسارات التي تتطلب مفتاحاً نشطاً */
+function enableFlag(key: string) {
+  mocks.findMany.mockImplementation(async () =>
+    withFlagOverrides({ [key]: { isEnabled: true, isVisible: true } })
+  );
+  invalidateFeatureFlagsCache();
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   invalidateFeatureFlagsCache();
@@ -114,11 +122,9 @@ beforeEach(() => {
 });
 
 describe("Feature flags — defaults and DB-backed resolution", () => {
-  it("keeps only the 7 core services enabled and visible by default (emergency included)", () => {
+  it("keeps only prayers + emergency enabled and visible by default; mega menu & card services are off", () => {
     const active = DEFAULT_FEATURE_FLAGS.filter((f) => f.isEnabled && f.isVisible).map((f) => f.key);
-    expect(active.sort()).toEqual(
-      ["discounts", "emergency", "membership_card", "prayers", "pricing", "solidarity", "verify_card"].sort()
-    );
+    expect(active.sort()).toEqual(["emergency", "prayers"].sort());
     expect(new Set(DEFAULT_FEATURE_FLAGS.map((f) => f.key)).size).toBe(DEFAULT_FEATURE_FLAGS.length);
     // دليل الطوارئ خدمة مجانية نشطة وظاهرة افتراضياً، وقابلة للإيقاف من لوحة التحكم
     expect(DEFAULT_FEATURE_FLAGS.find((f) => f.key === "emergency")).toMatchObject({
@@ -127,6 +133,18 @@ describe("Feature flags — defaults and DB-backed resolution", () => {
       routePath: "/emergency",
       apiPrefix: "/api/emergency",
     });
+    // المفتاح الرئيسي للقائمة الشاملة + الخدمات التي كانت عامة في الإطلاق الأول: متوقفة ومخفية
+    expect(DEFAULT_FEATURE_FLAGS.find((f) => f.key === "services_mega_menu")).toMatchObject({
+      isEnabled: false,
+      isVisible: false,
+      routePath: "/services",
+    });
+    for (const key of ["solidarity", "membership_card", "discounts", "verify_card", "pricing"]) {
+      const flag = DEFAULT_FEATURE_FLAGS.find((f) => f.key === key);
+      expect(flag, `flag ${key} should exist`).toBeTruthy();
+      expect(flag?.isEnabled).toBe(false);
+      expect(flag?.isVisible).toBe(false);
+    }
   });
 
   it("guards the emergency API with the emergency flag", async () => {
@@ -208,6 +226,19 @@ describe("Feature flags — defaults and DB-backed resolution", () => {
 
   it("guardFeatureApi lets enabled features through", async () => {
     expect(await guardFeatureApi("prayers")).toBeNull();
+    expect(await guardFeatureApi("emergency")).toBeNull();
+    // verify_card متوقفة افتراضياً، وتعمل عند تفعيلها من لوحة التحكم
+    const blocked = await guardFeatureApi("verify_card");
+    expect(blocked?.status).toBe(403);
+    await expect(blocked!.json()).resolves.toMatchObject({
+      code: "FEATURE_DISABLED",
+      featureKey: "verify_card",
+      error: SERVICE_DISABLED_MESSAGE,
+    });
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ verify_card: { isEnabled: true, isVisible: true } })
+    );
+    invalidateFeatureFlagsCache();
     expect(await guardFeatureApi("verify_card")).toBeNull();
   });
 });
@@ -342,6 +373,12 @@ describe("Client-safe card display helpers", () => {
 });
 
 describe("GET/POST /api/membership-cards/verify", () => {
+  // هذه الاختبارات تختبر منطق التحقق نفسه — نفعّل مفتاح verify_card هنا،
+  // بينما اختبارات الإيقاف تطفئه صراحةً.
+  beforeEach(() => {
+    enableFlag("verify_card");
+  });
+
   const activeCardRow = {
     cardNumber: "SGN-2026-00001",
     qrToken: "SGNQR-PRIVATE-TOKEN",
@@ -512,6 +549,37 @@ describe("GET/POST /api/membership-cards/verify", () => {
     expect((await res.json()).found).toBe(true);
   });
 
+  it("lets signed-in staff verify even when verify_card is switched off (internal dashboard verification)", async () => {
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ verify_card: { isEnabled: false, isVisible: false } })
+    );
+    invalidateFeatureFlagsCache();
+    mocks.getServerSession.mockResolvedValue({ user: { id: "staff-1", role: "admin" } });
+    mocks.findFirstCard.mockResolvedValue(activeCardRow);
+    const res = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-verify-auth")).toBe("staff");
+    expect((await res.json()).found).toBe(true);
+  });
+
+  it("still blocks partner-cookie requests when verify_card is switched off", async () => {
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ verify_card: { isEnabled: false, isVisible: false } })
+    );
+    invalidateFeatureFlagsCache();
+    mocks.findFirstCard.mockResolvedValue(activeCardRow);
+    const res = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: partnerHeaders(),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: "FEATURE_DISABLED", featureKey: "verify_card" });
+    expect(mocks.findFirstCard).not.toHaveBeenCalled();
+  });
+
   it("does not grant a regular member session access to verification", async () => {
     mocks.getServerSession.mockResolvedValue({ user: { id: "member-1", role: "member" } });
     const res = await verifyCardGET(
@@ -524,6 +592,10 @@ describe("GET/POST /api/membership-cards/verify", () => {
 });
 
 describe("POST/DELETE /api/membership-cards/partner-access", () => {
+  beforeEach(() => {
+    enableFlag("verify_card");
+  });
+
   function partnerAccessRequest(body: unknown, ip = "10.0.0.1") {
     return new NextRequest("http://localhost/api/membership-cards/partner-access", {
       method: "POST",
@@ -582,6 +654,10 @@ describe("POST/DELETE /api/membership-cards/partner-access", () => {
 });
 
 describe("GET /api/membership-cards/qr", () => {
+  beforeEach(() => {
+    enableFlag("membership_card");
+  });
+
   it("renders a same-origin SVG QR code without calling any external service", async () => {
     const res = await cardQrGET(
       new Request("http://localhost/api/membership-cards/qr?code=SGN-2026-00001&locale=ar")
@@ -617,5 +693,19 @@ describe("GET /api/membership-cards/qr", () => {
     );
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ code: "FEATURE_DISABLED", featureKey: "membership_card" });
+  });
+
+  it("still renders QR for signed-in staff when membership_card is switched off (dashboard card preview/print)", async () => {
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ membership_card: { isEnabled: false, isVisible: false } })
+    );
+    invalidateFeatureFlagsCache();
+    mocks.getServerSession.mockResolvedValue({ user: { id: "staff-1", role: "editor" } });
+    const res = await cardQrGET(
+      new Request("http://localhost/api/membership-cards/qr?code=SGN-2026-00001&locale=ar")
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("image/svg+xml");
+    expect(await res.text()).toContain("<svg");
   });
 });

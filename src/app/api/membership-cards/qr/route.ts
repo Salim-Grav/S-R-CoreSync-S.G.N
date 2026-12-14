@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { buildCardVerifyUrl } from "@/lib/card-display";
 import { SITE_URL } from "@/lib/site";
 import { guardFeatureApi } from "@/lib/feature-flags";
+import { isStaffSession } from "@/lib/staff-session";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
@@ -20,8 +21,12 @@ const ALLOWED_LOCALES = new Set(["ar", "en", "nl"]);
  * يولّد رمز QR محلياً (SVG) لرابط التحقق من البطاقة — بدون أي خدمة خارجية.
  */
 export async function GET(req: Request) {
-  const flagBlock = await guardFeatureApi("membership_card");
-  if (flagBlock) return flagBlock;
+  // الطاقم (admin/editor) يحتاج رمز QR لمعاينة البطاقات وطباعتها من لوحة التحكم
+  // حتى عندما تكون خدمة البطاقات متوقفة مؤقتاً في الواجهة العامة.
+  if (!(await isStaffSession())) {
+    const flagBlock = await guardFeatureApi("membership_card");
+    if (flagBlock) return flagBlock;
+  }
 
   const limited = await tooManyShared(qrLimiter, clientKey(req));
   if (limited) return limited;

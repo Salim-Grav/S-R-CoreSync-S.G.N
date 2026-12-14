@@ -37,6 +37,7 @@
     "donate": "Donate",
     "gallery": "Photo Gallery",
     "allServices": "Services & Tools",
+    "freeServices": "Free direct services",
     "communityServicesGroup": "Community Services",
     "smartToolsGroup": "Smart AI Tools",
     "perksAndMediaGroup": "Perks & Media",
@@ -3817,8 +3818,8 @@
   },
   "featureFlags": {
     "comingSoonBadge": "Platform Rollout",
-    "disabledTitle": "Service activating soon",
-    "disabledDescription": "This service will be activated progressively once partner contracts are finalized. You can use all currently active community services.",
+    "disabledTitle": "Service temporarily paused until activation",
+    "disabledDescription": "This service is temporarily paused as part of the phased rollout and will be activated once partner agreements are finalized. You can currently use Prayer Times and the Emergency Guide.",
     "viewActiveServices": "View available services",
     "backHome": "Back to Home",
     "adminTitle": "Services & Feature Flags Control",
@@ -3885,7 +3886,9 @@
     "qrVerifyNote": "Scan QR to verify live at SGN Partner Portal",
     "orgName": "Syrian Community in the Netherlands",
     "actionFailed": "The operation could not be completed. Please try again.",
-    "loadFailed": "Unable to load membership cards data."
+    "loadFailed": "Unable to load membership cards data.",
+    "internalVerifyTitle": "Internal membership card verification",
+    "internalVerifySubtitle": "Enter the card number or QR token to verify its validity internally before the public launch — available to staff only."
   },
   "verifyCard": {
     "backHome": "Back to Home",

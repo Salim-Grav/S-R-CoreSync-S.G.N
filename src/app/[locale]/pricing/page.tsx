@@ -103,7 +103,7 @@ export default function PricingPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4">
-      <div className="max-w-7xl mx-auto space-y-12">
+      <div className="max-w-[1440px] w-full mx-auto space-y-12">
         {/* Back Navigation */}
         <div>
           <Link

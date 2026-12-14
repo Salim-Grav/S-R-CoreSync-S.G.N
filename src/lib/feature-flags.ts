@@ -17,7 +17,8 @@ export interface FeatureFlagDef {
 }
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
-  // ONLY these 6 services are ACTIVE & VISIBLE initially
+  // الخدمتان المجانيتان الوحيدتان النشطتان والمظهرتان افتراضياً: مواقيت الصلاة + دليل الطوارئ (SOS).
+  // بقية الخدمات (ومنها بطاقة العضوية والتحقق والخصومات) معطّلة ومخفية حتى الإطلاق الرسمي.
   {
     id: "ff_prayers",
     key: "prayers",
@@ -39,8 +40,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     nameNl: "Solidariteitsfonds (ANBI)",
     nameEn: "Solidarity & Relief Fund",
     category: "active_core",
-    isEnabled: true,
-    isVisible: true,
+    isEnabled: false,
+    isVisible: false,
     routePath: "/solidarity",
     apiPrefix: "/api/donate",
     sortOrder: 2,
@@ -53,8 +54,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     nameNl: "Digitale Lidmaatschapspas",
     nameEn: "Digital Membership Card",
     category: "active_core",
-    isEnabled: true,
-    isVisible: true,
+    isEnabled: false,
+    isVisible: false,
     routePath: "/membership-card",
     apiPrefix: "/api/membership-cards",
     sortOrder: 3,
@@ -67,8 +68,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     nameNl: "Korting Netwerk",
     nameEn: "Discounts Network",
     category: "active_core",
-    isEnabled: true,
-    isVisible: true,
+    isEnabled: false,
+    isVisible: false,
     routePath: "/services/discounts",
     apiPrefix: "/api/partners",
     sortOrder: 4,
@@ -81,8 +82,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     nameNl: "Lidmaatschapspas Verificatie",
     nameEn: "Membership Card Verification",
     category: "active_core",
-    isEnabled: true,
-    isVisible: true,
+    isEnabled: false,
+    isVisible: false,
     routePath: "/verify-card",
     apiPrefix: "/api/membership-cards/verify",
     sortOrder: 5,
@@ -95,8 +96,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     nameNl: "Lidmaatschap & Plannen",
     nameEn: "Membership Plans",
     category: "active_core",
-    isEnabled: true,
-    isVisible: true,
+    isEnabled: false,
+    isVisible: false,
     routePath: "/pricing",
     apiPrefix: "/api/payments",
     sortOrder: 6,
@@ -314,6 +315,20 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     sortOrder: 21,
     description: "أرقام الطوارئ والخدمات الإنسانية العاجلة — خدمة مجانية مفتوحة للجميع.", // i18n-ignore
   },
+  {
+    id: "ff_services_mega_menu",
+    key: "services_mega_menu",
+    nameAr: "قائمة كافة الخدمات والميزات", // i18n-ignore
+    nameNl: "Menu Diensten & Tools",
+    nameEn: "Services & Tools Mega Menu",
+    category: "community",
+    isEnabled: false,
+    isVisible: false,
+    routePath: "/services",
+    apiPrefix: null,
+    sortOrder: 22,
+    description: "المفتاح الرئيسي لقائمة كافة الخدمات والميزات وصفحة /services — مغلق حتى الإطلاق الرسمي.", // i18n-ignore
+  },
 ];
 
 export const ACTIVE_DEFAULT_FEATURE_KEYS = new Set(
@@ -456,7 +471,7 @@ export async function isFeatureVisible(key: string): Promise<boolean> {
   return fallback ? fallback.isEnabled && fallback.isVisible : false;
 }
 
-export const SERVICE_DISABLED_MESSAGE = "الخدمة قيد التفعيل قريباً"; // i18n-ignore
+export const SERVICE_DISABLED_MESSAGE = "الخدمة متوقفة مؤقتاً لحين التفعيل"; // i18n-ignore
 
 /**
  * Protects `/api/*` endpoints tied to feature-flagged services.

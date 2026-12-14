@@ -40,7 +40,7 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-[#0B132B] text-white pt-16 pb-8 border-t-2 border-[#CCAA00] print:hidden" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
 
@@ -122,12 +122,14 @@ export function SiteFooter() {
                   NL90 ABNA 0148 7498 95
                 </span>
                 <div className="flex gap-2 mt-2 w-full">
-                  <Link
-                    href="/donate"
-                    className="flex-1 bg-[#CCAA00] hover:bg-yellow-500 text-black font-bold py-1.5 px-2 rounded-lg text-center text-[10px] transition-all duration-300 flex items-center justify-center gap-1 hover:scale-[1.03]"
-                  >
-                    <span>❤️</span> {t("donateNow")}
-                  </Link>
+                  {isFeatureVisible("solidarity") && (
+                    <Link
+                      href="/donate"
+                      className="flex-1 bg-[#CCAA00] hover:bg-yellow-500 text-black font-bold py-1.5 px-2 rounded-lg text-center text-[10px] transition-all duration-300 flex items-center justify-center gap-1 hover:scale-[1.03]"
+                    >
+                      <span>❤️</span> {t("donateNow")}
+                    </Link>
+                  )}
                   <button
                     onClick={handleCopy}
                     className="flex-1 bg-[#1C2541] hover:bg-gray-800 text-gray-200 border border-gray-700 py-1.5 px-2 rounded-lg text-center text-[10px] transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer hover:scale-[1.03]"

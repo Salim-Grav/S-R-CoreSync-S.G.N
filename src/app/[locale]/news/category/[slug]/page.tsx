@@ -100,7 +100,7 @@ export default function CategoryPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <Link href="/" className="text-sm text-[#1a5632] hover:underline flex items-center gap-1 mb-2">

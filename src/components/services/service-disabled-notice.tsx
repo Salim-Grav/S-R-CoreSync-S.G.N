@@ -4,7 +4,7 @@ import { Link } from "@/i18n/routing";
 import { Clock, ArrowRight, Home, Sparkles } from "lucide-react";
 import { TopBar } from "@/components/home/top-bar";
 import { SiteHeader } from "@/components/home/site-header";
-import { isFeatureEnabled } from "@/lib/feature-flags";
+import { isFeatureEnabled, isFeatureVisible } from "@/lib/feature-flags";
 
 export async function ServiceDisabledNotice({
   locale,
@@ -14,6 +14,8 @@ export async function ServiceDisabledNotice({
 }) {
   const t = await getTranslations({ locale, namespace: "featureFlags" });
   const isRtl = locale === "ar";
+  // زر «استعراض الخدمات» يظهر فقط عند تفعيل المفتاح الرئيسي لقائمة الخدمات (services_mega_menu)
+  const showServicesHub = await isFeatureVisible("services_mega_menu");
 
   return (
     <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
@@ -39,13 +41,15 @@ export async function ServiceDisabledNotice({
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs sm:text-sm font-bold transition-colors"
-            >
-              <ArrowRight className="w-4 h-4" />
-              <span>{t("viewActiveServices")}</span>
-            </Link>
+            {showServicesHub && (
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs sm:text-sm font-bold transition-colors"
+              >
+                <ArrowRight className="w-4 h-4" />
+                <span>{t("viewActiveServices")}</span>
+              </Link>
+            )}
             <Link
               href="/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold transition-colors"

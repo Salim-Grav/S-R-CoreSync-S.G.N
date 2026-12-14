@@ -1,6 +1,7 @@
 ﻿import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/db';
 import { SITE_URL } from '@/lib/site';
+import { isFeatureEnabled } from '@/lib/feature-flags';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL.replace(/\/+$/, "");
   const now = new Date();
 
-  const staticPaths = ["/", "/news", "/about", "/contact", "/events", "/services", "/gallery", "/pricing"];
+  const staticPaths = ["/", "/news", "/about", "/contact", "/events", "/gallery"];
+  // الخدمات المتوقفة مؤقتاً (قائمة الخدمات والخطط) لا تُدرج في خريطة الموقع حتى تفعيلها
+  if (await isFeatureEnabled("services_mega_menu")) staticPaths.push("/services");
+  if (await isFeatureEnabled("pricing")) staticPaths.push("/pricing");
 
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.flatMap((path) =>
     LOCALES.map((locale) => ({

@@ -55,7 +55,7 @@ export function HomeProvinceMap() {
 
   return (
     <section
-      className="max-w-7xl mx-auto px-4 pb-16 mt-2"
+      className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16 mt-2"
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100/80 dark:from-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 shadow-sm">

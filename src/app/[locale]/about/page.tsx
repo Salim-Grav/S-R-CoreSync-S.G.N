@@ -84,7 +84,7 @@ export default function AboutPage() {
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         {loading ? (
           <div className="text-center py-20 text-gray-500 font-medium">{t("boardLoading")}</div>
         ) : (

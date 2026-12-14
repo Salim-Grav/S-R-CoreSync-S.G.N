@@ -37,6 +37,7 @@
     "donate": "Doneren",
     "gallery": "Fotogalerij",
     "allServices": "Diensten & Tools",
+    "freeServices": "Gratis directe diensten",
     "communityServicesGroup": "Gemeenschapsdiensten",
     "smartToolsGroup": "Slimme AI Tools",
     "perksAndMediaGroup": "Voordelen & Media",
@@ -3817,8 +3818,8 @@
   },
   "featureFlags": {
     "comingSoonBadge": "Platform Uitrol",
-    "disabledTitle": "Dienst wordt binnenkort geactiveerd",
-    "disabledDescription": "Deze dienst wordt gefaseerd geactiveerd zodra partnerovereenkomsten zijn afgerond. Gebruik ondertussen de actieve gemeenschapsdiensten.",
+    "disabledTitle": "Dienst tijdelijk gepauzeerd tot activering",
+    "disabledDescription": "Deze dienst is tijdelijk gepauzeerd in afwachting van de gefaseerde uitrol en wordt geactiveerd zodra partnerovereenkomsten zijn afgerond. Gebruik ondertussen de Gebedstijden en de Noodgids.",
     "viewActiveServices": "Bekijk beschikbare diensten",
     "backHome": "Terug naar Home",
     "adminTitle": "Diensten & Feature Flags Beheer",
@@ -3885,7 +3886,9 @@
     "qrVerifyNote": "Scan de QR-code via het Partnerportaal",
     "orgName": "Syrische Gemeenschap in Nederland",
     "actionFailed": "De actie kon niet worden voltooid. Probeer het opnieuw.",
-    "loadFailed": "Kan de gegevens van de lidmaatschapspassen niet laden."
+    "loadFailed": "Kan de gegevens van de lidmaatschapspassen niet laden.",
+    "internalVerifyTitle": "Interne verificatie van lidmaatschapspassen",
+    "internalVerifySubtitle": "Voer het kaartnummer of QR-token in om de geldigheid intern te controleren vóór de publieke lancering — alleen voor medewerkers."
   },
   "verifyCard": {
     "backHome": "Terug naar Home",

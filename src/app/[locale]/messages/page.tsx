@@ -153,7 +153,7 @@ export default function MessagesPage() {
   if (!session) return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6" dir={isRtl ? "rtl" : "ltr"}>
+    <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="bg-white rounded-2xl shadow-sm border overflow-hidden h-[calc(100vh-160px)] min-h-[500px] flex">
         {/* Sidebar */}
         <div className={`w-full sm:w-80 lg:w-96 ${isRtl ? "border-l" : "border-r"} flex flex-col ${mode === "ai" || selectedId ? "hidden sm:flex" : "flex"}`}>

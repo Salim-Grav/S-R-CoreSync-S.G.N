@@ -63,7 +63,7 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
 
   return (
     <div className="bg-[#8b1e1e] text-white overflow-hidden border-b border-red-900 select-none w-full max-w-full" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="max-w-7xl mx-auto flex items-center h-10 min-w-0 overflow-hidden">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center h-10 min-w-0 overflow-hidden">
         {/* التسمية الثابتة */}
         <div className="bg-white text-[#8b1e1e] px-2.5 sm:px-3.5 h-full flex items-center gap-1.5 sm:gap-2 font-black text-[11px] sm:text-sm z-20 shadow-md flex-shrink-0 max-w-[42%] sm:max-w-none">
           <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse flex-shrink-0" />

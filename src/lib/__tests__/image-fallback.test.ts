@@ -25,16 +25,29 @@ describe("resolveImage", () => {
     expect(resolveImage(undefined)).toBe(PLACEHOLDER_IMG);
   });
 
-  it("يمرّر رابط http عبر البروكسي المحلي بدل طلبه مباشرة", () => {
+  it("يعيد رابط http لنطاق غير مدرج كما هو بدل تمريره بالبروكسي (كان يظهر بطاقة خضراء)", () => {
     const url = "http://example.com/image.jpg";
-    expect(resolveImage(url)).toMatch(/^\/api\/media\?u=/);
-    expect(decodeURIComponent(resolveImage(url))).toContain(url);
+    expect(resolveImage(url)).toBe(url);
   });
 
-  it("يمرّر رابط https عبر البروكسي المحلي", () => {
+  it("يعيد رابط https لنطاق غير مدرج كما هو بدل تمريره بالبروكسي", () => {
     const url = "https://cdn.example.com/img.png";
-    expect(resolveImage(url)).toMatch(/^\/api\/media\?u=/);
-    expect(decodeURIComponent(resolveImage(url))).toContain(url);
+    expect(resolveImage(url)).toBe(url);
+    expect(resolveImage(url)).not.toMatch(/^\/api\/media\?/);
+  });
+
+  it("يمرّر روابط النطاقات المدرجة في قائمة بروكسي الصور عبر /api/media", () => {
+    for (const url of [
+      "https://images.nu.nl/img.png",
+      "https://cdn.arstechnica.net/wp-content/uploads/story.jpg",
+      "https://cdn.sananews.sy/photo.jpg",
+      "https://www.syria.tv/photo.jpg",
+      "https://images.cdn.nos.nl/photo.jpg",
+    ]) {
+      const resolved = resolveImage(url);
+      expect(resolved, url).toMatch(/^\/api\/media\?u=/);
+      expect(decodeURIComponent(resolved)).toContain(url);
+    }
   });
 
   it("returns relative path as-is", () => {
@@ -69,6 +82,10 @@ describe("remoteMediaUrl", () => {
     expect(url).toContain("t=");
     expect(url).toContain("c=");
     expect(decodeURIComponent(url!)).toContain("خبر");
+  });
+
+  it("يعيد الروابط الخارجية غير المدرجة مباشرةً (وليست عبر /api/media)", () => {
+    expect(remoteMediaUrl("https://news.example.org/photo.jpg")).toBe("https://news.example.org/photo.jpg");
   });
 });
 

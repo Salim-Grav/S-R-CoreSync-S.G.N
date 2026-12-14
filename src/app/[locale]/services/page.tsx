@@ -262,7 +262,7 @@ export default function ServicesDirectoryPage() {
       <TopBar />
       <SiteHeader />
 
-      <main className="max-w-7xl mx-auto px-4 py-12 space-y-10">
+      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <div className="text-center">
           <h1 className="text-4xl font-black text-slate-900 dark:text-white mb-4">{ts("title")}</h1>
           <p className="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">

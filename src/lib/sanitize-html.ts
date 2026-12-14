@@ -29,7 +29,7 @@ const GLOBAL_ATTRS = new Set(["title", "dir", "lang"]);
 
 const TAG_ATTRS: Record<string, string[]> = {
   a: ["href", "target", "rel"],
-  img: ["src", "alt", "width", "height", "loading", "decoding"],
+  img: ["src", "alt", "width", "height", "loading", "decoding", "referrerpolicy"],
   iframe: ["src", "width", "height", "allow", "allowfullscreen", "title", "loading", "referrerpolicy"],
   source: ["src", "srcset", "type", "media"],
   td: ["colspan", "rowspan"],
@@ -123,6 +123,15 @@ function buildStartTag(tag: string, rawAttrs: string): string {
       finalValue = `/api/media?u=${encodeURIComponent(value)}`;
     }
     kept.push(`${name}="${escapeAttr(finalValue)}"`);
+  }
+
+  // صور المحتوى الخارجية تُطلب بلا Referer حتى لا ترفضها المواقع التي تمنع الـ hotlink.
+  if (
+    tag === "img" &&
+    kept.some((a) => /^src="https?:\/\//i.test(a)) &&
+    !kept.some((a) => a.startsWith("referrerpolicy="))
+  ) {
+    kept.push('referrerpolicy="no-referrer"');
   }
 
   if (tag === "a") {

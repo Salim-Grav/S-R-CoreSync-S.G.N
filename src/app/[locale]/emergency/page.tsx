@@ -60,7 +60,7 @@ export default async function EmergencyPage({ params }: Props) {
   ];
 
   return (
-    <div className="min-h-screen py-10 px-4 max-w-6xl mx-auto space-y-10">
+    <div className="min-h-screen py-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-950 via-neutral-900 to-[#0B132B] border-2 border-red-500/30 p-8 sm:p-12 text-white shadow-2xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />

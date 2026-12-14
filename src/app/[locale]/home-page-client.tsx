@@ -131,7 +131,7 @@ export function HomePageClient({
       <CommunityStats />
       <HomeProvinceMap />
 
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-8">
             <HeroSection posts={featured} />
