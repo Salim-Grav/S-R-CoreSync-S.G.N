@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import Link from "next/link";
 import { 
@@ -8,8 +8,8 @@ import {
   Share2, ArrowRight, ArrowLeft, CheckCircle2, UserCheck, Download, ExternalLink,
   MapPin, Calendar, User
 } from "lucide-react";
-import { formatLocalizedDigits } from "@/lib/language-guard";
 import { SITE_URL } from "@/lib/site";
+import { formatWesternDate } from "@/lib/membership-cards";
 
 const SYRIAN_CITIES = [
   "دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", 
@@ -60,14 +60,40 @@ export default function MembershipCardHubPage() {
   const [originCity, setOriginCity] = useState(isAr ? "دمشق" : "Damascus");
   const [nlCity, setNlCity] = useState("Rotterdam");
   const [nlProvincie, setNlProvincie] = useState("Zuid-Holland");
-  const [memberNum, setMemberNum] = useState("0142");
+  const [memberNum, setMemberNum] = useState("SGN-2026-00001");
+  const [qrToken, setQrToken] = useState<string | null>(null);
+  const [membershipType, setMembershipType] = useState("عادي");
+  const [expiryDate, setExpiryDate] = useState("2027-12-31");
+  const [isOfficialCard, setIsOfficialCard] = useState(false);
   const [isGenerated, setIsGenerated] = useState(true);
 
-  // Search Existing State
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchLoading, setSearchLoading] = useState(false);
+  useEffect(() => {
+    fetch("/api/member/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const m = data?.member;
+        if (!m) return;
+        if (m.nameAr) setNameAr(m.nameAr);
+        if (m.nameNl) setNameNl(m.nameNl);
+        if (m.birthYear) setBirthYear(String(m.birthYear));
+        if (m.originCity) setOriginCity(m.originCity);
+        if (m.nlCity) setNlCity(m.nlCity);
+        if (m.nlProvincie) setNlProvincie(m.nlProvincie);
+        if (m.membershipCard) {
+          setMemberNum(m.membershipCard.cardNumber);
+          setQrToken(m.membershipCard.qrToken);
+          setMembershipType(m.membershipCard.membershipType || "عادي");
+          setExpiryDate(formatWesternDate(m.membershipCard.expiryDate) || "2027-12-31");
+          setIsOfficialCard(true);
+        } else if (m.memberNumber) {
+          setMemberNum(`SGN-2026-${String(m.memberNumber).padStart(5, "0")}`);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`${SITE_URL}/api/members/id-card/verify?id=${memberNum}`)}&bgcolor=1a5632&color=ffffff&margin=4`;
+  const verifyPayload = `${SITE_URL}/${locale}/verify-card?code=${encodeURIComponent(qrToken || memberNum)}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyPayload)}&bgcolor=1a5632&color=ffffff&margin=4`;
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,23 +208,32 @@ export default function MembershipCardHubPage() {
                   </div>
                 </div>
 
-                {/* Card Bottom Row: Member Number & Verification Link */}
-                <div className="relative z-10 flex items-end justify-between pt-2 border-t border-emerald-500/30 text-[10px] sm:text-xs">
+                {/* Card Bottom Row: Card Number, Type & Expiry Date */}
+                <div className="relative z-10 flex items-end justify-between pt-2 border-t border-emerald-500/30 text-[10px] sm:text-xs gap-2">
                   <div>
                     <span className="text-emerald-300/70 block text-[9px] uppercase font-bold">
-                      {isAr ? "رقم العضوية" : "Member No."}
+                      {isAr ? "رقم البطاقة" : "Card No."}
                     </span>
                     <span className="font-mono font-black text-white text-xs sm:text-sm tracking-wider" dir="ltr">
-                      #{memberNum}
+                      {memberNum}
+                    </span>
+                  </div>
+
+                  <div className="text-center">
+                    <span className="text-emerald-300/70 block text-[9px] uppercase font-bold">
+                      {isAr ? "العضوية" : "Type"}
+                    </span>
+                    <span className="font-bold text-amber-300 text-xs">
+                      {membershipType}
                     </span>
                   </div>
 
                   <div className="text-end">
                     <span className="text-emerald-300/70 block text-[9px] uppercase font-bold">
-                      {isAr ? "سنة الميلاد" : "Birth Year"}
+                      {isAr ? "صالحة حتى" : "Valid Until"}
                     </span>
                     <span className="font-mono font-bold text-white" dir="ltr">
-                      {birthYear}
+                      {expiryDate}
                     </span>
                   </div>
                 </div>

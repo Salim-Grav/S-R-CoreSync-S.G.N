@@ -6,9 +6,13 @@ import { getUserAuthContext } from "@/lib/server-permissions";
 import { recordAuditLog } from "@/lib/audit";
 import { endpointLimiters, DAY_MS } from "@/lib/endpoint-limits";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 // GET - جلب جميع الوظائف
 export async function GET(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("jobs");
+  if (flagBlock) return flagBlock;
+
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
@@ -92,6 +96,9 @@ const MAX_JOB_TTL_DAYS = 90;
 // S-05: قائمة حقول مسموحة، featured/published/expiresAt تُضبط خادميًا (للفريق القيادي فقط)،
 // حدّ ٣ إعلانات يوميًا لكل مستخدم + ١٠ لكل IP، وأخطاء تحقق 400 نظيفة بدل 500.
 export async function POST(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("jobs");
+  if (flagBlock) return flagBlock;
+
   try {
     const sessionUser = await getSessionUser(req);
     if (!sessionUser?.id) {

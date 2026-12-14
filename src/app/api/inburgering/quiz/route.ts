@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 export interface QuizQuestion {
   id: string;
@@ -164,6 +165,9 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
 ];
 
 export async function GET(req: Request) {
+  const flagBlock = await guardFeatureApi("inburgering");
+  if (flagBlock) return flagBlock;
+
   const url = new URL(req.url);
   const category = url.searchParams.get("category");
   const locale = url.searchParams.get("locale") || "ar";

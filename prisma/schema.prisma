@@ -478,6 +478,7 @@ model Member {
   memberViews         MemberView[]
   serviceReviews      ServiceReview[]     @relation("MemberReviews")
   taskApplications    TaskApplication[]
+  membershipCard      MembershipCard?
 
   @@index([status])
   @@index([nlProvincie, nlCity])
@@ -1119,4 +1120,47 @@ model SqlMigration {
   appliedAt String
 
   @@map("_sgn_migrations")
+}
+
+/// Database-driven feature flags for service activation & navigation visibility
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  nameAr      String   @map("name_ar")
+  nameNl      String?  @map("name_nl")
+  nameEn      String?  @map("name_en")
+  category    String   @default("service")
+  isEnabled   Boolean  @default(false) @map("is_enabled")
+  isVisible   Boolean  @default(false) @map("is_visible")
+  routePath   String?  @map("route_path")
+  apiPrefix   String?  @map("api_prefix")
+  sortOrder   Int      @default(0) @map("sort_order")
+  description String?
+  updatedBy   String?  @map("updated_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isEnabled, isVisible])
+  @@index([category, sortOrder])
+  @@map("feature_flags")
+}
+
+/// Official digital membership cards issued to approved SGN members
+model MembershipCard {
+  id             String   @id @default(cuid())
+  memberId       String   @unique @map("member_id")
+  cardNumber     String   @unique @map("card_number")
+  qrToken        String   @unique @map("qr_token")
+  issueDate      DateTime @default(now()) @map("issue_date")
+  expiryDate     DateTime @map("expiry_date")
+  membershipType String   @default("عادي") @map("membership_type")
+  cardStatus     String   @default("active") @map("card_status")
+  issuedBy       String?  @map("issued_by")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  member         Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([cardStatus, expiryDate])
+  @@map("membership_cards")
 }

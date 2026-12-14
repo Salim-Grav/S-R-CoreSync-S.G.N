@@ -2763,5 +2763,21 @@
   "otp": {
     "whatsappUnavailable": "���� �������� ��� ����� ������. ���� ������ ��� ������ ���������� �� ��� �������.",
     "emailUnavailable": "���� ������ ���������� ��� ������ ������. ���� ������ ��� �������� �� ����� ����."
+  },
+  "featureFlags": {
+    "disabledTitle": "الخدمة قيد التفعيل قريباً",
+    "disabledDescription": "يتم تفعيل هذه الخدمة تدريجياً فور استكمال الاتفاقيات والشراكات المعتمدة."
+  },
+  "verifyCard": {
+    "title": "التحقق من بطاقة العضوية",
+    "inputPlaceholder": "أدخل رقم البطاقة (SGN-2026-00001)",
+    "verifyBtn": "تحقق الآن",
+    "statusActive": "البطاقة نشطة ومؤهلة للخصم",
+    "statusSuspended": "البطاقة موقوفة حالياً",
+    "statusExpired": "البطاقة منتهية الصلاحية",
+    "statusNotFound": "البطاقة غير مسجلة",
+    "memberNameLabel": "اسم العضو",
+    "cardNumberLabel": "رقم البطاقة",
+    "expiryDateLabel": "تاريخ الانتهاء"
   }
 }

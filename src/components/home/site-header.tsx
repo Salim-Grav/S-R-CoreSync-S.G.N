@@ -35,6 +35,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
 import { useSession, signOut } from "next-auth/react";
 import { FreeSyrianFlag, DutchFlag } from "@/components/flags";
+import { useFeatureFlags } from "@/lib/use-feature-flags";
 
 /**
  * عناصر التنقل الرئيسية.
@@ -63,6 +64,7 @@ interface ServiceItem {
   icon: any;
   badge?: string;
   iconColor: string;
+  featureKey?: string;
 }
 
 interface ServiceGroup {
@@ -93,6 +95,7 @@ const serviceGroups: ServiceGroup[] = [
         subKey: "nav.membershipCardSub",
         href: "/membership-card",
         icon: CreditCard,
+        featureKey: "membership_card",
         iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/40",
       },
       {
@@ -105,9 +108,10 @@ const serviceGroups: ServiceGroup[] = [
       {
         key: "nav.verifyPass",
         subKey: "nav.verifyPassSub",
-        href: "/verify-pass",
+        href: "/verify-card",
         icon: QrCode,
         badge: "PARTNER",
+        featureKey: "verify_card",
         iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40",
       },
       {
@@ -124,6 +128,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/prayers",
         icon: Moon,
         badge: "PRAYERS",
+        featureKey: "prayers",
         iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40",
       },
     ],
@@ -137,6 +142,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/brief-scanner",
         icon: Sparkles,
         badge: "AI",
+        featureKey: "brief_scanner",
         iconColor: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/50 border-purple-200/60 dark:border-purple-800/40",
       },
       {
@@ -144,6 +150,7 @@ const serviceGroups: ServiceGroup[] = [
         subKey: "nav.cvBuilderSub",
         href: "/services/cv-builder",
         icon: FileText,
+        featureKey: "cv_builder",
         iconColor: "text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/50 border-teal-200/60 dark:border-teal-800/40",
       },
       {
@@ -152,6 +159,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/inburgering",
         icon: GraduationCap,
         badge: "KNM",
+        featureKey: "inburgering",
         iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/40",
       },
       {
@@ -160,6 +168,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/jobs",
         icon: Briefcase,
         badge: "JOBS",
+        featureKey: "jobs",
         iconColor: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/60 dark:border-indigo-800/40",
       },
       {
@@ -168,6 +177,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/toeslagen-calculator",
         icon: Calculator,
         badge: "2026",
+        featureKey: "toeslagen_calculator",
         iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40",
       },
       {
@@ -176,6 +186,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/spreekuur",
         icon: Scale,
         badge: "CONSULT",
+        featureKey: "spreekuur",
         iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 border-blue-200/60 dark:border-blue-800/40",
       },
     ],
@@ -189,6 +200,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/zzp",
         icon: Coins,
         badge: "ZZP",
+        featureKey: "zzp",
         iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/40",
       },
       {
@@ -197,6 +209,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/besparen",
         icon: TrendingDown,
         badge: "-600€",
+        featureKey: "besparen",
         iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40",
       },
       {
@@ -205,6 +218,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/bazaar",
         icon: ChefHat,
         badge: "BAZAAR",
+        featureKey: "bazaar",
         iconColor: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200/60 dark:border-rose-800/40",
       },
       {
@@ -213,6 +227,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/b2b",
         icon: Truck,
         badge: "B2B",
+        featureKey: "b2b",
         iconColor: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 border-blue-200/60 dark:border-blue-800/40",
       },
       {
@@ -221,6 +236,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/academy",
         icon: Award,
         badge: "VCA",
+        featureKey: "academy",
         iconColor: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/60 dark:border-indigo-800/40",
       },
       {
@@ -229,6 +245,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/services/cashback",
         icon: CreditCard,
         badge: "CASHBACK",
+        featureKey: "cashback",
         iconColor: "text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/50 border-yellow-200/60 dark:border-yellow-800/40",
       },
     ],
@@ -242,6 +259,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/marktplaats",
         icon: ShoppingBag,
         badge: "MARKT",
+        featureKey: "marktplaats",
         iconColor: "text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/50 border-teal-200/60 dark:border-teal-800/40",
       },
       {
@@ -249,6 +267,7 @@ const serviceGroups: ServiceGroup[] = [
         subKey: "nav.discountsSub",
         href: "/services/discounts",
         icon: Tag,
+        featureKey: "discounts",
         iconColor: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200/60 dark:border-rose-800/40",
       },
       {
@@ -256,6 +275,7 @@ const serviceGroups: ServiceGroup[] = [
         subKey: "nav.pricingSub",
         href: "/pricing",
         icon: Crown,
+        featureKey: "pricing",
         iconColor: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/40",
       },
       {
@@ -264,6 +284,7 @@ const serviceGroups: ServiceGroup[] = [
         href: "/solidarity",
         icon: HeartHandshake,
         badge: "ANBI",
+        featureKey: "solidarity",
         iconColor: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40",
       },
     ],
@@ -290,6 +311,14 @@ export function SiteHeader() {
   const servicesDropdownRef = useRef<HTMLDivElement>(null);
   const moreDropdownRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
+  const { isVisible: isFeatureVisible } = useFeatureFlags();
+
+  const visibleServiceGroups = serviceGroups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => !item.featureKey || isFeatureVisible(item.featureKey)),
+    }))
+    .filter((g) => g.items.length > 0);
 
   const mainItems = mainNav.map(i => ({ label: t(i.key!), href: i.href, priority: !!i.priority }));
   const moreItems = mainItems.filter(i => !i.priority);
@@ -465,10 +494,10 @@ export function SiteHeader() {
                   onMouseLeave={() => setServicesMenuOpen(false)}
                   className={`absolute top-full mt-2 ${
                     isRtl ? "left-0" : "right-0"
-                  } w-[1100px] max-w-[96vw] bg-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-2xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
+                  } ${visibleServiceGroups.length <= 2 ? "w-[680px]" : "w-[1100px]"} max-w-[96vw] bg-card/95 backdrop-blur-xl border border-border shadow-2xl rounded-2xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {serviceGroups.map(group => (
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${visibleServiceGroups.length <= 2 ? "lg:grid-cols-2" : visibleServiceGroups.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-4`}>
+                    {visibleServiceGroups.map(group => (
                       <div key={group.titleKey} className="space-y-3">
                         <h4 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground/80 pb-1.5 border-b border-border/50 flex items-center gap-1.5">
                           <span>{t(group.titleKey)}</span>
@@ -559,7 +588,7 @@ export function SiteHeader() {
                 <span>{t("nav.allServices")}</span>
               </p>
               <div className="space-y-1">
-                {serviceGroups.flatMap(g => g.items).map(item => {
+                {visibleServiceGroups.flatMap(g => g.items).map(item => {
                   const IconComponent = item.icon;
                   return (
                     <Link

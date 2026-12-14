@@ -2763,5 +2763,21 @@
   "otp": {
     "whatsappUnavailable": "WhatsApp service is currently unavailable. Try verifying by email if available.",
     "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us."
+  },
+  "featureFlags": {
+    "disabledTitle": "Service activating soon",
+    "disabledDescription": "This service will be activated once partner agreements are finalized."
+  },
+  "verifyCard": {
+    "title": "Membership Card Verification",
+    "inputPlaceholder": "Enter card number (SGN-2026-00001)",
+    "verifyBtn": "Verify Now",
+    "statusActive": "Active Card — Eligible for Discounts",
+    "statusSuspended": "Card Suspended",
+    "statusExpired": "Card Expired",
+    "statusNotFound": "Card Not Found",
+    "memberNameLabel": "Member Name",
+    "cardNumberLabel": "Card Number",
+    "expiryDateLabel": "Expiry Date"
   }
 }

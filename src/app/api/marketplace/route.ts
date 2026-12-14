@@ -3,9 +3,13 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 // GET - جلب إعلانات سوق الجالية
 export async function GET(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("marktplaats");
+  if (flagBlock) return flagBlock;
+
   try {
     const { searchParams } = new URL(req.url);
     const type = searchParams.get("type"); // gratis | marketplace | service
@@ -44,6 +48,9 @@ export async function GET(req: NextRequest) {
 
 // POST - إضافة إعلان جديد
 export async function POST(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("marktplaats");
+  if (flagBlock) return flagBlock;
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {
@@ -94,6 +101,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE - حذف إعلان (للمالك أو المشرف)
 export async function DELETE(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("marktplaats");
+  if (flagBlock) return flagBlock;
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {

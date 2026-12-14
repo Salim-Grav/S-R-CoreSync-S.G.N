@@ -14,6 +14,7 @@ import { Link } from "@/i18n/routing";
 import { NLMap } from "@/components/home/nl-map";
 import { formatLocalizedNumber, formatLocalizedDigits } from "@/lib/language-guard";
 import { ServiceQuotaBanner, useServiceQuota } from "@/components/services/service-quota-banner";
+import { useFeatureFlags } from "@/lib/use-feature-flags";
 
 interface ServiceMember {
   id: string;
@@ -40,6 +41,7 @@ export default function ServicesDirectoryPage() {
     showUpgradeModal,
     setShowUpgradeModal,
   } = useServiceQuota("general_check");
+  const { isVisible: isFeatureVisible } = useFeatureFlags();
   const [members, setMembers] = useState<ServiceMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -90,6 +92,7 @@ export default function ServicesDirectoryPage() {
     color: string;
     gated?: boolean;
     publicAccess?: boolean;
+    featureKey?: string;
   }
   interface ServiceColumn {
     title: string;
@@ -103,26 +106,27 @@ export default function ServicesDirectoryPage() {
         {
           title: isRtl ? "سوق الجالية والأثاث المجاني" : isNl ? "Gratis Meubels & Marktplaats" : "Community Marketplace & Free Furniture",
           desc: isRtl ? "أثاث مجاني ومستلزمات منزلية للقادمين الجدد ومنصة تبادل مجتمعية" : isNl ? "Gratis meubels & vakmensen" : "Free furniture & household exchange",
-          href: "/marktplaats", icon: ShoppingBag, badge: "MARKT",
+          href: "/marktplaats", icon: ShoppingBag, badge: "MARKT", featureKey: "marktplaats",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
         },
         {
           title: isRtl ? "شبكة الخصومات" : isNl ? "Korting Netwerk" : "Discounts Network",
           desc: isRtl ? "بطاقتك الرقمية للحصول على خصومات حصرية لدى شركاء الجالية" : isNl ? "Exclusieve kortingen bij partners" : "Exclusive partner discounts",
-          href: "/services/discounts", icon: Tag, badge: "DISCOUNT",
+          href: "/services/discounts", icon: Tag, badge: "DISCOUNT", featureKey: "discounts",
           color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
         },
         {
           title: isRtl ? "الخطط والعضويات" : isNl ? "Lidmaatschap & Plannen" : "Membership Plans",
           desc: isRtl ? "عروض وتخفيضات حصرية لاحصائيات الجالية والاستفادة من كامل الخدمات" : isNl ? "Abonnementen met voordelen" : "Plans with exclusive benefits",
-          href: "/pricing", icon: Crown, badge: "PLANS",
+          href: "/pricing", icon: Crown, badge: "PLANS", featureKey: "pricing",
           color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
         },
         {
-          title: isRtl ? "أعضاء الجالية" : isNl ? "Leden van de Gemeenschap" : "Community Members",
-          desc: isRtl ? "شبكة شاملة لأطباء، محامين، مهندسين، ومعلمين عرب في هولندا" : isNl ? "Netwerk van professionals" : "Network of community professionals",
-          href: "/members", icon: Users, badge: "MEMBERS",
+          title: isRtl ? "صندوق التكافل والإغاثة" : isNl ? "Solidariteitsfonds (ANBI)" : "Solidarity & Relief Fund",
+          desc: isRtl ? "صندوق المساندة الإنسانية والطوارئ والقانونية والطلابية" : isNl ? "Humanitaire steun en noodfonds" : "Humanitarian & community relief fund",
+          href: "/solidarity", icon: Users, badge: "ANBI", featureKey: "solidarity",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+          publicAccess: true,
         },
       ],
     },
@@ -132,37 +136,37 @@ export default function ServicesDirectoryPage() {
         {
           title: isRtl ? "دليل رواد الأعمال والـ ZZP" : isNl ? "ZZP & Ondernemersgids" : "ZZP & Entrepreneur Hub",
           desc: isRtl ? "دليل الحرفيين والمهنيين السوريين ومولّد الفواتير الهولندي المعتمد" : isNl ? "ZZP-ers & factuur maker" : "Freelancers & invoice builder",
-          href: "/services/zzp", icon: Coins, badge: "ZZP",
+          href: "/services/zzp", icon: Coins, badge: "ZZP", featureKey: "zzp",
           color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
         },
         {
           title: isRtl ? "حاسبة التوفير والمشتريات الجماعية" : isNl ? "Bespaar Calculator" : "Savings & Group Buying",
           desc: isRtl ? "نماذج هولندية معتمدة ورسائل تحفيزية متوافقة مع سوق العمل" : isNl ? "Tot €600 besparen per jaar" : "Save up to €600/year",
-          href: "/services/besparen", icon: TrendingDown, badge: "600€",
+          href: "/services/besparen", icon: TrendingDown, badge: "600€", featureKey: "besparen",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
         },
         {
           title: isRtl ? "سوق الأسر المنتجة والمأكولات" : isNl ? "Thuiskeukens & Ambacht" : "Home Producers & Food",
           desc: isRtl ? "مأكولات منزلية ومونة سورية وأشغال يدوية بتواصل مباشر عبر واتساب" : isNl ? "Huisgemaakte gerechten" : "Home-made food & crafts",
-          href: "/services/bazaar", icon: ChefHat, badge: "BAZAAR",
+          href: "/services/bazaar", icon: ChefHat, badge: "BAZAAR", featureKey: "bazaar",
           color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
         },
         {
           title: isRtl ? "شبكة التجارة البينية والجملة B2B" : isNl ? "B2B Groothandel" : "B2B Wholesale Network",
           desc: isRtl ? "ربط المطاعم والمتاجر بالمطاعم والموردين والمستوردين بأسعار الجملة" : isNl ? "Groothandel netwerk" : "Wholesale supplier network",
-          href: "/services/b2b", icon: Truck, badge: "B2B",
+          href: "/services/b2b", icon: Truck, badge: "B2B", featureKey: "b2b",
           color: "text-blue-400 bg-blue-500/10 border-blue-500/20",
         },
         {
           title: isRtl ? "أكاديمية التدريب المهني والشهادات" : isNl ? "Vakacademie & Diploma's" : "Skills Academy & Certifications",
           desc: isRtl ? "نماذج تدريب وامتحانات لشهادات VCA والسلامة المهنية والرفع" : isNl ? "VCA oefenexamens & meer" : "VCA exams & certifications",
-          href: "/services/academy", icon: Award, badge: "VCA",
+          href: "/services/academy", icon: Award, badge: "VCA", featureKey: "academy",
           color: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
         },
         {
           title: isRtl ? "بطاقة الخصومات والاسترداد النقدي" : isNl ? "Korting & Cashback" : "Discount & Cashback Card",
           desc: isRtl ? "شبكة استرداد نقدي وخصومات فورية ٥٪-٢٠٪ لدى شركاء الجالية" : isNl ? "5%-20% cashback & korting" : "5%-20% cashback & discounts",
-          href: "/services/cashback", icon: CreditCard, badge: "CASHBACK",
+          href: "/services/cashback", icon: CreditCard, badge: "CASHBACK", featureKey: "cashback",
           color: "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
         },
       ],
@@ -173,40 +177,40 @@ export default function ServicesDirectoryPage() {
         {
           title: isRtl ? "قارئ ومترجم الرسائل الرسمية" : isNl ? "Brieven Scanner (AI)" : "Official Letter Scanner (AI)",
           desc: isRtl ? "مسح وترجمة رسائل البلدية والضرائب والـ IND وفهم المطلوب فوراً" : isNl ? "Scan & vertaal officiële brieven" : "Scan & translate official letters",
-          href: "/services/brief-scanner", icon: Sparkles, badge: "AI",
+          href: "/services/brief-scanner", icon: Sparkles, badge: "AI", featureKey: "brief_scanner",
           color: "text-purple-400 bg-purple-500/10 border-purple-500/20",
           gated: true,
         },
         {
           title: isRtl ? "صانع السيرة الذاتية والرسائل" : isNl ? "CV & Motivatiebrief Maker" : "CV & Motivation Letter Builder",
           desc: isRtl ? "نماذج هولندية معتمدة ورسائل تحفيزية متوافقة مع سوق العمل" : isNl ? "Professioneel CV & motivatiebrief" : "Professional CV & cover letter",
-          href: "/services/cv-builder", icon: FileText, badge: "CV",
+          href: "/services/cv-builder", icon: FileText, badge: "CV", featureKey: "cv_builder",
           color: "text-teal-400 bg-teal-500/10 border-teal-500/20",
           gated: true,
         },
         {
           title: isRtl ? "بوابة التحضير للاندماج (Inburgering)" : isNl ? "Inburgering Portaal" : "Inburgering Preparation Hub",
           desc: isRtl ? "تدريب شامل وبنك أسئلة لامتحانات الجنسية KNM واللغة والعرف" : isNl ? "Oefenexamens KNM, ONA & Taal" : "Practice exams for KNM & ONA",
-          href: "/inburgering", icon: GraduationCap, badge: "KNM",
+          href: "/inburgering", icon: GraduationCap, badge: "KNM", featureKey: "inburgering",
           color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
         },
         {
           title: isRtl ? "منصة الوظائف والتدريب المهني" : isNl ? "Vacatures & Stages" : "Jobs & Internships Platform",
           desc: isRtl ? "شواغر وظيفية موثقة وفرص تدريب مهني مع تقديم مباشر" : isNl ? "Actuele banen & stages" : "Verified jobs & internships",
-          href: "/jobs", icon: Briefcase, badge: "JOBS",
+          href: "/jobs", icon: Briefcase, badge: "JOBS", featureKey: "jobs",
           color: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
         },
         {
           title: isRtl ? "حاسبة المساعدات الحكومية (Toeslagen)" : isNl ? "Toeslagen Calculator" : "Government Allowances Calculator",
           desc: isRtl ? "حساب مخصصات الإيجار والتأمين الصحي ومساعدات الأطفال لعام ٢٠٢٦" : isNl ? "Zorgtoeslag, huur & kind 2026" : "Health, rent & child benefits 2026",
-          href: "/services/toeslagen-calculator", icon: Calculator, badge: "2026",
+          href: "/services/toeslagen-calculator", icon: Calculator, badge: "2026", featureKey: "toeslagen_calculator",
           color: "text-teal-400 bg-teal-500/10 border-teal-500/20",
           gated: true,
         },
         {
           title: ts("spreekuurTitle"),
           desc: ts("spreekuurDesc"),
-          href: "/spreekuur", icon: Scale, badge: "CONSULT",
+          href: "/spreekuur", icon: Scale, badge: "CONSULT", featureKey: "spreekuur",
           color: "text-blue-400 bg-blue-500/10 border-blue-500/20",
         },
       ],
@@ -215,45 +219,36 @@ export default function ServicesDirectoryPage() {
       title: ts("membershipSupportTitle"),
       items: [
         {
-          title: ts("directoryTitle"),
-          desc: ts("directoryDesc"),
-          href: "/services", icon: Building2,
-          color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-        },
-        {
-          title: ts("membersTitle"),
-          desc: ts("membersDesc"),
-          href: "/members", icon: Users,
-          color: "text-blue-400 bg-blue-500/10 border-blue-500/20",
-        },
-        {
           title: ts("membershipCardTitle"),
           desc: ts("membershipCardDesc"),
-          href: "/membership-card", icon: IdCard,
+          href: "/membership-card", icon: IdCard, featureKey: "membership_card",
           color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
         },
         {
           title: ts("verifyPassTitle"),
           desc: ts("verifyPassDesc"),
-          href: "/verify-pass", icon: ShieldAlert, badge: "PARTNER",
+          href: "/verify-card", icon: ShieldAlert, badge: "PARTNER", featureKey: "verify_card",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-        },
-        {
-          title: ts("sosTitle"),
-          desc: ts("sosDesc"),
-          href: "/emergency", icon: ShieldAlert, badge: "SOS",
-          color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+          publicAccess: true,
         },
         {
           title: ts("prayersTitle"),
           desc: ts("prayersDesc"),
-          href: "/prayers", icon: Moon, badge: "PRAYERS",
+          href: "/prayers", icon: Moon, badge: "PRAYERS", featureKey: "prayers",
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
           publicAccess: true,
         },
       ],
     },
   ];
+
+  const visibleColumns = serviceColumns
+    .map((col) => ({
+      ...col,
+      items: col.items.filter((item) => !item.featureKey || isFeatureVisible(item.featureKey)),
+    }))
+    .filter((col) => col.items.length > 0);
+  const hasVisibleGatedService = visibleColumns.some((col) => col.items.some((i) => i.gated));
 
   return (
     <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -268,8 +263,9 @@ export default function ServicesDirectoryPage() {
           </p>
         </div>
 
-        {/* Membership & Free Trial Status Alert Bar */}
-        {authenticated === false ? (
+        {/* Membership & Free Trial Status Alert Bar — only shown when any quota-gated service is active */}
+        {hasVisibleGatedService && (
+          authenticated === false ? (
           <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 shrink-0" />
@@ -308,7 +304,8 @@ export default function ServicesDirectoryPage() {
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{tsq("badgeActiveMember")}</span>
           </div>
-        ) : null}
+        ) : null
+        )}
 
         <ServiceQuotaBanner
           quota={quota}
@@ -319,10 +316,10 @@ export default function ServicesDirectoryPage() {
           hideBadge
         />
 
-        {/* Services Hub — 4 Columns */}
-        <div className="bg-slate-900/40 dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {serviceColumns.map((col) => (
+        {/* Services Hub */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${visibleColumns.length <= 2 ? "lg:grid-cols-2" : visibleColumns.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-6`}>
+            {visibleColumns.map((col) => (
               <div key={col.title} className="space-y-3">
                 <h2 className="text-sm md:text-base font-black text-slate-700 dark:text-slate-200 text-center mb-4 pb-2 border-b border-slate-200 dark:border-slate-700">
                   {col.title}

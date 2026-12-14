@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Loader2, Printer, Share2, CheckCircle2, ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
-import { formatDate } from "@/lib/date";
+import { formatWesternDate } from "@/lib/membership-cards";
 import { TopBar } from "@/components/home/top-bar";
 import { SiteHeader } from "@/components/home/site-header";
 
@@ -15,6 +15,14 @@ interface CardData {
   originCity: string; nlProvincie: string; nlCity: string;
   avatar?: string | null;
   createdAt: string;
+  membershipCard?: {
+    cardNumber: string;
+    qrToken: string;
+    issueDate: string;
+    expiryDate: string;
+    membershipType: string;
+    cardStatus: string;
+  } | null;
 }
 
 function QRCode({ value, size = 80 }: { value: string; size?: number }) {
@@ -127,7 +135,10 @@ export default function MembershipCardPage() {
     );
   }
 
-  const memberNum = data.memberNumber ? String(data.memberNumber).padStart(6, '0') : '------';
+  const cardCode =
+    data.membershipCard?.cardNumber ||
+    (data.memberNumber ? `SGN-2026-${String(data.memberNumber).padStart(5, "0")}` : "SGN-PENDING");
+  const qrVerifyCode = data.membershipCard?.qrToken || data.membershipCard?.cardNumber || data.id;
 
   return (
     <div dir="auto" className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white">
@@ -225,13 +236,11 @@ export default function MembershipCardPage() {
                   <p className="text-emerald-300 text-xs mt-0.5 truncate" dir="ltr">{data.nameNl}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-500/30 rounded-full text-[10px] text-emerald-300 font-bold">
-                      {t('memberBadge')}
+                      {data.membershipCard?.membershipType || t('memberBadge')}
                     </span>
-                    {data.memberNumber && (
-                      <span className="text-yellow-400/80 text-[10px] font-mono font-bold">
-                        #{memberNum}
-                      </span>
-                    )}
+                    <span className="text-yellow-400/90 text-[10px] font-mono font-bold" dir="ltr">
+                      {cardCode}
+                    </span>
                   </div>
                 </div>
 
@@ -262,7 +271,11 @@ export default function MembershipCardPage() {
             <div className="flex items-end justify-between mt-4">
               <div>
                 <p className="text-[9px] uppercase tracking-widest text-white/40 mb-0.5">{t('membershipDate')}</p>
-                <p className="text-xs font-bold text-white">{formatDate(data.createdAt, locale)}</p>
+                <p className="text-xs font-mono font-bold text-white" dir="ltr">
+                  {data.membershipCard?.expiryDate
+                    ? formatWesternDate(data.membershipCard.expiryDate)
+                    : formatWesternDate(data.createdAt)}
+                </p>
                 <div className="mt-2 flex items-center gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider">{t('activeStatus')}</span>
@@ -272,7 +285,7 @@ export default function MembershipCardPage() {
               {/* QR Code */}
               <div className="flex flex-col items-center gap-1">
                 {typeof window !== "undefined" && (
-                  <QRCode value={`${window.location.origin}/member/${data.id}`} size={60} />
+                  <QRCode value={`${window.location.origin}/${locale}/verify-card?code=${encodeURIComponent(qrVerifyCode)}`} size={60} />
                 )}
                 <p className="text-[8px] text-white/30 text-center">Scan to verify</p>
               </div>

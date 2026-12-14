@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { NotificationBell } from "@/components/notification-bell";
 import {
-  BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, Database, Facebook, FileText, History, House,
+  BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, UserCog, Users,
   Wallet, X,
@@ -32,6 +32,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     key: "community",
     items: [
       { key: "members", href: "/dashboard/v2/members", icon: Users },
+      { key: "membershipCards", href: "/dashboard/v2/membership-cards", icon: CreditCard },
       { key: "board", href: "/dashboard/v2/board", icon: Landmark },
       { key: "comments", href: "/dashboard/v2/comments", icon: MessageSquare },
       { key: "messages", href: "/dashboard/v2/messages", icon: Mail },
@@ -62,6 +63,7 @@ const groups: { key: string; items: NavItem[] }[] = [
       { key: "media", href: "/dashboard/v2/media", icon: ImageIcon },
       { key: "stats", href: "/dashboard/v2/stats", icon: BarChart3 },
       { key: "settings", href: "/dashboard/v2/settings", icon: UserCog },
+      { key: "featureFlags", href: "/dashboard/v2/feature-flags", icon: SlidersHorizontal },
       { key: "mobileControl", href: "/dashboard/v2/mobile-control", icon: Smartphone },
     ],
   },

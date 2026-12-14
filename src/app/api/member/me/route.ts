@@ -11,6 +11,17 @@ export async function GET(req: Request) {
   const member = await prisma.member.findUnique({
     where: { userId: user.id },
     include: {
+      membershipCard: {
+        select: {
+          id: true,
+          cardNumber: true,
+          qrToken: true,
+          issueDate: true,
+          expiryDate: true,
+          membershipType: true,
+          cardStatus: true,
+        },
+      },
       user: {
         select: {
           membershipNumber: true,

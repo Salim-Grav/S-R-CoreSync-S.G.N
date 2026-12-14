@@ -28,6 +28,7 @@ vi.mock("@/lib/server-permissions", () => ({ getUserAuthContext: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ recordAuditLog: vi.fn(async () => undefined) }));
 vi.mock("@/lib/notifications/push", () => ({ sendPushToUser: vi.fn(async () => undefined) }));
 vi.mock("@/lib/facebook-token", () => ({ resolveFacebookPageToken: vi.fn(async () => "") }));
+vi.mock("@/lib/feature-flags", () => ({ guardFeatureApi: vi.fn(async () => null) }));
 vi.mock("@/lib/redis", () => ({
   getSharedRedis: () => (redisAvailable ? redisMock : null),
   isRedisConfigured: () => redisAvailable,

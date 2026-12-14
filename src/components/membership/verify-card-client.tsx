@@ -1,0 +1,374 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import {
+  QrCode,
+  Search,
+  ShieldCheck,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  ArrowRight,
+  ArrowLeft,
+  Camera,
+  CameraOff,
+  Sparkles,
+  CreditCard,
+} from "lucide-react";
+
+interface VerificationResult {
+  found: boolean;
+  valid: boolean;
+  status: "active" | "suspended" | "expired" | "not_found";
+  cardNumber?: string;
+  memberName?: string;
+  memberNameNl?: string;
+  membershipType?: string;
+  issueDate?: string;
+  expiryDate?: string;
+  error?: string;
+}
+
+export function VerifyCardClient() {
+  const t = useTranslations("verifyCard");
+  const locale = useLocale();
+  const isRtl = locale === "ar";
+  const searchParams = useSearchParams();
+
+  const [inputCode, setInputCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<VerificationResult | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const stopCamera = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  const handleVerify = useCallback(
+    async (explicitCode?: string) => {
+      const code = (explicitCode ?? inputCode).trim();
+      if (!code) return;
+      setLoading(true);
+      setCameraError("");
+      try {
+        const res = await fetch(
+          `/api/membership-cards/verify?code=${encodeURIComponent(code)}`,
+          { cache: "no-store" }
+        );
+        const data = await res.json();
+        if (res.ok && data?.found) {
+          setResult(data as VerificationResult);
+        } else {
+          setResult({
+            found: false,
+            valid: false,
+            status: "not_found",
+            error: data?.error,
+          });
+        }
+      } catch {
+        setResult({
+          found: false,
+          valid: false,
+          status: "not_found",
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [inputCode]
+  );
+
+  // Auto-verify if QR URL includes ?code= / ?token= / ?id=
+  useEffect(() => {
+    const paramCode =
+      searchParams.get("code") || searchParams.get("token") || searchParams.get("id");
+    if (paramCode) {
+      setInputCode(paramCode);
+      void handleVerify(paramCode);
+    }
+  }, [searchParams, handleVerify]);
+
+  useEffect(() => {
+    return () => stopCamera();
+  }, [stopCamera]);
+
+  const startQrScanner = async () => {
+    setCameraError("");
+    const BarcodeDetectorCtor = (window as unknown as { BarcodeDetector?: any }).BarcodeDetector;
+    if (!BarcodeDetectorCtor || !navigator.mediaDevices?.getUserMedia) {
+      setCameraError(t("cameraUnsupported"));
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+
+      const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
+
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play();
+        }
+      });
+
+      const scanFrame = async () => {
+        if (!videoRef.current || !streamRef.current) return;
+        try {
+          if (videoRef.current.readyState >= 2) {
+            const barcodes = await detector.detect(videoRef.current);
+            if (Array.isArray(barcodes) && barcodes.length > 0 && barcodes[0]?.rawValue) {
+              const scanned = String(barcodes[0].rawValue).trim();
+              setInputCode(scanned);
+              stopCamera();
+              void handleVerify(scanned);
+              return;
+            }
+          }
+        } catch {
+          // Ignore single frame errors
+        }
+        rafRef.current = requestAnimationFrame(scanFrame);
+      };
+
+      rafRef.current = requestAnimationFrame(scanFrame);
+    } catch {
+      stopCamera();
+      setCameraError(t("cameraUnsupported"));
+    }
+  };
+
+  return (
+    <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
+      <div className="max-w-3xl mx-auto space-y-8">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+          >
+            {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            <span>{t("backHome")}</span>
+          </Link>
+        </div>
+
+        {/* Hero Header */}
+        <div className="text-center space-y-3 max-w-2xl mx-auto">
+          <div className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-full border border-emerald-500/20">
+            <ShieldCheck className="w-4 h-4" />
+            <span>{t("partnerBadge")}</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+            {t("title")}
+          </h1>
+
+          <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+            {t("subtitle")}
+          </p>
+        </div>
+
+        {/* Input & QR Scanner Panel */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search
+                className={`w-4 h-4 text-slate-400 absolute top-3.5 ${
+                  isRtl ? "right-3.5" : "left-3.5"
+                }`}
+              />
+              <input
+                type="text"
+                dir="ltr"
+                value={inputCode}
+                onChange={(e) => setInputCode(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleVerify()}
+                placeholder={t("inputPlaceholder")}
+                className={`w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold ${
+                  isRtl ? "pr-10 pl-3 text-right" : "pl-10 pr-3"
+                }`}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleVerify()}
+              disabled={loading || !inputCode.trim()}
+              className="px-6 py-3 bg-[#1a5632] hover:bg-[#0f3d23] text-white font-black text-xs sm:text-sm rounded-2xl shadow-md transition-all disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              {loading ? t("checkingBtn") : t("verifyBtn")}
+            </button>
+
+            <button
+              type="button"
+              onClick={cameraActive ? stopCamera : startQrScanner}
+              className={`px-4 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 border transition-colors cursor-pointer shrink-0 ${
+                cameraActive
+                  ? "bg-rose-600 text-white border-rose-600 hover:bg-rose-700"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
+              }`}
+            >
+              {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
+              <span>{cameraActive ? t("stopCameraBtn") : t("scanQrBtn")}</span>
+            </button>
+          </div>
+
+          {cameraActive && (
+            <div className="rounded-2xl overflow-hidden border border-emerald-500/40 bg-black relative">
+              <video ref={videoRef} className="w-full max-h-72 object-cover" playsInline muted />
+              <div className="p-2.5 bg-slate-900/90 text-center text-xs text-emerald-300 font-medium flex items-center justify-center gap-2">
+                <QrCode className="w-4 h-4" />
+                <span>{t("cameraHint")}</span>
+              </div>
+            </div>
+          )}
+
+          {cameraError && (
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-4 py-3 text-xs font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{cameraError}</span>
+            </div>
+          )}
+
+          {/* Safe Public Verification Result */}
+          {result && result.found && (
+            <div
+              className={`rounded-3xl border-2 p-6 space-y-5 ${
+                result.valid
+                  ? "bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent border-emerald-500/40"
+                  : result.status === "suspended"
+                    ? "bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border-amber-500/40"
+                    : "bg-gradient-to-br from-rose-500/10 via-rose-500/5 to-transparent border-rose-500/40"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black ${
+                      result.valid
+                        ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300"
+                        : result.status === "suspended"
+                          ? "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300"
+                          : "bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300"
+                    }`}
+                  >
+                    {result.valid ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : result.status === "suspended" ? (
+                      <AlertTriangle className="w-4 h-4" />
+                    ) : (
+                      <XCircle className="w-4 h-4" />
+                    )}
+                    <span>
+                      {result.valid
+                        ? t("statusActive")
+                        : result.status === "suspended"
+                          ? t("statusSuspended")
+                          : t("statusExpired")}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block">
+                      {t("memberNameLabel")}
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                      {isRtl ? result.memberName : result.memberNameNl || result.memberName}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="text-end bg-white dark:bg-slate-800/90 rounded-2xl px-4 py-2.5 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">
+                    {t("cardNumberLabel")}
+                  </span>
+                  <span
+                    className="text-base sm:text-lg font-mono font-black text-emerald-700 dark:text-emerald-400"
+                    dir="ltr"
+                  >
+                    {result.cardNumber}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                  <span className="text-[10px] text-slate-400 block font-bold">
+                    {t("membershipTypeLabel")}
+                  </span>
+                  <span className="font-black text-slate-900 dark:text-white inline-flex items-center gap-1.5 mt-0.5">
+                    <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                    {result.membershipType}
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                  <span className="text-[10px] text-slate-400 block font-bold">
+                    {t("issueDateLabel")}
+                  </span>
+                  <span className="font-mono font-black text-slate-900 dark:text-white mt-0.5 block" dir="ltr">
+                    {result.issueDate}
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                  <span className="text-[10px] text-slate-400 block font-bold">
+                    {t("expiryDateLabel")}
+                  </span>
+                  <span className="font-mono font-black text-slate-900 dark:text-white mt-0.5 block" dir="ltr">
+                    {result.expiryDate}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center gap-2 text-xs font-bold">
+                <Sparkles
+                  className={`w-4 h-4 shrink-0 ${
+                    result.valid ? "text-[#c8a84e]" : "text-slate-400"
+                  }`}
+                />
+                <span
+                  className={
+                    result.valid
+                      ? "text-emerald-800 dark:text-emerald-300"
+                      : "text-rose-700 dark:text-rose-300"
+                  }
+                >
+                  {result.valid ? t("discountEligible") : t("notEligible")}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {result && !result.found && (
+            <div className="rounded-3xl bg-rose-50 dark:bg-rose-950/30 border-2 border-rose-200 dark:border-rose-800 p-6 text-center space-y-2">
+              <XCircle className="w-10 h-10 text-rose-500 mx-auto" />
+              <h3 className="font-black text-rose-800 dark:text-rose-200">{t("statusNotFound")}</h3>
+              <p className="text-xs text-rose-700 dark:text-rose-300">{t("notFoundMessage")}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

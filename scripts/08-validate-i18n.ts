@@ -111,6 +111,8 @@ const DIGIT_EXCEPTION_KEYS = new Set([
   "emergency.policeNonEmergency",
   "app.version",
   "nav.b2bNetwork",
+  "verifyCard.inputPlaceholder",
+  "membershipCardsAdmin.sampleFormat",
 ])
 
 /** قيم تقنية خالصة (روابط، بريد، ألوان، هواتف، IBAN) يُستثنى فحص الأرقام فيها */

@@ -4,6 +4,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { logger } from "@/lib/logger";
 import { buildQuotaBlockedResponse, consumeServiceQuota } from "@/lib/service-quota";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -11,6 +12,9 @@ function t(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
+  const flagBlock = await guardFeatureApi("brief_scanner");
+  if (flagBlock) return flagBlock;
+
   const user = await getSessionUser(req);
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

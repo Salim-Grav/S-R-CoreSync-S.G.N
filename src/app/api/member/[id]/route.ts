@@ -26,6 +26,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       educationLevel: true, profession: true, skills: true, maritalStatus: true,
       expNl: true, expOutside: true, createdAt: true,
       isCvPublic: true, isServiceProvider: true, serviceDescription: true,
+      membershipCard: {
+        select: {
+          cardNumber: true,
+          qrToken: true,
+          issueDate: true,
+          expiryDate: true,
+          membershipType: true,
+          cardStatus: true,
+        },
+      },
     },
   });
   if (!member) {

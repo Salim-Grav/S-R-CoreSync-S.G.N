@@ -2763,5 +2763,21 @@
   "otp": {
     "whatsappUnavailable": "WhatsApp is momenteel niet beschikbaar. Probeer verificatie per e-mail als die is ingevuld.",
     "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op."
+  },
+  "featureFlags": {
+    "disabledTitle": "Dienst wordt binnenkort geactiveerd",
+    "disabledDescription": "Deze dienst wordt geactiveerd zodra partnercontracten zijn afgerond."
+  },
+  "verifyCard": {
+    "title": "Lidmaatschapspas Controleren",
+    "inputPlaceholder": "Vul pasnummer in (SGN-2026-00001)",
+    "verifyBtn": "Controleer Nu",
+    "statusActive": "Actieve Pas — Geldig voor Korting",
+    "statusSuspended": "Pas Opgeschort",
+    "statusExpired": "Pas Verlopen",
+    "statusNotFound": "Pas Niet Gevonden",
+    "memberNameLabel": "Naam Lid",
+    "cardNumberLabel": "Pasnummer",
+    "expiryDateLabel": "Vervaldatum"
   }
 }

@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
+import { isFeatureEnabled } from "@/lib/feature-flags";
+import { ServiceDisabledNotice } from "@/components/services/service-disabled-notice";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -18,6 +22,9 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CoursesPage({ params }: Props) {
   const { locale } = await params;
+  if (!(await isFeatureEnabled("academy"))) {
+    return <ServiceDisabledNotice locale={locale} featureKey="academy" />;
+  }
   const t = await getTranslations({ locale, namespace: 'courses' });
 
   let courses: any[] = [];

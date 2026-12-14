@@ -3,7 +3,7 @@
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { Link, useRouter, usePathname } from "@/i18n/routing";
-import { LayoutDashboard, CheckSquare, Users, FileText, LogOut, Menu, X, MessageSquare, Sparkles, MessageCircle, Mail, Calendar, HandHeart, Globe, Megaphone, User, BarChart3, Shield, Image as ImageIcon, Facebook, Heart, Building2, Smartphone, Search, ChevronDown, ChevronRight, ArrowUpRight, Printer, Command } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Users, FileText, LogOut, Menu, X, MessageSquare, Sparkles, MessageCircle, Mail, Calendar, HandHeart, Globe, Megaphone, User, BarChart3, Shield, Image as ImageIcon, Facebook, Heart, Building2, Smartphone, Search, ChevronDown, ChevronRight, ArrowUpRight, Printer, Command, CreditCard, SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SgnLogo } from "@/components/sgn-logo";
@@ -114,6 +114,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       title: t("navGroups.community"),
       items: [
         { label: t("members"), href: "/dashboard/members", icon: Users },
+        { label: t("membershipCards"), href: "/dashboard/membership-cards", icon: CreditCard, admin: true },
         { label: t("vault"), href: "/dashboard/members/vault", icon: Shield, admin: true },
         { label: t("documentsGenerator"), href: "/dashboard/documents-generator", icon: Printer, admin: true },
         { label: t("membershipSettings"), href: "/dashboard/membership-settings", icon: CheckSquare },
@@ -138,6 +139,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       title: t("navGroups.system"),
       items: [
         { label: t("mobileControl"), href: "/dashboard/mobile-control", icon: Smartphone, admin: true },
+        { label: t("featureFlags"), href: "/dashboard/feature-flags", icon: SlidersHorizontal, admin: true },
         { label: t("users"), href: "/dashboard/users", icon: Users, admin: true },
         { label: t("roles"), href: "/dashboard/roles", icon: Shield, admin: true },
         { label: t("revenue"), href: "/dashboard/revenue", icon: BarChart3, admin: true },

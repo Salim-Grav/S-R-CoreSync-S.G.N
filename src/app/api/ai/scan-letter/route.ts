@@ -7,6 +7,7 @@ import { generateVisionJson } from "@/lib/ai/vision";
 import { generateText } from "@/lib/ai/provider";
 import { logger } from "@/lib/logger";
 import { buildQuotaBlockedResponse, consumeServiceQuota } from "@/lib/service-quota";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 // حماية من الإساءة: تحليل الرسائل الرسمية خدمة عامة ومكلفة
 const scanLimiter = createSharedRateLimiter({
@@ -224,6 +225,9 @@ function getDemoSample(sampleType: string, locale: string) {
 }
 
 export async function POST(req: Request) {
+  const flagBlock = await guardFeatureApi("brief_scanner");
+  if (flagBlock) return flagBlock;
+
   const user = await getSessionUser(req);
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

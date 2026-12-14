@@ -6,11 +6,15 @@ import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 const bazaarLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60 * 60_000, name: "bazaar-create" });
 
 // GET - جلب منتجات بازار الأسر المنتجة
 export async function GET(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("bazaar");
+  if (flagBlock) return flagBlock;
+
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
@@ -36,6 +40,9 @@ export async function GET(req: NextRequest) {
 
 // POST - إضافة منتج جديد للبازار
 export async function POST(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("bazaar");
+  if (flagBlock) return flagBlock;
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

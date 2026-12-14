@@ -4,9 +4,13 @@ import { authOptions } from "@/lib/auth";
 import { isAdmin, isEditor } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 // GET - جلب موردي شبكة B2B
 export async function GET(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("b2b");
+  if (flagBlock) return flagBlock;
+
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
@@ -34,6 +38,9 @@ export async function GET(req: NextRequest) {
 
 // POST - إضافة مورد جديد
 export async function POST(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("b2b");
+  if (flagBlock) return flagBlock;
+
   try {
     const session = await getServerSession(authOptions);
     const role = (session?.user as any)?.role;
