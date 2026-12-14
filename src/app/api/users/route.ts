@@ -47,6 +47,7 @@ const USER_SELECT = {
       canWriteContent: true,
       canApprovePublish: true,
       canViewReports: true,
+      canManageMembershipCards: true,
     },
   },
 } as const;

@@ -120,6 +120,7 @@ const serviceGroups: ServiceGroup[] = [
         key: "nav.emergency",
         subKey: "nav.emergencySub",
         href: "/emergency",
+        featureKey: "emergency",
         icon: ShieldAlert,
         badge: "SOS",
         iconColor: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border-red-200/60 dark:border-red-800/40",
@@ -293,8 +294,8 @@ const serviceGroups: ServiceGroup[] = [
   },
 ];
 
-const secondaryNav = [
-  { key: "nav.emergency", href: "/emergency" },
+const secondaryNav: Array<{ key: string; href: string; featureKey?: string }> = [
+  { key: "nav.emergency", href: "/emergency", featureKey: "emergency" },
   { key: "nav.about", href: "/about" },
   { key: "nav.regulations", href: "/regulations" },
   { key: "nav.volunteer", href: "/volunteer" },
@@ -324,7 +325,7 @@ export function SiteHeader() {
 
   const mainItems = mainNav.map(i => ({ label: t(i.key!), href: i.href, priority: !!i.priority }));
   const moreItems = mainItems.filter(i => !i.priority);
-  const secondaryItems = secondaryNav.map(i => ({ label: t(i.key!), href: i.href }));
+  const secondaryItems = secondaryNav.filter(i => !i.featureKey || isFeatureVisible(i.featureKey)).map(i => ({ label: t(i.key!), href: i.href }));
 
   // إغلاق القوائم المنسدلة عند النقر خارجها
   useEffect(() => {

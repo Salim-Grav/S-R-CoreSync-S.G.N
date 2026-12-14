@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const systemPrompt = `You are a system security architect for SGN (Syrian community in the Netherlands).
-Analyze the following organizational sub-role title and description, and suggest the appropriate roleLevel (1=Leadership, 2=Department Head, 3=Member/Volunteer) and which of the 6 permission flags should be enabled.
+Analyze the following organizational sub-role title and description, and suggest the appropriate roleLevel (1=Leadership, 2=Department Head, 3=Member/Volunteer) and which of the 7 permission flags should be enabled.
 Output strictly as JSON:
 {
   "roleLevel": 2,
@@ -37,7 +37,8 @@ Output strictly as JSON:
     "canAssignTasks": true,
     "canWriteContent": false,
     "canApprovePublish": false,
-    "canViewReports": true
+    "canViewReports": true,
+    "canManageMembershipCards": false
   },
   "reasonAr": "تفسير موجز بالعربية لسبب اختيار المستوى والصلاحيات"
 }

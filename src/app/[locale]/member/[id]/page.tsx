@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import {
-  Loader2, MapPin, User, Calendar, Briefcase,
-  GraduationCap, Heart, Wrench, BadgeCheck,
+  Loader2, MapPin, User, Briefcase,
+  GraduationCap, Wrench, BadgeCheck,
   CreditCard, ExternalLink, FileText
 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
@@ -15,13 +15,11 @@ import { SiteHeader } from "@/components/home/site-header";
 interface MemberProfile {
   id: string; memberNumber?: number | null;
   nameAr: string; nameNl: string;
-  birthYear: number; gender: string;
-  originCity: string; nlProvincie: string; nlCity: string;
+  nlProvincie: string; nlCity: string;
   expNl: string | null; expOutside: string | null;
   educationLevel: string | null;
   profession: string | null;
   skills: string | null;
-  maritalStatus: string | null;
   isCvPublic?: boolean | null;
   createdAt: string;
 }
@@ -85,6 +83,10 @@ export default function MemberPage() {
   }
 
   const memberNum = member.memberNumber ? String(member.memberNumber).padStart(6, '0') : null;
+  const residence = [member.nlCity, member.nlProvincie].filter(Boolean).join(" — ");
+  const hasProfileDetails = Boolean(
+    residence || member.educationLevel || member.profession || member.skills
+  );
 
   return (
     <div dir="auto" className="min-h-screen bg-gradient-to-br from-slate-50 to-emerald-50">
@@ -148,26 +150,24 @@ export default function MemberPage() {
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-yellow-500/60 via-emerald-400/80 to-yellow-500/60" />
         </div>
 
-        {/* Info grid */}
+        {/* Info grid — بيانات عامة فقط: لا سنة ميلاد ولا جنس ولا محافظة منشأ ولا حالة اجتماعية */}
         <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <InfoCard icon={MapPin} label={t('originCity')} value={member.originCity} />
-            <InfoCard icon={MapPin} label={t('residence')} value={`${member.nlCity} — ${member.nlProvincie}`} />
-            <InfoCard icon={Calendar} label={t('birthYear')} value={String(member.birthYear)} />
-            <InfoCard icon={User} label={t('gender')} value={member.gender} />
-            {member.educationLevel && (
-              <InfoCard icon={GraduationCap} label={t('educationLevel')} value={member.educationLevel} />
-            )}
-            {member.maritalStatus && (
-              <InfoCard icon={Heart} label={t('maritalStatus')} value={member.maritalStatus} />
-            )}
-            {member.profession && (
-              <InfoCard icon={Briefcase} label={t('profession')} value={member.profession} />
-            )}
-            {member.skills && (
-              <InfoCard icon={Wrench} label={t('skills')} value={member.skills} />
-            )}
-          </div>
+          {hasProfileDetails && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {residence && (
+                <InfoCard icon={MapPin} label={t('residence')} value={residence} />
+              )}
+              {member.educationLevel && (
+                <InfoCard icon={GraduationCap} label={t('educationLevel')} value={member.educationLevel} />
+              )}
+              {member.profession && (
+                <InfoCard icon={Briefcase} label={t('profession')} value={member.profession} />
+              )}
+              {member.skills && (
+                <InfoCard icon={Wrench} label={t('skills')} value={member.skills} />
+              )}
+            </div>
+          )}
 
           {/* Experience sections */}
           {member.expNl && (

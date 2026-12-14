@@ -17,12 +17,15 @@ import {
   CameraOff,
   Sparkles,
   CreditCard,
+  Lock,
+  LogOut,
+  KeyRound,
 } from "lucide-react";
 
 interface VerificationResult {
   found: boolean;
   valid: boolean;
-  status: "active" | "suspended" | "expired" | "not_found";
+  status: "active" | "suspended" | "expired" | "not_found" | "partner_required";
   cardNumber?: string;
   memberName?: string;
   memberNameNl?: string;
@@ -31,6 +34,8 @@ interface VerificationResult {
   expiryDate?: string;
   error?: string;
 }
+
+type UnlockErrorKey = "invalidPartnerCode" | "partnerNotConfigured" | "partnerUnlockFailed";
 
 export function VerifyCardClient() {
   const t = useTranslations("verifyCard");
@@ -44,9 +49,17 @@ export function VerifyCardClient() {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState("");
 
+  // بوابة الشركاء: التحقق يتطلب جلسة شريك موقعة (كوكي) أو جلسة طاقم مسجلة الدخول
+  const [partnerRequired, setPartnerRequired] = useState(false);
+  const [partnerMode, setPartnerMode] = useState(false);
+  const [partnerCode, setPartnerCode] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState<UnlockErrorKey | "">("");
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+  const pendingCodeRef = useRef<string>("");
 
   const stopCamera = useCallback(() => {
     if (rafRef.current !== null) {
@@ -70,10 +83,24 @@ export function VerifyCardClient() {
         `/api/membership-cards/verify?code=${encodeURIComponent(code)}`,
         { cache: "no-store" }
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (
+        res.status === 403 &&
+        (data?.code === "PARTNER_REQUIRED" || data?.status === "partner_required")
+      ) {
+        pendingCodeRef.current = code;
+        setPartnerRequired(true);
+        setResult(null);
+        return;
+      }
+      const authMode = res.headers.get("x-verify-auth");
+      if (authMode === "partner") setPartnerMode(true);
+      if (authMode === "staff") setPartnerMode(false);
       if (res.ok && data?.found) {
+        setPartnerRequired(false);
         setResult(data as VerificationResult);
       } else {
+        setPartnerRequired(false);
         setResult({
           found: false,
           valid: false,
@@ -98,6 +125,54 @@ export function VerifyCardClient() {
     },
     [inputCode, runVerify]
   );
+
+  const handleUnlock = useCallback(async () => {
+    const code = partnerCode.trim();
+    if (!code) return;
+    setUnlocking(true);
+    setUnlockError("");
+    try {
+      const res = await fetch("/api/membership-cards/partner-access", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setUnlockError(
+          data?.code === "PARTNER_ACCESS_NOT_CONFIGURED"
+            ? "partnerNotConfigured"
+            : data?.code === "INVALID_PARTNER_CODE"
+              ? "invalidPartnerCode"
+              : "partnerUnlockFailed"
+        );
+        return;
+      }
+      setPartnerCode("");
+      setPartnerMode(true);
+      setPartnerRequired(false);
+      const retryCode = pendingCodeRef.current || inputCode;
+      if (retryCode.trim()) {
+        await runVerify(retryCode);
+      }
+    } catch {
+      setUnlockError("partnerUnlockFailed");
+    } finally {
+      setUnlocking(false);
+    }
+  }, [partnerCode, inputCode, runVerify]);
+
+  const handleEndPartnerSession = useCallback(async () => {
+    try {
+      await fetch("/api/membership-cards/partner-access", { method: "DELETE" });
+    } catch {
+      // تجاهل أخطاء الشبكة — تنتهي الجلسة تلقائياً بعد 12 ساعة على أي حال
+    }
+    pendingCodeRef.current = "";
+    setPartnerMode(false);
+    setPartnerRequired(false);
+    setResult(null);
+  }, []);
 
   // Auto-verify if QR URL includes ?code= / ?token= / ?id= (runs only when the URL parameter changes)
   useEffect(() => {
@@ -192,6 +267,91 @@ export function VerifyCardClient() {
           </p>
         </div>
 
+        {partnerMode && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              {t("partnerSessionActive")}
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleEndPartnerSession()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-white/70 dark:bg-slate-900/60 px-3 py-1 text-[11px] font-black text-emerald-800 dark:text-emerald-300 hover:bg-white transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              {t("endPartnerSession")}
+            </button>
+          </div>
+        )}
+
+        {/* Partner Access Panel — يظهر عندما يتطلب الخادم جلسة شريك */}
+        {partnerRequired ? (
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-lg font-black text-slate-900 dark:text-white">
+                  {t("partnerOnlyTitle")}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {t("partnerOnlyDesc")}
+                </p>
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleUnlock();
+              }}
+              className="space-y-3"
+            >
+              <label
+                htmlFor="partner-access-code"
+                className="block text-[11px] font-bold text-slate-500 dark:text-slate-400"
+              >
+                {t("partnerCodeLabel")}
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="relative flex-1">
+                  <KeyRound
+                    className={`w-4 h-4 text-slate-400 absolute top-3.5 ${
+                      isRtl ? "right-3.5" : "left-3.5"
+                    }`}
+                  />
+                  <input
+                    id="partner-access-code"
+                    type="password"
+                    dir="ltr"
+                    autoComplete="off"
+                    value={partnerCode}
+                    onChange={(e) => setPartnerCode(e.target.value)}
+                    placeholder={t("partnerCodePlaceholder")}
+                    className={`w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold ${
+                      isRtl ? "pr-10 pl-3 text-right" : "pl-10 pr-3"
+                    }`}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={unlocking || !partnerCode.trim()}
+                  className="px-6 py-3 bg-[#1a5632] hover:bg-[#0f3d23] text-white font-black text-xs sm:text-sm rounded-2xl shadow-md transition-all disabled:opacity-50 cursor-pointer shrink-0"
+                >
+                  {unlocking ? t("unlockingBtn") : t("unlockBtn")}
+                </button>
+              </div>
+              {unlockError && (
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-200 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{t(unlockError)}</span>
+                </div>
+              )}
+            </form>
+          </div>
+        ) : (
+          <>
         {/* Input & QR Scanner Panel */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -364,7 +524,7 @@ export function VerifyCardClient() {
             </div>
           )}
 
-          {result && !result.found && (
+          {result && result.status !== "partner_required" && !result.found && (
             <div className="rounded-3xl bg-rose-50 dark:bg-rose-950/30 border-2 border-rose-200 dark:border-rose-800 p-6 text-center space-y-2">
               <XCircle className="w-10 h-10 text-rose-500 mx-auto" />
               <h3 className="font-black text-rose-800 dark:text-rose-200">{t("statusNotFound")}</h3>
@@ -372,6 +532,8 @@ export function VerifyCardClient() {
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

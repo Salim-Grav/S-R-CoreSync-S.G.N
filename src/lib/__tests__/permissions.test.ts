@@ -8,8 +8,8 @@ import {
 } from "../permissions";
 import { getModuleFromPermission } from "../server-permissions";
 
-describe("6 Permission Flags & RBAC", () => {
-  it("contains all 6 office permission flags", () => {
+describe("7 Permission Flags & RBAC", () => {
+  it("contains all 7 office permission flags", () => {
     expect(PERMISSION_FLAG_KEYS).toEqual([
       "canManageDepartmentMembers",
       "canCreateWorkPlans",
@@ -17,6 +17,7 @@ describe("6 Permission Flags & RBAC", () => {
       "canWriteContent",
       "canApprovePublish",
       "canViewReports",
+      "canManageMembershipCards",
     ]);
   });
 
@@ -48,6 +49,32 @@ describe("6 Permission Flags & RBAC", () => {
     expect(hasCapability(writer, "pages.create")).toBe(true);
     expect(hasCapability(writer, "news.publish")).toBe(false);
     expect(hasCapability(writer, "settings.edit")).toBe(false);
+  });
+
+  it("gates membership card management behind its own dedicated flag", () => {
+    const financeClerk = {
+      roleLevel: 3,
+      status: "active",
+      flags: { canManageMembershipCards: true },
+    };
+    expect(hasCapability(financeClerk, "membership_cards.view")).toBe(true);
+    expect(hasCapability(financeClerk, "membership_cards.manage")).toBe(true);
+    // لا تمنح صلاحية البطاقات أي وصول لإعدادات النظام أو صلاحيات أخرى
+    expect(hasCapability(financeClerk, "settings.manage")).toBe(false);
+    expect(hasCapability(financeClerk, "news.publish")).toBe(false);
+
+    const noCardFlag = {
+      roleLevel: 2,
+      status: "active",
+      flags: { canManageDepartmentMembers: true, canViewReports: true },
+    };
+    expect(hasCapability(noCardFlag, "membership_cards.view")).toBe(false);
+    expect(hasCapability(noCardFlag, "membership_cards.manage")).toBe(false);
+
+    // القيادة (المستوى 1) تملك كل الصلاحيات
+    expect(
+      hasCapability({ roleLevel: 1, status: "active" }, "membership_cards.manage")
+    ).toBe(true);
   });
 
   it("maps every permission to a valid flag or ownerOnly", () => {

@@ -3651,7 +3651,8 @@
         "canAssignTasks": "Taken toewijzen en beheren",
         "canWriteContent": "Inhoud schrijven en bewerken",
         "canApprovePublish": "Goedkeuren en publiceren",
-        "canViewReports": "Rapporten en auditlogboek bekijken"
+        "canViewReports": "Rapporten en auditlogboek bekijken",
+        "canManageMembershipCards": "Lidmaatschapspassen beheren"
       },
       "fields": {
         "department": "Afdeling",
@@ -3910,6 +3911,17 @@
     "statusLabel": "Passtatus",
     "discountEligible": "Deze pas is geldig voor aangesloten partnerkortingen.",
     "notEligible": "Deze pas komt momenteel niet in aanmerking voor partnerkorting.",
-    "notFoundMessage": "Geen lidmaatschapspas gevonden met dit nummer of deze code."
+    "notFoundMessage": "Geen lidmaatschapspas gevonden met dit nummer of deze code.",
+    "partnerOnlyTitle": "Verificatie is alleen voor geautoriseerde partners",
+    "partnerOnlyDesc": "Voer de partnertoegangscode in om een tijdelijke verificatiesessie op dit apparaat te starten. Ingelogde SGN-medewerkers kunnen het portaal direct gebruiken zonder code.",
+    "partnerCodeLabel": "Partnertoegangscode",
+    "partnerCodePlaceholder": "Voer partnertoegangscode in...",
+    "unlockBtn": "Verificatie ontgrendelen",
+    "unlockingBtn": "Code controleren...",
+    "partnerSessionActive": "Partnersessie actief op dit apparaat (twaalf uur geldig)",
+    "endPartnerSession": "Partnersessie beëindigen",
+    "invalidPartnerCode": "Onjuiste partnertoegangscode.",
+    "partnerNotConfigured": "Partnertoegang is nog niet ingesteld. Neem contact op met het SGN-bestuur.",
+    "partnerUnlockFailed": "Kon verificatie niet ontgrendelen. Probeer het opnieuw."
   }
 }

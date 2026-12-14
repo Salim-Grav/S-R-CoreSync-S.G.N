@@ -634,6 +634,7 @@ model UserPermission {
   canWriteContent            Boolean @default(false)
   canApprovePublish          Boolean @default(false)
   canViewReports             Boolean @default(false)
+  canManageMembershipCards   Boolean @default(false)
   user                       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 

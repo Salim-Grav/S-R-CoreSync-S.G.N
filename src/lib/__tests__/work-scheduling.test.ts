@@ -102,6 +102,7 @@ const managerCtx = () =>
       canWriteContent: true,
       canApprovePublish: true,
       canViewReports: true,
+      canManageMembershipCards: true,
     },
   });
 
@@ -600,6 +601,7 @@ describe("POST /api/work-plans — unit-scoped task assignment", () => {
           canWriteContent: true,
           canApprovePublish: false,
           canViewReports: true,
+          canManageMembershipCards: false,
         },
       }) as any
     );

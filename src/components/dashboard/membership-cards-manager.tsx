@@ -26,7 +26,7 @@ import {
   CARD_TYPE_VALUES,
   cardTypeMessageKey,
 } from "@/lib/card-display";
-import { SITE_URL } from "@/lib/site";
+
 
 interface CardMemberInfo {
   id: string;

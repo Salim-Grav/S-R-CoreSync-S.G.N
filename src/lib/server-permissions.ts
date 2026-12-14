@@ -44,6 +44,7 @@ export async function getUserAuthContext(userId: string | undefined): Promise<Au
           canWriteContent: true,
           canApprovePublish: true,
           canViewReports: true,
+          canManageMembershipCards: true,
         },
       },
     },

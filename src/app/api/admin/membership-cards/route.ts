@@ -35,7 +35,7 @@ function serializeCard(row: any, now: Date = new Date()) {
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "members.view"))) {
+  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.view"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
   }
 
@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "members.edit"))) {
+  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.manage"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
   }
 
@@ -268,7 +268,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "members.edit"))) {
+  if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.manage"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
   }
 

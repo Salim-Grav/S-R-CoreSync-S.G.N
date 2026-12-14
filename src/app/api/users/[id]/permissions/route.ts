@@ -33,6 +33,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           canWriteContent: true,
           canApprovePublish: true,
           canViewReports: true,
+          canManageMembershipCards: true,
         },
       },
     },

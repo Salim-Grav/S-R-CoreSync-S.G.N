@@ -39,6 +39,7 @@ export const PERMISSION_FLAG_KEYS = [
   "canWriteContent",
   "canApprovePublish",
   "canViewReports",
+  "canManageMembershipCards",
 ] as const;
 
 export type PermissionFlagKey = (typeof PERMISSION_FLAG_KEYS)[number];
@@ -52,6 +53,7 @@ export const EMPTY_PERMISSION_FLAGS: UserPermissionFlags = {
   canWriteContent: false,
   canApprovePublish: false,
   canViewReports: false,
+  canManageMembershipCards: false,
 };
 
 export const FULL_PERMISSION_FLAGS: UserPermissionFlags = {
@@ -61,6 +63,7 @@ export const FULL_PERMISSION_FLAGS: UserPermissionFlags = {
   canWriteContent: true,
   canApprovePublish: true,
   canViewReports: true,
+  canManageMembershipCards: true,
 };
 
 export function normalizeRoleLevel(level: unknown): RoleLevel {
@@ -91,6 +94,8 @@ export function defaultFlagsForLevel(level: number): UserPermissionFlags {
       canWriteContent: true,
       canApprovePublish: false,
       canViewReports: true,
+      // إدارة بطاقات العضوية صلاحية حساسة لا تُمنح تلقائياً لرؤساء الأقسام
+      canManageMembershipCards: false,
     };
   }
   return { ...EMPTY_PERMISSION_FLAGS };

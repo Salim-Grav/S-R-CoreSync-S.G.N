@@ -39,20 +39,26 @@ export function formatCardNumber(seq: number, year: number = new Date().getFullY
   return `SGN-${year}-${String(safeSeq).padStart(5, "0")}`;
 }
 
-/** Finds the next collision-free sequential card number for the given year. */
+const CARD_NUMBER_PATTERN = /^SGN-\d{4}-(\d+)$/;
+
+/**
+ * Finds the next collision-free sequential card number.
+ * الترقيم متسلسل عبر السنوات: يُؤخذ أكبر رقم تسلسلي من جميع البطاقات السابقة
+ * (أي سنة كانت) ثم يُضاف 1، ويُصاغ الرقم الجديد بسنة الإصدار الحالية.
+ * مثال: آخر بطاقة SGN-2025-00041 ثم SGN-2026-00003 → التالية SGN-2026-00042.
+ */
 export function nextSequentialCardNumber(
   existingCardNumbers: string[],
   year: number = new Date().getFullYear()
 ): string {
-  const prefix = `SGN-${year}-`;
   const existingSet = new Set(existingCardNumbers.map((c) => c.trim().toUpperCase()));
   let maxSeq = 0;
 
   for (const raw of existingCardNumbers) {
     const upper = raw.trim().toUpperCase();
-    if (!upper.startsWith(prefix)) continue;
-    const tail = upper.slice(prefix.length);
-    const parsed = parseInt(tail, 10);
+    const match = CARD_NUMBER_PATTERN.exec(upper);
+    if (!match) continue;
+    const parsed = parseInt(match[1], 10);
     if (Number.isFinite(parsed) && parsed > maxSeq) {
       maxSeq = parsed;
     }
@@ -60,7 +66,7 @@ export function nextSequentialCardNumber(
 
   let candidateSeq = maxSeq + 1;
   let candidate = formatCardNumber(candidateSeq, year);
-  while (existingSet.has(candidate)) {
+  while (existingSet.has(candidate.toUpperCase())) {
     candidateSeq += 1;
     candidate = formatCardNumber(candidateSeq, year);
   }

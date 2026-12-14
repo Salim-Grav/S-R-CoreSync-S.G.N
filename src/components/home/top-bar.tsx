@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 import { TikTok } from "@/components/tiktok-icon";
 import { useSession, signOut } from "next-auth/react";
+import { useFeatureFlags } from "@/lib/use-feature-flags";
 
 const socials = [
   { icon: Facebook, href: "https://www.facebook.com/DeSyrischeGemeenschapInNederland", name: "Facebook" },
@@ -17,6 +18,7 @@ const socials = [
 export function TopBar() {
   const t = useTranslations();
   const { data: session } = useSession();
+  const { isVisible } = useFeatureFlags();
   return (
     <div className="bg-[#1a1a2e] text-white text-xs block">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-0 min-h-9 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between overflow-x-auto">
@@ -40,15 +42,19 @@ export function TopBar() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/emergency" className="bg-red-600/90 hover:bg-red-600 text-white font-bold px-2.5 py-0.5 rounded-full transition-colors text-[11px] flex items-center gap-1 shadow-sm">
-            <span>🚨</span>
-            <span>SOS</span>
-          </Link>
+          {isVisible("emergency") && (
+            <Link href="/emergency" className="bg-red-600/90 hover:bg-red-600 text-white font-bold px-2.5 py-0.5 rounded-full transition-colors text-[11px] flex items-center gap-1 shadow-sm">
+              <span>🚨</span>
+              <span>SOS</span>
+            </Link>
+          )}
           <Link href="/about" className="hover:text-[#c8a84e] transition-colors">{t("topbar.about")}</Link>
           <Link href="/regulations" className="hover:text-[#c8a84e] transition-colors">{t("topbar.regulations")}</Link>
           <Link href="/volunteer" className="hover:text-[#c8a84e] transition-colors">{t("nav.volunteer")}</Link>
           <Link href="/contact" className="hover:text-[#c8a84e] transition-colors">{t("topbar.contact")}</Link>
-          <Link href="/donate" className="hover:text-[#c8a84e] transition-colors">{t("nav.donate")}</Link>
+          {isVisible("solidarity") && (
+            <Link href="/donate" className="hover:text-[#c8a84e] transition-colors">{t("nav.donate")}</Link>
+          )}
           <span className="text-white/20 mr-1">|</span>
           {session ? (
             <>

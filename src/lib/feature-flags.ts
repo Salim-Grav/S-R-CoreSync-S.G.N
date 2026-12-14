@@ -300,6 +300,20 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     sortOrder: 20,
     description: "خريطة المراكز ودليل الأعضاء والخدمات المهنية — قيد التفعيل قريباً.", // i18n-ignore
   },
+  {
+    id: "ff_emergency",
+    key: "emergency",
+    nameAr: "دليل الطوارئ (SOS)", // i18n-ignore
+    nameNl: "Noodhulp & SOS-gids",
+    nameEn: "Emergency Directory (SOS)",
+    category: "active_core",
+    isEnabled: true,
+    isVisible: true,
+    routePath: "/emergency",
+    apiPrefix: "/api/emergency",
+    sortOrder: 21,
+    description: "أرقام الطوارئ والخدمات الإنسانية العاجلة — خدمة مجانية مفتوحة للجميع.", // i18n-ignore
+  },
 ];
 
 export const ACTIVE_DEFAULT_FEATURE_KEYS = new Set(

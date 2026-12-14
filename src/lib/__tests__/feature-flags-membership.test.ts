@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   findMany: vi.fn(),
   upsert: vi.fn(),
   findFirstCard: vi.fn(),
+  getServerSession: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -16,6 +17,15 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+// التحقق من البطاقة يتطلب جلسة شريك (كوكي) أو جلسة طاقم — نتحكم بالجلسة في الاختبارات
+vi.mock("next-auth", () => ({
+  getServerSession: mocks.getServerSession,
+}));
+
+vi.mock("@/lib/auth", () => ({
+  authOptions: {},
 }));
 
 import {
@@ -52,6 +62,21 @@ import {
   GET as verifyCardGET,
   POST as verifyCardPOST,
 } from "@/app/api/membership-cards/verify/route";
+import {
+  POST as partnerAccessPOST,
+  DELETE as partnerAccessDELETE,
+} from "@/app/api/membership-cards/partner-access/route";
+import { GET as cardQrGET } from "@/app/api/membership-cards/qr/route";
+import {
+  PARTNER_COOKIE_NAME,
+  createPartnerVerifyToken,
+} from "../partner-verify-auth";
+
+function partnerHeaders(): Record<string, string> {
+  const token = createPartnerVerifyToken();
+  if (!token) throw new Error("partner token was not created");
+  return { cookie: `${PARTNER_COOKIE_NAME}=${token}` };
+}
 
 function toDbRows(flags: typeof DEFAULT_FEATURE_FLAGS = DEFAULT_FEATURE_FLAGS) {
   return flags.map((f) => ({
@@ -82,15 +107,37 @@ beforeEach(() => {
   mocks.findMany.mockImplementation(async () => toDbRows());
   mocks.upsert.mockResolvedValue({});
   mocks.findFirstCard.mockReset();
+  mocks.getServerSession.mockReset();
+  mocks.getServerSession.mockResolvedValue(null);
+  process.env.PARTNER_VERIFY_SECRET = "test-partner-verify-secret-0123456789";
+  delete process.env.PARTNER_VERIFY_CODES;
 });
 
 describe("Feature flags — defaults and DB-backed resolution", () => {
-  it("keeps only the 6 core services enabled and visible by default", () => {
+  it("keeps only the 7 core services enabled and visible by default (emergency included)", () => {
     const active = DEFAULT_FEATURE_FLAGS.filter((f) => f.isEnabled && f.isVisible).map((f) => f.key);
     expect(active.sort()).toEqual(
-      ["discounts", "membership_card", "prayers", "pricing", "solidarity", "verify_card"].sort()
+      ["discounts", "emergency", "membership_card", "prayers", "pricing", "solidarity", "verify_card"].sort()
     );
     expect(new Set(DEFAULT_FEATURE_FLAGS.map((f) => f.key)).size).toBe(DEFAULT_FEATURE_FLAGS.length);
+    // دليل الطوارئ خدمة مجانية نشطة وظاهرة افتراضياً، وقابلة للإيقاف من لوحة التحكم
+    expect(DEFAULT_FEATURE_FLAGS.find((f) => f.key === "emergency")).toMatchObject({
+      isEnabled: true,
+      isVisible: true,
+      routePath: "/emergency",
+      apiPrefix: "/api/emergency",
+    });
+  });
+
+  it("guards the emergency API with the emergency flag", async () => {
+    expect(await guardFeatureApi("emergency")).toBeNull();
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ emergency: { isEnabled: false, isVisible: false } })
+    );
+    invalidateFeatureFlagsCache();
+    const blocked = await guardFeatureApi("emergency");
+    expect(blocked?.status).toBe(403);
+    expect(await blocked!.json()).toMatchObject({ code: "FEATURE_DISABLED", featureKey: "emergency" });
   });
 
   it("ships every postponed service disabled and hidden (including map & directory)", () => {
@@ -171,12 +218,20 @@ describe("Membership card helpers", () => {
     expect(formatCardNumber(426, 2026)).toBe("SGN-2026-00426");
   });
 
-  it("computes the next collision-free sequential number for the same year only", () => {
+  it("numbers cards continuously across years and stamps the current year", () => {
     expect(nextSequentialCardNumber([], 2026)).toBe("SGN-2026-00001");
+    // أكبر رقم تسلسلي من جميع السنوات (+1) مع سنة الإصدار الحالية
     expect(
       nextSequentialCardNumber(["SGN-2026-00001", "SGN-2026-00004", "SGN-2025-00009"], 2026)
-    ).toBe("SGN-2026-00005");
+    ).toBe("SGN-2026-00010");
+    expect(
+      nextSequentialCardNumber(["SGN-2025-00041", "SGN-2026-00003"], 2026)
+    ).toBe("SGN-2026-00042");
+    // بداية سنة جديدة تكمل من حيث انتهت السنة السابقة
+    expect(nextSequentialCardNumber(["SGN-2026-00042"], 2027)).toBe("SGN-2027-00043");
     expect(nextSequentialCardNumber([" sgn-2026-00007 "], 2026)).toBe("SGN-2026-00008");
+    // القيم غير المطابقة للنمط تُتجاهل
+    expect(nextSequentialCardNumber(["SGN-BAD-00099", "SGN-2026-00005", "foo"], 2026)).toBe("SGN-2026-00006");
   });
 
   it("normalizes membership types and statuses", () => {
@@ -267,11 +322,13 @@ describe("Client-safe card display helpers", () => {
     expect(formatCardDate(null)).toBe("");
   });
 
-  it("builds canonical verify URLs and QR image URLs", () => {
+  it("builds canonical verify URLs and local (same-origin) QR image URLs", () => {
     const verifyUrl = buildCardVerifyUrl("https://sy-nl.org/", "ar", "SGN-2026-00001");
     expect(verifyUrl).toBe("https://sy-nl.org/ar/verify-card?code=SGN-2026-00001");
-    expect(buildCardQrImageUrl(verifyUrl, 320)).toContain(encodeURIComponent(verifyUrl));
-    expect(buildCardQrImageUrl(verifyUrl, 320)).toContain("size=320x320");
+    const qrUrl = buildCardQrImageUrl("SGN-2026-00001", "nl");
+    expect(qrUrl).toBe("/api/membership-cards/qr?code=SGN-2026-00001&locale=nl");
+    expect(qrUrl.startsWith("/")).toBe(true);
+    expect(qrUrl).not.toContain("api.qrserver.com");
   });
 
   it("maps stored membership types to translation keys", () => {
@@ -301,9 +358,12 @@ describe("GET/POST /api/membership-cards/verify", () => {
   it("returns only safe public fields for an active card (case-insensitive lookup)", async () => {
     mocks.findFirstCard.mockResolvedValue(activeCardRow);
     const res = await verifyCardGET(
-      new NextRequest("http://localhost/api/membership-cards/verify?code=sgn-2026-00001")
+      new NextRequest("http://localhost/api/membership-cards/verify?code=sgn-2026-00001", {
+        headers: partnerHeaders(),
+      })
     );
     expect(res.status).toBe(200);
+    expect(res.headers.get("x-verify-auth")).toBe("partner");
     const data = await res.json();
     expect(data).toMatchObject({
       found: true,
@@ -329,7 +389,9 @@ describe("GET/POST /api/membership-cards/verify", () => {
   it("marks suspended and expired cards as not valid / not eligible", async () => {
     mocks.findFirstCard.mockResolvedValueOnce({ ...activeCardRow, cardStatus: "suspended" });
     const suspendedRes = await verifyCardGET(
-      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: partnerHeaders(),
+      })
     );
     const suspended = await suspendedRes.json();
     expect(suspendedRes.status).toBe(200);
@@ -341,7 +403,9 @@ describe("GET/POST /api/membership-cards/verify", () => {
       expiryDate: new Date("2020-01-01T00:00:00Z"),
     });
     const expiredRes = await verifyCardGET(
-      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: partnerHeaders(),
+      })
     );
     const expired = await expiredRes.json();
     expect(expiredRes.status).toBe(200);
@@ -352,14 +416,18 @@ describe("GET/POST /api/membership-cards/verify", () => {
   it("returns 404 for unknown cards and 400 for empty input", async () => {
     mocks.findFirstCard.mockResolvedValue(null);
     const notFoundRes = await verifyCardGET(
-      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-99999")
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-99999", {
+        headers: partnerHeaders(),
+      })
     );
     expect(notFoundRes.status).toBe(404);
     expect(await notFoundRes.json()).toMatchObject({ found: false, valid: false, status: "not_found" });
 
     mocks.findFirstCard.mockClear();
     const emptyRes = await verifyCardGET(
-      new NextRequest("http://localhost/api/membership-cards/verify?code=")
+      new NextRequest("http://localhost/api/membership-cards/verify?code=", {
+        headers: partnerHeaders(),
+      })
     );
     expect(emptyRes.status).toBe(400);
     expect(mocks.findFirstCard).not.toHaveBeenCalled();
@@ -371,7 +439,7 @@ describe("GET/POST /api/membership-cards/verify", () => {
       new NextRequest("http://localhost/api/membership-cards/verify", {
         method: "POST",
         body: JSON.stringify({ code: "https://sy-nl.org/ar/verify-card?code=SGNQR-ABC" }),
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...partnerHeaders() },
       })
     );
     expect(res.status).toBe(200);
@@ -395,5 +463,159 @@ describe("GET/POST /api/membership-cards/verify", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ code: "FEATURE_DISABLED", featureKey: "verify_card" });
     expect(mocks.findFirstCard).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 PARTNER_REQUIRED when neither a partner cookie nor a staff session is present", async () => {
+    const res = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+    );
+    expect(res.status).toBe(403);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(await res.json()).toMatchObject({
+      found: false,
+      valid: false,
+      status: "partner_required",
+      code: "PARTNER_REQUIRED",
+    });
+    expect(mocks.findFirstCard).not.toHaveBeenCalled();
+  });
+
+  it("rejects forged or expired partner cookies with 403 PARTNER_REQUIRED", async () => {
+    const forged = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: { cookie: `${PARTNER_COOKIE_NAME}=v1.9999999999.deadbeef` },
+      })
+    );
+    expect(forged.status).toBe(403);
+    expect(await forged.json()).toMatchObject({ code: "PARTNER_REQUIRED" });
+
+    const expiredToken = createPartnerVerifyToken(Date.now() - 13 * 60 * 60 * 1000);
+    expect(expiredToken).toBeTruthy();
+    const expired = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: { cookie: `${PARTNER_COOKIE_NAME}=${expiredToken}` },
+      })
+    );
+    expect(expired.status).toBe(403);
+    expect(await expired.json()).toMatchObject({ code: "PARTNER_REQUIRED" });
+    expect(mocks.findFirstCard).not.toHaveBeenCalled();
+  });
+
+  it("allows signed-in admin/editor staff without a partner cookie", async () => {
+    mocks.getServerSession.mockResolvedValue({ user: { id: "staff-1", role: "admin" } });
+    mocks.findFirstCard.mockResolvedValue(activeCardRow);
+    const res = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-verify-auth")).toBe("staff");
+    expect((await res.json()).found).toBe(true);
+  });
+
+  it("does not grant a regular member session access to verification", async () => {
+    mocks.getServerSession.mockResolvedValue({ user: { id: "member-1", role: "member" } });
+    const res = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001")
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: "PARTNER_REQUIRED" });
+    expect(mocks.findFirstCard).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST/DELETE /api/membership-cards/partner-access", () => {
+  function partnerAccessRequest(body: unknown, ip = "10.0.0.1") {
+    return new NextRequest("http://localhost/api/membership-cards/partner-access", {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { "content-type": "application/json", "x-real-ip": ip },
+    });
+  }
+
+  it("refuses with 503 when no partner codes are configured", async () => {
+    const res = await partnerAccessPOST(partnerAccessRequest({ code: "partner-code-alpha-2026" }));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: "PARTNER_ACCESS_NOT_CONFIGURED" });
+    expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("rejects a wrong code with 401 and sets no cookie", async () => {
+    process.env.PARTNER_VERIFY_CODES = "partner-code-alpha-2026, partner-code-beta-2026";
+    const res = await partnerAccessPOST(partnerAccessRequest({ code: "wrong-code-0000" }));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ code: "INVALID_PARTNER_CODE" });
+    expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("sets a signed HttpOnly session cookie for a valid partner code that unlocks verification", async () => {
+    process.env.PARTNER_VERIFY_CODES = "partner-code-alpha-2026, partner-code-beta-2026";
+    const res = await partnerAccessPOST(
+      partnerAccessRequest({ code: "partner-code-beta-2026" }, "10.0.0.2")
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true });
+    const setCookie = res.headers.get("set-cookie") || "";
+    expect(setCookie).toContain(`${PARTNER_COOKIE_NAME}=`);
+    expect(setCookie.toLowerCase()).toContain("httponly");
+    expect(setCookie.toLowerCase()).toContain("samesite=lax");
+    expect(setCookie.toLowerCase()).toContain("path=/");
+
+    const token = setCookie.split(";")[0].slice(PARTNER_COOKIE_NAME.length + 1);
+    const verified = await verifyCardGET(
+      new NextRequest("http://localhost/api/membership-cards/verify?code=SGN-2026-00001", {
+        headers: { cookie: `${PARTNER_COOKIE_NAME}=${token}` },
+      })
+    );
+    // تجاوز بوابة الشركاء: البطاقة غير موجودة في المحاكاة → 404 وليس 403
+    expect(verified.status).toBe(404);
+    expect(verified.headers.get("x-verify-auth")).toBe("partner");
+    expect(await verified.json()).toMatchObject({ status: "not_found" });
+  });
+
+  it("DELETE clears the partner session cookie", async () => {
+    const res = await partnerAccessDELETE();
+    expect(res.status).toBe(200);
+    const setCookie = (res.headers.get("set-cookie") || "").toLowerCase();
+    expect(setCookie).toContain(`${PARTNER_COOKIE_NAME}=`);
+    expect(setCookie).toContain("max-age=0");
+  });
+});
+
+describe("GET /api/membership-cards/qr", () => {
+  it("renders a same-origin SVG QR code without calling any external service", async () => {
+    const res = await cardQrGET(
+      new Request("http://localhost/api/membership-cards/qr?code=SGN-2026-00001&locale=ar")
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("image/svg+xml");
+    expect(res.headers.get("cache-control")).toContain("max-age=3600");
+    const svg = await res.text();
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("</svg>");
+  });
+
+  it("accepts a QR token and falls back to Arabic for unknown locales", async () => {
+    const res = await cardQrGET(
+      new Request("http://localhost/api/membership-cards/qr?code=SGNQR-ABC123&locale=xx")
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("<svg");
+  });
+
+  it("rejects an empty code with 400", async () => {
+    const res = await cardQrGET(new Request("http://localhost/api/membership-cards/qr?code="));
+    expect(res.status).toBe(400);
+  });
+
+  it("returns FEATURE_DISABLED 403 when membership_card is switched off", async () => {
+    mocks.findMany.mockResolvedValue(
+      withFlagOverrides({ membership_card: { isEnabled: false, isVisible: false } })
+    );
+    invalidateFeatureFlagsCache();
+    const res = await cardQrGET(
+      new Request("http://localhost/api/membership-cards/qr?code=SGN-2026-00001")
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: "FEATURE_DISABLED", featureKey: "membership_card" });
   });
 });

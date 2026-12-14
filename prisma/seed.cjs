@@ -228,23 +228,9 @@ async function main() {
     console.log("⚠️ Skipping news, tasks, and contact messages seeding in production Turso database.");
   }
 
-  // Seed default roles
-  const roleDefaults = {
-    admin: ["news.create","news.edit","news.delete","news.publish","news.feature","events.create","events.edit","events.delete","events.publish","tasks.create","tasks.edit","tasks.delete","tasks.assign","comments.approve","comments.delete","comments.manage","ads.create","ads.edit","ads.delete","surveys.create","surveys.edit","surveys.delete","surveys.view_results","media.upload","media.delete","pages.create","pages.edit","pages.delete","pages.publish","users.view","users.edit_role","users.delete","settings.view","settings.edit","roles.manage","volunteers.view","volunteers.manage","subscribers.view","subscribers.export","landing.create","landing.edit","landing.delete","landing.publish","regulations.edit","faqs.manage"],
-    editor: ["news.create","news.edit","news.publish","news.feature","events.create","events.edit","events.publish","tasks.create","tasks.edit","tasks.assign","comments.approve","media.upload","media.delete","pages.create","pages.edit","pages.publish","volunteers.view","subscribers.view","landing.publish","faqs.manage"],
-    moderator: ["comments.approve","comments.delete","comments.manage","news.edit","events.edit","volunteers.view"],
-    contributor: ["news.create","news.edit","events.create","events.edit"],
-    member: [],
-  };
-
-  for (const [name, perms] of Object.entries(roleDefaults)) {
-    await prisma.role.upsert({
-      where: { name },
-      update: { permissions: JSON.stringify(perms) },
-      create: { name, description: getRoleDesc(name), permissions: JSON.stringify(perms), isSystem: true },
-    });
-  }
-  console.log(`5 default roles seeded`);
+  // ملاحظة: أُزيل بذر «الأدوار» القديم (prisma.role) لأن نموذج Role لم يعد موجوداً في
+  // prisma/schema.prisma. الصلاحيات تُحسب من roleLevel + أعلام UserPermission
+  // (انظر src/lib/org-rbac.ts و src/lib/permissions.ts) فلا حاجة لبذر أي شيء هنا.
 
   // Seed board members only in non-production DBs to prevent wiping live board records
   if (!isProductionDb) {
@@ -763,17 +749,6 @@ async function main() {
     }
     console.log(`تم إدخال بيانات ${mockMembers.length} من مزودي الخدمات المهنية بنجاح ✅`);
   }
-}
-
-function getRoleDesc(name) {
-  const descs = {
-    admin: "مدير النظام — صلاحية كاملة على جميع الوحدات",
-    editor: "محرر — إدارة المحتوى والنشر",
-    moderator: "مشرف — إدارة التعليقات والإشراف",
-    contributor: "مساهم — إنشاء وتحرير المحتوى",
-    member: "عضو — صلاحيات أساسية",
-  };
-  return descs[name] || "";
 }
 
 main()

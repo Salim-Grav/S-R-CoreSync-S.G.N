@@ -364,6 +364,7 @@ export const authOptions = {
                   canWriteContent: true,
                   canApprovePublish: true,
                   canViewReports: true,
+                  canManageMembershipCards: true,
                 },
               },
             },

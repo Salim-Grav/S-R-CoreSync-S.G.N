@@ -10,7 +10,7 @@ export { PERMISSION_FLAG_KEYS, type PermissionFlagKey, type UserPermissionFlags 
 
 /**
  * الصلاحيات الوظيفية في مسارات الـ API (تُفحص عبر البنية الجديدة:
- * مستوى الدور 0..3 + مصفوفة الصلاحيات الستة المباشرة في UserPermission).
+ * مستوى الدور 0..3 + مصفوفة الصلاحيات السبعة المباشرة في UserPermission).
  */
 export type Permission =
   | "news.create" | "news.edit" | "news.delete" | "news.publish" | "news.feature"
@@ -24,7 +24,7 @@ export type Permission =
   | "pages.create" | "pages.edit" | "pages.delete" | "pages.publish"
   | "users.view" | "users.edit_role" | "users.delete"
   | "settings.view" | "settings.edit" | "settings.manage"
-  | "members.view" | "members.edit"
+  | "membership_cards.view" | "membership_cards.manage"
   | "departments.manage"
   | "organization.view" | "organization.manage" | "organization.assign"
   | "volunteers.view" | "volunteers.manage"
@@ -34,7 +34,7 @@ export type Permission =
   | "faqs.manage"
   | "audit.view";
 
-/** خريطة ربط الصلاحيات التفصيلية بالحقول الستة في `user_permissions` (أو القيادة فقط لـ `ownerOnly`). */
+/** خريطة ربط الصلاحيات التفصيلية بالحقول السبعة في `UserPermission` (أو القيادة فقط لـ `ownerOnly`). */
 export const PERMISSION_TO_FLAG: Record<Permission, PermissionFlagKey | "ownerOnly"> = {
   "news.create": "canWriteContent",
   "news.edit": "canWriteContent",
@@ -82,8 +82,8 @@ export const PERMISSION_TO_FLAG: Record<Permission, PermissionFlagKey | "ownerOn
   "settings.view": "ownerOnly",
   "settings.edit": "ownerOnly",
   "settings.manage": "ownerOnly",
-  "members.view": "canViewReports",
-  "members.edit": "canManageDepartmentMembers",
+  "membership_cards.view": "canManageMembershipCards",
+  "membership_cards.manage": "canManageMembershipCards",
   "departments.manage": "ownerOnly",
   "organization.view": "canViewReports",
   "organization.manage": "canManageDepartmentMembers",
@@ -116,6 +116,7 @@ export function resolveFlags(subject: RbacSubject): UserPermissionFlags {
     canWriteContent: Boolean(subject.flags?.canWriteContent),
     canApprovePublish: Boolean(subject.flags?.canApprovePublish),
     canViewReports: Boolean(subject.flags?.canViewReports),
+    canManageMembershipCards: Boolean(subject.flags?.canManageMembershipCards),
   };
 }
 

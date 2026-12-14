@@ -20,10 +20,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const member = await prisma.member.findUnique({
     where: { id, status: "accepted", showInPublicProfile: true },
+    // بيانات عامة فقط — لا تُعاد سنة الميلاد ولا الجنس ولا محافظة المنشأ ولا الحالة الاجتماعية
     select: {
-      id: true, memberNumber: true, nameAr: true, nameNl: true, birthYear: true, gender: true,
-      originCity: true, nlProvincie: true, nlCity: true,
-      educationLevel: true, profession: true, skills: true, maritalStatus: true,
+      id: true, memberNumber: true, nameAr: true, nameNl: true,
+      nlProvincie: true, nlCity: true,
+      educationLevel: true, profession: true, skills: true,
       expNl: true, expOutside: true, createdAt: true,
       isCvPublic: true, isServiceProvider: true, serviceDescription: true,
       membershipCard: {
@@ -47,7 +48,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     member.educationLevel = null;
     member.profession = null;
     member.skills = null;
-    member.maritalStatus = null;
     member.expNl = null;
     member.expOutside = null;
   }

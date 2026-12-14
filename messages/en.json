@@ -3651,7 +3651,8 @@
         "canAssignTasks": "Assign & manage tasks",
         "canWriteContent": "Write & edit content",
         "canApprovePublish": "Approve & publish content",
-        "canViewReports": "View reports & audit logs"
+        "canViewReports": "View reports & audit logs",
+        "canManageMembershipCards": "Manage membership cards"
       },
       "fields": {
         "department": "Department",
@@ -3910,6 +3911,17 @@
     "statusLabel": "Card Status",
     "discountEligible": "This card is valid and eligible for partner discounts.",
     "notEligible": "This card is not currently eligible for partner discounts.",
-    "notFoundMessage": "No membership card matched that number or verification token."
+    "notFoundMessage": "No membership card matched that number or verification token.",
+    "partnerOnlyTitle": "Verification is for authorized partners only",
+    "partnerOnlyDesc": "Enter the partner access code to start a temporary verification session on this device. Signed-in SGN staff can use the portal directly without a code.",
+    "partnerCodeLabel": "Partner access code",
+    "partnerCodePlaceholder": "Enter partner access code...",
+    "unlockBtn": "Unlock verification",
+    "unlockingBtn": "Checking code...",
+    "partnerSessionActive": "Partner session active on this device (valid for twelve hours)",
+    "endPartnerSession": "End partner session",
+    "invalidPartnerCode": "Incorrect partner access code.",
+    "partnerNotConfigured": "Partner access has not been configured yet. Please contact the SGN administration.",
+    "partnerUnlockFailed": "Could not unlock verification. Please try again."
   }
 }

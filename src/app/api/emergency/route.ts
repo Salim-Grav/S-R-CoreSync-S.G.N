@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 export async function GET(req: Request) {
+  const flagBlock = await guardFeatureApi("emergency");
+  if (flagBlock) return flagBlock;
+
   const url = new URL(req.url);
   const locale = url.searchParams.get("locale") || "ar";
   const isAr = locale === "ar";

@@ -143,6 +143,7 @@ describe("workflow & RBAC API enforcement", () => {
         canWriteContent: true,
         canApprovePublish: false,
         canViewReports: false,
+        canManageMembershipCards: false,
       },
     });
     vi.mocked((prisma as any).post.create).mockResolvedValue({
