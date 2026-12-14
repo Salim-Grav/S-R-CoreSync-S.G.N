@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { NotificationBell } from "@/components/notification-bell";
 import {
   BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
@@ -233,6 +234,7 @@ export function V2Shell({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
@@ -279,9 +281,12 @@ export function V2Shell({
             <span className="text-[#c8a84e]">/</span>
             <span className="text-[#1a5632]">{section}</span>
           </div>
-          <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
-            {formattedDate}
-          </span>
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
+              {formattedDate}
+            </span>
+          </div>
         </div>
         {children}
       </main>

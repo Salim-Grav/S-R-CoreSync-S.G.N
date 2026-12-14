@@ -1700,7 +1700,9 @@
     "reviewSelf": "لا يمكنك تقييم خدمتك بنفسك",
     "membershipUnknownPlan": "باقة غير معروفة",
     "membershipInvalidDate": "تاريخ انتهاء غير صالح",
-    "membershipExpiryTooFar": "تاريخ الانتهاء أبعد من الحد المسموح"
+    "membershipExpiryTooFar": "تاريخ الانتهاء أبعد من الحد المسموح",
+    "newVolunteerApplication": "��� ���� ����",
+    "newVolunteerApplicationBy": "���� {name} ���� ����"
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",

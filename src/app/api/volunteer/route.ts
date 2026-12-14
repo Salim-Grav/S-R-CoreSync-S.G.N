@@ -5,9 +5,9 @@ import { authOptions } from "@/lib/auth";
 import { requireAuthorize } from "@/lib/auth-helpers";
 import { getApiMessage } from "@/lib/api-messages";
 
-function t(req: Request, key: string) {
+function t(req: Request, key: string, vars?: Record<string, string>) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
-  return getApiMessage(locale, key);
+  return getApiMessage(locale, key, vars);
 }
 
 export async function POST(req: Request) {
@@ -15,11 +15,23 @@ export async function POST(req: Request) {
     const { name, email, phone, skills, availability, message } = await req.json();
     if (!name || !email) return NextResponse.json({ error: t(req, 'api.nameEmailRequired') }, { status: 400 });
 
-    await prisma.volunteer.create({
+    const volunteer = await prisma.volunteer.create({
       data: { name, email, phone, skills, availability, message },
     });
 
-    return NextResponse.json({ message: t(req, 'api.volunteerRegistered') });
+    const admins = await prisma.user.findMany({ where: { role: "admin" }, select: { id: true } });
+    if (admins.length > 0) {
+      await prisma.notification.createMany({
+        data: admins.map((a: { id: string }) => ({
+          userId: a.id,
+          title: t(req, "api.newVolunteerApplication"),
+          message: t(req, "api.newVolunteerApplicationBy", { name }),
+          link: "/dashboard/v2/volunteers",
+        })),
+      });
+    }
+
+    return NextResponse.json({ message: t(req, 'api.volunteerRegistered'), id: volunteer.id });
   } catch {
     return NextResponse.json({ error: t(req, 'api.genericError') }, { status: 500 });
   }

@@ -2740,5 +2740,9 @@
     "adminNoPlan": "No membership",
     "adminExpiryHint": "Leave empty to compute it from the plan duration (30 days monthly, 365 yearly).",
     "pendingNote": "Once the bank transfer arrives, the board activates your plan here."
+  },
+  "api": {
+    "newVolunteerApplication": "New Volunteer Application",
+    "newVolunteerApplicationBy": "{name} submitted a volunteer application"
   }
 }

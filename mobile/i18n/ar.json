@@ -2740,5 +2740,9 @@
     "adminNoPlan": "بلا عضوية",
     "adminExpiryHint": "اتركه فارغاً ليُحسب تلقائياً من مدة الباقة (٣٠ يوماً للشهري، ٣٦٥ للسنة).",
     "pendingNote": "بعد وصول التحويل البنكي تُفعّل الإدارة باقتك هنا."
+  },
+  "api": {
+    "newVolunteerApplication": "��� ���� ����",
+    "newVolunteerApplicationBy": "���� {name} ���� ����"
   }
 }

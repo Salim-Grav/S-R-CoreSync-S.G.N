@@ -1700,7 +1700,9 @@
     "reviewSelf": "U kunt uw eigen dienst niet beoordelen",
     "membershipUnknownPlan": "Onbekend lidmaatschapspakket",
     "membershipInvalidDate": "Ongeldige vervaldatum",
-    "membershipExpiryTooFar": "Vervaldatum ligt te ver in de toekomst"
+    "membershipExpiryTooFar": "Vervaldatum ligt te ver in de toekomst",
+    "newVolunteerApplication": "Nieuwe vrijwilligersaanvraag",
+    "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend"
   },
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",

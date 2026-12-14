@@ -1700,7 +1700,9 @@
     "reviewSelf": "You cannot review your own service",
     "membershipUnknownPlan": "Unknown membership plan",
     "membershipInvalidDate": "Invalid expiry date",
-    "membershipExpiryTooFar": "Expiry date is too far in the future"
+    "membershipExpiryTooFar": "Expiry date is too far in the future",
+    "newVolunteerApplication": "New Volunteer Application",
+    "newVolunteerApplicationBy": "{name} submitted a volunteer application"
   },
   "notification": {
     "newTask": "You have been assigned a new task",
