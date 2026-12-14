@@ -110,6 +110,36 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     enabled: true,
   },
   {
+    name: "syria-tv",
+    type: "rss",
+    url: "https://www.syria.tv/rss",
+    enabled: true,
+    category: "أخبار سوريا", // i18n-ignore
+    sourceLanguage: "ar",
+    newsCategory: "syria",
+    sourceLabel: "تلفزيون سوريا", // i18n-ignore
+  },
+  {
+    name: "enab-baladi",
+    type: "rss",
+    url: "https://www.enabbaladi.net/feed/",
+    enabled: true,
+    category: "أخبار سوريا", // i18n-ignore
+    sourceLanguage: "ar",
+    newsCategory: "syria",
+    sourceLabel: "عنب بلدي", // i18n-ignore
+  },
+  {
+    name: "sana-syria",
+    type: "rss",
+    url: "https://sana.sy/?feed=rss2",
+    enabled: true,
+    category: "أخبار سوريا", // i18n-ignore
+    sourceLanguage: "ar",
+    newsCategory: "syria",
+    sourceLabel: "سانا", // i18n-ignore
+  },
+  {
     name: "youtube",
     type: "youtube",
     url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCgsEr_WQEnuymVqvTWXqmtw",
