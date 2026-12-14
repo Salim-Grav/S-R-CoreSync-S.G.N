@@ -8,11 +8,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
 import { formatMobileDigits } from "../../lib/prayers";
+import { localizeAuthor } from "../../lib/author-name";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   const router = useRouter();
   const { t, isRTL, locale } = useI18n();
+  const insets = useSafeAreaInsets();
   const [posts, setPosts] = useState<any[]>([]);
+  const [sections, setSections] = useState<{ key: "community" | "syria" | "general"; title: string; items: any[] }[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
   const [newsScope, setNewsScope] = useState<"" | "community" | "syria" | "partner_general">("");
@@ -78,8 +82,17 @@ export default function HomeScreen() {
         const commList = Array.isArray(commRes) ? commRes : commRes.posts || [];
         const syriaList = Array.isArray(syriaRes) ? syriaRes : syriaRes.posts || [];
         const genList = Array.isArray(genRes) ? genRes : genRes.posts || [];
-        setPosts([...commList.slice(0, 6), ...syriaList.slice(0, 4), ...genList.slice(0, 4)]);
+        // نفس ترتيب الرئيسية على الويب: الجالية ← سوريا ← هولندا/عام
+        setSections(
+          [
+            { key: "community" as const, title: t("categories.communityNews"), items: commList.slice(0, 6) },
+            { key: "syria" as const, title: t("categories.syriaNews"), items: syriaList.slice(0, 4) },
+            { key: "general" as const, title: t("categories.netherlandsNews"), items: genList.slice(0, 4) },
+          ].filter((s) => s.items.length > 0)
+        );
+        setPosts([]);
       } else {
+        setSections(null);
         const data = await getNews(1, category || undefined, locale, newsScope || undefined);
         setPosts(Array.isArray(data) ? data : data.posts || []);
       }
@@ -89,9 +102,24 @@ export default function HomeScreen() {
     setLoading(false);
   }
 
-  const filtered = search
-    ? posts.filter((p: any) => p.title?.includes(search))
-    : posts;
+  /**
+   * قائمة العرض: بعرض «الكل» نُدرج عنواناً لكل قسم (الجالية/سوريا/هولندا)
+   * ليطابق الويب، وبقية الحالات تبقى قائمة مسطّحة.
+   */
+  const listData: any[] = (() => {
+    // البحث يشتغل على كل العناصر حتى في عرض «الكل» (حيث posts فارغة والأقسام هي المصدر)
+    if (search) {
+      const flat = sections ? sections.flatMap((s) => s.items) : posts;
+      return flat.filter((p: any) => p.title?.includes(search));
+    }
+    if (!sections) return posts;
+    const out: any[] = [];
+    for (const s of sections) {
+      out.push({ __sectionKey: s.key, __sectionTitle: s.title, id: `__h_${s.key}` });
+      out.push(...s.items);
+    }
+    return out;
+  })();
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -328,70 +356,98 @@ export default function HomeScreen() {
         <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
       ) : (
         <FlatList
-          data={filtered}
-          contentContainerStyle={{ padding: 16, gap: 12 }}
-          renderItem={({ item }: { item: any }) => (
-            <TouchableOpacity
-              onPress={() => router.push(`/news/${item.slug}`)}
-              style={{
-                backgroundColor: COLORS.card,
-                borderRadius: 16,
-                overflow: "hidden",
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.08,
-                shadowRadius: 8,
-                elevation: 3,
-              }}
-            >
-              <Image source={{ uri: getImageUrl(item.image, item.title, item.category) }} style={{ width: "100%", height: 180 }} resizeMode="cover" />
-              <View style={{ padding: 14 }}>
-                <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
-                  <Text style={{ fontSize: 11, color: COLORS.accent, fontWeight: "600" }}>
-                    {item.newsCategory === "partner_general"
-                      ? t("newsClassification.netherlandsUpdatesBadge")
-                      : t("newsClassification.communityStatementBadge")}
+          data={listData}
+          contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 110 + insets.bottom }}
+          renderItem={({ item }: { item: any }) => {
+            // عنوان قسم (الجالية / سوريا / هولندا) — مطابق لأقسام الويب
+            if (item.__sectionTitle) {
+              const scope = item.__sectionKey === "general" ? "partner_general" : item.__sectionKey;
+              return (
+                <TouchableOpacity
+                  onPress={() => setNewsScope(scope)}
+                  style={{
+                    flexDirection: isRTL ? "row-reverse" : "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginTop: 6,
+                    marginBottom: -2,
+                  }}
+                >
+                  <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 8 }}>
+                    <View style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: COLORS.primary }} />
+                    <Text style={{ fontSize: 16, fontWeight: "bold", color: COLORS.text }}>
+                      {item.__sectionTitle}
+                    </Text>
+                  </View>
+                  <Ionicons name={isRTL ? "chevron-back" : "chevron-forward"} size={16} color={COLORS.textSecondary} />
+                </TouchableOpacity>
+              );
+            }
+            return (
+              <TouchableOpacity
+                onPress={() => router.push(`/news/${item.slug}`)}
+                style={{
+                  backgroundColor: COLORS.card,
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.08,
+                  shadowRadius: 8,
+                  elevation: 3,
+                }}
+              >
+                <Image source={{ uri: getImageUrl(item.image, item.title, item.category) }} style={{ width: "100%", height: 180 }} resizeMode="cover" />
+                <View style={{ padding: 14 }}>
+                  <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+                    <Text style={{ fontSize: 11, color: COLORS.accent, fontWeight: "600" }}>
+                      {item.newsCategory === "partner_general"
+                        ? t("newsClassification.netherlandsUpdatesBadge")
+                        : item.newsCategory === "syria"
+                          ? t("newsClassification.syriaBadge")
+                          : t("newsClassification.communityStatementBadge")}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
+                      · {getCategoryTranslation(item.category)}
+                    </Text>
+                    {item.isPinned ? (
+                      <View style={{ backgroundColor: COLORS.accent, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
+                        <Text style={{ fontSize: 10, fontWeight: "bold", color: "#fff" }}>
+                          {t("newsClassification.pinnedBadge")}
+                        </Text>
+                      </View>
+                    ) : null}
+                    {item.newsCategory === "partner_general" && item.sourceLabel ? (
+                      <View style={{ backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
+                        <Text style={{ fontSize: 10, fontWeight: "600", color: COLORS.textSecondary }}>
+                          {item.sourceLabel}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <Text style={{ fontSize: 15, fontWeight: "bold", color: COLORS.text, marginBottom: 6, lineHeight: 22 }}>
+                    {formatMobileDigits(item.title, locale)}
                   </Text>
-                  <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-                    · {getCategoryTranslation(item.category)}
-                  </Text>
-                  {item.isPinned ? (
-                    <View style={{ backgroundColor: COLORS.accent, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
-                      <Text style={{ fontSize: 10, fontWeight: "bold", color: "#fff" }}>
-                        {t("newsClassification.pinnedBadge")}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {item.newsCategory === "partner_general" && item.sourceLabel ? (
-                    <View style={{ backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 }}>
-                      <Text style={{ fontSize: 10, fontWeight: "600", color: COLORS.textSecondary }}>
-                        {item.sourceLabel}
-                      </Text>
-                    </View>
-                  ) : null}
+                  {item.excerpt && (
+                    <Text style={{ fontSize: 13, color: COLORS.textSecondary, lineHeight: 19, marginBottom: 8 }} numberOfLines={2}>
+                      {formatMobileDigits(item.excerpt, locale)}
+                    </Text>
+                  )}
+                  {item.summary && (
+                    <Text style={{ fontSize: 12, color: COLORS.primary, lineHeight: 18, marginBottom: 8 }} numberOfLines={2}>
+                      ✨ {formatMobileDigits(item.summary, locale)}
+                    </Text>
+                  )}
+                  <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={{ fontSize: 11, color: COLORS.textSecondary, flexShrink: 1 }} numberOfLines={1}>
+                      {localizeAuthor(item.author?.name, locale)} • {formatDate(item.createdAt, locale)}
+                    </Text>
+                    <Ionicons name="eye-outline" size={16} color={COLORS.textSecondary} />
+                  </View>
                 </View>
-                <Text style={{ fontSize: 15, fontWeight: "bold", color: COLORS.text, marginBottom: 6, lineHeight: 22 }}>
-                  {formatMobileDigits(item.title, locale)}
-                </Text>
-                {item.excerpt && (
-                  <Text style={{ fontSize: 13, color: COLORS.textSecondary, lineHeight: 19, marginBottom: 8 }} numberOfLines={2}>
-                    {formatMobileDigits(item.excerpt, locale)}
-                  </Text>
-                )}
-                {item.summary && (
-                  <Text style={{ fontSize: 12, color: COLORS.primary, lineHeight: 18, marginBottom: 8 }} numberOfLines={2}>
-                    ✨ {formatMobileDigits(item.summary, locale)}
-                  </Text>
-                )}
-                <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-                    {item.author?.name} • {formatDate(item.createdAt, locale)}
-                  </Text>
-                  <Ionicons name="eye-outline" size={16} color={COLORS.textSecondary} />
-                </View>
-              </View>
-            </TouchableOpacity>
-          )}
+              </TouchableOpacity>
+            );
+          }}
           keyExtractor={(item: any) => item.id}
           ListEmptyComponent={
             <View style={{ alignItems: "center", marginTop: 40, paddingHorizontal: 20 }}>

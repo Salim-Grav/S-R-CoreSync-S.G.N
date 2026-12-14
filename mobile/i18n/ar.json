@@ -67,7 +67,8 @@
     "communityMap": "خريطة الجالية والمراكز",
     "communityMapSub": "دليل المقرات، الأطباء، ومواقع شركاء الخصومات في مقاطعات هولندا.",
     "services": "دليل الخدمات",
-    "syriaNews": "أخبار سوريا"
+    "syriaNews": "أخبار سوريا",
+    "more": "المزيد"
   },
   "home": {
     "searchPlaceholder": "بحث عن أخبار...",
@@ -918,7 +919,7 @@
     "europeNews": "أخبار أوروبا",
     "economy": "اقتصاد",
     "cultureEuronews": "ثقافيات",
-    "syriaNews": "����� �����"
+    "syriaNews": "أخبار سوريا"
   },
   "dev": {
     "title": "عن المطور والشركة المنفذة",

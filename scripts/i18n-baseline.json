@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:14:35.893Z",
+  "generatedAt": "2026-12-14T08:20:45.826Z",
   "files": {
     "app/[locale]/about/align/page.tsx": 35,
     "app/[locale]/courses/inburgering-quiz/page.tsx": 44,
@@ -90,7 +90,7 @@
     "lib/notifications/service.ts": 13,
     "lib/prayers.ts": 9,
     "lib/sync/categorizer.ts": 3,
-    "lib/sync/extractor.ts": 26,
+    "lib/sync/extractor.ts": 15,
     "lib/sync/facebook.ts": 5,
     "lib/sync/types.ts": 37
   }

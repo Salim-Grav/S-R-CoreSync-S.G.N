@@ -96,7 +96,7 @@ export default function DirectChatScreen() {
                 isMine ? styles.msgMine : styles.msgOther
               ]}>
                 <Text style={[styles.msgText, { color: isMine ? "#fff" : COLORS.text }]}>{item.message}</Text>
-                <Text style={[styles.msgTime, { color: isMine ? "rgba(255,255,255,0.7)" : COLORS.textSecondary }]}>
+                <Text style={[styles.msgTime, { textAlign: isRTL ? "left" : "right", color: isMine ? "rgba(255,255,255,0.7)" : COLORS.textSecondary }]}>
                   {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </Text>
               </View>
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   msgMine: { backgroundColor: COLORS.primary, borderBottomRightRadius: 4 },
   msgOther: { backgroundColor: COLORS.card, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: COLORS.border },
   msgText: { fontSize: 14, lineHeight: 20 },
-  msgTime: { fontSize: 9, marginTop: 4, textAlign: "right" },
+  msgTime: { fontSize: 9, marginTop: 4 },
   inputArea: { padding: 12, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
   inputRow: { alignItems: "center", gap: 8 },
   input: { flex: 1, backgroundColor: COLORS.background, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, color: COLORS.text, maxHeight: 100 },

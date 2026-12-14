@@ -55,6 +55,11 @@ export const CATEGORY_TRANSLATIONS: Record<string, { ar: string; en: string; nl:
     en: "Community News",
     nl: "Gemeenschapsnieuws",
   },
+  "أخبار سوريا": { // i18n-ignore
+    ar: "أخبار سوريا", // i18n-ignore
+    en: "Syria News",
+    nl: "Syrië nieuws",
+  },
   "أخبار هولندا": {
     ar: "أخبار هولندا",
     en: "Netherlands News",

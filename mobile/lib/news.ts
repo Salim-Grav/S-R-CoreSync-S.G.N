@@ -7,7 +7,7 @@ export async function getNews(
   page: number = 1,
   category?: string,
   locale: string = "ar",
-  newsCategory?: "community" | "partner_general"
+  newsCategory?: "community" | "syria" | "partner_general"
 ): Promise<any> {
   const params = new URLSearchParams({ limit: "20", offset: String((page - 1) * 20), locale });
   if (category) params.set("category", category);

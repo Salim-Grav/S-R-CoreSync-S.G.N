@@ -6,6 +6,7 @@ import { Clock, Newspaper, ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/date";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { localizeAuthor } from "@/lib/author-name";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
 
@@ -107,7 +108,7 @@ export default function TechnologyNews() {
                 <div className="flex items-center gap-2 mt-3 text-xs text-gray-400">
                   <Clock className="w-3 h-3" />
                   <span>{formatDate(p.createdAt, locale)}</span>
-                  {p.author?.name && <><span>•</span><span>{formatLocalizedDigits(p.author.name, locale)}</span></>}
+                  {p.author?.name && <><span>•</span><span>{localizeAuthor(p.author.name, locale)}</span></>}
                 </div>
               </div>
             </Link>

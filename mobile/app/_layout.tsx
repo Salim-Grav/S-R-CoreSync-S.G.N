@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Appearance, LogBox, ActivityIndicator, View, Text, TextInput, StyleSheet } from "react-native";
 import * as Notifications from "expo-notifications";
 import { I18nProvider, useI18n } from "../lib/i18n-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as Font from "expo-font";
 import { useRouter } from "expo-router";
 
@@ -296,9 +297,11 @@ export default function RootLayout() {
   }
 
   return (
-    <I18nProvider>
-      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-      <StackScreens />
-    </I18nProvider>
+    <SafeAreaProvider>
+      <I18nProvider>
+        <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+        <StackScreens />
+      </I18nProvider>
+    </SafeAreaProvider>
   );
 }

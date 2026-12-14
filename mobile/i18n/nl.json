@@ -67,7 +67,8 @@
     "communityMap": "Gemeenschapskaart",
     "communityMapSub": "Gids van hoofdkantoren, artsen en kortingspartners in Nederlandse provincies.",
     "services": "Dienstenoverzicht",
-    "syriaNews": "Syrië nieuws"
+    "syriaNews": "Syrië nieuws",
+    "more": "Meer"
   },
   "home": {
     "searchPlaceholder": "Zoek nieuws...",
@@ -918,7 +919,7 @@
     "europeNews": "Europees Nieuws",
     "economy": "Economie",
     "cultureEuronews": "Cultuur",
-    "syriaNews": "Syri� nieuws"
+    "syriaNews": "Syrië nieuws"
   },
   "dev": {
     "title": "Over de Ontwikkelaar & Studio",

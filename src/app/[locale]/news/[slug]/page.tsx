@@ -8,7 +8,8 @@ import { Calendar, Clock, Eye, User, ChevronRight, ArrowLeft } from "lucide-reac
 import { ArticleActions } from "@/components/article-actions";
 import { CommentSection } from "@/components/comment-section";
 import { formatDate } from "@/lib/date";
-import { formatLocalizedDigits } from "@/lib/language-guard";
+import { formatLocalizedDigits, localizeCategory } from "@/lib/language-guard";
+import { localizeAuthor, defaultAuthor } from "@/lib/author-name";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { ArticleContent } from "@/components/article-content";
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [{ url: image, width: 1200, height: 675, alt: post.title }],
       publishedTime: post.createdAt.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
-      authors: [post.author?.name || "الجالية السورية"],
+      authors: [localizeAuthor(post.author?.name, locale) || defaultAuthor(locale)],
       locale,
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.excerpt || post.title, images: [image] },
@@ -135,7 +136,7 @@ export default async function ArticlePage({ params }: Props) {
     image: [siteUrl(resolveImage(post.image, post.title, post.category))],
     datePublished: post.createdAt.toISOString(),
     dateModified: post.updatedAt.toISOString(),
-    author: [{ "@type": "Person", name: post.author?.name || t('defaultAuthor') }],
+    author: [{ "@type": "Person", name: localizeAuthor(post.author?.name, locale) || defaultAuthor(locale) }],
     publisher: { "@type": "Organization", name: t('publisher') },
     articleSection: post.category,
     inLanguage: locale,
@@ -175,14 +176,14 @@ export default async function ArticlePage({ params }: Props) {
 
           <div className="p-6 md:p-8">
             <div className="flex items-center flex-wrap gap-2 mb-4">
-              <Link href={`/news/category/${post.category.replace(/\s+/g, "-")}`} className="bg-[#1a5632] text-white text-xs font-bold px-2.5 py-1 rounded hover:bg-[#0f3d23] transition-colors">{post.category}</Link>
+              <Link href={`/news/category/${post.category.replace(/\s+/g, "-")}`} className="bg-[#1a5632] text-white text-xs font-bold px-2.5 py-1 rounded hover:bg-[#0f3d23] transition-colors">{localizeCategory(post.category, locale)}</Link>
               {post.tags?.split(",").map((t: string) => (
                 <span key={t} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded">{t.trim()}</span>
               ))}
             </div>
 
             <div className="flex items-center flex-wrap gap-4 text-sm text-gray-500 mb-6 pb-6 border-b">
-              <span className="flex items-center gap-1.5"><User className="w-4 h-4" />{post.author?.name || t('defaultAuthor')}</span>
+              <span className="flex items-center gap-1.5"><User className="w-4 h-4" />{localizeAuthor(post.author?.name, locale) || t('defaultAuthor')}</span>
               <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" />{formatDate(post.createdAt, locale)}</span>
               <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{t('readTime', { minutes: formatLocalizedDigits(Math.max(1, Math.ceil(plainTextLength(post.content) / 800)), locale) })}</span>
               <span className="flex items-center gap-1.5"><Eye className="w-4 h-4" />{t('views', { count: formatLocalizedDigits(post.views || 0, locale) })}</span>

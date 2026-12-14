@@ -5,6 +5,7 @@ import { Link } from "@/i18n/routing";
 import { MapPin, Globe, Newspaper, User, CreditCard, ExternalLink, Clock, CheckCircle, XCircle, Sparkles, ChevronRight, Loader2, Shield, Briefcase, Star, Send, MessageCircle } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatDate } from "@/lib/date";
+import { localizeCategory } from "@/lib/language-guard";
 import { TopBar } from "@/components/home/top-bar";
 import { useSession } from "next-auth/react";
 import { SiteHeader } from "@/components/home/site-header";
@@ -318,7 +319,7 @@ export default function ProfilePage() {
                         <h3 className="font-bold text-slate-900 truncate group-hover:text-emerald-700 transition-colors">
                           {post.title}
                         </h3>
-                        <span className="text-xs text-emerald-700 mt-0.5 block">{post.category}</span>
+                        <span className="text-xs text-emerald-700 mt-0.5 block">{localizeCategory(post.category, locale)}</span>
                       </div>
                       <span className="text-xs text-slate-400 shrink-0 ms-4">
                         {formatDate(post.createdAt, locale)}

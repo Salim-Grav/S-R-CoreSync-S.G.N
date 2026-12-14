@@ -36,12 +36,18 @@ import { NotificationBell } from "@/components/notification-bell";
 import { useSession, signOut } from "next-auth/react";
 import { FreeSyrianFlag, DutchFlag } from "@/components/flags";
 
+/**
+ * عناصر التنقل الرئيسية.
+ * `priority: true` تظهر دائماً على الشاشات الكبيرة (lg)،
+ * والباقي يظهر من xl فما فوق فقط (وعلى lg تُجمع في قائمة «المزيد»)
+ * حتى لا يفيض شريط التنقل على عرض 1024px.
+ */
 const mainNav = [
-  { key: "nav.home", href: "/" },
-  { key: "nav.communityNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9" },
-  { key: "nav.syriaNews", href: "/news?newsCategory=syria" },
-  { key: "nav.netherlandsNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D9%87%D9%88%D9%84%D9%86%D8%AF%D8%A7" },
-  { key: "nav.europeNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7" },
+  { key: "nav.home", href: "/", priority: true },
+  { key: "nav.communityNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9", priority: true },
+  { key: "nav.syriaNews", href: "/news?newsCategory=syria", priority: true },
+  { key: "nav.netherlandsNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D9%87%D9%88%D9%84%D9%86%D8%AF%D8%A7", priority: true },
+  { key: "nav.europeNews", href: "/news?category=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1%20%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7", priority: true },
   { key: "nav.economy", href: "/news?category=%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%20%D9%88%D8%A3%D8%B9%D9%85%D8%A7%D9%84" },
   { key: "nav.technology", href: "/technology" },
   { key: "nav.culture", href: "/news?category=%D8%AB%D9%82%D8%A7%D9%81%D8%A9%20%D9%88%D9%81%D9%86" },
@@ -280,17 +286,23 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const servicesDropdownRef = useRef<HTMLDivElement>(null);
+  const moreDropdownRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
 
-  const mainItems = mainNav.map(i => ({ label: t(i.key!), href: i.href }));
+  const mainItems = mainNav.map(i => ({ label: t(i.key!), href: i.href, priority: !!i.priority }));
+  const moreItems = mainItems.filter(i => !i.priority);
   const secondaryItems = secondaryNav.map(i => ({ label: t(i.key!), href: i.href }));
 
-  // إغلاق قائمة الخدمات المنسدلة عند النقر خارجها
+  // إغلاق القوائم المنسدلة عند النقر خارجها
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (servicesDropdownRef.current && !servicesDropdownRef.current.contains(event.target as Node)) {
         setServicesMenuOpen(false);
+      }
+      if (moreDropdownRef.current && !moreDropdownRef.current.contains(event.target as Node)) {
+        setMoreMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -299,22 +311,22 @@ export function SiteHeader() {
 
   return (
     <header className="bg-card text-card-foreground border-b border-border shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4">
+        <div className="flex items-center justify-between gap-2 h-16 lg:h-20 min-w-0">
           {/* Logo & Flags */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <SgnLogo size={64} className="w-14 h-14 lg:w-16 lg:h-16" priority />
-            <div className="flex items-center gap-2" dir={isRtl ? "rtl" : "ltr"}>
-              <FreeSyrianFlag className="w-8 h-5 flex-shrink-0 transition-transform hover:scale-105" />
-              <span className="text-sm sm:text-base font-bold text-[#1a5632] whitespace-nowrap px-0.5">
+          <Link href="/" className="flex items-center gap-2 min-w-0 shrink">
+            <SgnLogo size={64} className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 shrink-0" priority />
+            <div className="flex items-center gap-2 min-w-0" dir={isRtl ? "rtl" : "ltr"}>
+              <FreeSyrianFlag className="hidden sm:block w-8 h-5 shrink-0 transition-transform hover:scale-105" />
+              <span className="text-[11px] sm:text-base font-bold text-[#1a5632] whitespace-nowrap truncate max-w-[38vw] sm:max-w-none px-0.5">
                 {t("site.shortTitle")}
               </span>
-              <DutchFlag className="w-8 h-5 flex-shrink-0 transition-transform hover:scale-105" />
+              <DutchFlag className="hidden sm:block w-8 h-5 shrink-0 transition-transform hover:scale-105" />
             </div>
           </Link>
 
           {/* User Controls & Language */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {session && <NotificationBell />}
             <ThemeToggle />
             <LanguageSwitcher />
@@ -367,7 +379,7 @@ export function SiteHeader() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link href="/login" className="px-3 py-1.5 bg-[#1a5632] text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-[#0f3d23] transition-colors whitespace-nowrap">
+                <Link href="/login" className="px-2.5 sm:px-3 py-1.5 bg-[#1a5632] text-white rounded-lg text-[11px] sm:text-sm font-medium hover:bg-[#0f3d23] transition-colors whitespace-nowrap">
                   {t("nav.login")}
                 </Link>
                 <Link href="/signup" className="hidden sm:inline-flex px-3 py-1.5 border border-[#1a5632] text-[#1a5632] dark:text-emerald-400 dark:border-emerald-500/60 rounded-lg text-xs sm:text-sm font-medium hover:bg-[#1a5632]/10 transition-colors whitespace-nowrap">
@@ -385,22 +397,54 @@ export function SiteHeader() {
       {/* Desktop Main Navigation Bar */}
       <div className="hidden lg:block border-t border-border bg-muted/40">
         <div className="max-w-7xl mx-auto px-4">
-          <nav className="flex items-center justify-between py-1.5" dir={isRtl ? "rtl" : "ltr"}>
+          <nav className="flex items-center justify-between gap-2 py-1.5 min-w-0" dir={isRtl ? "rtl" : "ltr"}>
             {/* Primary Content Links */}
-            <div className="flex items-center gap-1">
-              {mainItems.map(c => (
+            <div className="flex items-center gap-0.5 xl:gap-1 min-w-0">
+              {mainItems.map((c) => (
                 <Link
                   key={c.label}
                   href={c.href}
-                  className="px-3 py-1.5 text-sm text-muted-foreground hover:text-primary hover:bg-card rounded-lg transition-colors font-medium whitespace-nowrap"
+                  className={`px-2 xl:px-3 py-1.5 text-[13px] xl:text-sm text-muted-foreground hover:text-primary hover:bg-card rounded-lg transition-colors font-medium whitespace-nowrap ${
+                    c.priority ? "inline-flex" : "hidden xl:inline-flex"
+                  }`}
                 >
                   {c.label}
                 </Link>
               ))}
+
+              {/* قائمة «المزيد» تظهر على عرض lg فقط (حيث لا تكفي المساحة لكل الروابط) */}
+              {moreItems.length > 0 && (
+                <div className="relative xl:hidden" ref={moreDropdownRef}>
+                  <button
+                    onClick={() => setMoreMenuOpen(!moreMenuOpen)}
+                    className="flex items-center gap-1 px-2 py-1.5 text-[13px] font-medium text-muted-foreground hover:text-primary hover:bg-card rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    aria-expanded={moreMenuOpen}
+                  >
+                    <span>{t("nav.more")}</span>
+                    <ChevronDown className={`w-3 h-3 transition-transform ${moreMenuOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {moreMenuOpen && (
+                    <div
+                      className={`absolute top-full mt-2 ${isRtl ? "left-0" : "right-0"} w-52 bg-card border border-border shadow-xl rounded-xl py-1.5 z-50`}
+                    >
+                      {moreItems.map((c) => (
+                        <Link
+                          key={c.label}
+                          href={c.href}
+                          onClick={() => setMoreMenuOpen(false)}
+                          className="block px-4 py-2 text-[13px] text-card-foreground hover:bg-muted rounded-lg mx-1"
+                        >
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Services Dropdown Button & Mega Menu */}
-            <div className="relative" ref={servicesDropdownRef}>
+            <div className="relative shrink-0" ref={servicesDropdownRef}>
               <button
                 onClick={() => setServicesMenuOpen(!servicesMenuOpen)}
                 onMouseEnter={() => setServicesMenuOpen(true)}

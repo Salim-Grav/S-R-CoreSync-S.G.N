@@ -8,6 +8,7 @@ import { getToken, getImageUrl } from "../../lib/api";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
 import { formatMobileDigits } from "../../lib/prayers";
+import { localizeAuthor } from "../../lib/author-name";
 
 export default function NewsDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -73,7 +74,7 @@ export default function NewsDetailScreen() {
             <Text style={{ fontSize: 12, color: COLORS.accent, fontWeight: "600", backgroundColor: COLORS.card, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: COLORS.border }}>
               {post.category}
             </Text>
-            <Text style={{ fontSize: 12, color: COLORS.textSecondary }}>{post.author?.name}</Text>
+            <Text style={{ fontSize: 12, color: COLORS.textSecondary }}>{localizeAuthor(post.author?.name, locale)}</Text>
           </View>
           <TouchableOpacity onPress={toggleFavorite}>
             <Ionicons

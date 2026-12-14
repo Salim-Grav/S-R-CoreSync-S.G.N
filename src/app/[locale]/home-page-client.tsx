@@ -1,7 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { relativeTimeKey, relativeTimeParts } from "@/lib/relative-time";
+import { localizeCategory } from "@/lib/language-guard";
+import { localizeAuthor } from "@/lib/author-name";
 import { TopBar } from "@/components/home/top-bar";
 import { SiteHeader } from "@/components/home/site-header";
 import { BreakingNews } from "@/components/home/breaking-news";
@@ -55,6 +57,10 @@ export function HomePageClient({
   renderedAt,
 }: HomePageClientProps) {
   const t = useTranslations();
+  const locale = useLocale();
+
+  /** تصنيف معروض مترجَماً (لا يظهر التصنيف العربي الخام في /en و/nl). */
+  const categoryLabel = (raw: string) => (raw ? localizeCategory(raw, locale) : "");
 
   // Pure calculation from one fixed reference: SSR and hydration render identical text.
   function timeAgo(date: any) {
@@ -64,10 +70,10 @@ export function HomePageClient({
 
   const featured = posts.slice(0, 4).map((p) => ({
     title: p.title,
-    cat: p.category,
+    cat: categoryLabel(p.category),
     img: p.image,
     excerpt: p.excerpt || "",
-    author: p.author?.name || t("site.shortTitle"),
+    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
     time: timeAgo(p.createdAt),
     slug: p.slug,
     videoId: p.videoId || undefined,
@@ -75,10 +81,10 @@ export function HomePageClient({
 
   const secondary = posts.slice(4, 6).map((p) => ({
     title: p.title,
-    cat: p.category,
+    cat: categoryLabel(p.category),
     img: p.image,
     excerpt: p.excerpt || "",
-    author: p.author?.name || t("site.shortTitle"),
+    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
     time: timeAgo(p.createdAt),
     slug: p.slug,
     videoId: p.videoId || undefined,
@@ -87,7 +93,7 @@ export function HomePageClient({
   // كل قسم يأخذ نافذة مختلفة — كان Sidebar و MoreNews يعرضان نفس الأربع أخبار
   const sidebarNews = posts.slice(6, 10).map((p) => ({
     title: p.title,
-    cat: p.category,
+    cat: categoryLabel(p.category),
     img: p.image,
     time: timeAgo(p.createdAt),
     slug: p.slug,
@@ -96,7 +102,7 @@ export function HomePageClient({
 
   const moreNews = posts.slice(10, 16).map((p) => ({
     title: p.title,
-    cat: p.category,
+    cat: categoryLabel(p.category),
     img: p.image,
     time: timeAgo(p.createdAt),
     slug: p.slug,
@@ -107,10 +113,10 @@ export function HomePageClient({
 
   const videos = videoPosts.map((p) => ({
     title: p.title,
-    cat: p.category,
+    cat: categoryLabel(p.category),
     img: p.image,
     excerpt: p.excerpt || "",
-    author: p.author?.name || t("site.shortTitle"),
+    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
     time: timeAgo(p.createdAt),
     slug: p.slug,
     videoId: p.videoId || undefined,

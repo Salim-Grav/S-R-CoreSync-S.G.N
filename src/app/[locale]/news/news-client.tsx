@@ -64,6 +64,7 @@ function NewsPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
+  const urlScope = searchParams.get("newsCategory");
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [total, setTotal] = useState(0);
@@ -71,7 +72,7 @@ function NewsPageInner() {
   const [mounted, setMounted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
-  const [newsScope, setNewsScope] = useState<"" | "community" | "partner_general">("");
+  const [newsScope, setNewsScope] = useState<"" | "community" | "syria" | "partner_general">("");
   const [page, setPage] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
@@ -113,6 +114,14 @@ function NewsPageInner() {
     setActiveCategory(cat);
     setPage(0);
   }, [urlCategory]);
+
+  // فلتر النطاق من الرابط (مثل رابط «أخبار سوريا» في الهيدر)
+  useEffect(() => {
+    setNewsScope(
+      urlScope === "community" || urlScope === "syria" || urlScope === "partner_general" ? urlScope : ""
+    );
+    setPage(0);
+  }, [urlScope]);
 
   const fetchCategories = async () => {
     try {
@@ -198,6 +207,28 @@ function NewsPageInner() {
   };
 
   const totalPages = Math.ceil(total / limit);
+
+  /**
+   * نافذة أرقام الصفحات: تُعرض الأولى والأخيرة وما حول الصفحة الحالية فقط
+   * مع فواصل «…». سابقاً كانت تُطبع كل الصفحات (أكثر من 100 زر) في صفٍّ
+   * واحد بلا التفاف، فكان يفرض عرضاً يتجاوز الشاشة ويكسر احتواء الصفحة.
+   */
+  const pageWindow: (number | "gap")[] = (() => {
+    if (totalPages <= 1) return [0];
+    const wanted = new Set<number>([0, totalPages - 1, page, page - 1, page + 1]);
+    if (page <= 2) { wanted.add(1); wanted.add(2); wanted.add(3); }
+    if (page >= totalPages - 3) { wanted.add(totalPages - 2); wanted.add(totalPages - 3); wanted.add(totalPages - 4); }
+    const nums = [...wanted].filter((n) => n >= 0 && n < totalPages).sort((a, b) => a - b);
+    const out: (number | "gap")[] = [];
+    let prev = -2;
+    for (const n of nums) {
+      if (prev >= 0 && n - prev > 1) out.push("gap");
+      out.push(n);
+      prev = n;
+    }
+    return out;
+  })();
+
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
@@ -257,7 +288,7 @@ function NewsPageInner() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-4 flex flex-wrap gap-2">
-          {(["", "community", "partner_general"] as const).map((scope) => (
+          {(["", "community", "syria", "partner_general"] as const).map((scope) => (
             <button
               key={scope || "all"}
               type="button"
@@ -268,7 +299,7 @@ function NewsPageInner() {
                   : "bg-white text-gray-600 border border-gray-200 hover:border-[#c8a84e]"
               }`}
             >
-              {scope === "" ? tnc("allScopes") : scope === "community" ? tnc("communityOnly") : tnc("partnerGeneral")}
+              {scope === "" ? tnc("allScopes") : scope === "community" ? tnc("communityOnly") : scope === "syria" ? tnc("syriaSectionTitle") : tnc("partnerGeneral")}
             </button>
           ))}
         </div>
@@ -306,8 +337,8 @@ function NewsPageInner() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-3 order-1 lg:order-2">
+        <div className="grid lg:grid-cols-4 gap-8 min-w-0">
+          <div className="lg:col-span-3 order-1 lg:order-2 min-w-0">
             <div className="mb-8">
               <form onSubmit={e => { e.preventDefault(); setPage(0); setSubmittedSearch(searchQuery.trim()); }} className="flex gap-2">
                 <div className="relative flex-grow max-w-lg">
@@ -400,13 +431,24 @@ function NewsPageInner() {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="flex items-center justify-center gap-2 mt-12">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-12">
                     <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} title={t('prevPage')} aria-label={t('prevPage')} className="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                       <ChevronRight className="w-4 h-4" />
                     </button>
-                    {Array.from({ length: totalPages }, (_, i) => (
-                      <button key={i} onClick={() => setPage(i)} className={`w-10 h-10 rounded-xl text-sm font-semibold transition-all ${page === i ? "bg-[#1a5632] text-white shadow-md shadow-[#1a5632]/20" : "border border-gray-200 hover:bg-gray-50 text-gray-700"}`}>{formatLocalizedDigits(i + 1, locale)}</button>
-                    ))}
+                    {pageWindow.map((item, idx) =>
+                      item === "gap" ? (
+                        <span key={`gap-${idx}`} className="w-8 text-center text-sm text-gray-400 select-none">…</span>
+                      ) : (
+                        <button
+                          key={item}
+                          onClick={() => setPage(item)}
+                          aria-current={page === item ? "page" : undefined}
+                          className={`min-w-9 h-9 px-2 rounded-xl text-sm font-semibold transition-all ${page === item ? "bg-[#1a5632] text-white shadow-md shadow-[#1a5632]/20" : "border border-gray-200 hover:bg-gray-50 text-gray-700"}`}
+                        >
+                          {formatLocalizedDigits(item + 1, locale)}
+                        </button>
+                      )
+                    )}
                     <button onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1} title={t('nextPage')} aria-label={t('nextPage')} className="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                       <ChevronLeft className="w-4 h-4" />
                     </button>
