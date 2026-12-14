@@ -262,6 +262,21 @@ npx tsx scripts/01-sync-facebook.ts
 curl -X POST http://localhost:3000/api/sync
 ```
 
+### 🌍 ترجمة أخبار الجالية إلى `/en` و `/nl`
+مصادر الجالية (`sy-nl.org` + `youtube` + `facebook-sgn`) صارت `translate: true` في
+`DEFAULT_SOURCES`، فتنتج المزامنة صفاً مستقلاً لكل لغة (نفس `sourceKey`) بدل
+الاعتماد على الصف العربي وحده. بدون ذلك كان قسم الجالية وشريط الأخبار في
+القسمين الإنجليزي والهولندي شبه فارغين.
+
+| العنصر | التفاصيل |
+|---|---|
+| المنطق | `src/lib/sync/community-translations.ts` — `backfillCommunityTranslations()` (قابل للاستئناف) |
+| الأرشيف | `npm run ai:backfill-community` (متغيرات: `BACKFILL_LIMIT`, `BACKFILL_TARGETS`, `BACKFILL_MAX_MS`, `BACKFILL_DELAY_MS`, `BACKFILL_QUOTA_WAIT_MS`) |
+| الجدولة | `.github/workflows/sync.yml` → مهمة `translate-community` تستدعي `POST /api/cron/translate-community` (محمي بـ`CRON_SECRET`) دفعة كل ساعة |
+| قاعدة | `facebook-sgn` بلا `sourceLanguage` لأن منشورات الصفحة مختلطة (عربي/هولندي) — الكشف لكل منشور أدقّ |
+| ملاحظة | `summary` لا يُنسخ للصف المترجم (كان سيظهر نص عربي في `/en` و`/nl`) |
+| حدود | حصة Groq المجانية محدودة؛ عند نفادها تتوقّف الدفعة بنظافة ويكمل التشغيل التالي (تدوير النماذج يضاعف المتنفّس) |
+
 ## 🧑‍🤝‍🧑 أعضاء مجلس الإدارة
 
 | الحقل | القيمة |

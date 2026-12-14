@@ -76,9 +76,12 @@ export async function GET(req: NextRequest) {
       }
 
       const { resolveApiImage } = await import("@/lib/image-fallback");
+      const { localizeCategory } = await import("@/lib/language-guard");
       const resolvedPost = {
         ...post,
         image: resolveApiImage(post.image, post.title, post.category),
+        // التصنيف مخزّن عربياً دائماً («أخبار الجالية»...) — يُعرَّب حسب لغة القسم.
+        category: localizeCategory(post.category || "", requestedLocale || post.locale || "ar"),
         content: sanitizeArticleHtml(post.content),
       };
 

@@ -111,6 +111,35 @@ jobs:
           fi
           echo "تمّت مزامنة مجموعة $SHARD (حصة مستنفدة: $quota_blocked، مصادر فاشلة داخلياً: $source_failed)"
 
+  # ترجمة أرشيف أخبار الجالية إلى /en و/nl — دفعة صغيرة كل ساعة.
+  # المصادر الجديدة تُترجم أثناء المزامنة نفسها، وهذه المهمة تلحق المخزون القديم
+  # تدريجياً (حصة Groq المجانية محدودة)، وتتوقّف بنظافة عند نفاد الحصة.
+  translate-community:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ترجمة دفعة من أخبار الجالية
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "::notice::CRON_SECRET غير متوفر — تم تخطي الترجمة"
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/sgn-community-translations.json -w "%{http_code}" --max-time 90 \
+            -X POST "https://sgn-drab.vercel.app/api/cron/translate-community" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -d '{"limit":4,"timeBudgetMs":40000}') || code=000
+          echo "HTTP $code"
+          cat /tmp/sgn-community-translations.json 2>/dev/null || true
+          echo
+          if [ "$code" != "200" ]; then
+            # غير حرج: المزامنة الساعية تكفي، والدفعة التالية تكمل الأرشيف.
+            echo "::warning::تعبئة ترجمات الجالية رجعت $code"
+          fi
+
   # تدقيق أسبوعي: يفحص الهوية الثابتة والصور المشتركة ويكتب التقرير في Summary.
   # أي مشكلة تُظهر ::error:: فتصل تنبيهات GitHub دون إرسال أسرار أو بريد خارجي.
   audit-dedup:

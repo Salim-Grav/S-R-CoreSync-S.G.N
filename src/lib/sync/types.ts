@@ -108,6 +108,8 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     type: "webpage",
     url: "https://www.sy-nl.org/nbdh-aljalyh",
     enabled: true,
+    translate: true,
+    sourceLanguage: "ar",
   },
   {
     name: "syria-tv",
@@ -137,6 +139,10 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCgsEr_WQEnuymVqvTWXqmtw",
     enabled: true,
     category: "فيديوهات",
+    // أخبار الجالية كانت عربية فقط، فكان قسم الجالية وشريط الأخبار في /en و/nl
+    // فارغين تقريباً. الترجمة تُنشئ صفوف en/nl مستقلة (نفس sourceKey).
+    translate: true,
+    sourceLanguage: "ar",
   },
   {
     name: "facebook-sgn",
@@ -145,6 +151,9 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     enabled: true,
     category: "أخبار الجالية",
     since: "2026-05-14",
+    // بلا sourceLanguage: منشورات الصفحة مختلطة (عربي/هولندي)، وكشف اللغة
+    // لكل منشور أدقّ من فرض «ar» — وإلا تُرجم النص الهولندي كأنه عربي.
+    translate: true,
   },
   {
     name: "nos-netherlands",

@@ -7,6 +7,7 @@ import { getToken, getImageUrl } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
+import { categoryI18nKey } from "../../lib/category-name";
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -88,7 +89,7 @@ export default function FavoritesScreen() {
                 {item.post.title}
               </Text>
               <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-                {item.post.category} • {formatDate(item.createdAt, locale)}
+                {categoryI18nKey(item.post.category) ? t(categoryI18nKey(item.post.category)!) : item.post.category} • {formatDate(item.createdAt, locale)}
               </Text>
               <TouchableOpacity onPress={() => handleRemove(item.postId)} style={{ marginTop: 8, alignSelf: "flex-start" }}>
                 <Ionicons name="trash-outline" size={18} color={COLORS.error} />

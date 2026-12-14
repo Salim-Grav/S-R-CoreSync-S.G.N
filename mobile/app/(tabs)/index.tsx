@@ -9,6 +9,7 @@ import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
 import { formatMobileDigits } from "../../lib/prayers";
 import { localizeAuthor } from "../../lib/author-name";
+import { categoryI18nKey } from "../../lib/category-name";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
@@ -52,18 +53,8 @@ export default function HomeScreen() {
 
   const getCategoryTranslation = (cat: string) => {
     if (!cat) return "";
-    if (cat === "أخبار الجالية") return t("categories.communityNews");
-    if (cat === "أخبار سوريا") return t("categories.syriaNews");
-    if (cat === "أخبار هولندا") return t("categories.netherlandsNews");
-    if (cat === "أخبار أوروبا") return t("categories.europeNews");
-    if (cat === "اقتصاد") return t("categories.economy");
-    if (cat === "ثقافيات") return t("categories.cultureEuronews");
-    if (cat === "ثقافة وفن") return t("categories.culture");
-    if (cat === "خدمات") return t("categories.services");
-    if (cat === "عمل إنساني") return t("categories.humanitarian");
-    if (cat === "رياضة") return t("categories.sports");
-    if (cat === "تكنولوجيا") return t("categories.tech");
-    return cat;
+    const key = categoryI18nKey(cat);
+    return key ? t(key) : cat;
   };
 
   useEffect(() => {
