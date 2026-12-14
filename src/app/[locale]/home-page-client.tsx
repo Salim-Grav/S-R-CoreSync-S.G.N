@@ -39,6 +39,7 @@ interface PostData {
 interface HomePageClientProps {
   posts: PostData[];
   communityPosts?: PostData[];
+  syriaPosts?: PostData[];
   generalPosts?: PostData[];
   videoPosts: PostData[];
   /** Server generation timestamp; reused during hydration to avoid a relative-time mismatch. */
@@ -48,6 +49,7 @@ interface HomePageClientProps {
 export function HomePageClient({
   posts,
   communityPosts = [],
+  syriaPosts = [],
   generalPosts = [],
   videoPosts,
   renderedAt,
@@ -137,7 +139,7 @@ export function HomePageClient({
             <Ads position="sidebar" />
           </div>
         </div>
-        <CommunityPrioritySections communityPosts={communityPosts} generalPosts={generalPosts} />
+        <CommunityPrioritySections communityPosts={communityPosts} syriaPosts={syriaPosts} generalPosts={generalPosts} />
         <MoreNews posts={moreNews} />
         <LatestVideos posts={videos} />
         <Ads position="banner" className="my-6" />

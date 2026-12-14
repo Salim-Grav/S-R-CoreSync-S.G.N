@@ -1,10 +1,12 @@
 import { getApiMessage } from "@/lib/api-messages";
 
-export const POST_NEWS_CATEGORIES = ["community", "partner_general"] as const;
+export const POST_NEWS_CATEGORIES = ["community", "syria", "partner_general"] as const;
 export type PostNewsCategory = (typeof POST_NEWS_CATEGORIES)[number];
 
 export function normalizePostNewsCategory(value: unknown): PostNewsCategory {
-  return value === "partner_general" ? "partner_general" : "community";
+  if (value === "partner_general") return "partner_general";
+  if (value === "syria") return "syria";
+  return "community";
 }
 
 export function normalizeSourceLabel(value: unknown): string | null {

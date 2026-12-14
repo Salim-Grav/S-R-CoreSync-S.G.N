@@ -66,7 +66,8 @@
   "nav": {
     "communityMap": "Gemeenschapskaart",
     "communityMapSub": "Gids van hoofdkantoren, artsen en kortingspartners in Nederlandse provincies.",
-    "services": "Dienstenoverzicht"
+    "services": "Dienstenoverzicht",
+    "syriaNews": "Syri� nieuws"
   },
   "home": {
     "searchPlaceholder": "Zoek nieuws...",
@@ -81,7 +82,8 @@
     "quickScanner": "Brieven scannen",
     "quickInburgering": "Inburgering",
     "quickMap": "Kaart",
-    "quickMarkt": "Meubelmarkt"
+    "quickMarkt": "Meubelmarkt",
+    "syriaNews": "Syri� nieuws"
   },
   "favorites": {
     "empty": "Geen favoriete artikelen",
@@ -2688,7 +2690,10 @@
     "viewDetailsArrow": "Details →",
     "generalSectionTitle": "Nederlands nieuws & algemene zaken",
     "netherlandsUpdatesBadge": "Nieuws uit Nederland",
-    "readArticle": "Lees artikel"
+    "readArticle": "Lees artikel",
+    "syriaSectionTitle": "Nieuws uit Syri�",
+    "syriaBadge": "Syri�",
+    "newsCategorySyria": "Syri�-nieuws (syria)"
   },
   "provinceMap": {
     "clickHint": "Beweeg of klik op een provincie om het aantal geregistreerde leden te zien",

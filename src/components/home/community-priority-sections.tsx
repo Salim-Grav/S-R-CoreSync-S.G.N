@@ -21,9 +21,11 @@ export interface PriorityHomePost {
 
 export function CommunityPrioritySections({
   communityPosts,
+  syriaPosts = [],
   generalPosts,
 }: {
   communityPosts: PriorityHomePost[];
+  syriaPosts?: PriorityHomePost[];
   generalPosts: PriorityHomePost[];
 }) {
   const tnc = useTranslations("newsClassification");
@@ -31,7 +33,7 @@ export function CommunityPrioritySections({
   const locale = useLocale();
   const isAr = locale === "ar";
 
-  if (communityPosts.length === 0 && generalPosts.length === 0) {
+  if (communityPosts.length === 0 && syriaPosts.length === 0 && generalPosts.length === 0) {
     return null;
   }
 
@@ -100,6 +102,65 @@ export function CommunityPrioritySections({
                       href={href}
                       className="mt-auto text-xs font-black text-[#1e3a5f] dark:text-[#c8a84e] hover:underline"
                     >
+                      {tnc("viewDetailsArrow")}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Syria News Section */}
+      {syriaPosts.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl md:text-2xl font-black text-[#1e3a5f] dark:text-white border-s-4 border-[#c8a84e] ps-3">
+              {tnc("syriaSectionTitle")}
+            </h2>
+            <Link
+              href="/news?newsCategory=syria"
+              className="text-xs font-bold text-[#1a5632] dark:text-emerald-400 hover:underline"
+            >
+              {t("viewAll")}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {syriaPosts.slice(0, 6).map((news) => {
+              const thumb = resolveImage(news.image, news.title, news.category);
+              const href = news.slug ? `/news/${news.slug}` : "/news";
+              return (
+                <article
+                  key={news.id}
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col"
+                >
+                  <Link href={href} className="block relative aspect-video overflow-hidden">
+                    <SafeImage
+                      src={thumb}
+                      alt=""
+                      fallbackSrc={resolveImage(null, news.title, news.category)}
+                      width={640}
+                      height={360}
+                      className="w-full h-full object-cover"
+                    />
+                  </Link>
+                  <div className="p-4 flex flex-col flex-1">
+                    <span className="inline-block bg-[#c8a84e] text-[#0d2e1a] px-2.5 py-0.5 rounded text-[11px] font-bold w-fit">
+                      {tnc("syriaBadge")}
+                    </span>
+                    <h3 className="mt-3 mb-2 text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                      <Link href={href} className="hover:text-[#1a5632] dark:hover:text-emerald-400 transition-colors">
+                        {formatLocalizedDigits(news.title, locale)}
+                      </Link>
+                    </h3>
+                    {news.excerpt && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed mb-3 flex-1">
+                        {formatLocalizedDigits(news.excerpt.slice(0, 140), locale)}
+                      </p>
+                    )}
+                    <Link href={href} className="mt-auto text-xs font-black text-[#1e3a5f] dark:text-[#c8a84e] hover:underline">
                       {tnc("viewDetailsArrow")}
                     </Link>
                   </div>

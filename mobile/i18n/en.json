@@ -66,7 +66,8 @@
   "nav": {
     "communityMap": "Community Map",
     "communityMapSub": "Directory of headquarters, doctors, and discount partners across Dutch provinces.",
-    "services": "Services Directory"
+    "services": "Services Directory",
+    "syriaNews": "Syria News"
   },
   "home": {
     "searchPlaceholder": "Search news...",
@@ -81,7 +82,8 @@
     "quickScanner": "Scanner",
     "quickInburgering": "Inburgering",
     "quickMap": "Map",
-    "quickMarkt": "Furniture market"
+    "quickMarkt": "Furniture market",
+    "syriaNews": "Syria News"
   },
   "favorites": {
     "empty": "No favorite articles",
@@ -2688,7 +2690,10 @@
     "viewDetailsArrow": "Details →",
     "generalSectionTitle": "Netherlands News & Public Affairs",
     "netherlandsUpdatesBadge": "Netherlands Updates",
-    "readArticle": "Read Article"
+    "readArticle": "Read Article",
+    "syriaSectionTitle": "Syria News",
+    "syriaBadge": "Syria",
+    "newsCategorySyria": "Syria news (syria)"
   },
   "provinceMap": {
     "clickHint": "Hover or click any province to view registered community members",

@@ -48,7 +48,7 @@ type FormState = {
   title: string; excerpt: string; content: string; category: string;
   slug: string; image: string; tags: string; source: string;
   departmentId: string; status: string;
-  newsCategory: "community" | "partner_general";
+  newsCategory: "community" | "syria" | "partner_general";
   isPinned: boolean;
   sourceLabel: string;
   titleNl: string; titleEn: string; bodyNl: string; bodyEn: string;
@@ -129,7 +129,7 @@ export default function V2ContentPage() {
       source: post.source ?? "",
       departmentId: post.departmentId ?? "",
       status: post.status ?? (post.published ? "published" : "draft"),
-      newsCategory: post.newsCategory === "partner_general" ? "partner_general" : "community",
+      newsCategory: post.newsCategory === "partner_general" ? "partner_general" : (post.newsCategory === "syria" ? "syria" : "community"),
       isPinned: Boolean(post.isPinned),
       sourceLabel: post.sourceLabel ?? "",
       titleNl: post.titleNl ?? "",
@@ -542,10 +542,11 @@ export default function V2ContentPage() {
               <V2Field label={tnc("newsCategoryLabel")}>
                 <select
                   value={form.newsCategory}
-                  onChange={(e) => setField("newsCategory", e.target.value === "partner_general" ? "partner_general" : "community")}
+                  onChange={(e) => setField("newsCategory", e.target.value === "partner_general" ? "partner_general" : (e.target.value === "syria" ? "syria" : "community"))}
                   className={v2InputClass}
                 >
                   <option value="community">{tnc("newsCategoryCommunity")}</option>
+                  <option value="syria">{tnc("newsCategorySyria")}</option>
                   <option value="partner_general">{tnc("newsCategoryPartner")}</option>
                 </select>
               </V2Field>

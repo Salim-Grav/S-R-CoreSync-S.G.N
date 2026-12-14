@@ -28,14 +28,21 @@ const LIST_SELECT = {
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   let communityPosts: any[] = [];
+  let syriaPosts: any[] = [];
   let generalPosts: any[] = [];
   let videoPosts: any[] = [];
 
   try {
-    const [rawCommunityPosts, rawGeneralPosts, rawVideoPosts] = await Promise.all([
+    const [rawCommunityPosts, rawSyriaPosts, rawGeneralPosts, rawVideoPosts] = await Promise.all([
       prisma.post.findMany({
         // الأولوية لأخبار الجالية السورية أولاً مع تثبيت الأهم
         where: { published: true, locale, newsCategory: "community", source: { not: "youtube" } },
+        orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        take: 40,
+        select: LIST_SELECT,
+      }),
+      prisma.post.findMany({
+        where: { published: true, locale, newsCategory: "syria", source: { not: "youtube" } },
         orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         take: 40,
         select: LIST_SELECT,
@@ -66,6 +73,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       }))
       .slice(0, 16);
 
+    syriaPosts = dedupePosts(rawSyriaPosts.filter((p) => isPureLocaleText(p.title, locale)))
+      .map((p) => ({
+        ...p,
+        image: resolveImage(p.image, p.title, p.category),
+        category: localizeCategory(p.category || "", locale),
+      }))
+      .slice(0, 8);
+
     generalPosts = dedupePosts(rawGeneralPosts.filter((p) => isPureLocaleText(p.title, locale)))
       .map((p) => ({
         ...p,
@@ -86,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   }
 
   // أولوية الواجهة الرئيسية لأخبار الجالية، مع استكمال من العام عند الحاجة في الأقسام غير العربية
-  const posts = communityPosts.length >= 6 ? communityPosts : [...communityPosts, ...generalPosts].slice(0, 16);
+  const posts = communityPosts.length >= 6 ? communityPosts : [...communityPosts, ...syriaPosts, ...generalPosts].slice(0, 16);
 
   // Single time reference for SSR and hydration (prevents relative-time mismatch).
   const renderedAt = Date.now();
@@ -94,6 +109,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <HomePageClient
       posts={posts}
       communityPosts={communityPosts}
+      syriaPosts={syriaPosts}
       generalPosts={generalPosts}
       videoPosts={videoPosts}
       renderedAt={renderedAt}

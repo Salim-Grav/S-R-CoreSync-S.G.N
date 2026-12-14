@@ -77,7 +77,8 @@
     "cashback": "Cashback & Voordeelpas",
     "cashbackSub": "5% tot 20% directe korting en cashback bij partnerbedrijven",
     "gallerySub": "Archief van evenementenfoto's en bijeenkomsten",
-    "servicesDesc": "Dienstengids, slimme AI-tools en exclusieve ledenvoordelen"
+    "servicesDesc": "Dienstengids, slimme AI-tools en exclusieve ledenvoordelen",
+    "syriaNews": "Syri� nieuws"
   },
   "topbar": {
     "about": "Over Ons",
@@ -111,7 +112,8 @@
     "featuredTitle": "Uitgelicht Nieuws",
     "viewAll": "Bekijk Alles",
     "moreNews": "Meer Nieuws",
-    "loading": "Laden..."
+    "loading": "Laden...",
+    "syriaNews": "Syri� nieuws"
   },
   "sidebar": {
     "join": {
@@ -3574,7 +3576,10 @@
     "viewDetailsArrow": "Details →",
     "generalSectionTitle": "Nederlands nieuws & algemene zaken",
     "netherlandsUpdatesBadge": "Nieuws uit Nederland",
-    "readArticle": "Lees artikel"
+    "readArticle": "Lees artikel",
+    "syriaSectionTitle": "Nieuws uit Syri�",
+    "syriaBadge": "Syri�",
+    "newsCategorySyria": "Syri�-nieuws (syria)"
   },
   "provinceMap": {
     "clickHint": "Beweeg of klik op een provincie om het aantal geregistreerde leden te zien",

@@ -77,7 +77,8 @@
     "cashback": "Cashback & Member Card",
     "cashbackSub": "5% to 20% instant discounts and cashback at partner network",
     "gallerySub": "Archive of event photos & community gatherings",
-    "servicesDesc": "Professional directory, smart AI tools, and exclusive member perks"
+    "servicesDesc": "Professional directory, smart AI tools, and exclusive member perks",
+    "syriaNews": "Syria News"
   },
   "topbar": {
     "about": "About Us",
@@ -111,7 +112,8 @@
     "featuredTitle": "Featured News",
     "viewAll": "View All",
     "moreNews": "More News",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "syriaNews": "Syria News"
   },
   "sidebar": {
     "join": {
@@ -3574,7 +3576,10 @@
     "viewDetailsArrow": "Details →",
     "generalSectionTitle": "Netherlands News & Public Affairs",
     "netherlandsUpdatesBadge": "Netherlands Updates",
-    "readArticle": "Read Article"
+    "readArticle": "Read Article",
+    "syriaSectionTitle": "Syria News",
+    "syriaBadge": "Syria",
+    "newsCategorySyria": "Syria news (syria)"
   },
   "provinceMap": {
     "clickHint": "Hover or click any province to view registered community members",

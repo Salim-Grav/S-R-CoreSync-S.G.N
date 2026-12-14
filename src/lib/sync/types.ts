@@ -13,7 +13,7 @@ export interface SyncSource {
   /** مصدر شريك رسمي يُنشر مباشرة (false = تصفية بالكلمات المفتاحية + مراجعة pending_review) */
   isOfficialPartner?: boolean
   /** تصنيف الواجهة المستهدف عند المزامنة */
-  newsCategory?: "community" | "partner_general"
+  newsCategory?: "community" | "syria" | "partner_general"
   /** اسم المصدر الاختياري للعرض في المصادر الشريكة */
   sourceLabel?: string
   /** كلمات مفتاحية مسموحة عند تفعيل التصفية للمصادر العامة غير الشريكة */
