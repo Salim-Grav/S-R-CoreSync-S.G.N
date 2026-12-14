@@ -107,7 +107,13 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground; }
+  /*
+   * شبكة أمان للاحتواء: أي عنصر شارد (صورة طويلة، رابط بلا مسافات، زر عائم)
+   * لا يجعل الصفحة كلها قابلة للتمرير أفقياً على أي متصفح.
+   * `clip` بدل `hidden` لأنه لا ينشئ حاوية تمرير ولا يكسر `position: sticky`.
+   */
+  html { overflow-x: clip; }
+  body { @apply bg-background text-foreground; overflow-x: clip; }
 }
 
 /* RTL support */
