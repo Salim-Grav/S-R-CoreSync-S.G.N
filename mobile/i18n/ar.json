@@ -67,7 +67,7 @@
     "communityMap": "خريطة الجالية والمراكز",
     "communityMapSub": "دليل المقرات، الأطباء، ومواقع شركاء الخصومات في مقاطعات هولندا.",
     "services": "دليل الخدمات",
-    "syriaNews": "����� �����"
+    "syriaNews": "أخبار سوريا"
   },
   "home": {
     "searchPlaceholder": "بحث عن أخبار...",
@@ -83,7 +83,7 @@
     "quickInburgering": "الاندماج",
     "quickMap": "الخريطة",
     "quickMarkt": "سوق الأثاث",
-    "syriaNews": "����� �����"
+    "syriaNews": "أخبار سوريا"
   },
   "favorites": {
     "empty": "لا توجد مقالات في المفضلة",
@@ -2691,9 +2691,9 @@
     "generalSectionTitle": "أخبار هولندا والشؤون العامة للجاليات",
     "netherlandsUpdatesBadge": "مستجدات هولندا",
     "readArticle": "قراءة الخبر",
-    "syriaSectionTitle": "����� �����",
-    "syriaBadge": "�����",
-    "newsCategorySyria": "����� ����� (syria)"
+    "syriaSectionTitle": "أخبار سوريا",
+    "syriaBadge": "سوريا",
+    "newsCategorySyria": "أخبار سوريا (syria)"
   },
   "provinceMap": {
     "clickHint": "مرر المؤشر أو اضغط على أي مقاطعة لعرض عدد الأعضاء المنتسبين",

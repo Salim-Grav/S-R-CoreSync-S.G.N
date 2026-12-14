@@ -147,9 +147,17 @@ export function CommunityPrioritySections({
                     />
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
-                    <span className="inline-block bg-[#c8a84e] text-[#0d2e1a] px-2.5 py-0.5 rounded text-[11px] font-bold w-fit">
-                      {tnc("syriaBadge")}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-block bg-[#c8a84e] text-[#0d2e1a] px-2.5 py-0.5 rounded text-[11px] font-bold">
+                        {tnc("syriaBadge")}
+                      </span>
+                      {news.isPinned && (
+                        <span className="inline-flex items-center gap-1 bg-[#1e3a5f] text-white px-2 py-0.5 rounded text-[11px] font-black">
+                          <Pin className="w-3 h-3" />
+                          {tnc("pinnedBadge")}
+                        </span>
+                      )}
+                    </div>
                     <h3 className="mt-3 mb-2 text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
                       <Link href={href} className="hover:text-[#1a5632] dark:hover:text-emerald-400 transition-colors">
                         {formatLocalizedDigits(news.title, locale)}
