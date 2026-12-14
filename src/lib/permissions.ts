@@ -23,7 +23,8 @@ export type Permission =
   | "media.upload" | "media.delete"
   | "pages.create" | "pages.edit" | "pages.delete" | "pages.publish"
   | "users.view" | "users.edit_role" | "users.delete"
-  | "settings.view" | "settings.edit"
+  | "settings.view" | "settings.edit" | "settings.manage"
+  | "members.view" | "members.edit"
   | "departments.manage"
   | "organization.view" | "organization.manage" | "organization.assign"
   | "volunteers.view" | "volunteers.manage"
@@ -80,6 +81,9 @@ export const PERMISSION_TO_FLAG: Record<Permission, PermissionFlagKey | "ownerOn
   "audit.view": "canViewReports",
   "settings.view": "ownerOnly",
   "settings.edit": "ownerOnly",
+  "settings.manage": "ownerOnly",
+  "members.view": "canViewReports",
+  "members.edit": "canManageDepartmentMembers",
   "departments.manage": "ownerOnly",
   "organization.view": "canViewReports",
   "organization.manage": "canManageDepartmentMembers",

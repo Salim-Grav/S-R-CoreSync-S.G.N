@@ -6,6 +6,7 @@ import { logger } from "@/lib/logger";
 import { formatAmount, resolveAmount } from "@/lib/payment-plans";
 import { isMollieKeyConfigured } from "@/lib/payments/mollie";
 import { ORG_BANK, ORG_LEGAL } from "@/lib/organization";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +18,10 @@ export async function POST(req: NextRequest) {
       type = "membership",
       planId = "supporter",
     } = body;
+
+    // حماية الخدمة: التبرعات تتبع علم "solidarity" والعضويات تتبع علم "pricing"
+    const flagBlock = await guardFeatureApi(type === "donation" ? "solidarity" : "pricing");
+    if (flagBlock) return flagBlock;
 
     // 🔒 المبلغ يُحسم على الخادم — لا نثق أبداً بـ amount القادم من العميل للباقات.
     const resolved = resolveAmount(String(type), String(planId), body.amount);

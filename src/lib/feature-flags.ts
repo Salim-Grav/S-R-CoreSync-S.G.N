@@ -286,6 +286,20 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagDef[] = [
     sortOrder: 19,
     description: "تبرع وتبادل الأثاث المجاني بين أبناء الجالية — قيد التفعيل قريباً.", // i18n-ignore
   },
+  {
+    id: "ff_map",
+    key: "map",
+    nameAr: "خريطة المراكز وأعضاء الجالية", // i18n-ignore
+    nameNl: "Kaart & Ledenlijst",
+    nameEn: "Centers Map & Members Directory",
+    category: "community",
+    isEnabled: false,
+    isVisible: false,
+    routePath: "/map",
+    apiPrefix: "/api/members/directory",
+    sortOrder: 20,
+    description: "خريطة المراكز ودليل الأعضاء والخدمات المهنية — قيد التفعيل قريباً.", // i18n-ignore
+  },
 ];
 
 export const ACTIVE_DEFAULT_FEATURE_KEYS = new Set(
@@ -373,13 +387,13 @@ export async function getAllFeatureFlags(forceRefresh = false): Promise<FeatureF
       });
     }
     if (rows.length > 0) {
-      cachedRows = rows.map((r) => ({
+      const mapped: FeatureFlagDef[] = rows.map((r) => ({
         id: r.id,
         key: r.key,
         nameAr: r.nameAr,
         nameNl: r.nameNl ?? "",
         nameEn: r.nameEn ?? "",
-        category: (r.category as FeatureFlagDef["category"]) || "service",
+        category: (r.category as FeatureFlagDef["category"]) || "community",
         isEnabled: Boolean(r.isEnabled),
         isVisible: Boolean(r.isVisible),
         routePath: r.routePath ?? "",
@@ -387,8 +401,9 @@ export async function getAllFeatureFlags(forceRefresh = false): Promise<FeatureF
         sortOrder: r.sortOrder,
         description: r.description ?? "",
       }));
+      cachedRows = mapped;
       cachedAt = now;
-      return cachedRows;
+      return mapped;
     }
   } catch {
     // Fall back safely to code defaults

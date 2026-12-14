@@ -2,12 +2,16 @@ import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { endpointLimiters } from "@/lib/endpoint-limits";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 /**
  * GET /api/members/directory — دليل الأعضاء العام (بيانات مختصرة).
  * S-03: حدّ ٦٠ طلبًا/دقيقة/IP (fail-closed) + ترقيم إجباري: page ≥ 1، limit بين 1 و50 (الافتراضي 20).
  */
 export async function GET(req: NextRequest) {
+  const flagBlock = await guardFeatureApi("map");
+  if (flagBlock) return flagBlock;
+
   const limited = await tooManyShared(endpointLimiters.directoryRead, clientKey(req));
   if (limited) return limited;
 

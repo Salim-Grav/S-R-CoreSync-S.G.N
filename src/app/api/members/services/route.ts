@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 export async function GET(req: Request) {
+  const flagBlock = await guardFeatureApi("map");
+  if (flagBlock) return flagBlock;
+
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") || "";
   const city = searchParams.get("city") || "";

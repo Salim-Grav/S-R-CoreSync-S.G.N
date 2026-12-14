@@ -41,7 +41,9 @@ export default function ServicesDirectoryPage() {
     showUpgradeModal,
     setShowUpgradeModal,
   } = useServiceQuota("general_check");
-  const { isVisible: isFeatureVisible } = useFeatureFlags();
+  const { flags, isVisible: isFeatureVisible } = useFeatureFlags();
+  // دليل الأعضاء والخدمات المهنية يظهر فقط عند تفعيل علم "map" (خريطة المراكز وأعضاء الجالية)
+  const showMemberDirectory = Boolean(flags.map?.isEnabled && flags.map?.isVisible);
   const [members, setMembers] = useState<ServiceMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -59,8 +61,13 @@ export default function ServicesDirectoryPage() {
   }, [q]);
 
   useEffect(() => {
+    if (!showMemberDirectory) {
+      setMembers([]);
+      setLoading(false);
+      return;
+    }
     fetchMembers();
-  }, [debouncedQ, city, province]);
+  }, [debouncedQ, city, province, showMemberDirectory]);
 
   const fetchMembers = async () => {
     setLoading(true);
@@ -418,6 +425,8 @@ export default function ServicesDirectoryPage() {
           </div>
         </div>
 
+        {showMemberDirectory && (
+          <>
         {/* View Toggle */}
         <div className="flex justify-center">
           <div className="bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex gap-1">
@@ -665,6 +674,8 @@ export default function ServicesDirectoryPage() {
             )}
           </div>
         </div>
+          </>
+        )}
       </main>
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {

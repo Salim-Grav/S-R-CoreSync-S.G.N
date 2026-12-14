@@ -6,6 +6,7 @@ import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 import { resolveAmount } from "@/lib/payment-plans";
 import { ORG_BANK } from "@/lib/organization";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 // 🔐 حماية من إغراق جدول التبرعات بسجلات وهمية
 const donateLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "donate" });
@@ -25,6 +26,9 @@ function asString(value: unknown): string {
 }
 
 export async function POST(req: Request) {
+  const flagBlock = await guardFeatureApi("solidarity");
+  if (flagBlock) return flagBlock;
+
   const limited = await tooManyShared(donateLimiter, clientKey(req));
   if (limited) return limited;
 

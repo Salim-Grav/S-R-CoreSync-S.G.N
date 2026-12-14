@@ -88,6 +88,7 @@ const serviceGroups: ServiceGroup[] = [
         subKey: "nav.membersSub",
         href: "/members",
         icon: Users,
+        featureKey: "map",
         iconColor: "text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 border-sky-200/60 dark:border-sky-800/40",
       },
       {
@@ -102,6 +103,7 @@ const serviceGroups: ServiceGroup[] = [
         key: "nav.communityMap",
         subKey: "nav.communityMapSub",
         href: "/map",
+        featureKey: "map",
         icon: MapPin,
         iconColor: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200/60 dark:border-rose-800/40",
       },

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { calculatePrayerTimes } from "@/lib/prayers";
+import { guardFeatureApi } from "@/lib/feature-flags";
 
 export async function GET(req: Request) {
+  const flagBlock = await guardFeatureApi("prayers");
+  if (flagBlock) return flagBlock;
+
   const url = new URL(req.url);
   const city = url.searchParams.get("city") || "amsterdam";
   const locale = url.searchParams.get("locale") || "ar";
