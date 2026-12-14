@@ -587,7 +587,7 @@ export default function V2TasksPage() {
                                     {column.next === "done" ? (
                                       <CheckSquare size={13} />
                                     ) : isRtl ? (
-                                      <ArrowLeft size={13} className="rotate-180" />
+                                      <ArrowLeft size={13} />
                                     ) : (
                                       <ArrowRight size={13} />
                                     )}
@@ -668,15 +668,9 @@ export default function V2TasksPage() {
             <V2Field label={tp("assignedToLabel")}>
               <select value={form.assignedTo} onChange={(e) => setField("assignedTo", e.target.value)} className={v2InputClass}>
                 <option value="">{tp("unassigned")}</option>
-                {users.map((user, index) => (
+                {users.map((user) => (
                   <option key={user.id} value={user.id}>
-                    {locale === "ar"
-                      ? hasArabicCharacters(user.name || "")
-                        ? user.name
-                        : `${tp("accountFallback")} ${fmt(index + 1)}`
-                      : hasArabicCharacters(user.name || "")
-                        ? user.email || user.id
-                        : user.name || user.email || user.id}
+                    {accountLabel(user.id)}
                   </option>
                 ))}
               </select>

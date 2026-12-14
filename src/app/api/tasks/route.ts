@@ -408,7 +408,7 @@ export async function PATCH(req: Request) {
     if (scheduleError) return NextResponse.json({ error: scheduleError }, { status: 400 });
 
     if (body?.assignedTo !== undefined && body.assignedTo && body.assignedTo !== existing.assignedTo) {
-      notifyUserId = body.assignedTo;
+      notifyUserId = typeof data.assignedTo === "string" ? data.assignedTo : null;
     }
   }
 

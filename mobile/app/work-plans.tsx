@@ -265,7 +265,7 @@ export default function WorkPlansMobileScreen() {
             </View>
             {person ? (
               <Text style={{ fontSize: 11, fontWeight: "bold", color: COLORS.textSecondary, textAlign: isRTL ? "right" : "left" }}>
-                {t("dashboardV2.pages.tasks.assignedTo", { name: person })}
+                {t("dashboardV2.pages.tasks.assignedToLabel")}: {person}
               </Text>
             ) : null}
             {task.status !== "done" && task.status !== "review" && (
