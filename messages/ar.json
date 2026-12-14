@@ -979,7 +979,12 @@
     "professionPlaceholder": "أدخل مهنتك...",
     "skills": "المهارات",
     "skillsPlaceholder": "أدخل مهاراتك...",
-    "otpVerified": "تم التحقق بنجاح"
+    "otpVerified": "تم التحقق بنجاح",
+    "chooseVerifyMethod": "���� ����� ������",
+    "verifyViaWhatsapp": "��� ��������",
+    "verifyViaEmail": "��� ������ ����������",
+    "willVerifyByEmail": "���� ����� ��� ������ ��� ����� ����������.",
+    "otpDescEmail": "�� ����� ����� ��� ����� ����������:"
   },
   "membersDashboard": {
     "title": "طلبات الانتساب",
@@ -1428,7 +1433,9 @@
     "emailHeading": "رمز التحقق",
     "emailBody": "استخدم الرمز أدناه للتحقق من هويتك:",
     "emailExpiry": "صلاحية هذا الرمز لمدة {minutes} دقائق.",
-    "senderName": "الجالية السورية في هولندا"
+    "senderName": "الجالية السورية في هولندا",
+    "whatsappUnavailable": "���� �������� ��� ����� ������. ���� ������ ��� ������ ���������� �� ��� �������.",
+    "emailUnavailable": "���� ������ ���������� ��� ������ ������. ���� ������ ��� �������� �� ����� ����."
   },
   "richTextEditor": {
     "linkPrompt": "الرابط:",
@@ -1702,7 +1709,9 @@
     "membershipInvalidDate": "تاريخ انتهاء غير صالح",
     "membershipExpiryTooFar": "تاريخ الانتهاء أبعد من الحد المسموح",
     "newVolunteerApplication": "��� ���� ����",
-    "newVolunteerApplicationBy": "���� {name} ���� ����"
+    "newVolunteerApplicationBy": "���� {name} ���� ����",
+    "otpSendFailed": "���� ����� �����. ���� ��� ���� ������.",
+    "otpIdentifierInvalid": "���� ��� �������� �� ������ ���������� ��� �����."
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",

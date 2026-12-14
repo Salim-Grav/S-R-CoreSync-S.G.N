@@ -74,6 +74,7 @@ export default function MembershipForm() {
   const [otpCode, setOtpCode] = useState("");
   const [otpSending, setOtpSending] = useState(false);
   const [otpError, setOtpError] = useState("");
+  const [verifyMethod, setVerifyMethod] = useState<"whatsapp" | "email">("whatsapp");
   const [settings, setSettings] = useState<Record<string, boolean> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { data: session } = useSession();
@@ -138,11 +139,15 @@ export default function MembershipForm() {
     if (step === 2) {
       const required: string[] = [];
       if (isEnabled("originCity") && !form.originCity) required.push("originCity");
-      if (isEnabled("whatsapp") && !form.whatsapp) required.push("whatsapp");
       if (isEnabled("nlProvincie") && !form.nlProvincie) required.push("nlProvincie");
       if (isEnabled("nlCity") && !form.nlCity) required.push("nlCity");
+      // At least one contact method for verification
+      if (!form.whatsapp && !form.email) { setStatus("error"); setMsg(t("required")); return; }
       if (required.length) { setStatus("error"); setMsg(t("required")); return; }
-      sendOtp();
+      // Default verify method
+      const method: "whatsapp" | "email" = verifyMethod === "email" && form.email ? "email" : (form.whatsapp ? "whatsapp" : (form.email ? "email" : "whatsapp"));
+      setVerifyMethod(method);
+      sendOtp(method);
       return;
     }
     if (step === 3) {
@@ -153,18 +158,25 @@ export default function MembershipForm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const sendOtp = async () => {
+  const sendOtp = async (method?: "whatsapp" | "email") => {
+    const m = method ?? verifyMethod;
+    const identifier = m === "email" ? (form.email || "") : (form.whatsapp || "");
+    if (!identifier) {
+      setOtpError(t("sendOtpError"));
+      return;
+    }
     setOtpSending(true);
     setOtpError("");
     try {
       const res = await fetch("/api/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: form.whatsapp }),
+        body: JSON.stringify({ identifier }),
       });
       const data = await res.json();
       if (res.ok) {
         setOtpSent(true);
+        setVerifyMethod(m);
         setStep(3);
       } else {
         setOtpError(data.error || t("sendOtpError"));
@@ -176,13 +188,18 @@ export default function MembershipForm() {
   };
 
   const verifyOtp = async () => {
+    const identifier = verifyMethod === "email" ? (form.email || "") : (form.whatsapp || "");
+    if (!identifier) {
+      setOtpError(t("otpError"));
+      return;
+    }
     setOtpSending(true);
     setOtpError("");
     try {
       const res = await fetch("/api/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: form.whatsapp, code: otpCode }),
+        body: JSON.stringify({ identifier, code: otpCode }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -550,6 +567,26 @@ export default function MembershipForm() {
                   )}
                 </div>
                 )}
+                {(form.email && form.whatsapp) && (
+                  <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                    <p className="text-sm font-bold text-blue-900 mb-2">{t("chooseVerifyMethod")}</p>
+                    <div className="flex gap-4 flex-wrap">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="verifyMethod" checked={verifyMethod === "whatsapp"} onChange={() => setVerifyMethod("whatsapp")} />
+                        <span className="text-sm">{t("verifyViaWhatsapp")}</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="verifyMethod" checked={verifyMethod === "email"} onChange={() => setVerifyMethod("email")} />
+                        <span className="text-sm">{t("verifyViaEmail")}</span>
+                      </label>
+                    </div>
+                  </div>
+                )}
+                {form.email && !form.whatsapp && (
+                  <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 text-sm text-amber-800">
+                    {t("willVerifyByEmail")}
+                  </div>
+                )}
                 <div className="flex gap-4">
                   <button type="button" onClick={prevStep} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition">{t("prev")}</button>
                   <button type="button" onClick={nextStep} className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-900/20">
@@ -570,7 +607,9 @@ export default function MembershipForm() {
                     )}
                   </div>
                   <h3 className="text-lg font-bold text-emerald-900 mb-2">🔐 {t("otpTitle")}</h3>
-                  <p className="text-sm text-emerald-700 mb-4">{t("otpDesc")} <strong dir="ltr">{form.whatsapp}</strong></p>
+                  <p className="text-sm text-emerald-700 mb-4">
+                    {verifyMethod === "email" ? t("otpDescEmail") : t("otpDesc")} <strong dir="ltr">{verifyMethod === "email" ? form.email : form.whatsapp}</strong>
+                  </p>
                   {!otpVerified ? (
                     <div className="max-w-xs mx-auto space-y-3">
                       <div className="flex gap-3 justify-center">
@@ -583,7 +622,7 @@ export default function MembershipForm() {
                         {otpSending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         {t("otpVerifyBtn")}
                       </button>
-                      <button type="button" onClick={sendOtp} disabled={otpSending}
+                      <button type="button" onClick={() => sendOtp()} disabled={otpSending}
                         className="text-emerald-700 text-xs font-bold hover:underline">
                         {t("otpResend")}
                       </button>

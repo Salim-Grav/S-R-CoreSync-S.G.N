@@ -979,7 +979,12 @@
     "professionPlaceholder": "Enter your profession...",
     "skills": "Skills",
     "skillsPlaceholder": "Enter your skills...",
-    "otpVerified": "Verified successfully"
+    "otpVerified": "Verified successfully",
+    "chooseVerifyMethod": "Choose verification method",
+    "verifyViaWhatsapp": "Via WhatsApp",
+    "verifyViaEmail": "Via email",
+    "willVerifyByEmail": "A verification code will be sent to your email address.",
+    "otpDescEmail": "A code was sent to your email:"
   },
   "membersDashboard": {
     "title": "Membership Applications",
@@ -1428,7 +1433,9 @@
     "emailHeading": "Verification Code",
     "emailBody": "Use the code below to verify your identity:",
     "emailExpiry": "This code expires in {minutes} minutes.",
-    "senderName": "Syrian Community in the Netherlands"
+    "senderName": "Syrian Community in the Netherlands",
+    "whatsappUnavailable": "WhatsApp service is currently unavailable. Try verifying by email if available.",
+    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us."
   },
   "richTextEditor": {
     "linkPrompt": "Link:",
@@ -1702,7 +1709,9 @@
     "membershipInvalidDate": "Invalid expiry date",
     "membershipExpiryTooFar": "Expiry date is too far in the future",
     "newVolunteerApplication": "New Volunteer Application",
-    "newVolunteerApplicationBy": "{name} submitted a volunteer application"
+    "newVolunteerApplicationBy": "{name} submitted a volunteer application",
+    "otpSendFailed": "Could not send the code. Please try again later.",
+    "otpIdentifierInvalid": "Invalid WhatsApp number or email format."
   },
   "notification": {
     "newTask": "You have been assigned a new task",

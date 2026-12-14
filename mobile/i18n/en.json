@@ -1117,7 +1117,12 @@
     "activateLinkedTitle": "Your account is linked",
     "activateLinkedBody": "Complete your details to activate your membership and receive a membership number.",
     "activateAlreadyMember": "Your membership is already active.",
-    "activateLoginFailed": "Sign-in could not be completed. Please try again."
+    "activateLoginFailed": "Sign-in could not be completed. Please try again.",
+    "chooseVerifyMethod": "Choose verification method",
+    "verifyViaWhatsapp": "Via WhatsApp",
+    "verifyViaEmail": "Via email",
+    "willVerifyByEmail": "A verification code will be sent to your email address.",
+    "otpDescEmail": "A code was sent to your email:"
   },
   "announcement": {
     "message": "Board members and staff: sign in with one click using Facebook or Google — no new password needed",
@@ -2743,6 +2748,12 @@
   },
   "api": {
     "newVolunteerApplication": "New Volunteer Application",
-    "newVolunteerApplicationBy": "{name} submitted a volunteer application"
+    "newVolunteerApplicationBy": "{name} submitted a volunteer application",
+    "otpSendFailed": "Could not send the code. Please try again later.",
+    "otpIdentifierInvalid": "Invalid WhatsApp number or email format."
+  },
+  "otp": {
+    "whatsappUnavailable": "WhatsApp service is currently unavailable. Try verifying by email if available.",
+    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us."
   }
 }

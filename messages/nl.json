@@ -979,7 +979,12 @@
     "professionPlaceholder": "Voer uw beroep in...",
     "skills": "Vaardigheden",
     "skillsPlaceholder": "Voer uw vaardigheden in...",
-    "otpVerified": "Succesvol geverifieerd"
+    "otpVerified": "Succesvol geverifieerd",
+    "chooseVerifyMethod": "Kies verificatiemethode",
+    "verifyViaWhatsapp": "Via WhatsApp",
+    "verifyViaEmail": "Via e-mail",
+    "willVerifyByEmail": "Er wordt een verificatiecode naar uw e-mailadres gestuurd.",
+    "otpDescEmail": "Een code is verstuurd naar uw e-mail:"
   },
   "membersDashboard": {
     "title": "Aanmeldingen",
@@ -1428,7 +1433,9 @@
     "emailHeading": "Verificatiecode",
     "emailBody": "Gebruik de onderstaande code om uw identiteit te verifiëren:",
     "emailExpiry": "Deze code verloopt over {minutes} minuten.",
-    "senderName": "Syrische Gemeenschap in Nederland"
+    "senderName": "Syrische Gemeenschap in Nederland",
+    "whatsappUnavailable": "WhatsApp is momenteel niet beschikbaar. Probeer verificatie per e-mail als die is ingevuld.",
+    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op."
   },
   "richTextEditor": {
     "linkPrompt": "Link:",
@@ -1702,7 +1709,9 @@
     "membershipInvalidDate": "Ongeldige vervaldatum",
     "membershipExpiryTooFar": "Vervaldatum ligt te ver in de toekomst",
     "newVolunteerApplication": "Nieuwe vrijwilligersaanvraag",
-    "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend"
+    "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend",
+    "otpSendFailed": "Code kon niet worden verzonden. Probeer het later opnieuw.",
+    "otpIdentifierInvalid": "Ongeldig WhatsApp-nummer of e-mailadres."
   },
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",

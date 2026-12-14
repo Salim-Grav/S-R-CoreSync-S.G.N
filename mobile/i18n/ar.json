@@ -1117,7 +1117,12 @@
     "activateLinkedTitle": "حسابك مربوط بنجاح",
     "activateLinkedBody": "أكمل بياناتك لتفعيل عضويتك والحصول على رقم عضوية.",
     "activateAlreadyMember": "عضويتك مفعّلة بالفعل.",
-    "activateLoginFailed": "تعذّر إكمال تسجيل الدخول. حاول مرة أخرى."
+    "activateLoginFailed": "تعذّر إكمال تسجيل الدخول. حاول مرة أخرى.",
+    "chooseVerifyMethod": "���� ����� ������",
+    "verifyViaWhatsapp": "��� ��������",
+    "verifyViaEmail": "��� ������ ����������",
+    "willVerifyByEmail": "���� ����� ��� ������ ��� ����� ����������.",
+    "otpDescEmail": "�� ����� ����� ��� ����� ����������:"
   },
   "announcement": {
     "message": "أعضاء مجلس الإدارة والكوادر: ادخلوا بضغطة واحدة عبر فيسبوك أو جوجل — بلا كلمة سر جديدة",
@@ -2743,6 +2748,12 @@
   },
   "api": {
     "newVolunteerApplication": "��� ���� ����",
-    "newVolunteerApplicationBy": "���� {name} ���� ����"
+    "newVolunteerApplicationBy": "���� {name} ���� ����",
+    "otpSendFailed": "���� ����� �����. ���� ��� ���� ������.",
+    "otpIdentifierInvalid": "���� ��� �������� �� ������ ���������� ��� �����."
+  },
+  "otp": {
+    "whatsappUnavailable": "���� �������� ��� ����� ������. ���� ������ ��� ������ ���������� �� ��� �������.",
+    "emailUnavailable": "���� ������ ���������� ��� ������ ������. ���� ������ ��� �������� �� ����� ����."
   }
 }

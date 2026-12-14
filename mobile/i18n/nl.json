@@ -1117,7 +1117,12 @@
     "activateLinkedTitle": "Je account is gekoppeld",
     "activateLinkedBody": "Vul je gegevens in om je lidmaatschap te activeren en een lidnummer te ontvangen.",
     "activateAlreadyMember": "Je lidmaatschap is al actief.",
-    "activateLoginFailed": "Inloggen kon niet worden voltooid. Probeer het opnieuw."
+    "activateLoginFailed": "Inloggen kon niet worden voltooid. Probeer het opnieuw.",
+    "chooseVerifyMethod": "Kies verificatiemethode",
+    "verifyViaWhatsapp": "Via WhatsApp",
+    "verifyViaEmail": "Via e-mail",
+    "willVerifyByEmail": "Er wordt een verificatiecode naar uw e-mailadres gestuurd.",
+    "otpDescEmail": "Een code is verstuurd naar uw e-mail:"
   },
   "announcement": {
     "message": "Bestuursleden en medewerkers: log in met één klik via Facebook of Google — geen nieuw wachtwoord nodig",
@@ -2743,6 +2748,12 @@
   },
   "api": {
     "newVolunteerApplication": "Nieuwe vrijwilligersaanvraag",
-    "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend"
+    "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend",
+    "otpSendFailed": "Code kon niet worden verzonden. Probeer het later opnieuw.",
+    "otpIdentifierInvalid": "Ongeldig WhatsApp-nummer of e-mailadres."
+  },
+  "otp": {
+    "whatsappUnavailable": "WhatsApp is momenteel niet beschikbaar. Probeer verificatie per e-mail als die is ingevuld.",
+    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op."
   }
 }

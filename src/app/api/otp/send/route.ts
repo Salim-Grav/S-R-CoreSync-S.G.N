@@ -55,24 +55,36 @@ export async function POST(req: Request) {
 
     // Send via WhatsApp if it looks like a phone number
     const isPhone = /^\+?\d{7,15}$/.test(identifier.replace(/\s/g, ""));
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
     if (isPhone) {
       const msg = getApiMessage(locale, 'otp.whatsappMessage', { code, expiresIn: "5" });
-      await sendWhatsAppMessage(identifier, msg);
-    }
-
-    // Also send via email if it looks like an email
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
-    if (isEmail) {
-      // We'll send via the existing email transport
-      const nodemailer = await import("nodemailer");
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.hostinger.com",
-        port: Number(process.env.SMTP_PORT) || 465,
-        secure: (Number(process.env.SMTP_PORT) || 465) === 465,
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      });
-      const fromAddr = process.env.SMTP_FROM || process.env.SMTP_USER || "";
-      if (fromAddr) {
+      try {
+        await sendWhatsAppMessage(identifier, msg);
+      } catch (e: unknown) {
+        logger.error("API/otp/send whatsapp", e);
+        const errMsg = e instanceof Error ? e.message : "";
+        if (/instance|stopped|invalid|api key|token|not configured/i.test(errMsg)) {
+          return NextResponse.json(
+            { error: getApiMessage(locale, 'otp.whatsappUnavailable') },
+            { status: 503 }
+          );
+        }
+        return NextResponse.json({ error: getApiMessage(locale, 'api.otpSendFailed') }, { status: 502 });
+      }
+    } else if (isEmail) {
+      try {
+        const nodemailer = await import("nodemailer");
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST || "smtp.hostinger.com",
+          port: Number(process.env.SMTP_PORT) || 465,
+          secure: (Number(process.env.SMTP_PORT) || 465) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        });
+        const fromAddr = process.env.SMTP_FROM || process.env.SMTP_USER || "";
+        if (!fromAddr || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+          return NextResponse.json({ error: getApiMessage(locale, 'otp.emailUnavailable') }, { status: 503 });
+        }
         const senderName = process.env.SMTP_FROM_NAME || tReq(req, 'otp.senderName');
         await transporter.sendMail({
           from: `"${senderName}" <${fromAddr}>`,
@@ -87,7 +99,12 @@ export async function POST(req: Request) {
             </div>
           `,
         });
+      } catch (e: unknown) {
+        logger.error("API/otp/send email", e);
+        return NextResponse.json({ error: getApiMessage(locale, 'api.otpSendFailed') }, { status: 502 });
       }
+    } else {
+      return NextResponse.json({ error: tReq(req, 'api.otpIdentifierInvalid') }, { status: 400 });
     }
 
     return NextResponse.json({ message: tReq(req, 'api.otpSent'), expiresIn: 300 });
