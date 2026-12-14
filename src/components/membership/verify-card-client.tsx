@@ -60,50 +60,54 @@ export function VerifyCardClient() {
     setCameraActive(false);
   }, []);
 
-  const handleVerify = useCallback(
-    async (explicitCode?: string) => {
-      const code = (explicitCode ?? inputCode).trim();
-      if (!code) return;
-      setLoading(true);
-      setCameraError("");
-      try {
-        const res = await fetch(
-          `/api/membership-cards/verify?code=${encodeURIComponent(code)}`,
-          { cache: "no-store" }
-        );
-        const data = await res.json();
-        if (res.ok && data?.found) {
-          setResult(data as VerificationResult);
-        } else {
-          setResult({
-            found: false,
-            valid: false,
-            status: "not_found",
-            error: data?.error,
-          });
-        }
-      } catch {
+  const runVerify = useCallback(async (rawCode: string) => {
+    const code = rawCode.trim();
+    if (!code) return;
+    setLoading(true);
+    setCameraError("");
+    try {
+      const res = await fetch(
+        `/api/membership-cards/verify?code=${encodeURIComponent(code)}`,
+        { cache: "no-store" }
+      );
+      const data = await res.json();
+      if (res.ok && data?.found) {
+        setResult(data as VerificationResult);
+      } else {
         setResult({
           found: false,
           valid: false,
           status: "not_found",
+          error: data?.error,
         });
-      } finally {
-        setLoading(false);
       }
+    } catch {
+      setResult({
+        found: false,
+        valid: false,
+        status: "not_found",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const handleVerify = useCallback(
+    async (explicitCode?: string) => {
+      await runVerify(explicitCode ?? inputCode);
     },
-    [inputCode]
+    [inputCode, runVerify]
   );
 
-  // Auto-verify if QR URL includes ?code= / ?token= / ?id=
+  // Auto-verify if QR URL includes ?code= / ?token= / ?id= (runs only when the URL parameter changes)
   useEffect(() => {
     const paramCode =
       searchParams.get("code") || searchParams.get("token") || searchParams.get("id");
     if (paramCode) {
       setInputCode(paramCode);
-      void handleVerify(paramCode);
+      void runVerify(paramCode);
     }
-  }, [searchParams, handleVerify]);
+  }, [searchParams, runVerify]);
 
   useEffect(() => {
     return () => stopCamera();
@@ -142,7 +146,7 @@ export function VerifyCardClient() {
               const scanned = String(barcodes[0].rawValue).trim();
               setInputCode(scanned);
               stopCamera();
-              void handleVerify(scanned);
+              void runVerify(scanned);
               return;
             }
           }

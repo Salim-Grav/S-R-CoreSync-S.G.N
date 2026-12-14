@@ -7,6 +7,9 @@ vi.mock("next-auth", () => ({
 
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/site", () => ({ SITE_URL: "https://test.local" }));
+vi.mock("@/lib/feature-flags", () => ({
+  guardFeatureApi: vi.fn(async () => null),
+}));
 
 import { POST as checkoutPOST } from "@/app/api/payments/create-checkout/route";
 

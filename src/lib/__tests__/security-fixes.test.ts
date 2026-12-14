@@ -3,6 +3,11 @@ import { NextRequest } from "next/server";
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
+// تختبر هذه المجموعة منطق المصادقة/الأدوار للمسارات بافتراض أن الخدمة مفعّلة.
+// حماية feature-flags مغطاة في feature-flags-membership.test.ts
+vi.mock("@/lib/feature-flags", () => ({
+  guardFeatureApi: vi.fn(async () => null),
+}));
 vi.mock("@/lib/db", () => ({
   prisma: {
     partnerStore: { create: vi.fn(), findMany: vi.fn() },
@@ -177,6 +182,7 @@ describe("Encrypted Facebook page token storage & scan-letter auth", () => {
     expect(unauthRes.status).toBe(401);
 
     mockedSession.mockResolvedValue({ user: { id: "u1", role: "member" } } as any);
+    // getSessionUser (mobile-auth) يقرأ الجلسة من getServerSession أيضاً
     const badImgRes = await scanLetterPOST(
       postJSON("http://localhost/api/ai/scan-letter", {
         image: "data:text/html;base64,PHNjcmlwdD4=",

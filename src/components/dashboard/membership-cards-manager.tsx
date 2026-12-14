@@ -17,7 +17,15 @@ import {
   X,
   Loader2,
 } from "lucide-react";
-import { MEMBERSHIP_CARD_TYPES } from "@/lib/membership-cards";
+import {
+  MembershipCardVisual,
+  MEMBERSHIP_CARD_PRINT_CSS,
+} from "@/components/membership/membership-card-visual";
+import {
+  buildCardQrImageUrl,
+  CARD_TYPE_VALUES,
+  cardTypeMessageKey,
+} from "@/lib/card-display";
 import { SITE_URL } from "@/lib/site";
 
 interface CardMemberInfo {
@@ -69,12 +77,14 @@ export function MembershipCardsManager() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [batchBusy, setBatchBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended" | "expired">("all");
 
   // Single issue form state
   const [selectedMemberId, setSelectedMemberId] = useState("");
-  const [selectedType, setSelectedType] = useState<string>("عادي");
+  const [selectedType, setSelectedType] = useState<string>(CARD_TYPE_VALUES[1]);
   const [customExpiry, setCustomExpiry] = useState("");
 
   // Digital card print/preview modal
@@ -89,11 +99,17 @@ export function MembershipCardsManager() {
       const res = await fetch(`/api/admin/membership-cards?${params.toString()}`, {
         cache: "no-store",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setLoadError(true);
+        return;
+      }
+      setLoadError(false);
       const data = await res.json();
       setCards(data.cards || []);
       if (data.stats) setStats(data.stats);
       setEligibleMembers(data.eligibleMembers || []);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -113,6 +129,7 @@ export function MembershipCardsManager() {
 
   const handleBatchGenerate = async () => {
     setBatchBusy(true);
+    setError("");
     try {
       const res = await fetch("/api/admin/membership-cards", {
         method: "POST",
@@ -124,9 +141,15 @@ export function MembershipCardsManager() {
         }),
       });
       if (res.ok) {
-        showNotice(t("batchDoneMsg"));
+        const data = await res.json().catch(() => null);
+        const createdCount = Number(data?.createdCount || 0);
+        showNotice(`${t("batchDoneMsg")} (${createdCount})`);
         await loadCards();
+      } else {
+        setError(t("actionFailed"));
       }
+    } catch {
+      setError(t("actionFailed"));
     } finally {
       setBatchBusy(false);
     }
@@ -135,6 +158,7 @@ export function MembershipCardsManager() {
   const handleIssueSingle = async () => {
     if (!selectedMemberId) return;
     setBusyId("issue-single");
+    setError("");
     try {
       const res = await fetch("/api/admin/membership-cards", {
         method: "POST",
@@ -149,7 +173,11 @@ export function MembershipCardsManager() {
         setSelectedMemberId("");
         showNotice(t("cardGeneratedMsg"));
         await loadCards();
+      } else {
+        setError(t("actionFailed"));
       }
+    } catch {
+      setError(t("actionFailed"));
     } finally {
       setBusyId(null);
     }
@@ -160,6 +188,7 @@ export function MembershipCardsManager() {
     payload: Record<string, unknown>
   ) => {
     setBusyId(id);
+    setError("");
     try {
       const res = await fetch("/api/admin/membership-cards", {
         method: "PATCH",
@@ -168,7 +197,11 @@ export function MembershipCardsManager() {
       });
       if (res.ok) {
         await loadCards();
+      } else {
+        setError(t("actionFailed"));
       }
+    } catch {
+      setError(t("actionFailed"));
     } finally {
       setBusyId(null);
     }
@@ -230,6 +263,18 @@ export function MembershipCardsManager() {
         </div>
       )}
 
+      {error && (
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-800">
+          {error}
+        </div>
+      )}
+
+      {loadError && !error && (
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-800">
+          {t("loadFailed")}
+        </div>
+      )}
+
       {/* KPI Cards (Standard Western Digits 0123456789) */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
@@ -280,9 +325,9 @@ export function MembershipCardsManager() {
               onChange={(e) => setSelectedType(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
             >
-              {MEMBERSHIP_CARD_TYPES.map((mt) => (
+              {CARD_TYPE_VALUES.map((mt) => (
                 <option key={mt} value={mt}>
-                  {mt}
+                  {t(cardTypeMessageKey(mt))}
                 </option>
               ))}
             </select>
@@ -392,9 +437,9 @@ export function MembershipCardsManager() {
                         }
                         className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-800"
                       >
-                        {MEMBERSHIP_CARD_TYPES.map((mt) => (
+                        {CARD_TYPE_VALUES.map((mt) => (
                           <option key={mt} value={mt}>
-                            {mt}
+                            {t(cardTypeMessageKey(mt))}
                           </option>
                         ))}
                       </select>
@@ -482,62 +527,17 @@ export function MembershipCardsManager() {
               </button>
             </div>
 
-            {/* Printable Card Visual */}
-            <div className="relative w-full aspect-[1.586/1] rounded-2xl bg-gradient-to-br from-[#1a5632] via-[#134025] to-[#0a2415] text-white p-5 flex flex-col justify-between overflow-hidden shadow-xl border border-amber-400/40">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src="/logo.png"
-                    alt="SGN"
-                    className="w-10 h-10 rounded-full border border-[#c8a84e] bg-white object-contain p-0.5"
-                  />
-                  <div>
-                    <p className="text-xs font-black text-white">الجالية السورية في هولندا</p>
-                    <p className="text-[10px] text-amber-300 font-mono">SGN DIGITAL MEMBER PASS</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
-                  {previewCard.membershipType}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 my-auto">
-                <div className="min-w-0">
-                  <p className="text-lg font-black text-white truncate">{previewCard.member.nameAr}</p>
-                  <p className="text-xs text-emerald-200 truncate" dir="ltr">
-                    {previewCard.member.nameNl}
-                  </p>
-                  <p className="text-[11px] text-emerald-100/80 mt-1">
-                    {previewCard.member.nlCity} ({previewCard.member.nlProvincie})
-                  </p>
-                </div>
-
-                <div className="bg-white p-1.5 rounded-xl shrink-0">
-                  <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
-                      `${SITE_URL}/ar/verify-card?code=${encodeURIComponent(previewCard.qrToken)}`
-                    )}&margin=2`}
-                    alt="QR"
-                    className="w-20 h-20"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-end justify-between border-t border-white/15 pt-2.5 text-[11px]">
-                <div>
-                  <span className="text-emerald-300/75 block text-[9px]">{t("colCardNumber")}</span>
-                  <span className="font-mono font-black text-sm" dir="ltr">
-                    {previewCard.cardNumber}
-                  </span>
-                </div>
-                <div className="text-end">
-                  <span className="text-emerald-300/75 block text-[9px]">{t("colExpiryDate")}</span>
-                  <span className="font-mono font-bold" dir="ltr">
-                    {previewCard.expiryDate}
-                  </span>
-                </div>
-              </div>
-            </div>
+            {/* Printable Card Visual — نفس مكوّن البطاقة المعروض للعضو */}
+            <MembershipCardVisual
+              nameAr={previewCard.member.nameAr}
+              nameNl={previewCard.member.nameNl}
+              cardNumber={previewCard.cardNumber}
+              membershipTypeLabel={t(cardTypeMessageKey(previewCard.membershipType))}
+              expiryDate={previewCard.expiryDate}
+              qrUrl={buildCardQrImageUrl(previewCard.qrToken || previewCard.cardNumber, locale)}
+              status={previewCard.cardStatus}
+            />
+            <style>{MEMBERSHIP_CARD_PRINT_CSS}</style>
 
             <p className="text-[11px] text-slate-500 text-center no-print">{t("qrVerifyNote")}</p>
 

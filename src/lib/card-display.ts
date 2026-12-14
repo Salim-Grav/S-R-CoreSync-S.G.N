@@ -5,6 +5,9 @@
 
 export type CardDisplayStatus = "active" | "suspended" | "expired";
 
+/** القيم المخزنة في قاعدة البيانات لأنواع العضوية (تُعرض للمستخدم مترجمة عبر cardTypeMessageKey). */
+export const CARD_TYPE_VALUES = ["مؤسس", "عادي", "فخري", "شرف"] as const; // i18n-ignore
+
 /** يحوّل تاريخاً قادماً من الـ API (ISO أو Date) إلى YYYY-MM-DD بأرقام غربية. */
 export function formatCardDate(value: string | Date | null | undefined): string {
   if (!value) return "";
@@ -39,11 +42,12 @@ export function buildCardVerifyUrl(siteUrl: string, locale: string, code: string
   return `${base}/${locale}/verify-card?code=${encodeURIComponent(code)}`;
 }
 
-/** رابط صورة رمز QR (خدمة api.qrserver.com المستخدمة حالياً في المشروع). */
-export function buildCardQrImageUrl(verifyUrl: string, size = 160): string {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(
-    verifyUrl
-  )}&bgcolor=1a5632&color=ffffff&margin=4`;
+/**
+ * رابط مسار توليد رمز QR محلياً على خادم التطبيق (لا يُرسل رمز التحقق إلى أي طرف ثالث).
+ * المسار يبني رابط التحقق بنفسه من `code` و`locale` ويُرجع صورة SVG.
+ */
+export function buildCardQrImageUrl(verifyCode: string, locale: string): string {
+  return `/api/membership-cards/qr?code=${encodeURIComponent(verifyCode)}&locale=${encodeURIComponent(locale)}`;
 }
 
 const TYPE_KEY_BY_VALUE: Record<string, "typeFounder" | "typeRegular" | "typeHonorary" | "typeHonor"> = {

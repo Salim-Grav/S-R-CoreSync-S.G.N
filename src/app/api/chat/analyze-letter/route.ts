@@ -12,13 +12,13 @@ function t(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
-  const flagBlock = await guardFeatureApi("brief_scanner");
-  if (flagBlock) return flagBlock;
-
   const user = await getSessionUser(req);
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const flagBlock = await guardFeatureApi("brief_scanner");
+  if (flagBlock) return flagBlock;
 
   try {
     const { imageUrl, locale } = await req.json();
