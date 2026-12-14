@@ -1726,7 +1726,11 @@
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",
     "newTaskMessage": "Taak: {title}",
-    "telegramNewMember": "<b>🆕 Nieuwe lidmaatschapsaanvraag</b>\n\n<b>Naam:</b> {nameAr}\n<b>NL:</b> {nameNl}\n<b>WhatsApp:</b> {whatsapp}\n<b>Provincie van herkomst:</b> {originCity}\n<b>Provincie NL:</b> {nlProvincie}\n<b>Stad:</b> {nlCity}\n<a href=\"{url}\">Bekijk in dashboard</a>"
+    "telegramNewMember": "<b>🆕 Nieuwe lidmaatschapsaanvraag</b>\n\n<b>Naam:</b> {nameAr}\n<b>NL:</b> {nameNl}\n<b>WhatsApp:</b> {whatsapp}\n<b>Provincie van herkomst:</b> {originCity}\n<b>Provincie NL:</b> {nlProvincie}\n<b>Stad:</b> {nlCity}\n<a href=\"{url}\">Bekijk in dashboard</a>",
+    "taskDueSoon": "Een taak moet binnenkort worden afgerond",
+    "taskDueSoonMessage": "Taak: {title}",
+    "taskOverdue": "Een taak is achterstallig",
+    "taskOverdueMessage": "Taak: {title}"
   },
   "activity": {
     "importExcel": "Importeren uit Excel",
@@ -2587,12 +2591,51 @@
           "title": "Titel",
           "description": "Beschrijving",
           "priority": "Prioriteit",
-          "status": "Status"
+          "status": "Status",
+          "startDate": "Startdatum",
+          "recurrence": "Herhaling",
+          "recurrenceUntil": "Herhalen tot",
+          "assignment": "Organisatorische toewijzing",
+          "unit": "Organisatorische eenheid"
         },
         "assignedToLabel": "Toegewezen aan",
         "unassigned": "Niet toegewezen",
         "assignedTo": "Toegewezen aan: {name}",
-        "accountFallback": "Geregistreerd account"
+        "accountFallback": "Geregistreerd account",
+        "filters": {
+          "all": "Alles",
+          "overdue": "Achterstallig",
+          "unassigned": "Niet toegewezen"
+        },
+        "schedule": {
+          "overdue": "Achterstallig",
+          "dueSoon": "Bijna verlopen",
+          "scheduled": "Gepland",
+          "upcoming": "Start later",
+          "unscheduled": "Geen deadline"
+        },
+        "recurrences": {
+          "none": "Geen herhaling",
+          "daily": "Dagelijks",
+          "weekly": "Wekelijks",
+          "biweekly": "Elke twee weken",
+          "monthly": "Maandelijks"
+        },
+        "assignmentPlaceholder": "Geen organisatorische toewijzing",
+        "assignmentLoad": "{count} open taken",
+        "recommendedBadge": "Minste belasting",
+        "workload": {
+          "title": "Taakverdeling & verantwoordelijkheden",
+          "note": "Openstaande en achterstallige taken per organisatorische eenheid en toegewezene — de minst belaste medewerker wordt eerst voorgesteld",
+          "open": "Open",
+          "overdue": "Achterstallig",
+          "unassigned": "Niet toegewezen",
+          "leastLoaded": "Minste belasting",
+          "assignToLeastLoaded": "Taak toewijzen aan minst belaste",
+          "noMembers": "Geen actieve toegewezen personen in deze eenheid",
+          "empty": "Geen eenheden binnen uw bereik"
+        },
+        "memberFallback": "Lid"
       },
       "messages": {
         "title": "Inbox",

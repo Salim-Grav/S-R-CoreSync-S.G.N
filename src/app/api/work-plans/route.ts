@@ -7,11 +7,18 @@ import { WORK_PLAN_STATUSES } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 import { getApiMessage } from "@/lib/api-messages";
 import {
+  canAssignTasksForUnit,
   canCreateWorkPlansForUnit,
   getUserUnitAccess,
   isAuditReadOnly,
   isOrganizationManager,
 } from "@/lib/org-structure";
+import {
+  isTaskPriority,
+  isTaskRecurrence,
+  parseDateInput,
+  validateTaskSchedule,
+} from "@/lib/work-scheduling";
 
 const PLAN_INCLUDE = {
   department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
@@ -24,7 +31,10 @@ const PLAN_INCLUDE = {
       title: true,
       status: true,
       priority: true,
+      startDate: true,
       dueDate: true,
+      recurrence: true,
+      completedAt: true,
       assignedTo: true,
       unitId: true,
       assignmentId: true,
@@ -134,16 +144,74 @@ export async function POST(req: NextRequest) {
   }
 
   const status = WORK_PLAN_STATUSES.includes(body?.status) ? body.status : "active";
-  const startDate = body?.startDate ? new Date(body.startDate) : null;
-  const endDate = body?.endDate ? new Date(body.endDate) : null;
+  const startParsed = parseDateInput(body?.startDate);
+  if (!startParsed.valid) return NextResponse.json({ error: "Invalid startDate" }, { status: 400 });
+  const endParsed = parseDateInput(body?.endDate);
+  if (!endParsed.valid) return NextResponse.json({ error: "Invalid endDate" }, { status: 400 });
+  const startDate = startParsed.date;
+  const endDate = endParsed.date;
+  if (startDate && endDate && endDate.getTime() < startDate.getTime()) {
+    return NextResponse.json({ error: "end_before_start" }, { status: 400 });
+  }
+
   const taskTitle = typeof body?.taskTitle === "string" ? body.taskTitle.trim() : "";
   const assignment = await findAssignment(
     typeof body?.assignmentId === "string" && body.assignmentId.trim() ? body.assignmentId.trim() : null
   );
-  let assignedTo =
+  if (assignment) {
+    if (assignment.status && assignment.status !== "active") {
+      return NextResponse.json({ error: "Assignment is not active" }, { status: 400 });
+    }
+    if (unit && assignment.unitId && assignment.unitId !== unit.id) {
+      return NextResponse.json({ error: "Assignment does not belong to the selected unit" }, { status: 400 });
+    }
+  }
+
+  const explicitAssignee =
     typeof body?.assignedTo === "string" && body.assignedTo.trim() ? body.assignedTo.trim() : null;
+  if (explicitAssignee) {
+    const assignee = await prisma.user.findUnique({ where: { id: explicitAssignee }, select: { id: true, status: true } });
+    if (!assignee) return NextResponse.json({ error: "Assignee not found" }, { status: 400 });
+    if ((assignee as { status?: string | null }).status === "suspended") {
+      return NextResponse.json({ error: "Assignee is suspended" }, { status: 400 });
+    }
+  }
+  let assignedTo = explicitAssignee;
   if (!assignedTo && assignment?.userId) assignedTo = assignment.userId;
-  const dueDate = body?.dueDate ? new Date(body.dueDate) : null;
+
+  const dueParsed = parseDateInput(body?.dueDate);
+  if (!dueParsed.valid) return NextResponse.json({ error: "Invalid dueDate" }, { status: 400 });
+  const dueDate = dueParsed.date;
+  const taskStartParsed = parseDateInput(body?.taskStartDate);
+  if (!taskStartParsed.valid) return NextResponse.json({ error: "Invalid taskStartDate" }, { status: 400 });
+  const taskRecurrenceInput = body?.taskRecurrence === undefined ? "none" : body.taskRecurrence;
+  if (!isTaskRecurrence(taskRecurrenceInput)) {
+    return NextResponse.json({ error: "Invalid taskRecurrence" }, { status: 400 });
+  }
+  const taskUntilParsed = parseDateInput(body?.taskRecurrenceUntil);
+  if (!taskUntilParsed.valid) return NextResponse.json({ error: "Invalid taskRecurrenceUntil" }, { status: 400 });
+  const taskPriority = body?.taskPriority === undefined ? "medium" : body.taskPriority;
+  if (!isTaskPriority(taskPriority)) {
+    return NextResponse.json({ error: "Invalid taskPriority" }, { status: 400 });
+  }
+
+  // إسناد المهمة يتطلب صلاحية إسناد على مستوى الحساب أو على مستوى الوحدة المحددة
+  const canAssignQuickTask =
+    Boolean(ctx.flags.canAssignTasks) ||
+    (await requireAuthorize(sessionUser?.id, "tasks.create")) ||
+    canAssignTasksForUnit(ctx, access, unit?.id || null);
+  if (taskTitle && !canAssignQuickTask) {
+    return NextResponse.json({ error: "Forbidden to assign tasks for this unit" }, { status: 403 });
+  }
+  if (taskTitle) {
+    const taskScheduleError = validateTaskSchedule({
+      startDate: taskStartParsed.date,
+      dueDate,
+      recurrence: taskRecurrenceInput,
+      recurrenceUntil: taskUntilParsed.date,
+    });
+    if (taskScheduleError) return NextResponse.json({ error: taskScheduleError }, { status: 400 });
+  }
 
   const plan = await prisma.workPlan.create({
     data: {
@@ -160,18 +228,22 @@ export async function POST(req: NextRequest) {
   });
 
   let createdTask: { id: string } | null = null;
-  if (taskTitle && (ctx.flags.canAssignTasks || (await requireAuthorize(sessionUser?.id, "tasks.create")))) {
+  if (taskTitle) {
     createdTask = await prisma.task.create({
       data: {
         planId: plan.id,
-        unitId: unit?.id || null,
+        unitId: unit?.id || assignment?.unitId || null,
         assignmentId: assignment?.id || null,
         title: taskTitle,
         status: "todo",
-        priority: "medium",
+        priority: taskPriority,
         createdBy: ctx.id,
         assignedTo,
+        startDate: taskStartParsed.date,
         dueDate: dueDate && !isNaN(dueDate.getTime()) ? dueDate : null,
+        recurrence: taskRecurrenceInput,
+        recurrenceUntil: taskUntilParsed.date,
+        reminderLevel: 0,
       },
     });
     if (assignedTo) {
@@ -231,12 +303,21 @@ export async function PATCH(req: NextRequest) {
   if (body?.description !== undefined) data.description = typeof body.description === "string" ? body.description.trim() || null : null;
   if (WORK_PLAN_STATUSES.includes(body?.status)) data.status = body.status;
   if (body?.startDate !== undefined) {
-    const d = body.startDate ? new Date(body.startDate) : null;
-    data.startDate = d && !isNaN(d.getTime()) ? d : null;
+    const parsed = parseDateInput(body.startDate);
+    if (!parsed.valid) return NextResponse.json({ error: "Invalid startDate" }, { status: 400 });
+    data.startDate = parsed.date;
   }
   if (body?.endDate !== undefined) {
-    const d = body.endDate ? new Date(body.endDate) : null;
-    data.endDate = d && !isNaN(d.getTime()) ? d : null;
+    const parsed = parseDateInput(body.endDate);
+    if (!parsed.valid) return NextResponse.json({ error: "Invalid endDate" }, { status: 400 });
+    data.endDate = parsed.date;
+  }
+  const mergedStart =
+    body?.startDate !== undefined ? (data.startDate as Date | null) : ((existing as any).startDate ?? null);
+  const mergedEnd =
+    body?.endDate !== undefined ? (data.endDate as Date | null) : ((existing as any).endDate ?? null);
+  if (mergedStart && mergedEnd && mergedEnd.getTime() < mergedStart.getTime()) {
+    return NextResponse.json({ error: "end_before_start" }, { status: 400 });
   }
   if (body?.unitId !== undefined) {
     const nextUnitId = body.unitId ? String(body.unitId).trim() : null;

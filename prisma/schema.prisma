@@ -342,6 +342,16 @@ model Task {
   assignedTo   String?
   createdBy    String?
   dueDate      DateTime?
+  /// تاريخ بدء التنفيذ المخطط (اختياري) — يُستخدم لجدولة المهام وترتيبها
+  startDate    DateTime?
+  /// تكرار المهمة: none | daily | weekly | biweekly | monthly
+  recurrence   String            @default("none")
+  /// آخر تاريخ يُسمح فيه بتوليد النسخة التالية من المهمة المتكررة
+  recurrenceUntil DateTime?
+  /// 0=بلا تذكير، 1=أُرسل تذكير اقتراب التسليم، 2=أُرسل تذكير التأخر
+  reminderLevel Int              @default(0)
+  /// لحظة إنجاز المهمة (تُملأ عند الانتقال إلى done وتُفرَّغ عند إعادة فتحها)
+  completedAt  DateTime?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   city         String?
@@ -361,6 +371,8 @@ model Task {
   @@index([assignedTo, status])
   @@index([unitId, status])
   @@index([assignmentId])
+  @@index([status, dueDate])
+  @@index([status, reminderLevel])
 }
 
 model Contact {

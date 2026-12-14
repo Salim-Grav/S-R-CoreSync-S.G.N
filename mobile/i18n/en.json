@@ -1629,12 +1629,51 @@
           "title": "Title",
           "description": "Description",
           "priority": "Priority",
-          "status": "Status"
+          "status": "Status",
+          "startDate": "Start date",
+          "recurrence": "Recurrence",
+          "recurrenceUntil": "Repeat until",
+          "assignment": "Organizational assignment",
+          "unit": "Organizational unit"
         },
         "assignedToLabel": "Assigned to",
         "unassigned": "Unassigned",
         "assignedTo": "Assigned to: {name}",
-        "accountFallback": "Registered account"
+        "accountFallback": "Registered account",
+        "filters": {
+          "all": "All",
+          "overdue": "Overdue",
+          "unassigned": "Unassigned"
+        },
+        "schedule": {
+          "overdue": "Overdue",
+          "dueSoon": "Due soon",
+          "scheduled": "Scheduled",
+          "upcoming": "Starts later",
+          "unscheduled": "Unscheduled"
+        },
+        "recurrences": {
+          "none": "No recurrence",
+          "daily": "Daily",
+          "weekly": "Weekly",
+          "biweekly": "Every two weeks",
+          "monthly": "Monthly"
+        },
+        "assignmentPlaceholder": "No organizational assignment",
+        "assignmentLoad": "{count} open tasks",
+        "recommendedBadge": "Least loaded",
+        "workload": {
+          "title": "Workload & responsibility distribution",
+          "note": "Open and overdue tasks per organizational unit and assignee — the least loaded member is suggested first",
+          "open": "Open",
+          "overdue": "Overdue",
+          "unassigned": "Unassigned",
+          "leastLoaded": "Least loaded",
+          "assignToLeastLoaded": "Assign task to least loaded",
+          "noMembers": "No active assignees in this unit",
+          "empty": "No units in your scope"
+        },
+        "memberFallback": "Member"
       },
       "messages": {
         "title": "Inbox",

@@ -140,6 +140,33 @@ jobs:
             echo "::warning::تعبئة ترجمات الجالية رجعت $code"
           fi
 
+  # تذكيرات جدولة المهام: مهمة تقترب خلال ٤٨ ساعة أو تجاوزت موعدها دون تذكير.
+  # تعمل كل ساعة مع المزامنة، ولا تفشل التشغيل إذا تعذّر الاتصال (تحذير فقط).
+  task-reminders:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: تذكير المهام المستحقة والمتأخرة
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "::notice::CRON_SECRET غير متوفر — تم تخطي تذكيرات المهام"
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/sgn-task-reminders.json -w "%{http_code}" --max-time 60 \
+            -X POST "https://sgn-drab.vercel.app/api/cron/tasks" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -d '{}') || code=000
+          echo "HTTP $code"
+          cat /tmp/sgn-task-reminders.json 2>/dev/null || true
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::warning::تذكيرات المهام رجعت $code"
+          fi
+
   # تدقيق أسبوعي: يفحص الهوية الثابتة والصور المشتركة ويكتب التقرير في Summary.
   # أي مشكلة تُظهر ::error:: فتصل تنبيهات GitHub دون إرسال أسرار أو بريد خارجي.
   audit-dedup:

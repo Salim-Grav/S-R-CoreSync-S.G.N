@@ -1726,7 +1726,11 @@
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",
     "newTaskMessage": "المهمة: {title}",
-    "telegramNewMember": "<b>🆕 طلب انتساب جديد</b>\n\n<b>الاسم:</b> {nameAr}\n<b>NL:</b> {nameNl}\n<b>واتساب:</b> {whatsapp}\n<b>محافظة:</b> {originCity}\n<b>مقاطعة:</b> {nlProvincie}\n<b>مدينة:</b> {nlCity}\n<a href=\"{url}\">عرض في لوحة التحكم</a>"
+    "telegramNewMember": "<b>🆕 طلب انتساب جديد</b>\n\n<b>الاسم:</b> {nameAr}\n<b>NL:</b> {nameNl}\n<b>واتساب:</b> {whatsapp}\n<b>محافظة:</b> {originCity}\n<b>مقاطعة:</b> {nlProvincie}\n<b>مدينة:</b> {nlCity}\n<a href=\"{url}\">عرض في لوحة التحكم</a>",
+    "taskDueSoon": "اقترب موعد تسليم مهمة",
+    "taskDueSoonMessage": "المهمة: {title}",
+    "taskOverdue": "مهمة متأخرة عن موعدها",
+    "taskOverdueMessage": "المهمة: {title}"
   },
   "activity": {
     "importExcel": "استيراد من Excel",
@@ -2587,12 +2591,51 @@
           "title": "العنوان",
           "description": "الوصف",
           "priority": "الأولوية",
-          "status": "الحالة"
+          "status": "الحالة",
+          "startDate": "تاريخ البدء",
+          "recurrence": "التكرار",
+          "recurrenceUntil": "يتكرر حتى",
+          "assignment": "الإسناد التنظيمي",
+          "unit": "الوحدة التنظيمية"
         },
         "assignedToLabel": "المسند إليه",
         "unassigned": "بلا مسند",
         "assignedTo": "المسند: {name}",
-        "accountFallback": "حساب مسجّل"
+        "accountFallback": "حساب مسجّل",
+        "filters": {
+          "all": "الكل",
+          "overdue": "المتأخرة",
+          "unassigned": "غير المسندة"
+        },
+        "schedule": {
+          "overdue": "متأخرة",
+          "dueSoon": "تسليم قريب",
+          "scheduled": "مجدولة",
+          "upcoming": "تبدأ لاحقاً",
+          "unscheduled": "بلا موعد"
+        },
+        "recurrences": {
+          "none": "بلا تكرار",
+          "daily": "يومي",
+          "weekly": "أسبوعي",
+          "biweekly": "كل أسبوعين",
+          "monthly": "شهري"
+        },
+        "assignmentPlaceholder": "بلا إسناد تنظيمي",
+        "assignmentLoad": "{count} مهمة مفتوحة",
+        "recommendedBadge": "الأخف حملاً",
+        "workload": {
+          "title": "توزيع المسؤوليات والأحمال",
+          "note": "المهام المفتوحة والمتأخرة لكل وحدة تنظيمية ولكل معيّن — الأخف حملاً يُقترح أولاً",
+          "open": "مفتوحة",
+          "overdue": "متأخرة",
+          "unassigned": "بلا مسؤول",
+          "leastLoaded": "الأخف حملاً",
+          "assignToLeastLoaded": "إسناد مهمة للأخف حملاً",
+          "noMembers": "لا يوجد معيّنون نشطون في هذه الوحدة",
+          "empty": "لا توجد وحدات ضمن نطاقك"
+        },
+        "memberFallback": "عضو"
       },
       "messages": {
         "title": "صندوق الرسائل",

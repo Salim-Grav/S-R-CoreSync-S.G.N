@@ -5,6 +5,7 @@ import { COLORS } from "../constants/colors";
 import { apiFetch } from "../lib/api";
 import { useI18n } from "../lib/i18n-context";
 import { formatMobileDigits } from "../lib/prayers";
+import { sortTasksForBoard, taskScheduleState, type TaskScheduleState } from "../lib/work-scheduling";
 
 interface Department {
   id: string;
@@ -33,9 +34,24 @@ interface TaskItem {
   description?: string | null;
   status: string;
   priority: string;
+  startDate?: string | null;
   dueDate?: string | null;
+  recurrence?: string | null;
+  createdAt?: string | null;
+  assignee?: { id: string; name?: string | null } | null;
+  assignment?: { id: string; position?: string | null; title?: string | null } | null;
   plan?: { id: string; title: string } | null;
 }
+
+const RECURRENCE_KEYS = ["daily", "weekly", "biweekly", "monthly"];
+const SCHEDULE_COLORS: Record<TaskScheduleState, string> = {
+  done: COLORS.textSecondary,
+  overdue: "#b42318",
+  due_soon: "#b45309",
+  scheduled: COLORS.primary,
+  upcoming: COLORS.textSecondary,
+  unscheduled: COLORS.textSecondary,
+};
 
 export default function WorkPlansMobileScreen() {
   const { t, locale, isRTL } = useI18n();
@@ -90,6 +106,14 @@ export default function WorkPlansMobileScreen() {
   const fmt = (val: string | number) => formatMobileDigits(String(val), locale);
   const deptName = (d?: { nameAr: string; nameNl: string; nameEn: string } | null) =>
     !d ? "" : locale === "nl" ? d.nameNl : locale === "en" ? d.nameEn : d.nameAr;
+  const hasArabic = (text: string) => /[\u0600-\u06FF]/.test(text);
+  const assigneeName = (task: TaskItem) => {
+    const raw = task.assignment?.title || task.assignee?.name || task.assignment?.position || "";
+    if (!raw) return "";
+    if (locale !== "ar" && hasArabic(raw)) return "";
+    return raw;
+  };
+  const sortedTasks = sortTasksForBoard(tasks);
 
   if (loading) {
     return <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 48 }} />;
@@ -193,7 +217,11 @@ export default function WorkPlansMobileScreen() {
         <Text style={{ fontSize: 16, fontWeight: "bold", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
           {t("dashboardV2.nav.tasks")} ({fmt(tasks.length)})
         </Text>
-        {tasks.map((task) => (
+        {sortedTasks.map((task) => {
+          const scheduleState = taskScheduleState(task);
+          const recurrenceKey = task.recurrence && RECURRENCE_KEYS.includes(task.recurrence) ? task.recurrence : null;
+          const person = assigneeName(task);
+          return (
           <View
             key={task.id}
             style={{
@@ -218,6 +246,28 @@ export default function WorkPlansMobileScreen() {
                 {task.plan.title}
               </Text>
             )}
+            <View style={{ flexDirection: isRTL ? "row-reverse" : "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+              {scheduleState !== "done" && (
+                <Text style={{ fontSize: 10, fontWeight: "bold", color: SCHEDULE_COLORS[scheduleState] }}>
+                  {t(`dashboardV2.pages.tasks.schedule.${scheduleState === "due_soon" ? "dueSoon" : scheduleState}`)}
+                </Text>
+              )}
+              {task.dueDate && (
+                <Text style={{ fontSize: 10, color: COLORS.textSecondary }}>
+                  {fmt(task.dueDate.slice(0, 10))}
+                </Text>
+              )}
+              {recurrenceKey && (
+                <Text style={{ fontSize: 10, fontWeight: "bold", color: COLORS.primary }}>
+                  {t(`dashboardV2.pages.tasks.recurrences.${recurrenceKey}`)}
+                </Text>
+              )}
+            </View>
+            {person ? (
+              <Text style={{ fontSize: 11, fontWeight: "bold", color: COLORS.textSecondary, textAlign: isRTL ? "right" : "left" }}>
+                {t("dashboardV2.pages.tasks.assignedTo", { name: person })}
+              </Text>
+            ) : null}
             {task.status !== "done" && task.status !== "review" && (
               <TouchableOpacity
                 disabled={busyId === task.id}
@@ -241,7 +291,8 @@ export default function WorkPlansMobileScreen() {
               </TouchableOpacity>
             )}
           </View>
-        ))}
+          );
+        })}
       </View>
     </ScrollView>
   );

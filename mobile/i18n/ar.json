@@ -1629,12 +1629,51 @@
           "title": "العنوان",
           "description": "الوصف",
           "priority": "الأولوية",
-          "status": "الحالة"
+          "status": "الحالة",
+          "startDate": "تاريخ البدء",
+          "recurrence": "التكرار",
+          "recurrenceUntil": "يتكرر حتى",
+          "assignment": "الإسناد التنظيمي",
+          "unit": "الوحدة التنظيمية"
         },
         "assignedToLabel": "المسند إليه",
         "unassigned": "بلا مسند",
         "assignedTo": "المسند: {name}",
-        "accountFallback": "حساب مسجّل"
+        "accountFallback": "حساب مسجّل",
+        "filters": {
+          "all": "الكل",
+          "overdue": "المتأخرة",
+          "unassigned": "غير المسندة"
+        },
+        "schedule": {
+          "overdue": "متأخرة",
+          "dueSoon": "تسليم قريب",
+          "scheduled": "مجدولة",
+          "upcoming": "تبدأ لاحقاً",
+          "unscheduled": "بلا موعد"
+        },
+        "recurrences": {
+          "none": "بلا تكرار",
+          "daily": "يومي",
+          "weekly": "أسبوعي",
+          "biweekly": "كل أسبوعين",
+          "monthly": "شهري"
+        },
+        "assignmentPlaceholder": "بلا إسناد تنظيمي",
+        "assignmentLoad": "{count} مهمة مفتوحة",
+        "recommendedBadge": "الأخف حملاً",
+        "workload": {
+          "title": "توزيع المسؤوليات والأحمال",
+          "note": "المهام المفتوحة والمتأخرة لكل وحدة تنظيمية ولكل معيّن — الأخف حملاً يُقترح أولاً",
+          "open": "مفتوحة",
+          "overdue": "متأخرة",
+          "unassigned": "بلا مسؤول",
+          "leastLoaded": "الأخف حملاً",
+          "assignToLeastLoaded": "إسناد مهمة للأخف حملاً",
+          "noMembers": "لا يوجد معيّنون نشطون في هذه الوحدة",
+          "empty": "لا توجد وحدات ضمن نطاقك"
+        },
+        "memberFallback": "عضو"
       },
       "messages": {
         "title": "صندوق الرسائل",

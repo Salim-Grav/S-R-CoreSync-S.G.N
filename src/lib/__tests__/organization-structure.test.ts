@@ -1028,6 +1028,7 @@ describe("tasks routing to organizational units", () => {
   it("lets an office head create and route a task to their unit and assignment", async () => {
     setAccess([accessRow("unit_media", "media", "رئيس مكتب")]);
     prismaMock.organizationalUnit.findUnique.mockResolvedValue(mediaUnit);
+    prismaMock.user.findUnique.mockResolvedValue({ id: "u_writer", status: "active" });
     prismaMock.task.create.mockResolvedValue({ id: "t_new", title: "تحديث الخبر" });
 
     const res = await tasksPOST(
