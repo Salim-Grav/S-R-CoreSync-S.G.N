@@ -3,8 +3,14 @@ import { prisma } from "@/lib/db";
 import { isPureLocaleText, localizeCategory } from "@/lib/language-guard";
 import { dedupePosts } from "@/lib/post-dedup";
 import { POST_NEWS_CATEGORIES } from "@/lib/news-origin";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 export async function GET(req: NextRequest) {
+  // S-03: حدّ ١٢٠ طلبًا/دقيقة/IP على أخبار الجوال العامة
+  const limited = await tooManyShared(endpointLimiters.mobileNews, clientKey(req));
+  if (limited) return limited;
+
   const { searchParams } = new URL(req.url);
   const category = searchParams.get("category");
   const newsCategory = searchParams.get("newsCategory");

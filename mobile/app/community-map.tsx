@@ -43,7 +43,7 @@ const LOCATIONS: CommunityLocation[] = [
     province: "Zuid-Holland",
     city: "Den Haag",
     address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag",
-    phone: "+31684603406",
+    phone: "+31624798887",
   },
   {
     id: "dr-ahmad-rotterdam",

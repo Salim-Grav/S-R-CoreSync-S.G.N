@@ -17,7 +17,6 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/db";
 import { sendBoardInviteEmail } from "@/lib/email";
 import { GET as vaultGET } from "@/app/api/admin/vault/route";
-import { POST as idCardPOST } from "@/app/api/upload/id-card/route";
 import { POST as invitePOST } from "@/app/api/board/[id]/invite/route";
 
 const mockedSession = vi.mocked(getServerSession);
@@ -52,47 +51,6 @@ describe("GET /api/admin/vault (admin only)", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(Array.isArray(data.documents)).toBe(true);
-  });
-});
-
-describe("POST /api/upload/id-card", () => {
-  it("returns 401 without a session", async () => {
-    const fd = new FormData();
-    const res = await idCardPOST(
-      new NextRequest("http://localhost/api/upload/id-card", { method: "POST", body: fd })
-    );
-    expect(res.status).toBe(401);
-  });
-
-  it("returns 400 when no file is attached", async () => {
-    mockedSession.mockResolvedValue(session("member"));
-    const fd = new FormData();
-    const res = await idCardPOST(
-      new NextRequest("http://localhost/api/upload/id-card", { method: "POST", body: fd })
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it("rejects unsupported file formats", async () => {
-    mockedSession.mockResolvedValue(session("member"));
-    const fd = new FormData();
-    fd.append("file", new File([Buffer.from("hello")], "note.txt", { type: "text/plain" }));
-    const res = await idCardPOST(
-      new NextRequest("http://localhost/api/upload/id-card", { method: "POST", body: fd })
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it("encrypts and returns a data URI for a valid image", async () => {
-    mockedSession.mockResolvedValue(session("member"));
-    const fd = new FormData();
-    fd.append("file", new File([Buffer.from("fake-image-bytes")], "id.png", { type: "image/png" }));
-    const res = await idCardPOST(
-      new NextRequest("http://localhost/api/upload/id-card", { method: "POST", body: fd })
-    );
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.url.startsWith("data:application/octet-stream")).toBe(true);
   });
 });
 

@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireAuthorize } from "@/lib/auth-helpers";
 import { getApiMessage } from "@/lib/api-messages";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 function t(req: Request, key: string, vars?: Record<string, string>) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -11,12 +13,29 @@ function t(req: Request, key: string, vars?: Record<string, string>) {
 }
 
 export async function POST(req: Request) {
+  // 🔐 حدّ مشترك لكل IP: ٥ طلبات كل ١٠ دقائق (fail-closed عند تعطل Redis)
+  const limited = await tooManyShared(endpointLimiters.volunteer, clientKey(req));
+  if (limited) return limited;
+
   try {
-    const { name, email, phone, skills, availability, message } = await req.json();
-    if (!name || !email) return NextResponse.json({ error: t(req, 'api.nameEmailRequired') }, { status: 400 });
+    const body = await req.json().catch(() => ({} as Record<string, unknown>));
+    const { name, email, phone, skills, availability, message } = (body || {}) as Record<string, unknown>;
+    if (!name || typeof name !== "string" || !email || typeof email !== "string")
+      return NextResponse.json({ error: t(req, 'api.nameEmailRequired') }, { status: 400 });
+
+    // حدّ يومي لكل بريد: ٣ طلبات يوميًا حتى لا يُغرق بريد واحد صندوق المشرفين
+    const emailLimited = await tooManyShared(endpointLimiters.volunteerEmail, email.trim().toLowerCase());
+    if (emailLimited) return emailLimited;
 
     const volunteer = await prisma.volunteer.create({
-      data: { name, email, phone, skills, availability, message },
+      data: {
+        name: name.trim(),
+        email: email.trim(),
+        phone: typeof phone === "string" ? phone : undefined,
+        skills: typeof skills === "string" ? skills : undefined,
+        availability: typeof availability === "string" ? availability : undefined,
+        message: typeof message === "string" ? message : undefined,
+      },
     });
 
     const admins = await prisma.user.findMany({ where: { role: "admin" }, select: { id: true } });
@@ -25,7 +44,7 @@ export async function POST(req: Request) {
         data: admins.map((a: { id: string }) => ({
           userId: a.id,
           title: t(req, "api.newVolunteerApplication"),
-          message: t(req, "api.newVolunteerApplicationBy", { name }),
+          message: t(req, "api.newVolunteerApplicationBy", { name: name.trim() }),
           link: "/dashboard/v2/volunteers",
         })),
       });

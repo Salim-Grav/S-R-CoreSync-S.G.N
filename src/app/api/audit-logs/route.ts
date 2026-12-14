@@ -2,12 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
+import { getUserUnitAccess } from "@/lib/org-structure";
 
+/**
+ * GET /api/audit-logs — سجل التدقيق.
+ * - القيادة/المالك: كل السجلات.
+ * - أصحاب canViewReports: سجلات أعضاء مكتبهم أو عملياتهم.
+ * - أعضاء «لجنة الرقابة الداخلية»: اطلاع وتدقيق (قراءة فقط) على كل السجلات بلا أي صلاحية كتابة.
+ */
 export async function GET(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!ctx.flags.canViewReports) {
+
+  const access = await getUserUnitAccess(ctx.id);
+  const canView = Boolean(ctx.flags.canViewReports) || access.auditReadOnly || ctx.isSystemOwner || ctx.roleLevel <= 1;
+  if (!canView) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -20,8 +30,9 @@ export async function GET(req: NextRequest) {
   if (action) where.action = { contains: action };
   if (targetTable) where.targetTable = targetTable;
 
-  // غير المالك/القيادة يطّلع فقط على سجلات أعضاء مكتبه أو عملياته هو
-  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1)) {
+  // غير المالك/القيادة (وغير لجنة الرقابة الداخلية) يطّلع فقط على سجلات أعضاء مكتبه أو عملياته هو
+  const fullRead = ctx.isSystemOwner || ctx.roleLevel <= 1 || access.auditReadOnly;
+  if (!fullRead) {
     if (ctx.departmentId) {
       where.OR = [
         { userId: ctx.id },
@@ -43,5 +54,5 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ logs });
+  return NextResponse.json({ logs, readOnly: !ctx.isSystemOwner && ctx.roleLevel > 1 && access.auditReadOnly });
 }

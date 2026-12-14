@@ -11,6 +11,7 @@ import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
 import { resolveProvinceCode } from "@/lib/member-activation";
+import { consumeOtpVerification, normalizeOtpIdentifier, resolveOtpVerification } from "@/lib/otp-verification";
 
 // حدّ معدّل لطلبات الانتساب: كان المسار بلا أي حدّ سوى تكرار رقم الواتساب
 const memberLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 60 * 60 * 1000, name: "member-apply" });
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
     if (!nameAr || !nameNl || !birthYear || !gender || !originCity || !whatsapp || !nlProvincie || !nlCity) {
       return NextResponse.json({ error: t(req, "api.allFieldsRequired") }, { status: 400 });
     }
+    const whatsappClean = String(whatsapp).trim();
 
     const parsedBirthYear = Number.parseInt(String(birthYear), 10);
     if (!Number.isInteger(parsedBirthYear) || parsedBirthYear < 1900 || parsedBirthYear > new Date().getFullYear()) {
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
 
     const lastDay = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const recent = await prisma.member.findFirst({
-      where: { whatsapp, createdAt: { gte: lastDay } },
+      where: { whatsapp: whatsappClean, createdAt: { gte: lastDay } },
     });
     if (recent) {
       return NextResponse.json({ error: t(req, "api.duplicateRequest") }, { status: 429 });
@@ -61,7 +63,8 @@ export async function POST(req: Request) {
         body: new URLSearchParams({ secret: recaptchaSecret, response: token }).toString(),
       });
       const data = await verify.json();
-      if (!data.success || data.score < 0.5) {
+      // v3 يعيد score رقميًا؛ رموز v2 لا تحمل score (undefined) فلا تُرفض خطأً
+      if (!data.success || (typeof data.score === "number" && data.score < 0.5)) {
         return NextResponse.json({ error: t(req, "api.recaptchaFailed") }, { status: 403 });
       }
     }
@@ -73,37 +76,60 @@ export async function POST(req: Request) {
       : (typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null);
 
     const provinceCode = resolveProvinceCode(nlProvincie, nlCity);
-    let linkedUserId: string | null = session?.user?.id || null;
+    // 🔐 الربط بحساب قائم يتم فقط عبر جلسة موثّقة، أو لاحقًا عند الاعتماد إن كان
+    // البريد نفسه هو الوسيلة التي أثبت مقدّم الطلب ملكيتها عبر OTP.
+    // لا ربط ولا إنشاء مستخدم بمجرد تطابق بريد مكتوب في النموذج.
+    const linkedUserId: string | null = session?.user?.id || null;
 
-    if (linkedUserId) {
-      if (provinceCode) {
-        await prisma.user.update({
-          where: { id: linkedUserId },
-          data: { provinceCode, location: nlCity, phone: whatsapp },
-        }).catch(() => {});
-      }
-    } else if (memberEmailForDb) {
-      const existingUser = await prisma.user.findUnique({
+    // 1) التحقق من توكن إثبات الملكية الصادر عن /api/otp/verify دون استهلاكه بعد
+    const pendingVerification = await resolveOtpVerification({
+      token: body.verificationToken,
+      identifiers: [whatsappClean, memberEmailForDb],
+    });
+    if (!pendingVerification) {
+      return NextResponse.json({ error: t(req, "api.otpVerificationRequired") }, { status: 403 });
+    }
+
+    // 2) فحوص تعارض البريد — قبل استهلاك التوكن حتى لا يُحرق على طلب مرفوض
+    if (memberEmailForDb) {
+      const existingMemberByEmail = await prisma.member.findFirst({
         where: { email: memberEmailForDb },
-        select: { id: true, members: { select: { id: true } } },
+        select: { id: true },
       });
-      if (existingUser && !existingUser.members) {
-        linkedUserId = existingUser.id;
-      } else if (!existingUser) {
-        const createdPendingUser = await prisma.user.create({
-          data: {
-            name: nameAr || nameNl,
-            email: memberEmailForDb,
-            phone: whatsapp,
-            location: nlCity,
-            provinceCode,
-            role: "member",
-            status: "pending",
-            membershipNumber: null,
-          },
-        });
-        linkedUserId = createdPendingUser.id;
+      if (existingMemberByEmail) {
+        return NextResponse.json({ error: t(req, "api.memberEmailAlreadyRegistered") }, { status: 409 });
       }
+      if (!linkedUserId) {
+        const existingUserByEmail = await prisma.user.findUnique({
+          where: { email: memberEmailForDb },
+          select: { id: true },
+        });
+        const emailOwnershipVerified =
+          pendingVerification.channel === "email" &&
+          normalizeOtpIdentifier(pendingVerification.identifier) === normalizeOtpIdentifier(memberEmailForDb);
+        if (existingUserByEmail && !emailOwnershipVerified) {
+          return NextResponse.json({ error: t(req, "api.emailLinkedToAccount") }, { status: 409 });
+        }
+      }
+    }
+
+    // 3) استهلاك ذرّي للتوكن (مرة واحدة فقط، خلال 20 دقيقة) قبل أي كتابة
+    const consumed = await consumeOtpVerification(pendingVerification.id);
+    if (!consumed) {
+      return NextResponse.json({ error: t(req, "api.otpVerificationRequired") }, { status: 403 });
+    }
+    const verification = {
+      identifier: pendingVerification.identifier,
+      channel: pendingVerification.channel,
+    };
+
+    // تحديث حساب الجلسة (إن وُجد) — الهاتف يُحدَّث فقط إذا كانت قناته هي الموثّقة
+    if (linkedUserId && provinceCode) {
+      const verifiedPhone = verification.channel === "whatsapp" ? whatsappClean : undefined;
+      await prisma.user.update({
+        where: { id: linkedUserId },
+        data: { provinceCode, location: nlCity, ...(verifiedPhone ? { phone: verifiedPhone } : {}) },
+      }).catch(() => {});
     }
 
     const member = await prisma.member.create({
@@ -114,8 +140,10 @@ export async function POST(req: Request) {
         birthYear: parsedBirthYear,
         gender,
         originCity,
-        whatsapp,
+        whatsapp: whatsappClean,
         email: memberEmailForDb,
+        verifiedIdentifier: verification.identifier,
+        verifiedChannel: verification.channel,
         nlProvincie,
         nlCity,
         expNl: expNl || null,
@@ -140,16 +168,16 @@ export async function POST(req: Request) {
       })),
     });
     const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
-    await sendAdminNotificationEmail(nameAr, nameNl, whatsapp, originCity, locale);
+    await sendAdminNotificationEmail(nameAr, nameNl, whatsappClean, originCity, locale);
     const memberEmail = memberEmailForDb || session?.user?.email || undefined;
     if (memberEmail) await sendMemberConfirmationEmail(memberEmail, nameAr, locale);
-    await sendMemberConfirmationWhatsApp(whatsapp, nameAr, locale);
+    await sendMemberConfirmationWhatsApp(whatsappClean, nameAr, locale);
     await sendAdminNewMemberWhatsApp(nameAr, nameNl, originCity, nlProvincie, locale);
     await sendTelegramNotification(
       t(req, "notification.telegramNewMember", {
         nameAr,
         nameNl,
-        whatsapp,
+        whatsapp: whatsappClean,
         originCity,
         nlProvincie,
         nlCity,
@@ -158,6 +186,10 @@ export async function POST(req: Request) {
     );
     return NextResponse.json({ message: t(req, "api.registrationSuccess"), id: member.id });
   } catch (e: any) {
+    if (e?.code === "P2002") {
+      // سباق على حقل فريد (بريد/هاتف): الطلب الأول فاز
+      return NextResponse.json({ error: t(req, "api.memberEmailAlreadyRegistered") }, { status: 409 });
+    }
     logger.error("API/member", "Member registration error:", e?.message || e);
     return NextResponse.json({ error: t(req, "api.registrationError") }, { status: 500 });
   }

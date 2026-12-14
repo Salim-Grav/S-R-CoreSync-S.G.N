@@ -723,7 +723,7 @@ export default function JobsHubPage() {
               </p>
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border text-xs text-slate-700 dark:text-slate-300 space-y-1 text-start">
                 <p><strong>{isAr ? "البريد المعتمد:" : "Official Email:"}</strong> jobs@sy-nl.org</p>
-                <p><strong>{isAr ? "واتساب الإدارة:" : "WhatsApp Admin:"}</strong> +31 6 84 60 34 06</p>
+                <p><strong>{isAr ? "واتساب الإدارة:" : "WhatsApp Admin:"}</strong> +31 6 24 79 88 87</p>
               </div>
               <button
                 onClick={() => setShowPostModal(false)}

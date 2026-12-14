@@ -1716,7 +1716,10 @@
     "newVolunteerApplication": "��� ���� ����",
     "newVolunteerApplicationBy": "���� {name} ���� ����",
     "otpSendFailed": "���� ����� �����. ���� ��� ���� ������.",
-    "otpIdentifierInvalid": "���� ��� �������� �� ������ ���������� ��� �����."
+    "otpIdentifierInvalid": "���� ��� �������� �� ������ ���������� ��� �����.",
+    "otpVerificationRequired": "انتهت صلاحية التحقق أو لم يكتمل. يرجى إعادة التحقق من رمز OTP.",
+    "memberEmailAlreadyRegistered": "يوجد طلب انتساب مسجّل بهذا البريد الإلكتروني مسبقاً.",
+    "emailLinkedToAccount": "هذا البريد مرتبط بحساب مسجّل. سجّل الدخول أولاً أو استخدم بريداً آخر."
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",
@@ -2442,7 +2445,8 @@
       "documentsGenerator": "الورقيات والنماذج الرسمية",
       "aiHub": "مساعد الذكاء",
       "workPlans": "المكاتب وخطط العمل",
-      "auditLogs": "سجل الرقابة"
+      "auditLogs": "سجل الرقابة",
+      "organization": "الهيكل التنظيمي والمكاتب"
     },
     "tasksTitle": "يحتاج انتباهك",
     "tasksNote": "أمور حقيقية من بيانات المنصة، مرتبة حسب الأهمية",
@@ -3288,6 +3292,97 @@
         "ipAddress": "عنوان IP",
         "timestamp": "الوقت",
         "filterPlaceholder": "تصفية حسب الإجراء..."
+      },
+      "organization": {
+        "title": "الهيكل التنظيمي والمكاتب",
+        "note": "هيئات قيادية ورقابية ومكاتب تنفيذية — الأدوار واللجان الفرعية والمعيّنون وخطط العمل النشطة",
+        "governingTitle": "الهيئات القيادية والرقابية",
+        "executiveTitle": "المكاتب التنفيذية",
+        "governingShort": "هيئات",
+        "executiveShort": "مكاتب",
+        "totalUnits": "إجمالي الوحدات",
+        "activeAssignments": "التعيينات النشطة",
+        "peopleCount": "المعيّنون",
+        "plansCount": "خطط نشطة",
+        "tasksCount": "مهام مفتوحة",
+        "subCommittees": "اللجان الفرعية",
+        "noSubCommittees": "هيئة بلا لجان فرعية",
+        "activePlans": "خطط العمل النشطة",
+        "noActivePlans": "لا توجد خطط عمل نشطة لهذه الوحدة بعد",
+        "assignToUnit": "تعيين في هذه الوحدة",
+        "assignTitle": "تعيين عضو أو متطوع في الوحدة",
+        "unitLabel": "الوحدة التنظيمية",
+        "personLabel": "الشخص",
+        "personTypeUser": "مستخدم مسجل",
+        "personTypeMember": "عضو / متقدم",
+        "personTypeVolunteer": "متطوع",
+        "personTypeAll": "الكل",
+        "candidatePlaceholder": "-- اختر الشخص --",
+        "searchPlaceholder": "ابحث بالاسم أو البريد أو الهاتف...",
+        "searchButton": "بحث",
+        "noCandidates": "لا يوجد مرشحون مطابقون",
+        "positionLabel": "المنصب في الوحدة",
+        "customTitleLabel": "مسمى إضافي (اختياري)",
+        "customTitlePlaceholder": "مثال: مسؤول لجنة الشباب",
+        "notesLabel": "ملاحظات (اختياري)",
+        "permissionsLabel": "الصلاحيات التفصيلية",
+        "permissionsHint": "تُطبَّق افتراضيات المنصب تلقائيًا ويمكنك تخصيصها قبل الحفظ.",
+        "auditReadOnlyNote": "لجنة الرقابة الداخلية للقراءة والتدقيق فقط — لا تُمنح أي صلاحية تنفيذية ولا تُوجَّه إليها مهام أو خطط.",
+        "routePlanLabel": "توجيه خطة عمل للوحدة (اختياري)",
+        "planTitlePlaceholder": "عنوان خطة العمل",
+        "planDescPlaceholder": "وصف موجز للخطة",
+        "routeTaskLabel": "توجيه مهمة مباشرة إلى المعيّن (اختياري)",
+        "taskTitlePlaceholder": "عنوان المهمة",
+        "taskDueLabel": "تاريخ التسليم",
+        "taskPriorityLabel": "الأولوية",
+        "priorityLow": "منخفضة",
+        "priorityMedium": "متوسطة",
+        "priorityHigh": "عالية",
+        "saveAssignment": "حفظ التعيين",
+        "selectPersonFirst": "اختر الشخص والوحدة والمنصب أولاً",
+        "assignmentsTitle": "التعيينات التنظيمية",
+        "assignmentsNote": "كل من يشغل منصبًا في الهيئات والمكاتب مع صلاحياته الفعلية",
+        "noAssignments": "لا توجد تعيينات بعد — ابدأ بتعيين أول شخص في وحدة.",
+        "colPerson": "الشخص",
+        "colUnit": "الوحدة",
+        "colPosition": "المنصب",
+        "colPermissions": "الصلاحيات",
+        "colStatus": "الحالة",
+        "colActions": "إجراءات",
+        "remove": "إزالة التعيين",
+        "confirmRemove": "إزالة هذا التعيين؟ ستبقى المهام والخطط المرتبطة دون تغيير.",
+        "readOnlyBadge": "قراءة وتدقيق فقط",
+        "auditUnitNote": "هيئة رقابية مستقلة: اطلاع وتدقيق على سجلات المكاتب والتقارير المالية دون تدخل تنفيذي.",
+        "noPermission": "بلا صلاحيات تنفيذية",
+        "activeStatus": "نشط",
+        "inactiveStatus": "موقوف",
+        "statusLabel": "الحالة",
+        "kinds": {
+          "governing": "هيئة قيادية / رقابية",
+          "executive": "مكتب تنفيذي"
+        },
+        "positions": {
+          "head": "رئيس مكتب",
+          "coordinator": "منسق لجنة",
+          "office_member": "عضو مكتب",
+          "volunteer": "متطوع",
+          "committee_member": "عضو هيئة/لجنة"
+        },
+        "permissions": {
+          "canManageUnitMembers": "إدارة أعضاء الوحدة",
+          "canCreateWorkPlans": "إنشاء خطط العمل",
+          "canAssignTasks": "إسناد المهام",
+          "canViewReports": "الاطلاع على التقارير",
+          "canReadFinance": "الاطلاع على السجلات المالية",
+          "canAudit": "التدقيق والرقابة (للقراءة فقط)"
+        },
+        "personTypes": {
+          "user": "مستخدم مسجل",
+          "member": "عضو / متقدم",
+          "volunteer": "متطوع"
+        },
+        "savedNotice": "تم حفظ التعيين بنجاح",
+        "removedNotice": "تمت إزالة التعيين"
       }
     },
     "breadcrumbEvents": "الفعاليات",
@@ -3497,7 +3592,8 @@
         "bodyNl": "المحتوى بالهولندية",
         "bodyEn": "المحتوى بالإنجليزية"
       }
-    }
+    },
+    "breadcrumbOrganization": "الهيكل التنظيمي"
   },
   "pricingCheckout": {
     "title": "إتمام الاشتراك",

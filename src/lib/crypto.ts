@@ -55,15 +55,8 @@ function decryptWith(key: Buffer, iv: Buffer, tag: Buffer, encrypted: Buffer): B
   return Buffer.concat([decipher.update(encrypted), decipher.final()]);
 }
 
-export function decryptBuffer(encryptedString: string): Buffer {
-  const parts = encryptedString.split(':');
-  if (parts.length !== 3) {
-    throw new Error('Invalid encrypted data format');
-  }
-  const iv = Buffer.from(parts[0], 'hex');
-  const tag = Buffer.from(parts[1], 'hex');
-  const encrypted = Buffer.from(parts[2], 'hex');
-
+/** يفك التشفير بالمفتاح الحالي ثم (للتوافق الخلفي) بـ NEXTAUTH_SECRET ثم المفتاح القديم المنشور. */
+function decryptWithFallbackKeys(iv: Buffer, tag: Buffer, encrypted: Buffer): Buffer {
   try {
     return decryptWith(getSecretKey(), iv, tag, encrypted);
   } catch (error) {
@@ -84,4 +77,47 @@ export function decryptBuffer(encryptedString: string): Buffer {
       throw error;
     }
   }
+}
+
+export function decryptBuffer(encryptedString: string): Buffer {
+  const parts = encryptedString.split(':');
+  if (parts.length !== 3) {
+    throw new Error('Invalid encrypted data format');
+  }
+  const iv = Buffer.from(parts[0], 'hex');
+  const tag = Buffer.from(parts[1], 'hex');
+  const encrypted = Buffer.from(parts[2], 'hex');
+
+  return decryptWithFallbackKeys(iv, tag, encrypted);
+}
+
+/**
+ * غلاف ثنائي مدمج لمستندات الخزنة المخزّنة كـ BLOB (أكثر كفاءة من hex بنحو 2.6×):
+ *   [version = 1 (بايت) | iv (12 بايت) | authTag (16 بايت) | ciphertext (n بايت)]
+ * نفس خوارزمية AES-256-GCM ونفس المفاتيح الاحتياطية للفك في `decryptWithFallbackKeys`.
+ */
+const BINARY_ENVELOPE_VERSION = 1;
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+export function encryptBufferToBytes(buffer: Buffer): Buffer {
+  const iv = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv(ALGORITHM, getSecretKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(buffer), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([Buffer.from([BINARY_ENVELOPE_VERSION]), iv, tag, encrypted]);
+}
+
+export function decryptBufferFromBytes(payload: Uint8Array): Buffer {
+  const raw = Buffer.isBuffer(payload) ? payload : Buffer.from(payload);
+  if (raw.length < 1 + IV_BYTES + TAG_BYTES) {
+    throw new Error('Invalid encrypted payload');
+  }
+  if (raw[0] !== BINARY_ENVELOPE_VERSION) {
+    throw new Error('Unsupported encrypted payload version');
+  }
+  const iv = raw.subarray(1, 1 + IV_BYTES);
+  const tag = raw.subarray(1 + IV_BYTES, 1 + IV_BYTES + TAG_BYTES);
+  const encrypted = raw.subarray(1 + IV_BYTES + TAG_BYTES);
+  return decryptWithFallbackKeys(iv, tag, encrypted);
 }

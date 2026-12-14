@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  // S-03: حدّ ٦٠ طلبًا/دقيقة/IP على الإحصاءات العامة (عدة استعلامات تجميعية)
+  const limited = await tooManyShared(endpointLimiters.publicStats, clientKey(req));
+  if (limited) return limited;
+
   try {
     const [postsCount, postsWithImage, membersCount, usersCount, eventsCount, volunteersCount] = await Promise.all([
       prisma.post.count({ where: { published: true } }),

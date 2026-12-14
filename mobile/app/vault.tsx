@@ -10,10 +10,19 @@ import { API_URL } from "../constants/api";
 interface Doc {
   id: string;
   title: string;
-  fileUrl: string;
   category: string | null;
   analysis: string | null;
   createdAt: string;
+  hasFile?: boolean;
+  mimeType?: string | null;
+}
+
+/** المحتوى يُجلب من نقطة تفك التشفير مع توكن الجوال (لا يُرسل base64 في القائمة) */
+function vaultFileSource(doc: Doc, token: string | null) {
+  return {
+    uri: `${API_URL}/member/vault/${doc.id}/file`,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  };
 }
 
 export default function VaultScreen() {
@@ -22,6 +31,7 @@ export default function VaultScreen() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState<Doc | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(null);
 
   useEffect(() => {
     loadDocs();
@@ -29,6 +39,8 @@ export default function VaultScreen() {
 
   async function loadDocs() {
     try {
+      const token = await getToken();
+      setAuthToken(token);
       const data = await apiFetch("/member/vault");
       if (data?.documents) setDocs(data.documents);
     } catch (e) {
@@ -73,14 +85,14 @@ export default function VaultScreen() {
       });
       const uploadData = await uploadRes.json();
 
-      if (!uploadData.url) throw new Error("Upload failed");
+      if (!uploadData.uploadToken) throw new Error("Upload failed");
 
-      // 2. Save to vault with AI analysis
+      // 2. Save to vault with AI analysis (توكن الرفع فقط — لا محتوى يمر عبر هذه الخطوة)
       await apiFetch("/member/vault", {
         method: "POST",
         body: JSON.stringify({
           title: "New Document",
-          fileUrl: uploadData.url,
+          uploadToken: uploadData.uploadToken,
           category: "letter",
           analyze: true
         }),
@@ -142,7 +154,13 @@ export default function VaultScreen() {
           <View style={styles.grid}>
             {docs.map((doc) => (
               <TouchableOpacity key={doc.id} style={styles.card} onPress={() => setSelectedDoc(doc)}>
-                <Image source={{ uri: doc.fileUrl }} style={styles.thumbnail} />
+                {doc.hasFile !== false ? (
+                  <Image source={vaultFileSource(doc, authToken)} style={styles.thumbnail} />
+                ) : (
+                  <View style={[styles.thumbnail, { alignItems: "center", justifyContent: "center" }]}>
+                    <Ionicons name="document-outline" size={32} color={COLORS.textSecondary} />
+                  </View>
+                )}
                 <View style={styles.cardInfo}>
                   <Text style={styles.cardTitle} numberOfLines={1}>{doc.title}</Text>
                   <Text style={styles.cardDate}>{new Date(doc.createdAt).toLocaleDateString()}</Text>
@@ -168,8 +186,8 @@ export default function VaultScreen() {
           </View>
 
           <ScrollView contentContainerStyle={{ padding: 16 }}>
-            {selectedDoc?.fileUrl && (
-              <Image source={{ uri: selectedDoc.fileUrl }} style={styles.fullImage} resizeMode="contain" />
+            {selectedDoc && selectedDoc.hasFile !== false && (
+              <Image source={vaultFileSource(selectedDoc, authToken)} style={styles.fullImage} resizeMode="contain" />
             )}
 
             {selectedDoc?.analysis && (

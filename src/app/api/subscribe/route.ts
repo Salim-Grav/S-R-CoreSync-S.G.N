@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireAuthorize } from "@/lib/auth-helpers";
 import { getApiMessage } from "@/lib/api-messages";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -11,9 +13,13 @@ function t(req: Request, key: string) {
 }
 
 export async function POST(req: Request) {
+  // 🔐 حدّ مشترك لكل IP: ١٠ طلبات كل ١٠ دقائق (fail-closed عند تعطل Redis)
+  const limited = await tooManyShared(endpointLimiters.subscribe, clientKey(req));
+  if (limited) return limited;
+
   try {
-    const { email } = await req.json();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    const { email } = await req.json().catch(() => ({} as { email?: unknown }));
+    if (!email || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return NextResponse.json({ error: t(req, 'api.emailInvalid') }, { status: 400 });
     const existing = await prisma.subscriber.findUnique({ where: { email } });
     if (existing)

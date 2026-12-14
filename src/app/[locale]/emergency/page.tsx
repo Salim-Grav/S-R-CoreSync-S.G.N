@@ -51,7 +51,7 @@ export default async function EmergencyPage({ params }: Props) {
       badge: "WhatsApp 24/7",
       desc: isAr ? "مساندة عاجلة لحالات الوفاة، نقل الجثامين، الترجمة الإسعافية في المشافي، ودعم العائلات." : locale === "nl" ? "Acute hulp bij overlijden, repatriëring, medische tolkbegeleiding en familiehulp." : "Immediate assistance for bereavement, repatriation, and urgent hospital support.",
       actionText: isAr ? "تواصل واتساب مباشر" : "WhatsApp Hotline",
-      tel: "https://wa.me/31684603406",
+      tel: "https://wa.me/31624798887",
       color: "from-amber-600 to-yellow-600",
       border: "border-amber-500/40",
       icon: HeartHandshake,
@@ -206,7 +206,7 @@ export default async function EmergencyPage({ params }: Props) {
           </p>
           <div className="pt-2">
             <a
-              href="https://wa.me/31684603406"
+              href="https://wa.me/31624798887"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"

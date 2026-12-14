@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { safeEqualStrings } from "@/lib/secure-secret";
 import { resolveFacebookPageToken } from "@/lib/facebook-token";
+import { getSharedRedis, isRedisConfigured } from "@/lib/redis";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,15 @@ interface HealthCheckResponse {
    */
   features: {
     rag: boolean;
+  };
+  /**
+   * مخزن حدود المعدل الفعلي (S-03):
+   * - "redis": Upstash مضبوط ومتصل ⇒ العدّادات مشتركة بين كل نسخ Serverless (حدود fail-closed تعمل حقًا).
+   * - "memory": لا Redis أو تعذّر الاتصال ⇒ عدّاد محلي لكل نسخة (حدود أقل صرامة عبر النسخ).
+   */
+  rateLimit: {
+    store: "redis" | "memory";
+    configured: boolean;
   };
 }
 
@@ -88,6 +98,7 @@ export async function GET(request: NextRequest) {
   };
 
   let overallStatus: "ok" | "degraded" | "error" = "ok";
+  let rateLimitStore: "redis" | "memory" = "memory";
 
   // Check database connectivity
   const dbStart = Date.now();
@@ -105,22 +116,19 @@ export async function GET(request: NextRequest) {
     overallStatus = "error";
   }
 
-  // Check Redis connectivity (if configured)
-  if (process.env.REDIS_URL) {
+  // Check Redis connectivity (REDIS_URL / UPSTASH_REDIS_REST_URL — عبر @/lib/redis الموحّد)
+  const redisConfigured = isRedisConfigured();
+  if (redisConfigured) {
     const redisStart = Date.now();
     try {
-      // Import and use Redis client
-      const { Redis } = await import("@upstash/redis");
-      const redis = new Redis({
-        url: process.env.REDIS_URL,
-        token: process.env.REDIS_TOKEN || "",
-      });
-
+      const redis = getSharedRedis();
+      if (!redis) throw new Error("Redis client is not available");
       await redis.ping();
       checks.redis = {
         status: "ok",
         responseTime: Date.now() - redisStart,
       };
+      rateLimitStore = "redis";
     } catch (error) {
       checks.redis = {
         status: "error",
@@ -200,6 +208,10 @@ export async function GET(request: NextRequest) {
     checks,
     features: {
       rag: Boolean(process.env.JINA_API_KEY && process.env.QDRANT_URL && process.env.QDRANT_API_KEY),
+    },
+    rateLimit: {
+      store: rateLimitStore,
+      configured: redisConfigured,
     },
   };
   const statusCode = overallStatus === "error" ? 503 : 200;

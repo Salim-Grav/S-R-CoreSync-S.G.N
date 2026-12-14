@@ -15,10 +15,21 @@ import { formatDate } from "@/lib/date";
 interface Doc {
   id: string;
   title: string;
-  fileUrl: string;
   category: string | null;
   analysis: string | null;
   createdAt: string;
+  hasFile: boolean;
+  mimeType: string | null;
+  legacy?: boolean;
+}
+
+/** المحتوى لا يُرسل في القائمة — يُجلب لمستند واحد من نقطة تفك التشفير للمالك فقط */
+function docFileUrl(id: string) {
+  return `/api/member/vault/${encodeURIComponent(id)}/file`;
+}
+
+function isImageDoc(doc: Doc) {
+  return (doc.mimeType || "").startsWith("image/");
 }
 
 export default function VaultPage() {
@@ -60,17 +71,19 @@ export default function VaultPage() {
       const fd = new FormData();
       fd.append("file", file);
 
+      // 1) يشفّر الخادم الملف ويعيد توكن رفع قصير العمر (لا يُعاد أي محتوى)
       const upRes = await fetch("/api/member/vault/upload", { method: "POST", body: fd });
       const upData = await upRes.json();
 
-      if (!upData.url) throw new Error("Upload failed");
+      if (!upData.uploadToken) throw new Error("Upload failed");
 
+      // 2) حفظ المستند بالتوكن فقط — لا يمر أي data:/محتوى عبر هذه الخطوة
       const saveRes = await fetch("/api/member/vault", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: file.name,
-          fileUrl: upData.url,
+          uploadToken: upData.uploadToken,
           category: "letter",
           analyze: true
         }),
@@ -153,7 +166,13 @@ export default function VaultPage() {
                       }`}
                     >
                       <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
-                        <img src={doc.fileUrl} alt={doc.title} className="w-full h-full object-cover" />
+                        {doc.hasFile && isImageDoc(doc) ? (
+                          <img src={docFileUrl(doc.id)} alt={doc.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-slate-400">
+                            <FileText className="w-10 h-10" />
+                          </div>
+                        )}
                         {doc.analysis && (
                           <div className="absolute top-2 right-2 w-7 h-7 bg-amber-500 rounded-lg flex items-center justify-center text-white shadow-lg">
                             <Sparkles className="w-4 h-4" />
@@ -189,7 +208,19 @@ export default function VaultPage() {
                   </div>
 
                   <div className="rounded-2xl overflow-hidden border shadow-inner bg-slate-50">
-                    <img src={selectedDoc.fileUrl} alt="" className="w-full h-auto max-h-[300px] object-contain" />
+                    {!selectedDoc.hasFile ? (
+                      <div className="h-[200px] flex items-center justify-center text-slate-300">
+                        <FileText className="w-10 h-10" />
+                      </div>
+                    ) : isImageDoc(selectedDoc) ? (
+                      <img src={docFileUrl(selectedDoc.id)} alt={selectedDoc.title} className="w-full h-auto max-h-[300px] object-contain" />
+                    ) : (
+                      <iframe
+                        src={docFileUrl(selectedDoc.id)}
+                        title={selectedDoc.title}
+                        className="w-full h-[300px]"
+                      />
+                    )}
                   </div>
 
                   {selectedDoc.analysis ? (
@@ -211,14 +242,16 @@ export default function VaultPage() {
                     </div>
                   )}
 
-                  <a
-                    href={selectedDoc.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition-all"
-                  >
-                    عرض الملف الأصلي
-                  </a>
+                  {selectedDoc.hasFile && (
+                    <a
+                      href={docFileUrl(selectedDoc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition-all"
+                    >
+                      عرض الملف الأصلي
+                    </a>
+                  )}
                 </div>
               )}
             </div>

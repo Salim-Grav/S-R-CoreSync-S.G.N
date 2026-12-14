@@ -11,6 +11,11 @@ import {
   writeFailedAttempts,
 } from "@/lib/otp-attempts";
 import { logger } from "@/lib/logger";
+import {
+  OTP_VERIFICATION_TTL_MS,
+  issueOtpVerificationToken,
+  normalizeOtpIdentifier,
+} from "@/lib/otp-verification";
 
 // حماية من تخمين رمز OTP: ١٠ محاولات كل ١٠ دقائق لكل IP + معرّف
 const verifyLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 10 * 60_000, name: "otp-verify", failClosed: true });
@@ -23,7 +28,7 @@ function tReq(req: Request, key: string) {
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
-    const identifier = typeof body?.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
+    const identifier = normalizeOtpIdentifier(body?.identifier);
     const code = typeof body?.code === "string" ? body.code.trim() : "";
 
     const limited = await tooManyShared(verifyLimiter, clientKey(req, identifier));
@@ -56,13 +61,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: tReq(req, 'api.otpInvalid') }, { status: 400 });
     }
 
-    await prisma.otpCode.update({
-      where: { id: otp.id },
-      data: { used: true },
-    });
+    // يُعلَّم الرمز مستخدمًا ويُصدر توكن إثبات ملكية (يُخزَّن هاشه فقط) في كتابة واحدة.
     await clearFailedAttempts(attemptsKeyFor(identifier));
+    const { token, expiresAt } = await issueOtpVerificationToken(otp.id);
 
-    return NextResponse.json({ message: tReq(req, 'api.otpVerified'), verified: true });
+    // التوكن إلزامي لمسار تقديم الطلب: /api/member يرفض أي طلب بلا توكن صالح
+    // مطابق للهاتف أو البريد، فلا يكفي التحقق في واجهة المتصفح.
+    return NextResponse.json({
+      message: tReq(req, 'api.otpVerified'),
+      verified: true,
+      verificationToken: token,
+      verificationExpiresAt: expiresAt.toISOString(),
+      verificationExpiresIn: Math.floor(OTP_VERIFICATION_TTL_MS / 1000),
+    });
   } catch (e: unknown) {
     logger.error("API/otp/verify", e);
     return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });

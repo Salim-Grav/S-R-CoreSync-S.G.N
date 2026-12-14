@@ -71,6 +71,8 @@ export default function MembershipForm() {
   const [translating, setTranslating] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
+  const [otpToken, setOtpToken] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpSending, setOtpSending] = useState(false);
   const [otpError, setOtpError] = useState("");
@@ -123,8 +125,20 @@ export default function MembershipForm() {
 
   const isEnabled = (key: string) => settings === null || settings[key] !== false;
 
+  const clearOtpVerification = () => {
+    setOtpVerified(false);
+    setOtpToken("");
+    setOtpSent(false);
+    setOtpCode("");
+    setOtpError("");
+  };
+
   const updateField = (field: keyof FormData, value: string | boolean) => {
     setForm(prev => ({ ...prev, [field]: value }));
+    // تغيير الهاتف/البريد بعد التحقق يُبطل التحقق (التوكن مربوط بالمعرّف الذي أُرسل إليه الرمز)
+    if ((field === "whatsapp" || field === "email") && form[field] !== value) {
+      clearOtpVerification();
+    }
   };
 
   const nextStep = () => {
@@ -151,7 +165,7 @@ export default function MembershipForm() {
       return;
     }
     if (step === 3) {
-      if (!otpVerified) { setStatus("error"); setMsg(t("otpRequired")); return; }
+      if (!otpVerified || !otpToken) { setStatus("error"); setMsg(t("otpRequired")); return; }
     }
     setStatus("idle"); setMsg("");
     setStep(step + 1);
@@ -175,6 +189,8 @@ export default function MembershipForm() {
       });
       const data = await res.json();
       if (res.ok) {
+        setOtpVerified(false);
+        setOtpToken("");
         setOtpSent(true);
         setVerifyMethod(m);
         setStep(3);
@@ -202,10 +218,14 @@ export default function MembershipForm() {
         body: JSON.stringify({ identifier, code: otpCode }),
       });
       const data = await res.json();
-      if (res.ok) {
+      if (res.ok && typeof data.verificationToken === "string" && data.verificationToken.length > 0) {
+        // التوكن يُعاد من الخادم ويُرسل مع الطلب النهائي — التحقق لم يعد تجميليًا
+        setOtpToken(data.verificationToken);
         setOtpVerified(true);
         setStatus("success");
         setMsg(t("otpVerified"));
+      } else if (res.ok) {
+        setOtpError(t("otpError"));
       } else {
         setOtpError(data.error || t("otpError"));
       }
@@ -313,6 +333,10 @@ export default function MembershipForm() {
       setStatus("error"); setMsg(t("agreementRequired"));
       return;
     }
+    if (!otpToken) {
+      setStatus("error"); setMsg(t("otpRequired"));
+      return;
+    }
     setStatus("loading");
     try {
       let recaptchaToken = "";
@@ -325,11 +349,11 @@ export default function MembershipForm() {
       const res = await fetch("/api/member", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, recaptchaToken }),
+        body: JSON.stringify({ ...form, verificationToken: otpToken, recaptchaToken }),
       });
       const data = await res.json();
       if (res.ok) {
-        setStatus("success"); setMsg(data.message);
+        setStatus("success"); setMsg(data.message); setSubmitted(true);
       } else {
         setStatus("error"); setMsg(data.error);
       }
@@ -340,7 +364,8 @@ export default function MembershipForm() {
 
   const isRtl = locale === "ar";
 
-  if (status === "success") {
+  // شاشة النجاح النهائية تظهر فقط بعد إتمام إرسال الطلب — لا بعد نجاح OTP أو أدوات AI
+  if (submitted) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-gray-50" dir={isRtl ? "rtl" : "ltr"}>
         <div className="max-w-lg mx-auto px-4 py-24 text-center">
@@ -572,11 +597,11 @@ export default function MembershipForm() {
                     <p className="text-sm font-bold text-blue-900 mb-2">{t("chooseVerifyMethod")}</p>
                     <div className="flex gap-4 flex-wrap">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="verifyMethod" checked={verifyMethod === "whatsapp"} onChange={() => setVerifyMethod("whatsapp")} />
+                        <input type="radio" name="verifyMethod" checked={verifyMethod === "whatsapp"} onChange={() => { if (verifyMethod !== "whatsapp") { setVerifyMethod("whatsapp"); clearOtpVerification(); } }} />
                         <span className="text-sm">{t("verifyViaWhatsapp")}</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="verifyMethod" checked={verifyMethod === "email"} onChange={() => setVerifyMethod("email")} />
+                        <input type="radio" name="verifyMethod" checked={verifyMethod === "email"} onChange={() => { if (verifyMethod !== "email") { setVerifyMethod("email"); clearOtpVerification(); } }} />
                         <span className="text-sm">{t("verifyViaEmail")}</span>
                       </label>
                     </div>

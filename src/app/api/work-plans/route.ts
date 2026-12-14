@@ -2,9 +2,49 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
+import { requireAuthorize } from "@/lib/auth-helpers";
 import { WORK_PLAN_STATUSES } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 import { getApiMessage } from "@/lib/api-messages";
+import {
+  canCreateWorkPlansForUnit,
+  getUserUnitAccess,
+  isAuditReadOnly,
+  isOrganizationManager,
+} from "@/lib/org-structure";
+
+const PLAN_INCLUDE = {
+  department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+  createdBy: { select: { id: true, name: true, email: true } },
+  unit: { select: { id: true, code: true, kind: true, nameAr: true, icon: true } },
+  tasks: {
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      priority: true,
+      dueDate: true,
+      assignedTo: true,
+      unitId: true,
+      assignmentId: true,
+    },
+  },
+} as const;
+
+async function findUnit(id: string | null | undefined) {
+  if (!id) return null;
+  const delegate = (prisma as any)?.organizationalUnit;
+  if (!delegate?.findUnique) return null;
+  return delegate.findUnique({ where: { id } });
+}
+
+async function findAssignment(id: string | null | undefined) {
+  if (!id) return null;
+  const delegate = (prisma as any)?.unitAssignment;
+  if (!delegate?.findUnique) return null;
+  return delegate.findUnique({ where: { id } });
+}
 
 export async function GET(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
@@ -13,33 +53,35 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const departmentId = searchParams.get("departmentId");
+  const unitId = searchParams.get("unitId");
   const status = searchParams.get("status");
+
+  const access = await getUserUnitAccess(ctx.id);
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
 
   const where: any = {};
   if (status && WORK_PLAN_STATUSES.includes(status as any)) where.status = status;
 
-  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
-  if (isTop) {
+  if (isTop || access.auditReadOnly || isOrganizationManager(ctx)) {
     if (departmentId) where.departmentId = departmentId;
+    if (unitId) where.unitId = unitId;
   } else {
-    // المستوى ٢ و ٣ يطّلعون على خطط مكتبهم أو الخطط التي تحتوي مهام مُسندة إليهم
+    // المستوى ٢ و ٣ يطّلعون على خطط مكتبهم، أو خطط وحداتهم التنظيمية، أو الخطط التي تحتوي مهام مُسندة إليهم
     where.OR = [
       ...(ctx.departmentId ? [{ departmentId: ctx.departmentId }] : []),
+      ...(access.unitIds.length > 0 ? [{ unitId: { in: access.unitIds } }] : []),
       { tasks: { some: { assignedTo: ctx.id } } },
+      ...(access.assignmentIds.length > 0
+        ? [{ tasks: { some: { assignmentId: { in: access.assignmentIds } } } }]
+        : []),
     ];
+    if (unitId) where.unitId = unitId;
   }
 
   const plans = await prisma.workPlan.findMany({
     where,
     orderBy: { createdAt: "desc" },
-    include: {
-      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
-      createdBy: { select: { id: true, name: true, email: true } },
-      tasks: {
-        orderBy: { createdAt: "desc" },
-        select: { id: true, title: true, status: true, priority: true, dueDate: true, assignedTo: true },
-      },
-    },
+    include: PLAN_INCLUDE,
   });
 
   return NextResponse.json({ plans });
@@ -49,22 +91,45 @@ export async function POST(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!ctx.flags.canCreateWorkPlans) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const access = await getUserUnitAccess(ctx.id);
+  if (isAuditReadOnly(ctx, access)) {
+    return NextResponse.json({ error: "Internal audit committee access is read-only" }, { status: 403 });
   }
 
   const body = await req.json().catch(() => ({}));
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const description = typeof body?.description === "string" ? body.description.trim() : null;
+  const requestedUnitId = typeof body?.unitId === "string" ? body.unitId.trim() : "";
   const requestedDept = typeof body?.departmentId === "string" ? body.departmentId.trim() : "";
-  const departmentId = ctx.isSystemOwner || ctx.roleLevel <= 1
-    ? (requestedDept || ctx.departmentId || "")
-    : (ctx.departmentId || "");
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+
+  let unit: any = null;
+  if (requestedUnitId) {
+    unit = await findUnit(requestedUnitId);
+    if (!unit) return NextResponse.json({ error: "Organizational unit not found" }, { status: 404 });
+  }
+
+  const baseAllowed =
+    Boolean(ctx.flags.canCreateWorkPlans) || (await requireAuthorize(sessionUser?.id, "work_plans.create"));
+  const unitAllows = requestedUnitId ? canCreateWorkPlansForUnit(ctx, access, requestedUnitId) : false;
+  if (!baseAllowed && !unitAllows) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const departmentId = isTop
+    ? requestedDept || unit?.departmentId || ctx.departmentId || ""
+    : unitAllows && unit?.departmentId
+    ? unit.departmentId
+    : ctx.departmentId || "";
 
   if (!title || !departmentId) {
     return NextResponse.json({ error: "Title and departmentId are required" }, { status: 400 });
   }
-  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && requestedDept && requestedDept !== ctx.departmentId) {
+  if (!isTop && !unitAllows && requestedDept && requestedDept !== ctx.departmentId) {
+    return NextResponse.json({ error: "Cannot create work plan for another department" }, { status: 403 });
+  }
+  if (!isTop && unit && unit.departmentId && unit.departmentId !== ctx.departmentId && !unitAllows) {
     return NextResponse.json({ error: "Cannot create work plan for another department" }, { status: 403 });
   }
 
@@ -72,30 +137,35 @@ export async function POST(req: NextRequest) {
   const startDate = body?.startDate ? new Date(body.startDate) : null;
   const endDate = body?.endDate ? new Date(body.endDate) : null;
   const taskTitle = typeof body?.taskTitle === "string" ? body.taskTitle.trim() : "";
-  const assignedTo = typeof body?.assignedTo === "string" && body.assignedTo.trim() ? body.assignedTo.trim() : null;
+  const assignment = await findAssignment(
+    typeof body?.assignmentId === "string" && body.assignmentId.trim() ? body.assignmentId.trim() : null
+  );
+  let assignedTo =
+    typeof body?.assignedTo === "string" && body.assignedTo.trim() ? body.assignedTo.trim() : null;
+  if (!assignedTo && assignment?.userId) assignedTo = assignment.userId;
   const dueDate = body?.dueDate ? new Date(body.dueDate) : null;
 
   const plan = await prisma.workPlan.create({
     data: {
       departmentId,
       createdById: ctx.id,
+      unitId: unit?.id || null,
       title,
       description,
       status,
       startDate: startDate && !isNaN(startDate.getTime()) ? startDate : null,
       endDate: endDate && !isNaN(endDate.getTime()) ? endDate : null,
     },
-    include: {
-      department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
-      createdBy: { select: { id: true, name: true, email: true } },
-    },
+    include: PLAN_INCLUDE,
   });
 
   let createdTask: { id: string } | null = null;
-  if (taskTitle && ctx.flags.canAssignTasks) {
+  if (taskTitle && (ctx.flags.canAssignTasks || (await requireAuthorize(sessionUser?.id, "tasks.create")))) {
     createdTask = await prisma.task.create({
       data: {
         planId: plan.id,
+        unitId: unit?.id || null,
+        assignmentId: assignment?.id || null,
         title: taskTitle,
         status: "todo",
         priority: "medium",
@@ -122,7 +192,7 @@ export async function POST(req: NextRequest) {
     action: "work_plan.create",
     targetTable: "WorkPlan",
     targetId: plan.id,
-    details: { title: plan.title, departmentId, taskId: createdTask?.id || null },
+    details: { title: plan.title, departmentId, unitId: unit?.id || null, taskId: createdTask?.id || null },
     req,
   });
 
@@ -133,8 +203,10 @@ export async function PATCH(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!ctx.flags.canCreateWorkPlans) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const access = await getUserUnitAccess(ctx.id);
+  if (isAuditReadOnly(ctx, access)) {
+    return NextResponse.json({ error: "Internal audit committee access is read-only" }, { status: 403 });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -144,7 +216,13 @@ export async function PATCH(req: NextRequest) {
   const existing = await prisma.workPlan.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && existing.departmentId !== ctx.departmentId) {
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+  const baseAllowed =
+    Boolean(ctx.flags.canCreateWorkPlans) || (await requireAuthorize(sessionUser?.id, "work_plans.edit"));
+  const sameDept = existing.departmentId === ctx.departmentId;
+  const unitAllows = canCreateWorkPlansForUnit(ctx, access, (existing as any).unitId || null);
+  const allowed = isTop || isOrganizationManager(ctx) || (baseAllowed && sameDept) || unitAllows;
+  if (!allowed) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -159,6 +237,17 @@ export async function PATCH(req: NextRequest) {
   if (body?.endDate !== undefined) {
     const d = body.endDate ? new Date(body.endDate) : null;
     data.endDate = d && !isNaN(d.getTime()) ? d : null;
+  }
+  if (body?.unitId !== undefined) {
+    const nextUnitId = body.unitId ? String(body.unitId).trim() : null;
+    if (nextUnitId) {
+      const unit = await findUnit(nextUnitId);
+      if (!unit) return NextResponse.json({ error: "Organizational unit not found" }, { status: 404 });
+      if (!isTop && !isOrganizationManager(ctx) && unit.departmentId && unit.departmentId !== ctx.departmentId && !canCreateWorkPlansForUnit(ctx, access, nextUnitId)) {
+        return NextResponse.json({ error: "Cannot move work plan to another department" }, { status: 403 });
+      }
+    }
+    data.unitId = nextUnitId;
   }
 
   const plan = await prisma.workPlan.update({ where: { id }, data });
@@ -178,8 +267,10 @@ export async function DELETE(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!ctx.flags.canCreateWorkPlans) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const access = await getUserUnitAccess(ctx.id);
+  if (isAuditReadOnly(ctx, access)) {
+    return NextResponse.json({ error: "Internal audit committee access is read-only" }, { status: 403 });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -189,7 +280,13 @@ export async function DELETE(req: NextRequest) {
   const existing = await prisma.workPlan.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  if (!(ctx.isSystemOwner || ctx.roleLevel <= 1) && existing.departmentId !== ctx.departmentId) {
+  const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+  const baseAllowed =
+    Boolean(ctx.flags.canCreateWorkPlans) || (await requireAuthorize(sessionUser?.id, "work_plans.delete"));
+  const sameDept = existing.departmentId === ctx.departmentId;
+  const unitAllows = canCreateWorkPlansForUnit(ctx, access, (existing as any).unitId || null);
+  const allowed = isTop || isOrganizationManager(ctx) || (baseAllowed && sameDept) || unitAllows;
+  if (!allowed) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -199,7 +296,7 @@ export async function DELETE(req: NextRequest) {
     action: "work_plan.delete",
     targetTable: "WorkPlan",
     targetId: id,
-    details: { title: existing.title },
+    details: { title: existing.title, unitId: (existing as any).unitId || null },
     req,
   });
 

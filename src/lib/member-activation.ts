@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { normalizeDutchProvince } from "@/lib/nl-provinces";
 import { invalidateProvinceStatsCache } from "@/lib/province-stats-cache";
+import { normalizeOtpIdentifier } from "@/lib/otp-verification";
 
 export function resolveProvinceCode(
   province: string | null | undefined,
@@ -75,6 +76,8 @@ export async function syncMemberApproval(params: {
       nlCity: true,
       status: true,
       userId: true,
+      verifiedIdentifier: true,
+      verifiedChannel: true,
     },
   });
   if (!member) return null;
@@ -92,6 +95,15 @@ export async function syncMemberApproval(params: {
       membershipNumber = next.membershipNumber;
     }
 
+    const normalizedEmail = member.email ? member.email.trim().toLowerCase() : null;
+    // البريد "موثّق" فقط إذا كانت قناة التحقق بريدًا ويطابق معرّف OTP هذا البريد نفسه.
+    // بغير ذلك لا يجوز ربط حساب مستخدم قائم بمجرد تطابق بريد مُدخل في النموذج.
+    const emailVerified = Boolean(
+      normalizedEmail &&
+      member.verifiedChannel === "email" &&
+      normalizeOtpIdentifier(member.verifiedIdentifier) === normalizeOtpIdentifier(normalizedEmail)
+    );
+
     let user = member.userId
       ? await prisma.user.findUnique({
           where: { id: member.userId },
@@ -99,8 +111,7 @@ export async function syncMemberApproval(params: {
         })
       : null;
 
-    if (!user && member.email) {
-      const normalizedEmail = member.email.trim().toLowerCase();
+    if (!user && normalizedEmail && emailVerified) {
       user = await prisma.user.findUnique({
         where: { email: normalizedEmail },
         select: { id: true, membershipNumber: true },
@@ -140,10 +151,12 @@ export async function syncMemberApproval(params: {
         },
       });
     } else {
+      // لا نضع بريدًا غير موثّق على حساب جديد: إن كانت الملكية غير مثبتة لا يُستخدم
+      // البريد كمعرّف دخول (يبقى بريد التواصل في سجل Member فقط).
       const createdUser = await prisma.user.create({
         data: {
           name: member.nameAr || member.nameNl,
-          email: member.email ? member.email.trim().toLowerCase() : null,
+          email: emailVerified ? normalizedEmail : null,
           phone: member.whatsapp,
           location: member.nlCity,
           provinceCode,

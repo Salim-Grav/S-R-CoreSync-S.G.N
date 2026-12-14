@@ -85,6 +85,7 @@ model User {
   workPlansCreated  WorkPlan[]
   assignedTasks     Task[]             @relation("TaskAssignee")
   createdTasks      Task[]             @relation("TaskAssigner")
+  unitAssignments   UnitAssignment[]
   auditLogs         AuditLog[]
   serviceUsageLogs  ServiceUsageLog[]
 
@@ -320,11 +321,15 @@ model WorkPlan {
   status       String     @default("active")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  /// الوحدة التنظيمية التي تتبع لها الخطة (organizational_units) — إضافي اختياري
+  unitId       String?
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   createdBy    User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  unit         OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
   tasks        Task[]
 
   @@index([departmentId, status])
+  @@index([unitId, status])
 }
 
 model Task {
@@ -341,13 +346,21 @@ model Task {
   updatedAt    DateTime          @updatedAt
   city         String?
   province     String?
+  /// الوحدة التنظيمية للمهمة (organizational_units)
+  unitId       String?
+  /// التعيين التنظيمي الموجَّه إليه التنفيذ (unit_assignments) — يتيح إسناد المهام للأعضاء والمتطوعين بلا حساب
+  assignmentId String?
   plan         WorkPlan?         @relation(fields: [planId], references: [id], onDelete: Cascade)
   assignee     User?             @relation("TaskAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
   assigner     User?             @relation("TaskAssigner", fields: [createdBy], references: [id], onDelete: SetNull)
+  unit         OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  assignment   UnitAssignment?   @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   applications TaskApplication[]
 
   @@index([planId, status])
   @@index([assignedTo, status])
+  @@index([unitId, status])
+  @@index([assignmentId])
 }
 
 model Contact {
@@ -411,6 +424,7 @@ model Volunteer {
   message      String?
   status       String   @default("new")
   createdAt    DateTime @default(now())
+  unitAssignments UnitAssignment[]
 
   @@index([status])
 }
@@ -449,12 +463,18 @@ model Member {
   membershipStartedAt DateTime?
   /// نهاية العضوية — بعده تُعتبر منتهية بلا حذف السجل
   membershipExpiresAt DateTime?
+  /// معرّف وسيلة التواصل التي أُثبتت ملكيتها عبر OTP عند تقديم الطلب (هاتف مُوحَّد أو بريد)
+  verifiedIdentifier  String?
+  /// قناة إثبات الملكية: whatsapp | email
+  verifiedChannel     String?
   userId              String?             @unique
   views               Int                 @default(0)
   createdAt           DateTime            @default(now())
   registrations       EventRegistration[]
   user                User?               @relation(fields: [userId], references: [id])
   documents           MemberDocument[]
+  vaultBlobs          VaultBlob[]
+  unitAssignments     UnitAssignment[]
   memberViews         MemberView[]
   serviceReviews      ServiceReview[]     @relation("MemberReviews")
   taskApplications    TaskApplication[]
@@ -510,12 +530,19 @@ model PasswordResetToken {
 }
 
 model OtpCode {
-  id         String   @id @default(cuid())
-  identifier String
-  code       String
-  expiresAt  DateTime
-  used       Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  id              String    @id @default(cuid())
+  identifier      String
+  code            String
+  expiresAt       DateTime
+  used            Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  /// وقت نجاح التحقق من الرمز (يُصدر بعده توكن إثبات ملكية)
+  verifiedAt      DateTime?
+  /// SHA-256 لتوكن إثبات الملكية الصادر بعد التحقق (لا يُخزَّن التوكن الخام)
+  tokenHash       String?   @unique
+  tokenExpiresAt  DateTime?
+  /// وقت استهلاك التوكن في تقديم الطلب (مرة واحدة فقط)
+  consumedAt      DateTime?
 
   @@index([identifier, code])
 }
@@ -610,6 +637,66 @@ model AuditLog {
 
   @@index([userId, createdAt])
   @@index([targetTable, targetId])
+}
+
+/// الوحدة التنظيمية (هيئة قيادية/رقابية أو مكتب تنفيذي) — 11 وحدة مبذورة عبر 0013
+model OrganizationalUnit {
+  id            String           @id @default(cuid())
+  code          String           @unique
+  /// governing | executive
+  kind          String
+  nameAr        String
+  nameNl        String?
+  nameEn        String?
+  descriptionAr String
+  /// JSON array من أسماء اللجان الفرعية
+  subCommittees String           @default("[]")
+  icon          String?
+  displayOrder  Int              @default(1)
+  /// المكتب الإرثي المرتبط (Department.id) لأجل خطط العمل
+  departmentId  String?
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  assignments   UnitAssignment[]
+  workPlans     WorkPlan[]
+  tasks         Task[]
+
+  @@index([kind, displayOrder])
+  @@map("organizational_units")
+}
+
+/// تعيين شخص (مستخدم / عضو أو متقدم / متطوع) في وحدة تنظيمية بمنصب وصلاحيات تفصيلية
+model UnitAssignment {
+  id           String   @id @default(cuid())
+  unitId       String
+  /// user | member | volunteer
+  targetType   String
+  targetId     String
+  userId       String?
+  memberId     String?
+  volunteerId  String?
+  position     String
+  title        String?
+  /// JSON لصلاحيات الوحدة التفصيلية (UnitPermissionFlags)
+  permissions  String   @default("{}")
+  status       String   @default("active")
+  notes        String?
+  assignedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  unit         OrganizationalUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  member       Member?  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  volunteer    Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+
+  @@unique([unitId, targetType, targetId])
+  @@index([unitId, status])
+  @@index([userId])
+  @@index([memberId])
+  @@index([volunteerId])
+  @@map("unit_assignments")
 }
 
 model ChatMessage {
@@ -809,6 +896,12 @@ model MobileTranslation {
   updatedAt DateTime @updatedAt
 }
 
+/**
+ * ملاحظة أمان (S-02): `fileType` | `category` | `notes` | `analysis` بيانات وصفية/نصية فقط.
+ * محتوى الملف نفسه يُخزَّن مشفّرًا (AES-256-GCM) في `VaultBlob` عبر علاقة `blob`.
+ * الحقل `fileUrl` لم يعد يحمل بيانات: قيمته للمستندات الجديدة مرجع قصير `vault://<blobId>`،
+ * وقد يحمل قيمًا قديمة (data: URI / https) إلى أن يعالجها الترحيل 33-migrate-vault-encryption.
+ */
 model MemberDocument {
   id        String   @id @default(cuid())
   memberId  String
@@ -822,8 +915,29 @@ model MemberDocument {
   updatedAt DateTime @updatedAt
   status    String   @default("pending")
   member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  blob      VaultBlob?
 
   @@index([memberId])
+}
+
+/// كتلة محتوى مشفّرة لمستند خزنة (AES-256-GCM، غلاف ثنائي [version|iv|tag|ciphertext]).
+/// تُنشأ أولًا بحالة staging (documentId = null) مع هاش توكن الرفع فقط (uploadTokenHash)،
+/// ثم تُربط بمستند عند حفظه. لا تُجلب في استعلامات القوائم أبدًا.
+model VaultBlob {
+  id              String          @id @default(cuid())
+  memberId        String
+  documentId      String?         @unique
+  ciphertext      Bytes
+  mimeType        String
+  byteSize        Int
+  uploadTokenHash String?         @unique
+  uploadExpiresAt DateTime?
+  createdAt       DateTime        @default(now())
+  member          Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  document        MemberDocument? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([uploadExpiresAt])
 }
 
 model Regulation {

@@ -25,7 +25,7 @@ const SAMPLE_META = [
     city: "Utrecht",
     isFree: true,
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
-    whatsapp: "31684603406",
+    whatsapp: "31624798887",
   },
   {
     id: "item-2",
@@ -33,7 +33,7 @@ const SAMPLE_META = [
     city: "Rotterdam",
     isFree: true,
     image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80",
-    whatsapp: "31684603406",
+    whatsapp: "31624798887",
   },
   {
     id: "item-3",
@@ -41,7 +41,7 @@ const SAMPLE_META = [
     city: "Amsterdam",
     isFree: true,
     image: "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=600&q=80",
-    whatsapp: "31684603406",
+    whatsapp: "31624798887",
   },
   {
     id: "item-4",
@@ -50,7 +50,7 @@ const SAMPLE_META = [
     isFree: false,
     price: "€ 45",
     image: "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80",
-    whatsapp: "31684603406",
+    whatsapp: "31624798887",
   },
 ];
 

@@ -1716,7 +1716,10 @@
     "newVolunteerApplication": "New Volunteer Application",
     "newVolunteerApplicationBy": "{name} submitted a volunteer application",
     "otpSendFailed": "Could not send the code. Please try again later.",
-    "otpIdentifierInvalid": "Invalid WhatsApp number or email format."
+    "otpIdentifierInvalid": "Invalid WhatsApp number or email format.",
+    "otpVerificationRequired": "Verification is missing or has expired. Please verify the OTP code again.",
+    "memberEmailAlreadyRegistered": "A membership application with this email already exists.",
+    "emailLinkedToAccount": "This email belongs to an existing account. Sign in first or use another email."
   },
   "notification": {
     "newTask": "You have been assigned a new task",
@@ -2442,7 +2445,8 @@
       "documentsGenerator": "Official Documents & Paperwork",
       "aiHub": "AI assistant",
       "workPlans": "Departments & Plans",
-      "auditLogs": "Audit Logs"
+      "auditLogs": "Audit Logs",
+      "organization": "Organizational Structure"
     },
     "tasksTitle": "Needs your attention",
     "tasksNote": "Real items from platform data, ordered by importance",
@@ -3288,6 +3292,97 @@
         "ipAddress": "IP Address",
         "timestamp": "Timestamp",
         "filterPlaceholder": "Filter by action..."
+      },
+      "organization": {
+        "title": "Organizational Structure & Offices",
+        "note": "3 governing and oversight bodies and 8 executive offices — roles, sub-committees, assignees and active work plans",
+        "governingTitle": "Governing & Oversight Bodies",
+        "executiveTitle": "Executive Offices",
+        "governingShort": "Bodies",
+        "executiveShort": "Offices",
+        "totalUnits": "Total units",
+        "activeAssignments": "Active assignments",
+        "peopleCount": "Assignees",
+        "plansCount": "Active plans",
+        "tasksCount": "Open tasks",
+        "subCommittees": "Sub-committees",
+        "noSubCommittees": "No sub-committees",
+        "activePlans": "Active work plans",
+        "noActivePlans": "No active work plans for this unit yet",
+        "assignToUnit": "Assign to this unit",
+        "assignTitle": "Assign a member or volunteer to the unit",
+        "unitLabel": "Organizational unit",
+        "personLabel": "Person",
+        "personTypeUser": "Registered user",
+        "personTypeMember": "Member / applicant",
+        "personTypeVolunteer": "Volunteer",
+        "personTypeAll": "All",
+        "candidatePlaceholder": "-- Select a person --",
+        "searchPlaceholder": "Search by name, email or phone...",
+        "searchButton": "Search",
+        "noCandidates": "No matching candidates",
+        "positionLabel": "Position in the unit",
+        "customTitleLabel": "Extra title (optional)",
+        "customTitlePlaceholder": "e.g. Youth committee lead",
+        "notesLabel": "Notes (optional)",
+        "permissionsLabel": "Granular permissions",
+        "permissionsHint": "Position defaults apply automatically; you can customise them before saving.",
+        "auditReadOnlyNote": "The Internal Audit Committee is read-only: no executive permissions, and tasks or plans cannot be routed to it.",
+        "routePlanLabel": "Route a work plan to the unit (optional)",
+        "planTitlePlaceholder": "Work plan title",
+        "planDescPlaceholder": "Short description of the plan",
+        "routeTaskLabel": "Route a task directly to the assignee (optional)",
+        "taskTitlePlaceholder": "Task title",
+        "taskDueLabel": "Due date",
+        "taskPriorityLabel": "Priority",
+        "priorityLow": "Low",
+        "priorityMedium": "Medium",
+        "priorityHigh": "High",
+        "saveAssignment": "Save assignment",
+        "selectPersonFirst": "Select a person, unit and position first",
+        "assignmentsTitle": "Organizational assignments",
+        "assignmentsNote": "Everyone holding a position in the bodies and offices, with effective permissions",
+        "noAssignments": "No assignments yet — start by assigning the first person to a unit.",
+        "colPerson": "Person",
+        "colUnit": "Unit",
+        "colPosition": "Position",
+        "colPermissions": "Permissions",
+        "colStatus": "Status",
+        "colActions": "Actions",
+        "remove": "Remove assignment",
+        "confirmRemove": "Remove this assignment? Linked tasks and plans are kept unchanged.",
+        "readOnlyBadge": "Read & audit only",
+        "auditUnitNote": "Independent oversight body: read and audit access to office records and financial reports without executive intervention.",
+        "noPermission": "No executive permissions",
+        "activeStatus": "Active",
+        "inactiveStatus": "Inactive",
+        "statusLabel": "Status",
+        "kinds": {
+          "governing": "Governing / oversight body",
+          "executive": "Executive office"
+        },
+        "positions": {
+          "head": "Office head",
+          "coordinator": "Committee coordinator",
+          "office_member": "Office member",
+          "volunteer": "Volunteer",
+          "committee_member": "Body / committee member"
+        },
+        "permissions": {
+          "canManageUnitMembers": "Manage unit members",
+          "canCreateWorkPlans": "Create work plans",
+          "canAssignTasks": "Assign tasks",
+          "canViewReports": "View reports",
+          "canReadFinance": "View financial records",
+          "canAudit": "Audit & oversight (read-only)"
+        },
+        "personTypes": {
+          "user": "Registered user",
+          "member": "Member / applicant",
+          "volunteer": "Volunteer"
+        },
+        "savedNotice": "Assignment saved successfully",
+        "removedNotice": "Assignment removed"
       }
     },
     "breadcrumbEvents": "Events",
@@ -3497,7 +3592,8 @@
         "bodyNl": "Dutch Content",
         "bodyEn": "English Content"
       }
-    }
+    },
+    "breadcrumbOrganization": "Organizational Structure"
   },
   "pricingCheckout": {
     "title": "Complete your membership",

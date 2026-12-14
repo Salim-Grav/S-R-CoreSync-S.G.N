@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
+import { canReadFinancialLogs, getUserUnitAccess } from "@/lib/org-structure";
 
-export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as any)?.role !== "admin") {
+/** GET /api/donations/stats — إحصاءات التبرعات (قراءة فقط، تشمل لجنة الرقابة الداخلية) */
+export async function GET(req: Request) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const access = await getUserUnitAccess(ctx.id);
+  if (!canReadFinancialLogs(ctx, access)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const totalCount = await prisma.donation.count();

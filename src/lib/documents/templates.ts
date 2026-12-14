@@ -60,7 +60,7 @@ export const SGN_ORGANIZATION_INFO = {
   street: "Laan van Meerdervoort 53-D",
   postcodeCity: "2517 AE Den Haag",
   country: "Nederland",
-  phone: "+31 6 24795887",
+  phone: "+31 6 24798887",
   contactEmail: "info@sy-nl.org",
   website: "www.sy-nl.org",
   officialWebsite: SITE_URL,

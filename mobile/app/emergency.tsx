@@ -12,7 +12,7 @@ export default function EmergencyScreen() {
   };
 
   const handleWhatsApp = () => {
-    Linking.openURL("https://wa.me/31684603406");
+    Linking.openURL("https://wa.me/31624798887");
   };
 
   const emergencyContacts = [

@@ -10,9 +10,11 @@ import { Check, RefreshCw, X } from "lucide-react";
 
 type VaultDocument = {
   id: string;
-  type?: string | null;
-  fileName?: string | null;
-  url?: string | null;
+  title?: string | null;
+  category?: string | null;
+  mimeType?: string | null;
+  hasFile?: boolean;
+  legacy?: boolean;
   status: string;
   createdAt: string;
   member?: { id: string; nameAr: string; nameNl: string } | null;
@@ -116,12 +118,12 @@ export default function V2VaultPage() {
                       {locale === "ar" ? item.member?.nameAr : item.member?.nameNl}
                     </td>
                     <td className="py-3.5 text-xs text-[#6f7a70]">
-                      {item.url ? (
-                        <a href={item.url} target="_blank" rel="noreferrer" className="font-bold text-[#1a5632] underline">
+                      {item.hasFile ? (
+                        <a href={`/api/admin/vault/${item.id}/file`} target="_blank" rel="noreferrer" className="font-bold text-[#1a5632] underline">
                           {tp("openDocument")}
                         </a>
                       ) : (
-                        item.fileName || item.type || "—"
+                        item.title || item.category || "—"
                       )}
                     </td>
                     <td className="py-3.5">

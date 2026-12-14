@@ -6,6 +6,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
 import { attemptsKeyFor, clearFailedAttempts } from "@/lib/otp-attempts";
+import { normalizeOtpIdentifier } from "@/lib/otp-verification";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: إرسال OTP مكلف (واتساب) — ٥ رسائل كل ١٠ دقائق لكل IP
@@ -26,11 +27,12 @@ export async function POST(req: Request) {
   try {
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
     const body = await req.json().catch(() => ({}));
-    const rawId = typeof body?.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
-    if (!rawId) {
+    // توحيد المعرّف (هاتف بلا مسافات/شرطات أو بريد بأحرف صغيرة) حتى يتطابق
+    // مع ما يُدخله المستخدم في نموذج الانتساب لاحقًا.
+    const identifier = normalizeOtpIdentifier(body?.identifier);
+    if (!identifier) {
       return NextResponse.json({ error: tReq(req, 'api.otpIdentifierRequired') }, { status: 400 });
     }
-    const identifier = rawId;
 
     // حدّ لكل وجهة حتى لا يُغرق أحد مستلماً برسائل حتى لو تغيّر الـIP
     const destLimited = await tooManyShared(otpDestLimiter, identifier);

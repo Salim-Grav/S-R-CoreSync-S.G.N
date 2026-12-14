@@ -1,14 +1,26 @@
 import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
+/**
+ * GET /api/members/directory — دليل الأعضاء العام (بيانات مختصرة).
+ * S-03: حدّ ٦٠ طلبًا/دقيقة/IP (fail-closed) + ترقيم إجباري: page ≥ 1، limit بين 1 و50 (الافتراضي 20).
+ */
 export async function GET(req: NextRequest) {
+  const limited = await tooManyShared(endpointLimiters.directoryRead, clientKey(req));
+  if (limited) return limited;
+
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") || "";
   const gender = searchParams.get("gender") || "";
   const originCity = searchParams.get("originCity") || "";
   const nlProvincie = searchParams.get("nlProvincie") || "";
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-  const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "20", 10)));
+
+  const parsedPage = parseInt(searchParams.get("page") || "1", 10);
+  const parsedLimit = parseInt(searchParams.get("limit") || "20", 10);
+  const page = Math.min(1000, Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1));
+  const limit = Math.min(50, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 20));
   const skip = (page - 1) * limit;
 
   const where: Record<string, unknown> = { status: "accepted", showInPublicProfile: true };

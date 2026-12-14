@@ -11,7 +11,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import {
   BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
-  MousePointerClick, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, UserCog, Users,
+  MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, UserCog, Users,
   Wallet, X,
 } from "lucide-react";
 
@@ -22,6 +22,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     key: "today",
     items: [
       { key: "overview", href: "/dashboard/v2", icon: LayoutDashboard },
+      { key: "organization", href: "/dashboard/v2/organization", icon: Network },
       { key: "aiHub", href: "/dashboard/v2#ai-assistant", icon: Sparkles },
       { key: "workPlans", href: "/dashboard/v2/work-plans", icon: Briefcase },
       { key: "tasks", href: "/dashboard/v2/tasks", icon: CheckSquare },

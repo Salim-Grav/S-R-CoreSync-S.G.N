@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { endpointLimiters } from "@/lib/endpoint-limits";
+import { clientKey, tooManyShared } from "@/lib/request-guard";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  // S-03: حدّ ١٢٠ طلبًا/دقيقة/IP لمنع كشط الملفات العامة
+  const limited = await tooManyShared(endpointLimiters.publicUserRead, clientKey(req));
+  if (limited) return limited;
+
   const { id } = await params;
   const user = await prisma.user.findUnique({
     where: { id },

@@ -1716,7 +1716,10 @@
     "newVolunteerApplication": "Nieuwe vrijwilligersaanvraag",
     "newVolunteerApplicationBy": "{name} heeft een vrijwilligersaanvraag ingediend",
     "otpSendFailed": "Code kon niet worden verzonden. Probeer het later opnieuw.",
-    "otpIdentifierInvalid": "Ongeldig WhatsApp-nummer of e-mailadres."
+    "otpIdentifierInvalid": "Ongeldig WhatsApp-nummer of e-mailadres.",
+    "otpVerificationRequired": "Verificatie ontbreekt of is verlopen. Verifieer de OTP-code opnieuw.",
+    "memberEmailAlreadyRegistered": "Er bestaat al een lidmaatschapsaanvraag met dit e-mailadres.",
+    "emailLinkedToAccount": "Dit e-mailadres hoort bij een bestaand account. Log eerst in of gebruik een ander e-mailadres."
   },
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",
@@ -2442,7 +2445,8 @@
       "documentsGenerator": "Officiële Documenten & Papierwerk",
       "aiHub": "AI-assistent",
       "workPlans": "Afdelingen & Werkplannen",
-      "auditLogs": "Auditlogboek"
+      "auditLogs": "Auditlogboek",
+      "organization": "Organisatiestructuur"
     },
     "tasksTitle": "Vraagt uw aandacht",
     "tasksNote": "Echte items uit platformgegevens, gesorteerd op belangrijkheid",
@@ -3288,6 +3292,97 @@
         "ipAddress": "IP-adres",
         "timestamp": "Tijdstip",
         "filterPlaceholder": "Filter op actie..."
+      },
+      "organization": {
+        "title": "Organisatiestructuur & bureaus",
+        "note": "3 bestuurs- en toezichthoudende organen en 8 uitvoerende bureaus — rollen, subcommissies, toegewezen personen en actieve werkplannen",
+        "governingTitle": "Bestuurs- en toezichthoudende organen",
+        "executiveTitle": "Uitvoerende bureaus",
+        "governingShort": "Organen",
+        "executiveShort": "Bureaus",
+        "totalUnits": "Totaal eenheden",
+        "activeAssignments": "Actieve toewijzingen",
+        "peopleCount": "Toegewezen",
+        "plansCount": "Actieve plannen",
+        "tasksCount": "Open taken",
+        "subCommittees": "Subcommissies",
+        "noSubCommittees": "Geen subcommissies",
+        "activePlans": "Actieve werkplannen",
+        "noActivePlans": "Nog geen actieve werkplannen voor deze eenheid",
+        "assignToUnit": "Toewijzen aan deze eenheid",
+        "assignTitle": "Lid of vrijwilliger aan de eenheid toewijzen",
+        "unitLabel": "Organisatorische eenheid",
+        "personLabel": "Persoon",
+        "personTypeUser": "Geregistreerde gebruiker",
+        "personTypeMember": "Lid / aanvrager",
+        "personTypeVolunteer": "Vrijwilliger",
+        "personTypeAll": "Alle",
+        "candidatePlaceholder": "-- Kies een persoon --",
+        "searchPlaceholder": "Zoek op naam, e-mail of telefoon...",
+        "searchButton": "Zoeken",
+        "noCandidates": "Geen overeenkomende kandidaten",
+        "positionLabel": "Functie in de eenheid",
+        "customTitleLabel": "Extra titel (optioneel)",
+        "customTitlePlaceholder": "bijv. voorzitter jeugdcommissie",
+        "notesLabel": "Opmerkingen (optioneel)",
+        "permissionsLabel": "Gedetailleerde rechten",
+        "permissionsHint": "Standaardrechten van de functie worden automatisch toegepast; je kunt ze voor het opslaan aanpassen.",
+        "auditReadOnlyNote": "De Interne Auditcommissie is alleen-lezen: geen uitvoerende rechten en er kunnen geen taken of plannen aan worden gericht.",
+        "routePlanLabel": "Werkplan aan de eenheid richten (optioneel)",
+        "planTitlePlaceholder": "Titel werkplan",
+        "planDescPlaceholder": "Korte omschrijving van het plan",
+        "routeTaskLabel": "Taak direct aan de toegewezene richten (optioneel)",
+        "taskTitlePlaceholder": "Titel taak",
+        "taskDueLabel": "Deadline",
+        "taskPriorityLabel": "Prioriteit",
+        "priorityLow": "Laag",
+        "priorityMedium": "Normaal",
+        "priorityHigh": "Hoog",
+        "saveAssignment": "Toewijzing opslaan",
+        "selectPersonFirst": "Kies eerst een persoon, eenheid en functie",
+        "assignmentsTitle": "Organisatorische toewijzingen",
+        "assignmentsNote": "Iedereen met een functie in de organen en bureaus, met effectieve rechten",
+        "noAssignments": "Nog geen toewijzingen — wijs eerst iemand toe aan een eenheid.",
+        "colPerson": "Persoon",
+        "colUnit": "Eenheid",
+        "colPosition": "Functie",
+        "colPermissions": "Rechten",
+        "colStatus": "Status",
+        "colActions": "Acties",
+        "remove": "Toewijzing verwijderen",
+        "confirmRemove": "Deze toewijzing verwijderen? Gekoppelde taken en plannen blijven ongewijzigd.",
+        "readOnlyBadge": "Alleen lezen & auditen",
+        "auditUnitNote": "Onafhankelijk toezichthoudend orgaan: inzage en audit van bureaugegevens en financiële rapporten zonder uitvoerende bevoegdheid.",
+        "noPermission": "Geen uitvoerende rechten",
+        "activeStatus": "Actief",
+        "inactiveStatus": "Inactief",
+        "statusLabel": "Status",
+        "kinds": {
+          "governing": "Bestuurs- / toezichthoudend orgaan",
+          "executive": "Uitvoerend bureau"
+        },
+        "positions": {
+          "head": "Bureauhoofd",
+          "coordinator": "Commissiecoördinator",
+          "office_member": "Bureaumedewerker",
+          "volunteer": "Vrijwilliger",
+          "committee_member": "Lid orgaan / commissie"
+        },
+        "permissions": {
+          "canManageUnitMembers": "Leden van de eenheid beheren",
+          "canCreateWorkPlans": "Werkplannen maken",
+          "canAssignTasks": "Taken toewijzen",
+          "canViewReports": "Rapporten bekijken",
+          "canReadFinance": "Financiële gegevens bekijken",
+          "canAudit": "Audit & toezicht (alleen-lezen)"
+        },
+        "personTypes": {
+          "user": "Geregistreerde gebruiker",
+          "member": "Lid / aanvrager",
+          "volunteer": "Vrijwilliger"
+        },
+        "savedNotice": "Toewijzing opgeslagen",
+        "removedNotice": "Toewijzing verwijderd"
       }
     },
     "breadcrumbEvents": "Evenementen",
@@ -3497,7 +3592,8 @@
         "bodyNl": "Nederlandse inhoud",
         "bodyEn": "Engelse inhoud"
       }
-    }
+    },
+    "breadcrumbOrganization": "Organisatiestructuur"
   },
   "pricingCheckout": {
     "title": "Lidmaatschap afronden",

@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
+import { getApiMessage } from "@/lib/api-messages";
+import { canReadFinancialLogs, getUserUnitAccess } from "@/lib/org-structure";
 
-/** تصدير كل التبرعات كملف CSV — للمشرفين فقط، وبياناته من قاعدة البيانات لا من تقديرات. */
-export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as any)?.role !== "admin") {
+/** تصدير كل التبرعات كملف CSV — للقيادة/المالك، ولمالك الاطلاع المالي، ولجنة الرقابة الداخلية (قراءة فقط)، وبياناته من قاعدة البيانات. */
+export async function GET(req: Request) {
+  const sessionUser = await getSessionUser(req);
+  const ctx = await getUserAuthContext(sessionUser?.id);
+  if (!ctx) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const access = await getUserUnitAccess(ctx.id);
+  if (!canReadFinancialLogs(ctx, access)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const donations = await prisma.donation.findMany({ orderBy: { createdAt: "desc" } });
@@ -28,6 +35,17 @@ export async function GET() {
         .join(","),
     ),
   ];
+
+  // تسجيل عملية التصدير المالية في سجل التدقيق
+  const { recordAuditLog } = await import("@/lib/audit");
+  await recordAuditLog({
+    userId: ctx.id,
+    action: "donations.export",
+    targetTable: "Donation",
+    targetId: null,
+    details: { count: donations.length, readOnly: access.auditReadOnly },
+    req,
+  });
 
   return new NextResponse(lines.join("\r\n"), {
     headers: {

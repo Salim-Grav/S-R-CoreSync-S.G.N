@@ -40,7 +40,7 @@ const PROVINCES: ProvinceData[] = [
     highlightEn: "Primary headquarters of SGN, main legal bureau, and community operations.",
     highlightNl: "Hoofdkantoor van de vereniging, juridisch advies en coördinatiecentrum.",
     centers: [
-      { nameAr: "مقر الأمانة العامة للجالية السورية", nameNl: "SGN Hoofdkantoor", address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag", phone: "+31 6 84 60 34 06" },
+      { nameAr: "مقر الأمانة العامة للجالية السورية", nameNl: "SGN Hoofdkantoor", address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag", phone: "+31 6 24 79 88 87" },
       { nameAr: "المركز الثقافي والتعليمي بروتردام", nameNl: "Cultureel Centrum Rotterdam", address: "Rotterdam Centrum", phone: "+31 10 234 5678" },
     ],
     partners: [

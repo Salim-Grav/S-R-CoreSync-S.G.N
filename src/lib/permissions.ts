@@ -25,6 +25,7 @@ export type Permission =
   | "users.view" | "users.edit_role" | "users.delete"
   | "settings.view" | "settings.edit"
   | "departments.manage"
+  | "organization.view" | "organization.manage" | "organization.assign"
   | "volunteers.view" | "volunteers.manage"
   | "subscribers.view" | "subscribers.export"
   | "landing.create" | "landing.edit" | "landing.delete" | "landing.publish"
@@ -80,6 +81,9 @@ export const PERMISSION_TO_FLAG: Record<Permission, PermissionFlagKey | "ownerOn
   "settings.view": "ownerOnly",
   "settings.edit": "ownerOnly",
   "departments.manage": "ownerOnly",
+  "organization.view": "canViewReports",
+  "organization.manage": "canManageDepartmentMembers",
+  "organization.assign": "canManageDepartmentMembers",
   "ads.create": "ownerOnly",
   "ads.edit": "ownerOnly",
   "ads.delete": "ownerOnly",

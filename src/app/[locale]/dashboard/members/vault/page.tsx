@@ -12,7 +12,8 @@ import { formatDate } from "@/lib/date";
 interface DocWithMember {
   id: string;
   title: string;
-  fileUrl: string;
+  hasFile: boolean;
+  mimeType: string | null;
   category: string | null;
   analysis: string | null;
   status: string;
@@ -206,7 +207,13 @@ export default function AdminVaultPage() {
                 </div>
 
                 <div className="rounded-xl overflow-hidden border bg-gray-50 aspect-video flex items-center justify-center">
-                  <img src={selectedDoc.fileUrl} alt="" className="max-w-full max-h-full object-contain" />
+                  {!selectedDoc.hasFile ? (
+                    <FileText className="w-10 h-10 text-gray-300" />
+                  ) : (selectedDoc.mimeType || "").startsWith("image/") ? (
+                    <img src={`/api/admin/vault/${selectedDoc.id}/file`} alt={selectedDoc.title} className="max-w-full max-h-full object-contain" />
+                  ) : (
+                    <iframe src={`/api/admin/vault/${selectedDoc.id}/file`} title={selectedDoc.title} className="w-full h-full" />
+                  )}
                 </div>
 
                 {selectedDoc.analysis && (
@@ -223,7 +230,7 @@ export default function AdminVaultPage() {
 
                 <div className="flex flex-col gap-2">
                   <a
-                    href={selectedDoc.fileUrl}
+                    href={`/api/admin/vault/${selectedDoc.id}/file`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 w-full py-2.5 bg-gray-900 text-white rounded-xl text-sm font-bold hover:bg-black transition-all"
