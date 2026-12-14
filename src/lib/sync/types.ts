@@ -116,6 +116,7 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     enabled: true,
     category: "أخبار سوريا", // i18n-ignore
     sourceLanguage: "ar",
+    translate: true,
     newsCategory: "syria",
     sourceLabel: "تلفزيون سوريا", // i18n-ignore
   },
@@ -126,6 +127,7 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     enabled: true,
     category: "أخبار سوريا", // i18n-ignore
     sourceLanguage: "ar",
+    translate: true,
     newsCategory: "syria",
     sourceLabel: "سانا", // i18n-ignore
   },
