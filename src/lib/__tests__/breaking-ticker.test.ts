@@ -63,7 +63,7 @@ describe("Breaking News Ticker & Syria TV RSS", () => {
     vi.mocked((prisma as any).appSetting.findUnique).mockResolvedValueOnce({
       value: JSON.stringify({ enabled: true }),
     });
-    vi.mocked((prisma as any).post.findMany).mockResolvedValueOnce([]);
+    vi.mocked((prisma as any).post.findMany).mockResolvedValue([]);
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     const nlRes = await getBreakingTickerPayload("nl");

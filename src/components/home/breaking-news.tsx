@@ -25,7 +25,7 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [items, setItems] = useState<TickerItem[]>([]);
-  const [source, setSource] = useState<"syria_tv" | "community" | "fallback" | "disabled">("community");
+  const [source, setSource] = useState<"syria_tv" | "community" | "mixed" | "fallback" | "disabled">("community");
   const [enabled, setEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const excludeKey = excludeSlugs.join(",");
@@ -62,17 +62,17 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
     source === "syria_tv" ? t("breaking.syriaUpdates") : t("breaking.label");
 
   return (
-    <div className="bg-[#8b1e1e] text-white overflow-hidden border-b border-red-900 select-none" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="max-w-7xl mx-auto flex items-center h-10 relative">
+    <div className="bg-[#8b1e1e] text-white overflow-hidden border-b border-red-900 select-none w-full max-w-full" dir={isRtl ? "rtl" : "ltr"}>
+      <div className="max-w-7xl mx-auto flex items-center h-10 min-w-0 overflow-hidden">
         {/* التسمية الثابتة */}
-        <div className="bg-white text-[#8b1e1e] px-3.5 h-full flex items-center gap-2 font-black text-xs sm:text-sm z-20 shadow-md flex-shrink-0">
-          <Radio className="w-4 h-4 animate-pulse" />
-          <span>{badgeLabel}</span>
+        <div className="bg-white text-[#8b1e1e] px-2.5 sm:px-3.5 h-full flex items-center gap-1.5 sm:gap-2 font-black text-[11px] sm:text-sm z-20 shadow-md flex-shrink-0 max-w-[42%] sm:max-w-none">
+          <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-pulse flex-shrink-0" />
+          <span className="truncate">{badgeLabel}</span>
         </div>
 
         {/* الشريط المتحرك التفاعلي (يتوقف عند التمرير بالماوس) */}
-        <div className="flex-1 overflow-hidden relative h-full flex items-center">
-          <div className="flex gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous">
+        <div className="flex-1 min-w-0 overflow-hidden relative h-full flex items-center">
+          <div className="flex gap-8 sm:gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous">
             {[...items, ...items].map((item, index) => {
               const label = formatLocalizedDigits(item.title, locale);
               if (item.external && item.url) {

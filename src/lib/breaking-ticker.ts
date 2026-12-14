@@ -16,7 +16,7 @@ export interface TickerItem {
 
 export interface BreakingTickerPayload {
   enabled: boolean;
-  source: "syria_tv" | "community" | "fallback" | "disabled";
+  source: "syria_tv" | "community" | "mixed" | "fallback" | "disabled";
   items: TickerItem[];
 }
 
@@ -117,6 +117,17 @@ export function resetTickerCacheForTests() {
   rssCache = null;
 }
 
+function toTickerItem(r: { id: string; title: string; slug: string | null; category: string | null }, safeLocale: "ar" | "en" | "nl"): TickerItem {
+  return {
+    id: r.id,
+    title: r.title,
+    url: null,
+    slug: r.slug,
+    category: localizeCategory(r.category || "", safeLocale),
+    external: false,
+  };
+}
+
 export async function getBreakingTickerPayload(
   locale = "ar",
   excludeSlugs: string[] = []
@@ -127,46 +138,70 @@ export async function getBreakingTickerPayload(
     return { enabled: false, source: "disabled", items: [] };
   }
 
-  // للعربية: جلب عاجل تلفزيون سوريا عبر RSS أولاً (تطبيق العزل اللغوي: عربي فقط في القسم العربي)
-  if (safeLocale === "ar") {
-    const syriaItems = await fetchSyriaTvTickerItems(5);
-    if (syriaItems.length > 0) {
-      return { enabled: true, source: "syria_tv", items: syriaItems };
-    }
-  }
-
-  // احتياط / للأقسام غير العربية: إعلانات وأخبار الجالية المثبتة ثم الأحدث باللغة نفسها
   const excluded = new Set(excludeSlugs);
-  const rows = await prisma.post
-    .findMany({
-      where: {
-        published: true,
-        locale: safeLocale,
-        newsCategory: "community",
-      },
+
+  const [communityRows, syriaRows, generalRows, syriaRss] = await Promise.all([
+    prisma.post.findMany({
+      where: { published: true, locale: safeLocale, newsCategory: "community" },
       orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
-      take: 15,
+      take: 10,
       select: { id: true, title: true, slug: true, category: true },
-    })
-    .catch(() => []);
+    }).catch(() => []),
+    prisma.post.findMany({
+      where: { published: true, locale: safeLocale, newsCategory: "syria" },
+      orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
+      take: 10,
+      select: { id: true, title: true, slug: true, category: true },
+    }).catch(() => []),
+    prisma.post.findMany({
+      where: { published: true, locale: safeLocale, newsCategory: "partner_general" },
+      orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
+      take: 10,
+      select: { id: true, title: true, slug: true, category: true },
+    }).catch(() => []),
+    safeLocale === "ar" ? fetchSyriaTvTickerItems(3) : Promise.resolve([] as TickerItem[]),
+  ]);
 
-  const communityItems: TickerItem[] = rows
-    .filter((r) => r.slug && !excluded.has(r.slug) && isPureLocaleText(r.title, safeLocale))
-    .slice(0, 6)
-    .map((r) => ({
-      id: r.id,
-      title: r.title,
-      url: null,
-      slug: r.slug!,
-      category: localizeCategory(r.category || "", safeLocale),
-      external: false,
-    }));
+  const pick = (rows: { id: string; title: string; slug: string | null; category: string | null }[], n: number) =>
+    rows
+      .filter((r) => r.slug && !excluded.has(r.slug) && isPureLocaleText(r.title, safeLocale))
+      .slice(0, n)
+      .map((r) => toTickerItem(r, safeLocale));
 
-  if (communityItems.length > 0) {
-    return { enabled: true, source: "community", items: communityItems };
+  const communityItems = pick(communityRows, 3);
+  const syriaItems = pick(syriaRows, 3);
+  const generalItems = pick(generalRows, 2);
+
+  // Mix in order: community, syria, general (interleaved feel) and keep unique
+  const seen = new Set<string>();
+  const mixed: TickerItem[] = [];
+  const pushUnique = (item: TickerItem) => {
+    const key = item.slug || item.id;
+    if (seen.has(key)) return;
+    seen.add(key);
+    mixed.push(item);
+  };
+
+  const buckets = [communityItems, syriaItems, generalItems];
+  const maxLen = Math.max(...buckets.map((b) => b.length), 0);
+  for (let i = 0; i < maxLen; i++) {
+    for (const b of buckets) if (b[i]) pushUnique(b[i]);
   }
 
-  // نص ترحيبي احتياطي معزول لغوياً
+  // For Arabic, if DB has little Syria content, supplement with Syria TV RSS
+  if (safeLocale === "ar" && syriaItems.length < 2) {
+    for (const item of syriaRss) pushUnique(item);
+  }
+
+  if (mixed.length > 0) {
+    return { enabled: true, source: "mixed", items: mixed.slice(0, 10) };
+  }
+
+  // Fallback to Syria RSS alone (ar) then welcome
+  if (safeLocale === "ar" && syriaRss.length > 0) {
+    return { enabled: true, source: "syria_tv", items: syriaRss };
+  }
+
   return {
     enabled: true,
     source: "fallback",

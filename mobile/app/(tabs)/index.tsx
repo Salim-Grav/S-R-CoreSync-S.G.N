@@ -15,7 +15,7 @@ export default function HomeScreen() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
-  const [newsScope, setNewsScope] = useState<"" | "community" | "partner_general">("");
+  const [newsScope, setNewsScope] = useState<"" | "community" | "syria" | "partner_general">("");
   const [search, setSearch] = useState("");
   const [ticker, setTicker] = useState<{
     enabled: boolean;
@@ -34,6 +34,7 @@ export default function HomeScreen() {
   const categories = [
     { key: "all", apiValue: "" },
     { key: "communityNews", apiValue: "أخبار الجالية" },
+    { key: "syriaNews", apiValue: "أخبار سوريا" },
     { key: "netherlandsNews", apiValue: "أخبار هولندا" },
     { key: "europeNews", apiValue: "أخبار أوروبا" },
     { key: "economy", apiValue: "اقتصاد" },
@@ -48,6 +49,7 @@ export default function HomeScreen() {
   const getCategoryTranslation = (cat: string) => {
     if (!cat) return "";
     if (cat === "أخبار الجالية") return t("categories.communityNews");
+    if (cat === "أخبار سوريا") return t("categories.syriaNews");
     if (cat === "أخبار هولندا") return t("categories.netherlandsNews");
     if (cat === "أخبار أوروبا") return t("categories.europeNews");
     if (cat === "اقتصاد") return t("categories.economy");
@@ -68,13 +70,15 @@ export default function HomeScreen() {
     setLoading(true);
     try {
       if (!newsScope && !category) {
-        const [commRes, genRes] = await Promise.all([
+        const [commRes, syriaRes, genRes] = await Promise.all([
           getNews(1, undefined, locale, "community"),
+          getNews(1, undefined, locale, "syria"),
           getNews(1, undefined, locale, "partner_general"),
         ]);
         const commList = Array.isArray(commRes) ? commRes : commRes.posts || [];
+        const syriaList = Array.isArray(syriaRes) ? syriaRes : syriaRes.posts || [];
         const genList = Array.isArray(genRes) ? genRes : genRes.posts || [];
-        setPosts([...commList.slice(0, 6), ...genList.slice(0, 6)]);
+        setPosts([...commList.slice(0, 6), ...syriaList.slice(0, 4), ...genList.slice(0, 4)]);
       } else {
         const data = await getNews(1, category || undefined, locale, newsScope || undefined);
         setPosts(Array.isArray(data) ? data : data.posts || []);
@@ -257,9 +261,9 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Scope Filter: All vs Community vs Partner */}
-      <View style={{ flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 16, gap: 8, marginBottom: 8 }}>
-        {(["", "community", "partner_general"] as const).map((scope) => {
+      {/* Scope Filter: All vs Community vs Syria vs Partner */}
+      <View style={{ flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 16, gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+        {(["", "community", "syria", "partner_general"] as const).map((scope) => {
           const active = newsScope === scope;
           return (
             <TouchableOpacity
@@ -279,6 +283,8 @@ export default function HomeScreen() {
                   ? t("newsClassification.allScopes")
                   : scope === "community"
                   ? t("newsClassification.communityOnly")
+                  : scope === "syria"
+                  ? t("nav.syriaNews")
                   : t("newsClassification.partnerGeneral")}
               </Text>
             </TouchableOpacity>
