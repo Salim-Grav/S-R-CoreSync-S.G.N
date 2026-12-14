@@ -120,16 +120,6 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     sourceLabel: "تلفزيون سوريا", // i18n-ignore
   },
   {
-    name: "enab-baladi",
-    type: "rss",
-    url: "https://www.enabbaladi.net/feed/",
-    enabled: true,
-    category: "أخبار سوريا", // i18n-ignore
-    sourceLanguage: "ar",
-    newsCategory: "syria",
-    sourceLabel: "عنب بلدي", // i18n-ignore
-  },
-  {
     name: "sana-syria",
     type: "rss",
     url: "https://sana.sy/?feed=rss2",
