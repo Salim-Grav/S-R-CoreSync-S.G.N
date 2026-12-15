@@ -3,21 +3,14 @@
 import { useTranslations, useLocale } from "next-intl";
 import { relativeTimeKey, relativeTimeParts } from "@/lib/relative-time";
 import { localizeCategory } from "@/lib/language-guard";
-import { localizeAuthor } from "@/lib/author-name";
 import { TopBar } from "@/components/home/top-bar";
 import { SiteHeader } from "@/components/home/site-header";
 import { BreakingNews } from "@/components/home/breaking-news";
-import { HeroSection } from "@/components/home/hero-section";
-import { CategoryGrid } from "@/components/home/category-grid";
-import { FeaturedList } from "@/components/home/featured-list";
-import { Sidebar } from "@/components/home/sidebar";
-import { MoreNews } from "@/components/home/more-news";
-import { LatestVideos } from "@/components/home/latest-videos";
-import { Newsletter } from "@/components/home/newsletter";
+import { InstitutionalWelcome } from "@/components/home/institutional-welcome";
+import { JannahNewsGrid, type JannahPost } from "@/components/home/jannah-news-grid";
+import { EventsAndOffices } from "@/components/home/events-and-offices";
+import { MediaCenter } from "@/components/home/media-center";
 import { HomeProvinceMap } from "@/components/home/home-province-map";
-import { CommunityPrioritySections } from "@/components/home/community-priority-sections";
-
-import { Ads } from "@/components/ads";
 import { CommunityStats } from "@/components/community-stats";
 
 interface PostData {
@@ -49,7 +42,6 @@ interface HomePageClientProps {
 }
 
 export function HomePageClient({
-  posts,
   communityPosts = [],
   syriaPosts = [],
   generalPosts = [],
@@ -68,89 +60,79 @@ export function HomePageClient({
     return t(relativeTimeKey(unit), { count });
   }
 
-  const featured = posts.slice(0, 4).map((p) => ({
-    title: p.title,
-    cat: categoryLabel(p.category),
-    img: p.image,
-    excerpt: p.excerpt || "",
-    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
-    time: timeAgo(p.createdAt),
-    slug: p.slug,
-    videoId: p.videoId || undefined,
-  }));
+  /**
+   * تحويل المقالات إلى شكل شبكة Jannah مع ضمان عدم التكرار:
+   * البلوكات الثلاثة تأخذ مصادر مختلفة أصلاً (community / partner_general / syria)،
+   * ومع ذلك نستبعد المعرّفات التي ظهرت في بلوك أعلى حفاظاً على صفر تكرار.
+   */
+  const seenIds = new Set<string>();
+  const toJannah = (list: PostData[]): JannahPost[] => {
+    const out: JannahPost[] = [];
+    for (const p of list) {
+      if (seenIds.has(p.id)) continue;
+      seenIds.add(p.id);
+      out.push({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        excerpt: p.excerpt,
+        image: p.image,
+        category: p.category,
+        source: p.source,
+        sourceLabel: p.sourceLabel,
+        newsCategory: p.newsCategory,
+        isPinned: p.isPinned,
+        createdAt: p.createdAt,
+      });
+    }
+    return out;
+  };
 
-  const secondary = posts.slice(4, 6).map((p) => ({
-    title: p.title,
-    cat: categoryLabel(p.category),
-    img: p.image,
-    excerpt: p.excerpt || "",
-    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
-    time: timeAgo(p.createdAt),
-    slug: p.slug,
-    videoId: p.videoId || undefined,
-  }));
+  const jannahCommunity = toJannah(communityPosts);
+  const jannahNetherlands = toJannah(generalPosts);
+  const jannahSyria = toJannah(syriaPosts);
 
-  // كل قسم يأخذ نافذة مختلفة — كان Sidebar و MoreNews يعرضان نفس الأربع أخبار
-  const sidebarNews = posts.slice(6, 10).map((p) => ({
-    title: p.title,
-    cat: categoryLabel(p.category),
-    img: p.image,
-    time: timeAgo(p.createdAt),
-    slug: p.slug,
-    videoId: p.videoId || undefined,
-  }));
-
-  const moreNews = posts.slice(10, 16).map((p) => ({
-    title: p.title,
-    cat: categoryLabel(p.category),
-    img: p.image,
-    time: timeAgo(p.createdAt),
-    slug: p.slug,
-    videoId: p.videoId || undefined,
-  }));
-
-  const usedSlugs = [...featured, ...secondary, ...sidebarNews, ...moreNews].map((p) => p.slug);
+  // شريط الأخبار العاجلة لا يعرض ما ظهر أصلاً في شبكة أخبار الجالية/هولندا/سوريا
+  const gridSlugs = [...jannahCommunity, ...jannahNetherlands, ...jannahSyria].map((p) => p.slug);
 
   const videos = videoPosts.map((p) => ({
     title: p.title,
     cat: categoryLabel(p.category),
     img: p.image,
-    excerpt: p.excerpt || "",
-    author: localizeAuthor(p.author?.name, locale) || t("site.shortTitle"),
     time: timeAgo(p.createdAt),
     slug: p.slug,
     videoId: p.videoId || undefined,
-    content: "",
   }));
 
   return (
     <div dir="auto" className="min-h-screen bg-background text-foreground">
       <TopBar />
       <SiteHeader />
-      <BreakingNews excludeSlugs={usedSlugs} />
+      <BreakingNews excludeSlugs={gridSlugs} />
+
+      {/* 1) البطل الترحيبي المؤسسي — رسالة الجالية السورية في هولندا */}
+      <InstitutionalWelcome />
+
+      {/* 2) الجالية في أرقام — مباشرة تحت البطل */}
       <CommunityStats />
+
+      {/* 3) شبكة الأخبار غير المتماثلة (Jannah) — أخبار الجالية / هولندا / سوريا بلا أي تكرار */}
+      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <JannahNewsGrid
+          communityPosts={jannahCommunity}
+          netherlandsPosts={jannahNetherlands}
+          syriaPosts={jannahSyria}
+        />
+      </main>
+
+      {/* 4) توزع الجالية في مقاطعات هولندا الاثنتي عشرة — مباشرة تحت شبكة الأخبار */}
       <HomeProvinceMap />
 
-      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-8">
-            <HeroSection posts={featured} />
-            <CategoryGrid />
-            <div className="grid md:grid-cols-2 gap-6">
-              <FeaturedList posts={secondary} />
-            </div>
-          </div>
-          <div className="space-y-6">
-            <Sidebar latest={sidebarNews} />
-            <Ads position="sidebar" />
-          </div>
-        </div>
-        <CommunityPrioritySections communityPosts={communityPosts} syriaPosts={syriaPosts} generalPosts={generalPosts} />
-        <MoreNews posts={moreNews} />
-        <LatestVideos posts={videos} />
-        <Ads position="banner" className="my-6" />
-        <Newsletter />
-      </main>
+      {/* 5) الفعاليات القادمة والمكاتب التنفيذية */}
+      <EventsAndOffices />
+
+      {/* 6) المركز الإعلامي ومعرض الصور والفيديو — كتلة داكنة فوق التذييل */}
+      <MediaCenter videos={videos} />
     </div>
   );
 }

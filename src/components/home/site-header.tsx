@@ -30,9 +30,9 @@ import {
   ShieldAlert,
   Moon,
 } from "lucide-react";
-import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
+import { MessagesButton } from "@/components/home/messages-button";
 import { useSession, signOut } from "next-auth/react";
 import { FreeSyrianFlag, DutchFlag } from "@/components/flags";
 import { useFeatureFlags } from "@/lib/use-feature-flags";
@@ -310,6 +310,14 @@ const secondaryNav: Array<{ key: string; href: string; featureKey?: string }> = 
  */
 const SERVICES_MEGA_MENU_FLAG = "services_mega_menu";
 
+/**
+ * مفتاح release صريح لقائمة «كافة الخدمات والميزات».
+ * false = القائمة الشاملة وكل الخدمات المؤجلة مخفية تماماً في الواجهة العامة؛
+ * ولا يظهر علنياً سوى خدمتين مجانيتين: مواقيت الصلاة ودليل الطوارئ (SOS) في الشريط العلوي.
+ * توليد/التحقق من بطاقة العضوية يبقى داخل لوحة التحكم فقط (staff session).
+ */
+const ENABLE_SERVICES_MEGA_MENU = false;
+
 export function SiteHeader() {
   const t = useTranslations();
   const locale = useLocale();
@@ -322,7 +330,7 @@ export function SiteHeader() {
   const moreDropdownRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const { isVisible: isFeatureVisible } = useFeatureFlags();
-  const showServicesMegaMenu = isFeatureVisible(SERVICES_MEGA_MENU_FLAG);
+  const showServicesMegaMenu = ENABLE_SERVICES_MEGA_MENU && isFeatureVisible(SERVICES_MEGA_MENU_FLAG);
 
   // القائمة الشاملة (وكل الخدمات المؤجلة بداخلها) لا تُحسب إطلاقاً إلا عند تفعيل المفتاح الرئيسي.
   const visibleServiceGroups = showServicesMegaMenu
@@ -368,11 +376,22 @@ export function SiteHeader() {
             </div>
           </Link>
 
-          {/* User Controls & Language */}
+          {/* أدوات المستخدم (نهاية الشريط) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {session && <NotificationBell />}
+            {session ? (
+              <>
+                <NotificationBell />
+                <MessagesButton />
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="px-3 sm:px-4 py-2 bg-[#1a5632] text-white rounded-lg text-xs sm:text-sm font-bold hover:bg-[#0f3d23] transition-colors whitespace-nowrap"
+              >
+                {t("nav.login")}
+              </Link>
+            )}
             <ThemeToggle />
-            <LanguageSwitcher />
             {session ? (
               <div className="relative">
                 <button
@@ -420,16 +439,7 @@ export function SiteHeader() {
                   </>
                 )}
               </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <Link href="/login" className="px-2.5 sm:px-3 py-1.5 bg-[#1a5632] text-white rounded-lg text-[11px] sm:text-sm font-medium hover:bg-[#0f3d23] transition-colors whitespace-nowrap">
-                  {t("nav.login")}
-                </Link>
-                <Link href="/signup" className="hidden sm:inline-flex px-3 py-1.5 border border-[#1a5632] text-[#1a5632] dark:text-emerald-400 dark:border-emerald-500/60 rounded-lg text-xs sm:text-sm font-medium hover:bg-[#1a5632]/10 transition-colors whitespace-nowrap">
-                  {t("nav.signup")}
-                </Link>
-              </div>
-            )}
+            ) : null}
             <button className="lg:hidden p-2 text-muted-foreground hover:text-primary" onClick={() => setOpen(!open)} title={open ? "Close Menu" : "Open Menu"} aria-label={open ? "Close Menu" : "Open Menu"}>
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

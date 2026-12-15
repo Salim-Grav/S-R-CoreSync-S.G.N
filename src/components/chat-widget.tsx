@@ -223,7 +223,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end" dir={isRtl ? "rtl" : "ltr"}>
+    <div className="fixed bottom-6 left-6 z-40 flex flex-col items-start" dir={isRtl ? "rtl" : "ltr"}>
       {/* Popover Window */}
       {isOpen && (
         <div

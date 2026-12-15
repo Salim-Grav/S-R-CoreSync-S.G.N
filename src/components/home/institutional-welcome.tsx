@@ -1,0 +1,82 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { HeartHandshake, Target, Users2, ArrowLeft } from "lucide-react";
+
+/**
+ * بطاقة ترحيب مؤسسية — تعرّف برسالة SGN وأهدافها بشكل رصين.
+ */
+export function InstitutionalWelcome() {
+  const t = useTranslations("home");
+  const locale = useLocale();
+  const isRtl = locale === "ar";
+
+  return (
+    <section
+      dir={isRtl ? "rtl" : "ltr"}
+      className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-2"
+    >
+      <div className="relative overflow-hidden rounded-3xl border border-[#1a5632]/15 dark:border-[#c8a84e]/20 bg-gradient-to-br from-white via-emerald-50/50 to-emerald-100/60 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/40 shadow-sm">
+        {/* زخرفة خفيفة */}
+        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
+
+        <div className="relative p-6 sm:p-9 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 bg-[#1a5632] dark:bg-[#c8a84e] text-white dark:text-[#1a1a2e] text-xs font-black px-3.5 py-1.5 rounded-full">
+              <HeartHandshake className="w-3.5 h-3.5" />
+              <span>{t("institutional.badge")}</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1a5632] dark:text-white leading-tight">
+              {t("institutional.title")}
+            </h1>
+
+            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed max-w-2xl">
+              {t("institutional.mission")}
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors"
+              >
+                <span>{t("institutional.aboutUs")}</span>
+                {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4 rotate-180" />}
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors"
+              >
+                <span>{t("institutional.contactUs")}</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <div className="flex items-start gap-3 bg-white/70 dark:bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-[#1a5632]/10 dark:border-slate-700/60 p-4">
+              <span className="w-10 h-10 rounded-xl bg-[#1a5632]/10 dark:bg-[#c8a84e]/15 text-[#1a5632] dark:text-[#c8a84e] flex items-center justify-center shrink-0">
+                <Target className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">{t("institutional.goalsTitle")}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{t("institutional.goalsText")}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 bg-white/70 dark:bg-slate-800/40 backdrop-blur-sm rounded-2xl border border-[#1a5632]/10 dark:border-slate-700/60 p-4">
+              <span className="w-10 h-10 rounded-xl bg-[#1a5632]/10 dark:bg-[#c8a84e]/15 text-[#1a5632] dark:text-[#c8a84e] flex items-center justify-center shrink-0">
+                <Users2 className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">{t("institutional.presenceTitle")}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{t("institutional.presenceText")}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -117,7 +117,40 @@
     "viewAll": "View All",
     "moreNews": "More News",
     "loading": "Loading...",
-    "syriaNews": "Syria News"
+    "syriaNews": "Syria News",
+    "jannah": {
+      "community": "Community News",
+      "netherlands": "Netherlands News",
+      "syria": "Syria News"
+    },
+    "institutional": {
+      "badge": "Syrian Community in the Netherlands",
+      "title": "Welcome to the Syrian Community in the Netherlands",
+      "mission": "A non-profit Syrian association strengthening community ties across the Netherlands through a volunteer network, cultural, social and humanitarian activities, and connecting people in need with the relevant Dutch institutions.",
+      "aboutUs": "About Us",
+      "contactUs": "Contact Us",
+      "goalsTitle": "Our Goals",
+      "goalsText": "Strengthen connections between community members, provide mutual support, and deliver social and cultural services with high standards and full privacy.",
+      "presenceTitle": "Our Presence",
+      "presenceText": "A network of volunteers and executive offices operating across the twelve Dutch provinces to serve the community wherever it is."
+    },
+    "eventsSection": {
+      "title": "Upcoming Events",
+      "empty": "No upcoming events at the moment."
+    },
+    "officesSection": {
+      "title": "Executive Offices",
+      "more": "More",
+      "empty": "No office data available.",
+      "description": "The executive offices work as one unified team to serve the community, coordinate across branches, and deliver long-term initiatives and field support."
+    },
+    "mediaCenter": {
+      "title": "Media Center",
+      "gallery": "Photo Gallery",
+      "live": "Live Broadcast",
+      "galleryTitle": "From the Community Gallery",
+      "videoTitle": "Latest Videos"
+    }
   },
   "sidebar": {
     "join": {

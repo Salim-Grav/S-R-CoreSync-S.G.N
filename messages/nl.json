@@ -117,7 +117,40 @@
     "viewAll": "Bekijk Alles",
     "moreNews": "Meer Nieuws",
     "loading": "Laden...",
-    "syriaNews": "Syrië nieuws"
+    "syriaNews": "Syrië nieuws",
+    "jannah": {
+      "community": "Nieuws uit de Gemeenschap",
+      "netherlands": "Nederland Nieuws",
+      "syria": "Syrië Nieuws"
+    },
+    "institutional": {
+      "badge": "Syrische Gemeenschap in Nederland",
+      "title": "Welkom bij het Syrische Gemeenschap in Nederland",
+      "mission": "Een Syrische vereniging zonder winstoogmerk die de gemeenschap in Nederland versterkt via een netwerk van vrijwilligers, culturele, sociale en humanistische activiteiten, en die mensen in nood koppelt aan de relevante Nederlandse instellingen.",
+      "aboutUs": "Over Ons",
+      "contactUs": "Neem Contact Op",
+      "goalsTitle": "Onze Doelen",
+      "goalsText": "Verbindingen tussen leden versterken, onderlinge steun bieden en sociale en culturele diensten aanbieden met hoge normen en volledige privacy.",
+      "presenceTitle": "Onze Aanwezigheid",
+      "presenceText": "Een netwerk van vrijwilligers en uitvoerende kantoren in alle twaalf Nederlandse provincies om de gemeenschap overal te dienen."
+    },
+    "eventsSection": {
+      "title": "Aankomende Evenementen",
+      "empty": "Momenteel geen aankomende evenementen."
+    },
+    "officesSection": {
+      "title": "Uitvoerende Kantoren",
+      "more": "Meer",
+      "empty": "Geen kantoorgegevens beschikbaar.",
+      "description": "De uitvoerende kantoren werken als één team voor de gemeenschap, coördineren tussen vestigingen en voeren langlopende initiatieven en veldsteun uit."
+    },
+    "mediaCenter": {
+      "title": "Media Centrum",
+      "gallery": "Fotogalerij",
+      "live": "Live Uitzending",
+      "galleryTitle": "Uit de Fotogalerij van de Gemeenschap",
+      "videoTitle": "Laatste Video's"
+    }
   },
   "sidebar": {
     "join": {
