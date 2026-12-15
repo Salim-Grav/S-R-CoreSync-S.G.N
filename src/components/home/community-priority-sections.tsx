@@ -5,6 +5,7 @@ import { Link } from "@/i18n/routing";
 import { Pin } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { resolveImage } from "@/lib/image-fallback";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import SafeImage from "@/components/ui/safe-image";
 
 export interface PriorityHomePost {
@@ -64,14 +65,7 @@ export function CommunityPrioritySections({
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col"
                 >
                   <Link href={href} className="block relative aspect-video overflow-hidden">
-                    <SafeImage
-                      src={thumb}
-                      alt=""
-                      fallbackSrc={resolveImage(null, news.title, news.category)}
-                      width={640}
-                      height={360}
-                      className="w-full h-full object-cover"
-                    />
+                    <NewsImageFrame src={resolveImage(news.image, news.title, news.category, "card")} fallbackSrc={resolveImage(null, news.title, news.category)} alt="" width={640} height={360} className="absolute inset-0 w-full h-full" imageClassName="" />
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -137,14 +131,7 @@ export function CommunityPrioritySections({
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col"
                 >
                   <Link href={href} className="block relative aspect-video overflow-hidden">
-                    <SafeImage
-                      src={thumb}
-                      alt=""
-                      fallbackSrc={resolveImage(null, news.title, news.category)}
-                      width={640}
-                      height={360}
-                      className="w-full h-full object-cover"
-                    />
+                    <NewsImageFrame src={resolveImage(news.image, news.title, news.category, "card")} fallbackSrc={resolveImage(null, news.title, news.category)} alt="" width={640} height={360} className="absolute inset-0 w-full h-full" imageClassName="" />
                   </Link>
                   <div className="p-4 flex flex-col flex-1">
                     <div className="flex flex-wrap items-center gap-2">

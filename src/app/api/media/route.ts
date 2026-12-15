@@ -10,14 +10,28 @@ export const dynamic = "force-dynamic";
  * ويستفيد من كاش Vercel (Cache-Control طويل للرد الناجح فقط).
  * القائمة البيضاء في `@/lib/media-allowlist` مشتركة مع `image-fallback` حتى
  * لا ترسل الواجهة إلى البروكسي صورةً من نطاق غير مدرج (كانت تُستبدل ببطاقة خضراء).
+ *
+ * ⚠️ الحل الجذري لمشكلة القصّ والشرائط الفارغة: النسبة تُوحَّد **هنا على الخادم**
+ * بقصٍّ مركزي (`fit: "cover"` + `position: "centre"`) لكل preset، فتصل الواجهةَ
+ * صورةٌ بنفس نسبة إطارها تماماً (16/9 للبطاقات، 4/3 للمصغّرات الثانوية) ولا تحتاج
+ * أي `object-contain`/`object-cover` ولا حيل الطبقتين. سابقاً كان `fit: "inside"`
+ * يُبقي الصورة المربعة (بوستات فيسبوك) مربعة، فكانت الواجهة `object-cover`
+ * تقصّها أو تملأ الحواف بشرائط فارغة.
+ *
+ * كسر كاش النسخ القديمة: غيّرت القصّ من inside إلى cover، فأضفنا `v=2`
+ * لروابط البروكسي حتى لا تُخدَّم نسخ «داخل فقط» القديمة المخزّنة من CDN.
  */
 
-/** أحجام جاهزة بدل مقاس واحد ثابت للجميع. */
+/** أحجام جاهزة بدل مقاس واحد ثابت للجميع — كلها بنسخة مقصوصة للنسبة المطلوبة. */
 const SIZE_PRESETS: Record<string, { width: number; height: number }> = {
-  thumb: { width: 400, height: 300 },
-  card: { width: 760, height: 560 },
+  // النسبة يجب أن تطابق إطار العرض بالضبط: card = 16/9 (أطر aspect-[16/9]
+  // و aspect-video في بطاقات الأخبار)، وsmall/	humb = 4/3 (أطر المصغّرات الصغيرة).
+  // أي انحراف في النسبة يجعل المتصفح يقصّ الصورة أو يترك شرائط فارغة.
+  card: { width: 768, height: 432 },
   hero: { width: 1440, height: 810 },
   detail: { width: 1600, height: 900 },
+  small: { width: 480, height: 360 },
+  thumb: { width: 400, height: 300 },
 };
 
 /** أقصى حجم نُنزّله قبل التحويل (حماية من استنزاف الذاكرة/التكلفة). */
@@ -156,16 +170,18 @@ export async function GET(req: NextRequest) {
         const buffer = await readCapped(fetched.res, MAX_SOURCE_BYTES);
         if (!buffer || buffer.length < 100) continue;
 
-        const webp = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
+        const resized = sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
           .rotate()
+          // cover + centre: يقصّ الصورة على نسبة الـ preset نفسها (16/9 أو 4/3)
+          // من المنتصف — الصورة الواصلة للواجهة مطابقة لإطارها فلا قصّ إضافي
+          // ولا شرائط فارغة، وتبقى منطقة الاهتمام المركزية (الوجوه/النصوص الوسطى).
           .resize({
             width: preset.width,
             height: preset.height,
-            fit: "inside",
-            withoutEnlargement: true,
-          })
-          .webp({ quality: 72 })
-          .toBuffer();
+            fit: "cover",
+            position: "centre",
+          });
+        const webp = await resized.webp({ quality: 72 }).toBuffer();
 
         // روابط fbcdn توقيعها مؤقت: لا نحفظها immutable لسنة إن لم تُرفع إلى Blob.
         const cacheHeader = isEphemeralCdn && !fetchHost.includes("vercel-storage.com")

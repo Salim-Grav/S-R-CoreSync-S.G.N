@@ -15,6 +15,7 @@ import { authOptions } from "@/lib/auth";
 import { ArticleContent } from "@/components/article-content";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { SITE_URL, siteUrl } from "@/lib/site";
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
@@ -143,7 +144,7 @@ export default async function ArticlePage({ params }: Props) {
     mainEntityOfPage: { "@type": "WebPage", "@id": siteUrl(canonicalNewsPath(locale, decodedSlug)) },
   };
 
-  const imgSrc = resolveImage(post.image, post.title, post.category);
+  const imgSrc = resolveImage(post.image, post.title, post.category, "detail");
   const fallbackSrc = resolveImage(null, post.title, post.category);
   const canReadContent = !post.membersOnly || isLoggedIn;
 
@@ -162,14 +163,14 @@ export default async function ArticlePage({ params }: Props) {
         <article className="bg-white rounded-2xl overflow-hidden border shadow-sm">
           {!post.content.includes("youtube.com/embed") && (
             <div className="w-full aspect-[16/9] max-h-[70vh] overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-              <SafeImage
+              <NewsImageFrame
                 src={imgSrc}
-                alt={post.title}
                 fallbackSrc={fallbackSrc}
+                alt={post.title}
                 width={1200}
                 height={675}
                 loading="eager"
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full"
               />
             </div>
           )}

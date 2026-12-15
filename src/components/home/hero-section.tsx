@@ -4,6 +4,7 @@ import { Link } from "@/i18n/routing";
 import { Clock, Play } from "lucide-react";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { useLocale } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 
@@ -19,21 +20,23 @@ export function HeroSection({ posts }: { posts: Post[] }) {
   const rest = posts.slice(1, 3);
 
   const getThumb = (p: Post) =>
-    resolveImage(p.img || (p.videoId ? `https://img.youtube.com/vi/${p.videoId}/hqdefault.jpg` : null), p.title, p.cat);
+    resolveImage(p.img || (p.videoId ? `https://img.youtube.com/vi/${p.videoId}/hqdefault.jpg` : null), p.title, p.cat, "hero");
 
   return (
     <div className="grid md:grid-cols-2 gap-4">
       {/* البطاقة الرئيسية */}
       <Link href={first.slug ? `/news/${first.slug}` : "/news"} className="md:col-span-2 group relative rounded-2xl overflow-hidden h-72 md:h-96">
-        <SafeImage
+        <NewsImageFrame
           src={getThumb(first)}
-          alt=""
           fallbackSrc={resolveImage(null, first.title, first.cat)}
+          alt=""
           width={1600}
           height={900}
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1000px"
+          loading="eager"
           fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          className="absolute inset-0 w-full h-full"
+          imageClassName="group-hover:scale-105 transition-transform duration-700"
         />
         {first.videoId && (
           <span className="absolute inset-0 flex items-center justify-center">
@@ -59,14 +62,15 @@ export function HeroSection({ posts }: { posts: Post[] }) {
       {/* البطاقات الجانبية */}
       {rest.map(f => (
         <Link key={f.slug || f.title} href={f.slug ? `/news/${f.slug}` : "/news"} className="group relative rounded-2xl overflow-hidden h-56">
-          <SafeImage
+          <NewsImageFrame
             src={getThumb(f)}
-            alt=""
             fallbackSrc={resolveImage(null, f.title, f.cat)}
+            alt=""
             width={800}
             height={450}
             sizes="(max-width: 768px) 100vw, 45vw"
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            className="absolute inset-0 w-full h-full"
+            imageClassName="group-hover:scale-105 transition-transform duration-700"
           />
           {f.videoId && (
             <span className="absolute inset-0 flex items-center justify-center">

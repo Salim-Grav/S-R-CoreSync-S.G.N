@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { Clock } from "lucide-react";
 import { resolveImage } from "@/lib/image-fallback";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import SafeImage from "@/components/ui/safe-image";
 import { Play } from "lucide-react";
 import { formatLocalizedDigits } from "@/lib/language-guard";
@@ -22,20 +23,12 @@ export function MoreNews({ posts }: { posts: Post[] }) {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {posts.slice(0, 4).map(item => {
           const isVideo = !!(item.videoId);
-          const thumb = resolveImage(item.img || (item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null), item.title, item.cat);
+          const thumb = resolveImage(item.img || (item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null), item.title, item.cat, "card");
 
           return (
             <Link key={item.slug || item.title} href={item.slug ? `/news/${item.slug}` : "/news"} className="bg-white rounded-xl overflow-hidden border hover:shadow-md transition-shadow group">
               <div className="relative overflow-hidden">
-                <SafeImage
-                  src={thumb}
-                  alt=""
-                  fallbackSrc={resolveImage(null, item.title, item.cat)}
-                  width={640}
-                  height={360}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
-                  className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                <NewsImageFrame src={thumb} fallbackSrc={resolveImage(null, item.title, item.cat)} alt="" width={640} height={360} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px" className="aspect-video w-full" imageClassName="group-hover:scale-105 transition-transform duration-500" />
                 {isVideo && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                     <span className="w-9 h-9 rounded-full bg-red-600 flex items-center justify-center shadow">

@@ -24,6 +24,7 @@ interface Category {
 }
 
 import { resolveImage, handleImgError } from "@/lib/image-fallback";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { formatLocalizedDigits, formatLocalizedNumber } from "@/lib/language-guard";
 
 const ALL_CATEGORY = "\u0627\u0644\u0643\u0644";
@@ -37,7 +38,7 @@ function getThumb(post: Post, width = 640): string {
     return `https://img.youtube.com/vi/${post.videoId}/maxresdefault.jpg`;
   }
   const src = post.image
-    ? resolveImage(post.image, post.title, post.category)
+    ? resolveImage(post.image, post.title, post.category, "card")
     : resolveImage(null, post.title, post.category);
   // تصغير صور Unsplash للبطاقات (1200px → 640px) لتقليل حجم التحميل ~4x
   if (src.includes("images.unsplash.com")) {
@@ -380,7 +381,7 @@ function NewsPageInner() {
                     return (
                       <div key={p.id} onClick={(e) => handleCardClick(e, p)} className="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-transparent hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 ease-out group flex flex-col relative cursor-pointer">
                         <div className="block overflow-hidden relative aspect-[16/9]">
-                          <img src={getThumb(p, 640)} alt={p.title} width={640} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => handleThumbError(e, p)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
+                          <NewsImageFrame src={getThumb(p, 640)} fallbackSrc={resolveImage(null, p.title, p.category)} alt="" width={640} height={360} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 300px" className="absolute inset-0 w-full h-full" imageClassName="group-hover:scale-105 transition-transform duration-500 ease-out" onError={(e) => handleThumbError(e, p)} />
                           <span className="absolute top-3 right-3 backdrop-blur-md bg-white/75 text-[#1a5632] font-semibold text-xs px-2.5 py-1 rounded-full shadow-sm border border-white/20">
                             {labelFor(p.category)}
                           </span>

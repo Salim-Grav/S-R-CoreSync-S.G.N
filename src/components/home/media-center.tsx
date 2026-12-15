@@ -7,6 +7,7 @@ import { Images, Play, ArrowLeft } from "lucide-react";
 import { toStandardNumbers } from "@/lib/date";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 
 interface GalleryItem {
   url: string;
@@ -92,15 +93,7 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
                     href={item.slug ? `/news/${item.slug}` : "/gallery"}
                     className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-white/5 border border-white/10"
                   >
-                    <SafeImage
-                      src={resolveImage(item.url, item.title || "", item.category || "")}
-                      alt=""
-                      fallbackSrc={resolveImage(null, item.title || "", item.category || "")}
-                      width={320}
-                      height={240}
-                      sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <NewsImageFrame src={resolveImage(item.url, item.title || "", item.category || "", "small")} fallbackSrc={resolveImage(null, item.title || "", item.category || "")} alt="" width={320} height={240} sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" className="absolute inset-0 w-full h-full" imageClassName="group-hover:scale-105 transition-transform duration-500" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     {item.title && (
                       <p className="absolute bottom-2 start-2 end-2 text-[11px] font-bold text-white line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity text-start">
@@ -125,14 +118,7 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
                     className="group relative overflow-hidden rounded-xl bg-white/5 border border-white/10"
                   >
                     <div className="relative aspect-[16/9] overflow-hidden">
-                      <SafeImage
-                        src={resolveImage(video.img, video.title, video.cat)}
-                        alt=""
-                        fallbackSrc={resolveImage(null, video.title, video.cat)}
-                        width={480}
-                        height={270}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      <NewsImageFrame src={resolveImage(video.img, video.title, video.cat, "card")} fallbackSrc={resolveImage(null, video.title, video.cat)} alt="" width={480} height={270} className="absolute inset-0 w-full h-full" imageClassName="group-hover:scale-105 transition-transform duration-500" />
                       <span className="absolute inset-0 flex items-center justify-center">
                         <span className="w-11 h-11 rounded-full bg-red-600/90 flex items-center justify-center shadow-xl">
                           <Play className="w-4.5 h-4.5 text-white ml-0.5" fill="currentColor" />

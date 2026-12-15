@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { CalendarDays, MapPin, Pin, ArrowLeft } from "lucide-react";
 import { resolveImage } from "@/lib/image-fallback";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { formatDate, toStandardNumbers } from "@/lib/date";
 import SafeImage from "@/components/ui/safe-image";
 
@@ -93,14 +94,15 @@ function JannahNewsBlock({
         {/* البطاقة البارزة الكبيرة — يمين في RTL */}
         <article className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
           <Link href={leadHref} className="block relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
-            <SafeImage
-              src={resolveImage(lead.image, lead.title, lead.category)}
-              alt={lead.title}
+            <NewsImageFrame
+              src={resolveImage(lead.image, lead.title, lead.category, "hero")}
               fallbackSrc={resolveImage(null, lead.title, lead.category)}
+              alt={lead.title}
               width={960}
               height={540}
               sizes="(max-width: 1024px) 100vw, 58vw"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              className="absolute inset-0 w-full h-full"
+              imageClassName="group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <span
@@ -165,13 +167,13 @@ function JannahNewsBlock({
                   href={href2}
                   className="relative w-28 sm:w-32 lg:w-32 xl:w-36 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800"
                 >
-                  <SafeImage
-                    src={resolveImage(item.image, item.title, item.category)}
-                    alt={item.title}
+                  <NewsImageFrame
+                    src={resolveImage(item.image, item.title, item.category, "small")}
                     fallbackSrc={resolveImage(null, item.title, item.category)}
+                    alt={item.title}
                     width={240}
                     height={240}
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full"
                   />
                 </Link>
                 <div className="min-w-0 flex flex-col">

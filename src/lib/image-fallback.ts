@@ -232,29 +232,42 @@ function hasUsableImage(img?: string | null): boolean {
 export function remoteMediaUrl(
   img?: string | null,
   title?: string | null,
-  category?: string | null
+  category?: string | null,
+  size: "thumb" | "card" | "hero" | "detail" | "small" = "card"
 ): string | null {
   const clean = img?.trim();
   if (!clean || !/^https?:\/\//i.test(clean) || isGenericImageUrl(clean)) return null;
   if (!isMediaProxyAllowedUrl(clean)) return clean;
   const params = new URLSearchParams();
   params.set("u", clean);
+  params.set("s", size);
+  params.set("v", "2");
   if (title) params.set("t", String(title).slice(0, 120));
   if (category) params.set("c", String(category).slice(0, 60));
   return `/api/media?${params.toString()}`;
 }
 
 /** للويب: بديل فريد بعنوان المقال (SVG محلي بلا شبكة خارجية) */
-export function resolveImage(img?: string | null, title?: string | null, category?: string | null): string {
-  const proxied = remoteMediaUrl(img, title, category);
+export function resolveImage(
+  img?: string | null,
+  title?: string | null,
+  category?: string | null,
+  size: "thumb" | "card" | "hero" | "detail" | "small" = "card"
+): string {
+  const proxied = remoteMediaUrl(img, title, category, size);
   if (proxied) return proxied;
   if (hasUsableImage(img)) return img!;
   return (title || category) ? getPremiumPlaceholder(title, category) : PLACEHOLDER_IMG;
 }
 
 /** لـ API والموبايل: بديل فريد برابط حقيقي (React لا يعرض SVG من data-uri) */
-export function resolveApiImage(img?: string | null, title?: string | null, category?: string | null): string {
-  const proxied = remoteMediaUrl(img, title, category);
+export function resolveApiImage(
+  img?: string | null,
+  title?: string | null,
+  category?: string | null,
+  size: "thumb" | "card" | "hero" | "detail" | "small" = "card"
+): string {
+  const proxied = remoteMediaUrl(img, title, category, size);
   if (proxied) return proxied;
   if (hasUsableImage(img)) return img!;
   return getUniqueImageUrl(title, category);

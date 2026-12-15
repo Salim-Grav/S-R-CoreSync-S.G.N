@@ -5,6 +5,7 @@ import { Link } from "@/i18n/routing";
 import { ArrowLeft, Clock, Play } from "lucide-react";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 
 interface Post {
@@ -25,19 +26,11 @@ export function FeaturedList({ posts }: { posts: Post[] }) {
       </div>
       <div className="space-y-4">
         {posts.map(f => {
-          const thumb = resolveImage(f.img || (f.videoId ? `https://img.youtube.com/vi/${f.videoId}/hqdefault.jpg` : null), f.title, f.cat);
+          const thumb = resolveImage(f.img || (f.videoId ? `https://img.youtube.com/vi/${f.videoId}/hqdefault.jpg` : null), f.title, f.cat, "thumb");
           return (
             <Link key={f.slug || f.title} href={f.slug ? `/news/${f.slug}` : "/news"} className="flex gap-4 bg-white rounded-xl p-3 hover:shadow-md transition-shadow group">
               <div className="relative w-28 h-20 rounded-lg overflow-hidden flex-shrink-0">
-                <SafeImage
-                  src={thumb}
-                  alt=""
-                  fallbackSrc={resolveImage(null, f.title, f.cat)}
-                  width={224}
-                  height={160}
-                  sizes="112px"
-                  className="w-full h-full object-cover"
-                />
+                <NewsImageFrame src={thumb} fallbackSrc={resolveImage(null, f.title, f.cat)} alt="" width={224} height={160} sizes="112px" className="absolute inset-0 w-full h-full" />
                 {f.videoId && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                     <div className="bg-[#1a5632] text-white p-1.5 rounded-full shadow-lg">

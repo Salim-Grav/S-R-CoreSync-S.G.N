@@ -7,6 +7,7 @@ import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 import { TikTok } from "@/components/tiktok-icon";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { SurveyWidget } from "@/components/survey";
 
@@ -47,15 +48,7 @@ export function Sidebar({ latest }: { latest: Post[] }) {
           {latest.slice(0, 4).map((item, index) => (
             <Link key={`${item.slug || item.title}-${index}`} href={item.slug ? `/news/${item.slug}` : "/news"} className="flex gap-3 p-3 hover:bg-gray-50 transition-colors">
               <div className="relative w-16 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                <SafeImage
-                  src={resolveImage(item.img || (item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null), item.title, item.cat)}
-                  alt=""
-                  fallbackSrc={resolveImage(null, item.title, item.cat)}
-                  width={128}
-                  height={96}
-                  sizes="64px"
-                  className="w-full h-full object-cover"
-                />
+                <NewsImageFrame src={resolveImage(item.img || (item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null), item.title, item.cat, "thumb")} fallbackSrc={resolveImage(null, item.title, item.cat)} alt="" width={128} height={96} sizes="64px" className="absolute inset-0 w-full h-full" />
                 {item.videoId && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                     <div className="bg-[#1a5632] text-white p-1 rounded-full shadow-lg">

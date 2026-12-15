@@ -10,6 +10,7 @@ import { formatLocalizedDigits } from "@/lib/language-guard";
 import { localizeAuthor } from "@/lib/author-name";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
+import NewsImageFrame from "@/components/ui/news-image-frame";
 
 interface Post {
   id: string; title: string; excerpt: string; image: string;
@@ -140,15 +141,7 @@ export default function CategoryPage() {
                   }
                   return (
                     <div className="relative w-full aspect-[16/9] overflow-hidden">
-                      <SafeImage
-                        src={resolveImage(p.image, p.title, p.category)}
-                        alt=""
-                        fallbackSrc={resolveImage(null, p.title, p.category)}
-                        width={640}
-                        height={360}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      <NewsImageFrame src={resolveImage(p.image, p.title, p.category, "card")} fallbackSrc={resolveImage(null, p.title, p.category)} alt="" width={640} height={360} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw" className="absolute inset-0 w-full h-full" imageClassName="group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   );
                 })()}
