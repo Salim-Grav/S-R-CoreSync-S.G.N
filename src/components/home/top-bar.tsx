@@ -21,7 +21,7 @@ export function TopBar() {
   const { isVisible } = useFeatureFlags();
   return (
     <div className="relative z-[60] bg-[#1a1a2e] text-white text-xs block">
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
         {/* البداية (يمين في العربية): التاريخ */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="whitespace-nowrap">{toStandardNumbers(t("site.date"))}</span>

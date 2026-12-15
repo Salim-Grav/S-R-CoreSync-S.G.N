@@ -141,7 +141,7 @@ export default function GalleryPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent opacity-40 pointer-events-none" />
         <div className="absolute -left-12 -top-12 w-64 h-64 bg-[#c8a84e]/10 rounded-full blur-3xl pointer-events-none" />
         
-        <div className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
           <Link href="/" className="inline-flex items-center gap-2 text-[#c8a84e]/90 hover:text-white mb-4 text-sm font-medium transition-colors">
             {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
             <span>{t('backToHome')}</span>
@@ -156,7 +156,7 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8">
         {/* Category Selector Tabs */}
         <div className="mb-8 overflow-x-auto scrollbar-none pb-2 border-b border-gray-100">
           <div className="flex gap-2.5 min-w-max pb-1">

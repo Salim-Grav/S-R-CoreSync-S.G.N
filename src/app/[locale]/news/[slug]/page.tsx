@@ -153,7 +153,7 @@ export default async function ArticlePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8">
         <Link href="/" className="inline-flex items-center gap-2 text-[#1a5632] hover:text-[#0f3d23] mb-6 text-sm">
           <ArrowLeft className="w-4 h-4" />
           <span>{th('backToHome')}</span>
@@ -161,7 +161,7 @@ export default async function ArticlePage({ params }: Props) {
 
         <article className="bg-white rounded-2xl overflow-hidden border shadow-sm">
           {!post.content.includes("youtube.com/embed") && (
-            <div className="w-full aspect-video max-h-[70vh] bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+            <div className="w-full aspect-[16/9] max-h-[70vh] overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
               <SafeImage
                 src={imgSrc}
                 alt={post.title}
@@ -169,12 +169,12 @@ export default async function ArticlePage({ params }: Props) {
                 width={1200}
                 height={675}
                 loading="eager"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
             </div>
           )}
 
-          <div className="p-6 md:p-8 mx-auto w-full max-w-4xl">
+          <div className="p-6 md:p-8 lg:p-10 w-full">
             <div className="flex items-center flex-wrap gap-2 mb-4">
               <Link href={`/news/category/${post.category.replace(/\s+/g, "-")}`} className="bg-[#1a5632] text-white text-xs font-bold px-2.5 py-1 rounded hover:bg-[#0f3d23] transition-colors">{localizeCategory(post.category, locale)}</Link>
               {post.tags?.split(",").map((t: string) => (

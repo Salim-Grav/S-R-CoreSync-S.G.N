@@ -122,7 +122,7 @@ export default function MembershipCardHubPage() {
       <TopBar />
       <SiteHeader />
 
-      <main className="max-w-[1440px] w-full mx-auto px-4 py-10 space-y-8">
+      <main className="w-full max-w-[1840px] mx-auto px-4 py-10 sm:px-6 lg:px-10 xl:px-14 space-y-8">
         <div>
           <Link
             href={`/${locale}`}

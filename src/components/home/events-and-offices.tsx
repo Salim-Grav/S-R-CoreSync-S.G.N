@@ -69,7 +69,7 @@ export function EventsAndOffices() {
   if (!events.length && !offices.length) return null;
 
   return (
-    <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10" dir={isRtl ? "rtl" : "ltr"}>
+    <section className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-10" dir={isRtl ? "rtl" : "ltr"}>
       <div className="grid lg:grid-cols-2 gap-6">
         {/* الفعاليات القادمة */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">

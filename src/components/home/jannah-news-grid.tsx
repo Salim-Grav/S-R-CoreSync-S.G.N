@@ -163,7 +163,7 @@ function JannahNewsBlock({
               >
                 <Link
                   href={href2}
-                  className="relative w-24 h-24 sm:w-28 sm:h-20 lg:w-24 lg:h-20 shrink-0 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800"
+                  className="relative w-28 sm:w-32 lg:w-32 xl:w-36 aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800"
                 >
                   <SafeImage
                     src={resolveImage(item.image, item.title, item.category)}

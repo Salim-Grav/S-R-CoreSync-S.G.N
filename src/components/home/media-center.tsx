@@ -62,7 +62,7 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
       dir={isRtl ? "rtl" : "ltr"}
       className="bg-[#0b132b] text-white py-12 sm:py-16 border-y border-white/5"
     >
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-5 border-b border-white/10">
           <h2 className="text-xl md:text-2xl font-black flex items-center gap-2.5">
             <Images className="w-6 h-6 text-[#c8a84e]" />
@@ -85,29 +85,25 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
           {hasGallery && (
             <div>
               <h3 className="text-sm font-bold text-white/70 mb-4">{t("mediaCenter.galleryTitle")}</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                 {gallery.map((item, index) => (
                   <Link
                     key={`${item.url}-${index}`}
                     href={item.slug ? `/news/${item.slug}` : "/gallery"}
-                    className={`group relative overflow-hidden rounded-xl bg-white/5 border border-white/10 ${
-                      index === 0 ? "col-span-2 row-span-2" : ""
-                    }`}
+                    className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-white/5 border border-white/10"
                   >
                     <SafeImage
                       src={resolveImage(item.url, item.title || "", item.category || "")}
                       alt=""
                       fallbackSrc={resolveImage(null, item.title || "", item.category || "")}
-                      width={index === 0 ? 640 : 320}
-                      height={index === 0 ? 640 : 320}
-                      sizes="(max-width: 640px) 50vw, 25vw"
-                      className={`w-full object-cover group-hover:scale-105 transition-transform duration-500 ${
-                        index === 0 ? "h-52 sm:h-full" : "h-24 sm:h-28"
-                      }`}
+                      width={320}
+                      height={240}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     {item.title && (
-                      <p className="absolute bottom-2 right-2 left-2 text-[11px] font-bold text-white line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity text-right">
+                      <p className="absolute bottom-2 start-2 end-2 text-[11px] font-bold text-white line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity text-start">
                         {toStandardNumbers(item.title)}
                       </p>
                     )}
@@ -128,7 +124,7 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
                     href={video.slug ? `/news/${video.slug}` : "/live-streams"}
                     className="group relative overflow-hidden rounded-xl bg-white/5 border border-white/10"
                   >
-                    <div className="relative aspect-video">
+                    <div className="relative aspect-[16/9] overflow-hidden">
                       <SafeImage
                         src={resolveImage(video.img, video.title, video.cat)}
                         alt=""

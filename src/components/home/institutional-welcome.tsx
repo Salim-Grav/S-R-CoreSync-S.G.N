@@ -15,7 +15,7 @@ export function InstitutionalWelcome() {
   return (
     <section
       dir={isRtl ? "rtl" : "ltr"}
-      className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-2"
+      className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pt-8 pb-2"
     >
       <div className="relative overflow-hidden rounded-3xl border border-[#1a5632]/15 dark:border-[#c8a84e]/20 bg-gradient-to-br from-white via-emerald-50/50 to-emerald-100/60 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/40 shadow-sm">
         {/* زخرفة خفيفة */}

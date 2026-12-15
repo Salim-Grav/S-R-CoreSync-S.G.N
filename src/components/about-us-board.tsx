@@ -87,7 +87,7 @@ export default function AboutUsBoard({ members }: AboutUsBoardProps) {
       className="bg-gray-50 py-16 px-4 sm:px-6 lg:px-8 rounded-3xl my-12 border border-gray-100"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="max-w-[1440px] w-full mx-auto">
+      <div className="w-full max-w-[1840px] mx-auto">
         {/* ─── رأس القسم ─── */}
         <div className="text-center mb-16">
           <h2 className="text-base text-[#c8a84e] font-semibold tracking-wide uppercase">

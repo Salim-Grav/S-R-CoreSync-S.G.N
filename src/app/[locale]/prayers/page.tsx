@@ -32,7 +32,7 @@ export default async function PrayersPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen py-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen py-10 w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 space-y-8">
       {/* Page Header */}
       <div className="text-center space-y-3 max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold">

@@ -46,7 +46,7 @@ export default function TasksPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-l from-[#1a5632] to-[#0f3d23] text-white">
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-10">
           <Link href="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-4 text-sm">
             <ArrowLeft className="w-4 h-4" />
             <span>{t('backToHome')}</span>

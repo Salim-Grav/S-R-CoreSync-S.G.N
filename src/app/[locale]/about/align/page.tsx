@@ -128,8 +128,8 @@ export default function AlignBoardImagesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white py-12 px-4 sm:px-6 lg:px-8" dir="rtl">
-      <div className="max-w-[1440px] w-full mx-auto">
+    <div className="min-h-screen bg-gray-950 text-white py-12" dir="rtl">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="text-center mb-12">
           <h1 className="text-3xl font-extrabold text-[#c8a84e] mb-4">أداة مطابقة صور أعضاء مجلس الإدارة</h1>
           <p className="text-gray-400 max-w-2xl mx-auto">

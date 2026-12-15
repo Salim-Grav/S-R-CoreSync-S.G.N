@@ -277,7 +277,7 @@ export function V2Shell({
         </div>
       )}
 
-      <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8`}>
+      <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} mx-auto w-full max-w-[1840px] px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14`}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
             <span>{t("breadcrumbDashboard")}</span>

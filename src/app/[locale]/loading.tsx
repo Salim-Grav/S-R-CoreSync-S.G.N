@@ -6,7 +6,7 @@ export default function RootLocaleLoading() {
 
       {/* Skeleton Navigation Header */}
       <div className="h-16 lg:h-20 bg-card border-b border-border/50">
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
+        <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 h-full flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-muted" />
             <div className="h-6 w-36 rounded-md bg-muted hidden sm:block" />
@@ -25,7 +25,7 @@ export default function RootLocaleLoading() {
       </div>
 
       {/* Main Content Skeleton */}
-      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8 space-y-8">
         {/* Hero banner skeleton */}
         <div className="w-full h-48 md:h-72 rounded-3xl bg-muted/70 flex flex-col justify-end p-6 md:p-10 space-y-3">
           <div className="h-8 md:h-10 w-3/4 max-w-xl rounded-xl bg-muted-foreground/10" />

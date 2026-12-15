@@ -100,7 +100,7 @@ export default function CategoryPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-gray-50">
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <Link href="/" className="text-sm text-[#1a5632] hover:underline flex items-center gap-1 mb-2">
@@ -120,7 +120,7 @@ export default function CategoryPage() {
             <Link href="/news" className="text-[#1a5632] hover:underline text-sm mt-2 inline-block">{t('browseAll')}</Link>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
             {posts.map((p) => (
               <Link key={p.id} href={`/news/${p.slug || p.id}`} className="bg-white rounded-xl overflow-hidden border hover:shadow-md transition-shadow group">
                 {(() => {
@@ -139,15 +139,15 @@ export default function CategoryPage() {
                     );
                   }
                   return (
-                    <div className="overflow-hidden">
+                    <div className="relative w-full aspect-[16/9] overflow-hidden">
                       <SafeImage
                         src={resolveImage(p.image, p.title, p.category)}
                         alt=""
                         fallbackSrc={resolveImage(null, p.title, p.category)}
                         width={640}
                         height={360}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
-                        className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
                   );

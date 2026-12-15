@@ -79,7 +79,7 @@ export default function MembersDirectoryPage() {
     <div dir="auto" className="min-h-screen bg-gray-50">
       <TopBar />
       <SiteHeader />
-      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("title")}</h1>
           <p className="text-gray-500">{t("subtitle")}</p>

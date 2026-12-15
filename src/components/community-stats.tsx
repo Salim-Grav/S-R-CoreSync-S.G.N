@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Newspaper, Users, Calendar, Eye, TrendingUp } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatLocalizedNumber } from "@/lib/language-guard";
+import { toStandardNumbers } from "@/lib/date";
 
 interface StatsData {
   posts?: number;
@@ -55,7 +56,7 @@ function AnimatedNumber({ value, locale }: { value: number; locale: string }) {
 
   return (
     <span style={{ fontFamily: locale === "ar" ? "var(--font-almarai), sans-serif" : "system-ui, -apple-system, sans-serif" }}>
-      {formatLocalizedNumber(displayValue, locale)}
+      {toStandardNumbers(formatLocalizedNumber(displayValue, locale))}
     </span>
   );
 }
@@ -82,7 +83,7 @@ export function CommunityStats() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 my-8 rounded-3xl border border-gray-100 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/40 backdrop-blur-md shadow-sm">
+    <section className="relative overflow-hidden w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 md:py-16 my-8 rounded-3xl border border-gray-100 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/40 backdrop-blur-md shadow-sm">
       {/* Decorative ambient background glows */}
       <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-purple-500/5 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-80 h-80 bg-teal-500/5 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -104,7 +105,7 @@ export function CommunityStats() {
         </div>
       </div>
 
-      <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
         {cards.map(card => {
           const Icon = card.icon;
           const value = stats[card.key] ?? 0;

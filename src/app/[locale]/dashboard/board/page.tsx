@@ -591,7 +591,7 @@ export default function DashboardBoardPage() {
     : members.find((m) => m.id === editingId);
 
   return (
-    <div className="p-6 max-w-6xl mx-auto" dir="rtl">
+    <div className="w-full p-6" dir="rtl">
       {/* ─── Toast ─────────────────────── */}
       {toast && (
         <div className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl shadow-lg text-white text-sm font-medium transition-all ${toast.type === "success" ? "bg-[#1a5632]" : "bg-red-600"}`}>

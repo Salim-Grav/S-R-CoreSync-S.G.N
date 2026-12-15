@@ -362,7 +362,7 @@ export function SiteHeader() {
 
   return (
     <header className="bg-card text-card-foreground border-b border-border shadow-sm sticky top-0 z-50">
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex items-center justify-between gap-2 h-16 lg:h-20 min-w-0">
           {/* Logo & Flags */}
           <Link href="/" className="flex items-center gap-2 min-w-0 shrink">
@@ -449,7 +449,7 @@ export function SiteHeader() {
 
       {/* Desktop Main Navigation Bar */}
       <div className="hidden lg:block border-t border-border bg-muted/40">
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
           <nav className={`flex items-center ${showServicesMegaMenu ? "justify-between" : "justify-center"} gap-2 py-1.5 min-w-0`} dir={isRtl ? "rtl" : "ltr"}>
             {/* Primary Content Links */}
             <div className="flex items-center gap-0.5 xl:gap-1 min-w-0">

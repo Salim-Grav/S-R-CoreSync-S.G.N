@@ -344,7 +344,7 @@ ${cv.fullName}`;
   const dir = isAr ? "rtl" : "ltr";
 
   return (
-    <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
+    <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10">
       {/* Print-specific style */}
       <style jsx global>{`
         @media print {
@@ -371,7 +371,7 @@ ${cv.fullName}`;
         }
       `}</style>
 
-      <div className="max-w-[1440px] w-full mx-auto space-y-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 space-y-8">
         {/* Back Navigation & Top Actions */}
         <div className="flex items-center justify-between no-print">
           <Link

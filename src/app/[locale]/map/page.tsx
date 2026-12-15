@@ -280,8 +280,8 @@ export default function InteractiveCommunityMapPage() {
   const dir = isAr ? "rtl" : "ltr";
 
   return (
-    <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
-      <div className="max-w-[1440px] w-full mx-auto space-y-10">
+    <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 space-y-10">
         {/* Back Navigation */}
         <div>
           <Link

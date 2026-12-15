@@ -117,7 +117,7 @@ export function HomePageClient({
       <CommunityStats />
 
       {/* 3) شبكة الأخبار غير المتماثلة (Jannah) — أخبار الجالية / هولندا / سوريا بلا أي تكرار */}
-      <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-6">
         <JannahNewsGrid
           communityPosts={jannahCommunity}
           netherlandsPosts={jannahNetherlands}

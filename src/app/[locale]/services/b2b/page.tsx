@@ -101,8 +101,8 @@ export default function B2BPage() {
   }, [suppliers, activeCategory, search]);
 
   return (
-    <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-[1440px] w-full mx-auto space-y-10">
+    <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 space-y-10">
         {/* Banner */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 md:p-12 shadow-2xl border border-slate-700/50">
           <div className="relative z-10 max-w-3xl space-y-4">

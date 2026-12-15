@@ -40,9 +40,9 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-[#0B132B] text-white pt-16 pb-8 border-t-2 border-[#CCAA00] print:hidden" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 mb-12">
 
           <div className="bg-[#1C2541] p-6 rounded-2xl border border-gray-800 shadow-sm flex flex-col justify-between items-center text-center">
             <div className="w-full flex flex-col items-center">

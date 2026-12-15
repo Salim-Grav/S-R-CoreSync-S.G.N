@@ -247,7 +247,7 @@ function NewsPageInner() {
         <div className="absolute -left-12 -top-12 w-64 h-64 bg-[#c8a84e]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute right-10 -bottom-10 w-80 h-80 bg-[#1a5632]/50 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
           <Link href="/" className="inline-flex items-center gap-2 text-[#c8a84e]/90 hover:text-white mb-6 text-sm font-medium transition-colors">
             <ArrowLeft className="w-4 h-4" />
             <span>{t('backToHome')}</span>
@@ -286,7 +286,7 @@ function NewsPageInner() {
         </div>
       </div>
 
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8">
         <div className="mb-4 flex flex-wrap gap-2">
           {(["", "community", "syria", "partner_general"] as const).map((scope) => (
             <button
@@ -374,12 +374,12 @@ function NewsPageInner() {
                   {t('countIn', { total: formatLocalizedNumber(total, locale), category: labelFor(activeCategory) })}
                 </div>
 
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                   {posts.map((p) => {
                     const isVideo = !!(p.videoId);
                     return (
                       <div key={p.id} onClick={(e) => handleCardClick(e, p)} className="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-transparent hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 ease-out group flex flex-col relative cursor-pointer">
-                        <div className="block overflow-hidden relative aspect-video">
+                        <div className="block overflow-hidden relative aspect-[16/9]">
                           <img src={getThumb(p, 640)} alt={p.title} width={640} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => handleThumbError(e, p)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
                           <span className="absolute top-3 right-3 backdrop-blur-md bg-white/75 text-[#1a5632] font-semibold text-xs px-2.5 py-1 rounded-full shadow-sm border border-white/20">
                             {labelFor(p.category)}

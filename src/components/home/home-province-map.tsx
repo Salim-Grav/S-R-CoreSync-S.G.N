@@ -6,6 +6,7 @@ import { Link } from "@/i18n/routing";
 import NetherlandsMap from "@/components/dashboard/NetherlandsMap";
 import { MapPin, RotateCcw, Users, ArrowRight, ArrowLeft } from "lucide-react";
 import { formatLocalizedNumber } from "@/lib/language-guard";
+import { toStandardNumbers } from "@/lib/date";
 import { DUTCH_PROVINCES, normalizeDutchProvince } from "@/lib/nl-provinces";
 
 interface ProvinceData {
@@ -55,7 +56,7 @@ export function HomeProvinceMap() {
 
   return (
     <section
-      className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16 mt-2"
+      className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pb-16 mt-2"
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100/80 dark:from-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
@@ -136,7 +137,7 @@ export function HomeProvinceMap() {
                   className="text-3xl font-black text-[#0f766e] dark:text-emerald-400"
                   style={{ fontFamily: locale === "ar" ? undefined : "system-ui, -apple-system, sans-serif" }}
                 >
-                  {formatLocalizedNumber(selectedCount, locale)}
+                  {toStandardNumbers(formatLocalizedNumber(selectedCount, locale))}
                 </span>
               </div>
 
@@ -189,7 +190,7 @@ export function HomeProvinceMap() {
                       />
                       <span>{p[locale]}</span>
                       {countVal > 0 && (
-                        <span className="opacity-75">({formatLocalizedNumber(countVal, locale)})</span>
+                        <span className="opacity-75">({toStandardNumbers(formatLocalizedNumber(countVal, locale))})</span>
                       )}
                     </button>
                   );

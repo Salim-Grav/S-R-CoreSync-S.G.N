@@ -252,7 +252,7 @@ export default function MobileControlPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6" dir="rtl">
+    <div className="w-full space-y-6" dir="rtl">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <Smartphone className="w-7 h-7 text-[#1a5632]" />
