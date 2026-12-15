@@ -2,9 +2,10 @@
 
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
+import { Facebook, Instagram, Youtube, Twitter, Siren } from "lucide-react";
 import { TikTok } from "@/components/tiktok-icon";
 import { useFeatureFlags } from "@/lib/use-feature-flags";
+import { toStandardNumbers } from "@/lib/date";
 import LanguageSwitcher from "@/components/language-switcher";
 
 const socials = [
@@ -23,7 +24,7 @@ export function TopBar() {
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
         {/* البداية (يمين في العربية): التاريخ */}
         <div className="flex items-center gap-3 shrink-0">
-          <span className="whitespace-nowrap">{t("site.date")}</span>
+          <span className="whitespace-nowrap">{toStandardNumbers(t("site.date"))}</span>
         </div>
 
         {/* الوسط: روابط الخدمة المجانية المستقلة */}
@@ -41,8 +42,8 @@ export function TopBar() {
               href="/emergency"
               className="bg-red-600/90 hover:bg-red-600 text-white font-bold px-2.5 py-0.5 rounded-full transition-colors text-[11px] flex items-center gap-1 shadow-sm whitespace-nowrap"
             >
-              <span>🚨</span>
-              <span>SOS</span>
+              <Siren className="w-3 h-3 shrink-0" />
+              <span>{t("nav.emergency")}</span>
             </Link>
           )}
         </div>

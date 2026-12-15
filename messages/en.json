@@ -1622,8 +1622,8 @@
   },
   "languageSwitcher": {
     "arabic": "Arabic",
-    "english": "English",
-    "dutch": "Dutch"
+    "english": "EN",
+    "dutch": "NL"
   },
   "validation": {
     "nameRequired": "Name is required",

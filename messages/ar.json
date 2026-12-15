@@ -1622,8 +1622,8 @@
   },
   "languageSwitcher": {
     "arabic": "العربية",
-    "english": "الإنجليزية",
-    "dutch": "الهولندية"
+    "english": "EN",
+    "dutch": "NL"
   },
   "validation": {
     "nameRequired": "الاسم مطلوب",

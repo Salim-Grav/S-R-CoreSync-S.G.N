@@ -450,7 +450,7 @@ export function SiteHeader() {
       {/* Desktop Main Navigation Bar */}
       <div className="hidden lg:block border-t border-border bg-muted/40">
         <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center justify-between gap-2 py-1.5 min-w-0" dir={isRtl ? "rtl" : "ltr"}>
+          <nav className={`flex items-center ${showServicesMegaMenu ? "justify-between" : "justify-center"} gap-2 py-1.5 min-w-0`} dir={isRtl ? "rtl" : "ltr"}>
             {/* Primary Content Links */}
             <div className="flex items-center gap-0.5 xl:gap-1 min-w-0">
               {mainItems.map((c) => (
