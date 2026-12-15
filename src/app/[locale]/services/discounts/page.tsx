@@ -123,7 +123,7 @@ export default function DiscountsPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Back Navigation */}
         <div>
           <Link

@@ -159,7 +159,7 @@ export default function MarktplaatsPage() {
 
   return (
     <div dir={dir} className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Navigation back */}
         <div className="flex items-center justify-between">
           <Link
@@ -377,7 +377,8 @@ export default function MarktplaatsPage() {
                       {isAr ? "نوع الإعلان:" : "Type advertentie:"}
                     </label>
                     <select name="type" required defaultValue="gratis"
-                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white">
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
+                    >
                       <option value="gratis">{isAr ? "تبرع مجاني (Gratis)" : "Gratis donatie"}</option>
                       <option value="marketplace">{isAr ? "بيع بأسعار رمزية" : "Voordelige verkoop"}</option>
                       <option value="service">{isAr ? "خدمة / حرفي" : "Dienst / Vakman"}</option>
@@ -411,7 +412,8 @@ export default function MarktplaatsPage() {
                         {isAr ? "التصنيف:" : "Categorie:"}
                       </label>
                       <select name="category" required defaultValue="furniture"
-                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white">
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
+                      >
                         <option value="furniture">{isAr ? "أثاث" : "Meubels"}</option>
                         <option value="appliances">{isAr ? "أجهزة منزلية" : "Apparaten"}</option>
                         <option value="craftsman">{isAr ? "حرفي / خدمة" : "Vakman / Dienst"}</option>
@@ -423,7 +425,8 @@ export default function MarktplaatsPage() {
                         {isAr ? "المقاطعة:" : "Provincie:"}
                       </label>
                       <select name="province" required defaultValue="Utrecht"
-                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white">
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
+                      >
                         <option value="Utrecht">Utrecht</option>
                         <option value="Zuid-Holland">Zuid-Holland</option>
                         <option value="Noord-Holland">Noord-Holland</option>

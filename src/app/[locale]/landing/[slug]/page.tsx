@@ -104,7 +104,7 @@ export default async function LandingPageView({ params }: Props) {
 
       {features.length > 0 && (
         <section className="py-20 px-4 bg-gray-50">
-          <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-8">
+          <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8">
             {features.map((f: { title?: string; description?: string; icon?: string }, i: number) => (
               <div key={i} className="bg-white rounded-2xl p-8 border text-center hover:shadow-md transition-shadow">
                 {f.icon && <div className="text-4xl mb-4">{f.icon}</div>}
@@ -118,7 +118,7 @@ export default async function LandingPageView({ params }: Props) {
 
       {safeContent && (
         <section className="py-20 px-4">
-          <div className="max-w-3xl mx-auto prose prose-lg prose-gray" dangerouslySetInnerHTML={{ __html: safeContent }} />
+          <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto prose prose-lg prose-gray" dangerouslySetInnerHTML={{ __html: safeContent }} />
         </section>
       )}
 

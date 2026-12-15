@@ -114,7 +114,7 @@ export default function VaultPage() {
     <div dir="auto" className="min-h-screen bg-gradient-to-br from-slate-50 to-emerald-50">
       <TopBar />
       <SiteHeader />
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-[1440px] w-full mx-auto px-4 py-8">
 
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center gap-2">

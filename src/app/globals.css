@@ -44,7 +44,7 @@
   --muted: #f5f0eb;
   --muted-foreground: #6b7280;
   --accent: #f5f0eb;
-  --accent-foreground: #1a5632;
+  --accent-foreground: #1a1a2e;
   --destructive: #dc2626;
   --border: #e5e7eb;
   --input: #e5e7eb;
@@ -69,7 +69,7 @@
   --destructive: #ef4444;
   --border: #334155;
   --input: #334155;
-  --ring: #22c55e;
+  --ring: #22c56e;
 
   /* Overrides for hardcoded colors in dark mode */
   &.bg-white, .bg-white {
