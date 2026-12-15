@@ -19,8 +19,8 @@ export function TopBar() {
   const t = useTranslations();
   const { isVisible } = useFeatureFlags();
   return (
-    <div className="bg-[#1a1a2e] text-white text-xs block">
-      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-0 min-h-9 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between overflow-x-auto">
+    <div className="relative z-[60] bg-[#1a1a2e] text-white text-xs block">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
         {/* البداية (يمين في العربية): التاريخ */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="whitespace-nowrap">{t("site.date")}</span>
@@ -65,7 +65,8 @@ export function TopBar() {
             ))}
           </div>
           <span className="text-white/20">|</span>
-          <div className="[&_button]:border-white/20 [&_button]:text-white [&_button:hover]:bg-white/10 [&_button:hover]:text-white">
+          {/* التنسيق يقتصر على زر المبدّل فقط (div>button) حتى لا يبيّض نص قائمة اللغات المنسدلة */}
+          <div className="[&>div>button]:border-white/20 [&>div>button]:text-white [&>div>button:hover]:bg-white/10 [&>div>button:hover]:text-white">
             <LanguageSwitcher />
           </div>
         </div>

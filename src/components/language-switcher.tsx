@@ -37,7 +37,7 @@ export default function LanguageSwitcher() {
             <button
               key={k}
               onClick={() => switchLang(k)}
-              className={`block w-full text-right px-4 py-2 text-sm hover:bg-gray-50 ${locale === k ? "text-[#1a5632] font-bold" : "text-gray-700"}`}
+              className={`block w-full text-start px-4 py-2 text-sm hover:bg-gray-50 ${locale === k ? "text-[#1a5632] font-bold" : "text-gray-700"}`}
             >
               {v.label}
             </button>
