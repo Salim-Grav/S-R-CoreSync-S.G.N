@@ -9,7 +9,6 @@ import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { SurveyWidget } from "@/components/survey";
-import { PrayerTimesWidget } from "@/components/home/prayer-times";
 
 interface Post { title: string; img: string | null; time: string; slug: string; videoId?: string; cat?: string; }
 
@@ -41,8 +40,6 @@ export function Sidebar({ latest }: { latest: Post[] }) {
       </div>
 
       <SurveyWidget />
-
-      <PrayerTimesWidget />
 
       <div className="bg-white rounded-2xl border overflow-hidden">
         <div className="bg-[#1a5632] text-white px-4 py-3 font-bold text-sm">{t("sidebar.latestTitle")}</div>

@@ -310,23 +310,6 @@ const secondaryNav: Array<{ key: string; href: string; featureKey?: string }> = 
  */
 const SERVICES_MEGA_MENU_FLAG = "services_mega_menu";
 
-const directServiceLinks = [
-  {
-    key: "nav.prayers",
-    href: "/prayers",
-    featureKey: "prayers",
-    icon: Moon,
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-  },
-  {
-    key: "nav.emergency",
-    href: "/emergency",
-    featureKey: "emergency",
-    icon: ShieldAlert,
-    iconColor: "text-red-600 dark:text-red-400",
-  },
-];
-
 export function SiteHeader() {
   const t = useTranslations();
   const locale = useLocale();
@@ -340,7 +323,6 @@ export function SiteHeader() {
   const { data: session } = useSession();
   const { isVisible: isFeatureVisible } = useFeatureFlags();
   const showServicesMegaMenu = isFeatureVisible(SERVICES_MEGA_MENU_FLAG);
-  const visibleDirectLinks = directServiceLinks.filter((item) => isFeatureVisible(item.featureKey));
 
   // القائمة الشاملة (وكل الخدمات المؤجلة بداخلها) لا تُحسب إطلاقاً إلا عند تفعيل المفتاح الرئيسي.
   const visibleServiceGroups = showServicesMegaMenu
@@ -504,23 +486,9 @@ export function SiteHeader() {
               )}
             </div>
 
-            {/* الخدمات العامة: الرابطان المباشران (الصلاة + الطوارئ) أو القائمة الشاملة عند تفعيل مفتاحها الرئيسي */}
+            {/* الخدمات العامة: القائمة الشاملة فقط عند تفعيل مفتاحها الرئيسي —
+                روابط الصلاة والطوارئ المباشرة انتقلت إلى الشريط العلوي (TopBar) */}
             <div className="flex items-center gap-1.5 shrink-0">
-              {!showServicesMegaMenu &&
-                visibleDirectLinks.map((item) => {
-                  const IconComponent = item.icon;
-                  return (
-                    <Link
-                      key={item.key}
-                      href={item.href}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] xl:text-sm font-bold text-card-foreground bg-card hover:bg-muted border border-border/80 hover:border-[#1a5632]/40 rounded-xl transition-colors whitespace-nowrap"
-                    >
-                      <IconComponent className={`w-4 h-4 ${item.iconColor}`} />
-                      <span>{t(item.key)}</span>
-                    </Link>
-                  );
-                })}
-
               {/* Services Dropdown Button & Mega Menu — يظهر فقط عند تفعيل services_mega_menu */}
               {showServicesMegaMenu && (
               <div className="relative shrink-0" ref={servicesDropdownRef}>
@@ -633,31 +601,8 @@ export function SiteHeader() {
 
             <hr className="border-border/60" />
 
-            {/* الخدمات المباشرة المجانية: تظهر بدل القائمة الشاملة ما دام المفتاح الرئيسي مغلقاً */}
-            {!showServicesMegaMenu && visibleDirectLinks.length > 0 && (
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-2 px-1 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>{t("nav.freeServices")}</span>
-                </p>
-                <div className="grid grid-cols-2 gap-1">
-                  {visibleDirectLinks.map((item) => {
-                    const IconComponent = item.icon;
-                    return (
-                      <Link
-                        key={item.key}
-                        href={item.href}
-                        className="flex items-center gap-2 px-3 py-2 text-card-foreground hover:bg-muted rounded-xl text-xs font-bold transition-colors"
-                        onClick={() => setOpen(false)}
-                      >
-                        <IconComponent className={`w-4 h-4 shrink-0 ${item.iconColor}`} />
-                        <span className="leading-snug">{t(item.key)}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            {/* روابط الصلاة والطوارئ المباشرة انتقلت إلى الشريط العلوي (TopBar)،
+                لذلك لا تُعرض هنا ضمن قائمة الجوال */}
 
             {/* Services & Tools Section — المفتاح الرئيسي services_mega_menu */}
             {showServicesMegaMenu && (

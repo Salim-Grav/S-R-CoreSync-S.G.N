@@ -42,6 +42,11 @@ export function TopBar() {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          {isVisible("prayers") && (
+            <Link href="/prayers" className="hover:text-[#c8a84e] transition-colors whitespace-nowrap">
+              {t("nav.prayers")}
+            </Link>
+          )}
           {isVisible("emergency") && (
             <Link href="/emergency" className="bg-red-600/90 hover:bg-red-600 text-white font-bold px-2.5 py-0.5 rounded-full transition-colors text-[11px] flex items-center gap-1 shadow-sm">
               <span>🚨</span>
