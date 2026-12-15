@@ -69,6 +69,7 @@ function VideoCard({ item }: { item: Post }) {
               alt={item.title}
               loading="lazy"
               decoding="async"
+              referrerPolicy="no-referrer"
               className="w-full h-full object-cover transition-transform duration-300 group-hover/btn:scale-105"
               onError={(e) => {
                 e.currentTarget.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
