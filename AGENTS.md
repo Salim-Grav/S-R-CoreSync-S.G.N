@@ -94,13 +94,15 @@ SGN/                          # ← Web app (Next.js 16 + i18n + Tailwind)
 | `BLOB_READ_WRITE_TOKEN` | **(اختياري لكن مُوصى به)** تخزين صور المزامنة في Vercel Blob بدل الـhotlink — يُفعَّل تلقائياً عند وجوده فقط (`src/lib/sync/media.ts`). إن غاب: الصور تبقى روابط خارجية عبر `/api/media`. |
 
 > 🔌 **فحص التكاملات بأمر واحد (١٣ كانون الأول ٢٠٢٦):** `npm run check:integrations` يطبع حالة كل تكامل (قاعدة البيانات، Redis، Blob، فيسبوك، Mollie، AI، الرؤية، ترجمة المزامنة) بلا كشف أي سرّ، ويشرح ما ينقص بالضبط. `--json` للآلة، أو باسم التكامل فقط: `npm run check:integrations -- redis`.
-| `REDIS_URL` + `REDIS_TOKEN` | **(اختياري، مُوصى به على Vercel)** Upstash Redis REST لحدّ الطلبات المشترك بين النسخ (`src/lib/redis.ts` + `src/lib/rate-limit.ts` `createSharedRateLimiter`). يُقبَل أيضاً `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. إن غاب: ذاكرة محلية لكل نسخة؛ وإن فشل Redis وهو مضبوط: المسارات الحساسة `failClosed` ترفض، البقية تعود للذاكرة. |
+| `REDIS_URL` + `REDIS_TOKEN` | **إلزامي في الإنتاج** لحدّ الطلبات المشترك بين نسخ Vercel (`src/lib/redis.ts` + `src/lib/rate-limit.ts`). يُقبَل أيضاً `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. بدونه تُظهر `/api/health` الحالة `degraded` و`rateLimit.store=memory`، ويفشل فحص جاهزية الإنتاج. |
 | `GROQ_API_KEY` + `AI_PROVIDER=groq` | كل ميزات الذكاء الاصطناعي. |
 | `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | مزامنة فيسبوك + زر ربط الصفحة. |
 | `SMTP_*` | بريد إعادة تعيين كلمة السر. |
 | `WHATSAPP_TOKEN` + `WHATSAPP_INSTANCE_ID` | إرسال رموز OTP. |
 
 > 🚨 **قاعدة دائمة:** لا تكتب أي سرّ داخل الكود (لا كقيمة افتراضية ولا fallback). أي سرّ يُضاف كمتغيّر بيئة فقط.
+>
+> ✅ **جاهزية الإنتاج:** `npm run check:prod` يتحقق من الأسرار الإلزامية وRedis دون كشف القيم. راجع `docs/PRODUCTION-READINESS.md`.
 
 > 💳 **المدفوعات الإلكترونية (Mollie / iDEAL) — مؤجّلة (١٣ كانون الأول ٢٠٢٦):**
 > الكود موجود ومُختبَر (`/api/payments/create-checkout`, `/api/payments/webhook`, `src/lib/payments/mollie.ts`). **صفحة `/pricing` صارت تنشئ طلب دفع حقيقياً** على الخادم: بلا مفتاح Mollie تعرض بيانات التحويل البنكي + رمز مرجعي (`SGN-XXXXXX`)، ومع المفتاح تُحوّل لصفحة Mollie. **لا يوجد «تم الدفع» وهمي** (أُزيل زر Mollie الوهمي من تطبيق الموبايل أيضاً).
@@ -145,7 +147,7 @@ This changes `mobile/constants/config.ts` to use `https://sgn-drab.vercel.app`.
 - Local: SQLite (`prisma/dev.db`)
 - Production: Turso (libsql) — set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`
 - Sync: `prisma db push` بعد أي تعديل على المخطط (محلياً فقط)
-- **ترحيلات SQL للإنتاج (١١ كانون الأول ٢٠٢٦):** `npm run build` لم يعد يستخدم `db push --accept-data-loss`. صار يشغّل `node scripts/31-migrate.mjs` الذي يطبّق ملفات `prisma/sql-migrations/NNNN-*.sql` على قاعدة البيانات الفعلية (Turso في الإنتاج) ويسجّلها في جدول `_sgn_migrations`.
+- **ترحيلات SQL للإنتاج (١٦ كانون الأول ٢٠٢٦):** `npm run build` لا يكتب في قاعدة البيانات إطلاقاً؛ يولّد Prisma Client ثم يبني Next.js فقط. تطبيق الترحيلات والـseed يتم صراحةً عبر `npm run db:deploy` (أو `npm run db:deploy:local` محلياً)، ويشغّل `scripts/31-migrate.mjs` الذي يطبّق ملفات `prisma/sql-migrations/NNNN-*.sql` ويسجّلها في `_sgn_migrations`.
   - **أي تعديل على `prisma/schema.prisma` يجب أن يقابله ملف SQL جديد** في `prisma/sql-migrations/` وإلا لن يصل التغيير إلى الإنتاج.
   - الأوامر: `npm run db:migrate:sql -- --status` (عرض المطبَّق/المعلّق)، `-- --dry-run`، `-- --target=local|turso`.
   - الملفات تُنفَّذ داخل `batch` ذرّي؛ اجعلها idempotent (`IF NOT EXISTS`) حيث أمكن.
@@ -156,10 +158,11 @@ This changes `mobile/constants/config.ts` to use `https://sgn-drab.vercel.app`.
 
 ## 🧪 Build Checklist
 
-1. `npm run build` — web app compiles (70 routes, 0 TypeScript errors)
+1. `npm run build` — web app compiles (0 TypeScript errors, no production DB writes)
 2. `cd mobile && npx tsc --noEmit` — mobile compiles (module-not-found for native libs OK)
 3. `npm run i18n:check` — يمنع إضافة نصوص عربية جديدة (خط أساس + ratchet)
 4. Verify new pages have nav links in `top-bar.tsx`, `site-header.tsx`, `footer`
+5. `npm run audit:content -- --pages=2 --limit=100` — فحص قراءة فقط لجودة الترجمة والصور
 
 ## 🚀 النقل بلا تأخير (SHIP)
 

@@ -8,6 +8,7 @@ import { logger } from "@/lib/logger";
 import { dedupePosts } from "@/lib/post-dedup";
 import { sanitizeArticleHtml } from "@/lib/sanitize-html";
 import { POST_NEWS_CATEGORIES } from "@/lib/news-origin";
+import { localizeSourceLabel } from "@/lib/source-label";
 
 export const dynamic = "force-dynamic";
 
@@ -82,6 +83,7 @@ export async function GET(req: NextRequest) {
         image: resolveApiImage(post.image, post.title, post.category),
         // التصنيف مخزّن عربياً دائماً («أخبار الجالية»...) — يُعرَّب حسب لغة القسم.
         category: localizeCategory(post.category || "", requestedLocale || post.locale || "ar"),
+        sourceLabel: localizeSourceLabel(post.sourceLabel, requestedLocale || post.locale || "ar"),
         content: sanitizeArticleHtml(post.content),
       };
 
@@ -159,6 +161,7 @@ export async function GET(req: NextRequest) {
         ...rest,
         image: resolveApiImage(p.image, p.title, p.category),
         category: localizeCategory(p.category || "", locale),
+        sourceLabel: localizeSourceLabel(p.sourceLabel, locale),
       };
     });
 

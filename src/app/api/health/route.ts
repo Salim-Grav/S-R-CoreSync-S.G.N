@@ -139,6 +139,16 @@ export async function GET(request: NextRequest) {
       };
       overallStatus = "degraded";
     }
+  } else if (process.env.NODE_ENV === "production" || process.env.VERCEL === "1") {
+    // Redis مطلوب في الإنتاج: غيابه لا يُخفى كحالة «ok» لأن الحدّ يصبح لكل نسخة وحدها.
+    checks.redis = {
+      status: "error",
+      responseTime: 0,
+      ...(canSeeDetails
+        ? { error: "Redis is required in production. Set REDIS_URL and REDIS_TOKEN (or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN)." }
+        : {}),
+    };
+    overallStatus = overallStatus === "error" ? "error" : "degraded";
   }
 
   // فحص توكن فيسبوك عند الطلب فقط (`?sources=true`)

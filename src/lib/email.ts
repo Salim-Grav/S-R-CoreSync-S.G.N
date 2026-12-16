@@ -64,7 +64,7 @@ export async function sendMemberConfirmationEmail(email: string | undefined, nam
 export async function sendAdminNotificationEmail(nameAr: string, nameNl: string, whatsapp: string, originCity: string, locale = 'ar') {
   if (!isConfigured()) return;
   const senderName = fromName || t(locale, 'emailTemplates.senderName');
-  const dashboardUrl = `${SITE_URL}/dashboard/members`;
+  const dashboardUrl = `${SITE_URL}/dashboard/v2/members`;
   if (!fromAddr) return;
   await transporter.sendMail({
     from: `"${senderName}" <${fromAddr}>`,

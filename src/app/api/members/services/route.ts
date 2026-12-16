@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     where.nlProvincie = province;
   }
 
-  // واتساب و userId يظهران للمستخدمين المسجلين فقط (ويب + موبايل)
+  // واتساب يظهر للمستخدمين المسجلين فقط (ويب + موبايل)، ولا يُكشف userId أبدًا.
   const viewer = await getSessionUser(req);
   const isAuthed = !!viewer?.id;
 
@@ -58,7 +58,6 @@ export async function GET(req: Request) {
   };
   if (isAuthed) {
     select.whatsapp = true;
-    select.userId = true;
   }
 
   const members = await prisma.member.findMany({

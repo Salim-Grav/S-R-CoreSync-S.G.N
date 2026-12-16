@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { isPureLocaleText, localizeCategory } from "@/lib/language-guard";
 import { dedupePosts } from "@/lib/post-dedup";
+import { localizeSourceLabel } from "@/lib/source-label";
 
 export const HOME_LIST_SELECT = {
   id: true,
@@ -115,6 +116,7 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
         ...p,
         image: resolveImage(p.image, p.title, p.category),
         category: localizeCategory(p.category || "", locale),
+        sourceLabel: localizeSourceLabel(p.sourceLabel, locale),
       }));
 
       for (const p of mapped) {

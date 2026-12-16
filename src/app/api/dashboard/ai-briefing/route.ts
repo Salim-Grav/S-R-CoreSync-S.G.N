@@ -112,14 +112,14 @@ export async function GET(req: Request) {
         title: locale === "nl" ? "Openstaande aanvragen verifiëren" : locale === "en" ? "Review Pending Members" : "مراجعة واعتماد طلبات الانتساب الجديدة",
         desc: locale === "nl" ? `${pendingMembers} aanvragen wachten op goedkeuring` : locale === "en" ? `${pendingMembers} applications pending approval` : `يوجد ${pendingMembers} طلب بانتظار المراجعة والاعتماد`,
         priority: pendingMembers > 5 ? "high" : "medium",
-        href: "/dashboard/members",
+        href: "/dashboard/v2/members",
       },
       {
         id: "respond-inquiries",
         title: locale === "nl" ? "Vragen van leden beantwoorden" : locale === "en" ? "Community Messages & Inquiries" : "استفسارات ورسائل الجالية",
         desc: locale === "nl" ? "Hoge activiteit rondom verblijf en inburgering" : locale === "en" ? "High engagement regarding residence & inburgering" : "تفاعل ملحوظ حول شؤون الإقامة والاندماج",
         priority: "medium",
-        href: "/dashboard/messages",
+        href: "/dashboard/v2/messages",
       },
       {
         id: "new-announcement",

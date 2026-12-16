@@ -181,7 +181,7 @@ export async function POST(req: Request) {
         originCity,
         nlProvincie,
         nlCity,
-        url: `${SITE_URL}/dashboard/members`,
+        url: `${SITE_URL}/dashboard/v2/members`,
       })
     );
     return NextResponse.json({ message: t(req, "api.registrationSuccess"), id: member.id });

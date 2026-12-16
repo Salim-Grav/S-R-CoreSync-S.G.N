@@ -124,7 +124,7 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     sourceLanguage: "ar",
     translate: true,
     newsCategory: "syria",
-    sourceLabel: "تلفزيون سوريا", // i18n-ignore
+    sourceLabel: "Syria TV", // i18n-ignore — canonical source brand
   },
   {
     name: "sana-syria",
@@ -135,7 +135,7 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     sourceLanguage: "ar",
     translate: true,
     newsCategory: "syria",
-    sourceLabel: "سانا", // i18n-ignore
+    sourceLabel: "SANA", // i18n-ignore — canonical source brand
   },
   {
     name: "youtube",

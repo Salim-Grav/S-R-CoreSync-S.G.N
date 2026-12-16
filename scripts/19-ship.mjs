@@ -130,6 +130,10 @@ async function smokeTest(sha) {
       if (c.kind === "json") {
         const j = JSON.parse(body);
         good = good && j.status !== "error";
+        if (c.name === "api/health") {
+          good = good && j.rateLimit?.store === "redis" && j.rateLimit?.configured === true;
+          good = good && j.checks?.redis?.status === "ok";
+        }
       } else {
         good = good && !body.includes("MISSING_MESSAGE");
       }

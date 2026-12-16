@@ -10,7 +10,7 @@
     "master": "node node_modules/tsx/dist/cli.mjs scripts/00-master.ts",
     "dev": "node node_modules/next/dist/bin/next dev -p 3000 --webpack",
     "dev:safe": "node node_modules/next/dist/bin/next dev -p 3000 --webpack",
-    "build": "node node_modules/prisma/build/index.js generate && node node_modules/prisma/build/index.js db push && node scripts/31-migrate.mjs && node node_modules/tsx/dist/cli.mjs scripts/33-migrate-vault-encryption.ts && node prisma/seed.cjs && node node_modules/next/dist/bin/next build --webpack",
+    "build": "node node_modules/prisma/build/index.js generate && node node_modules/next/dist/bin/next build --webpack",
     "start": "node node_modules/next/dist/bin/next start -p 3000",
     "start:safe": "node node_modules/next/dist/bin/next start -p 3000",
     "prod": "node node_modules/next/dist/bin/next build && node node_modules/next/dist/bin/next start -p 3000",
@@ -53,7 +53,11 @@
     "faqs:seed": "node node_modules/tsx/dist/cli.mjs scripts/09-seed-faqs.ts",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "docker:build": "docker build -t sy-nl .",
-    "docker:run": "docker run -p 3001:3001 sy-nl"
+    "docker:run": "docker run -p 3001:3001 sy-nl",
+    "db:deploy": "node scripts/31-migrate.mjs && node node_modules/tsx/dist/cli.mjs scripts/33-migrate-vault-encryption.ts && node prisma/seed.cjs",
+    "db:deploy:local": "node scripts/31-migrate.mjs --target=local && node node_modules/tsx/dist/cli.mjs scripts/33-migrate-vault-encryption.ts --target=local && node prisma/seed.cjs",
+    "check:prod": "node scripts/verify-production-env.mjs",
+    "audit:content": "node scripts/audit-content-quality.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.17.3",

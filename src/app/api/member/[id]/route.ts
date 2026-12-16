@@ -30,7 +30,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       membershipCard: {
         select: {
           cardNumber: true,
-          qrToken: true,
           issueDate: true,
           expiryDate: true,
           membershipType: true,

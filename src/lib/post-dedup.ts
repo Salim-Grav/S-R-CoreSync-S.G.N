@@ -19,6 +19,7 @@ export interface DedupablePost {
   image?: string | null
   category?: string | null
   source?: string | null
+  sourceLabel?: string | null
   videoId?: string | null
 }
 

@@ -122,6 +122,18 @@ npm run set:prod
 
 ---
 
+## ✅ فحوص الجاهزية والجودة
+
+```bash
+npm run check:prod       # متغيّرات الإنتاج وRedis، بلا كشف الأسرار
+npm run audit:content    # تدقيق قراءة فقط للغتين en/nl والصور والمقتطفات
+npm run db:deploy        # ترحيلات الإنتاج والـseed — منفصلة عن npm run build
+```
+
+لا يكتب `npm run build` في قاعدة البيانات. تفاصيل المتغيّرات والتحقق بعد النشر في `docs/PRODUCTION-READINESS.md`.
+
+---
+
 ## 📡 النشر والإنتاج (Deployment)
 
 * **المستودع العام (GitHub)**: `https://github.com/Salim-Grav/S-R-CoreSync-S.G.N.git`

@@ -18,20 +18,65 @@ function redisToken(): string {
   return (process.env.REDIS_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
 }
 
-/** هل تخزين Redis المشترك مضبوط؟ */
+/** هل تخزين Redis المشترك مضبوط بشكل صالح؟ */
 export function isRedisConfigured(): boolean {
-  return redisUrl() !== null;
+  return getRedisConfigStatus().configured;
+}
+
+export interface RedisConfigStatus {
+  configured: boolean;
+  hasUrl: boolean;
+  hasToken: boolean;
+  validUrl: boolean;
+  reason?: "missing_url" | "missing_token" | "invalid_url" | "insecure_url";
+}
+
+/**
+ * يُفحص شكل الإعداد دون إنشاء اتصال أو كشف أي سرّ.
+ * الإنتاج يجب أن يستخدم Upstash HTTPS؛ نسمح بـ http فقط لـ localhost أثناء التطوير.
+ */
+export function getRedisConfigStatus(): RedisConfigStatus {
+  const rawUrl = redisUrl();
+  const token = redisToken();
+  const hasUrl = Boolean(rawUrl);
+  const hasToken = Boolean(token);
+
+  if (!rawUrl) return { configured: false, hasUrl, hasToken, validUrl: false, reason: "missing_url" };
+  if (!token) return { configured: false, hasUrl, hasToken, validUrl: true, reason: "missing_token" };
+
+  try {
+    const parsed = new URL(rawUrl);
+    const isHttps = parsed.protocol === "https:";
+    const isLocalHttp = parsed.protocol === "http:" && ["localhost", "127.0.0.1", "::1"].includes(parsed.hostname);
+    if (!isHttps && !isLocalHttp) {
+      return { configured: false, hasUrl, hasToken, validUrl: false, reason: "insecure_url" };
+    }
+    if (!parsed.hostname) {
+      return { configured: false, hasUrl, hasToken, validUrl: false, reason: "invalid_url" };
+    }
+    return { configured: true, hasUrl, hasToken, validUrl: true };
+  } catch {
+    return { configured: false, hasUrl, hasToken, validUrl: false, reason: "invalid_url" };
+  }
 }
 
 function getRedisClient(): Redis | null {
-  const url = redisUrl();
-  if (!url) return null;
+  const status = getRedisConfigStatus();
+  if (!status.configured) {
+    if (status.hasUrl && !status.hasToken) {
+      throw new Error("Redis URL is set but REDIS_TOKEN / UPSTASH_REDIS_REST_TOKEN is missing");
+    }
+    if (status.reason === "invalid_url" || status.reason === "insecure_url") {
+      throw new Error(`Redis configuration is invalid: ${status.reason}`);
+    }
+    return null;
+  }
+
+  const url = redisUrl()!;
+  const token = redisToken();
 
   if (!redis) {
-    redis = new Redis({
-      url,
-      token: redisToken(),
-    });
+    redis = new Redis({ url, token });
   }
 
   return redis;

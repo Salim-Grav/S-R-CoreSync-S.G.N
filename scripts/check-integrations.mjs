@@ -23,11 +23,19 @@ async function checkRedis() {
   const url = env.REDIS_URL || env.UPSTASH_REDIS_REST_URL;
   const token = env.REDIS_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
-    add("Redis", "missing", "غير مضبوط — يبقى الحدّ لكل نسخة على حدة (لا وظائف معطّلة).");
+    add("Redis", "missing", "مطلوب في الإنتاج — بدونه يعمل حدّ الطلبات بذاكرة كل نسخة بشكل منفصل.");
+    return;
+  }
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== "https:") throw new Error("non-https");
+  } catch {
+    add("Redis", "error", "REDIS_URL يجب أن يكون رابط Upstash HTTPS صالحًا.");
     return;
   }
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/ping`, {
+    const res = await fetch(`${parsedUrl.toString().replace(/\/$/, "")}/ping`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(10_000),
     });

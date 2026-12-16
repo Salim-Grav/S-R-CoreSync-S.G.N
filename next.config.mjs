@@ -99,7 +99,7 @@ const nextConfig = {
       },
     ],
   },
-  // اللوحة القديمة تبقى ملفاتها احتياطاً، لكن كل روابطها تُوجَّه إلى نسخة v2.
+  // اللوحة القديمة حُذفت؛ تبقى التحويلات مؤقتة حفاظاً على الروابط والـSEO.
   // التحويل 307 (مؤقت) حتى يبقى الرجوع ممكناً بلا تخزين كاش دائم عند الزوار.
   redirects: async () => {
     const legacyDashboardTargets = {
@@ -111,11 +111,13 @@ const nextConfig = {
       donations: "/dashboard/v2/finance",
       events: "/dashboard/v2/events",
       "facebook-sync": "/dashboard/v2/facebook-sync",
+      "feature-flags": "/dashboard/v2/feature-flags",
       landing: "/",
       media: "/dashboard/v2/media",
       "member-profile": "/dashboard/v2/settings",
       members: "/dashboard/v2/members",
       "members/vault": "/dashboard/v2/vault",
+      "membership-cards": "/dashboard/v2/membership-cards",
       "membership-settings": "/dashboard/v2/membership-settings",
       messages: "/dashboard/v2/messages",
       "mobile-control": "/dashboard/v2/mobile-control",

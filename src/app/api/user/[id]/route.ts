@@ -18,7 +18,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       bio: true,
       location: true,
       website: true,
-      role: true,
       _count: { select: { posts: true } },
       posts: {
         where: { published: true },

@@ -5,6 +5,7 @@ import { dedupePosts } from "@/lib/post-dedup";
 import { POST_NEWS_CATEGORIES } from "@/lib/news-origin";
 import { endpointLimiters } from "@/lib/endpoint-limits";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
+import { localizeSourceLabel } from "@/lib/source-label";
 
 export async function GET(req: NextRequest) {
   // S-03: حدّ ١٢٠ طلبًا/دقيقة/IP على أخبار الجوال العامة
@@ -57,6 +58,7 @@ export async function GET(req: NextRequest) {
       ...p,
       image: resolveApiImage(p.image, p.title, p.category),
       category: localizeCategory(p.category || "", locale),
+      sourceLabel: localizeSourceLabel(p.sourceLabel, locale),
     }));
 
     const hasMore = uniquePosts.length > limit || rawPosts.length === fetchSize;
