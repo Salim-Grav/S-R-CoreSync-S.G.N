@@ -31,10 +31,21 @@ export interface HomeData {
   renderedAt: number;
 }
 
+// الفئات التي يجب استبعادها من «أخبار الجالية» (رياضة، تكنولوجيا)
+const EXCLUDED_FROM_COMMUNITY = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+
+// الفئات التي يجب استبعادها من «أخبار هولندا/العامة» (رياضة، تكنولوجيا)
+const EXCLUDED_FROM_GENERAL = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+
 /**
  * جلب بيانات الصفحة الرئيسية لمنطقة (locale) معيّنة.
  * مشتركة بين `src/app/page.tsx` (الجذر) و `src/app/[locale]/page.tsx` حتى لا
  * تختلف البنية أو المصادر بين المسارين.
+ * 
+ * تم تحسين الفلترة:
+ * - أخبار الجالية تستبعد الرياضة والتقنية
+ * - أخبار هولندا/العامة تستبعد الرياضة والتقنية
+ * - منع التكرار عبر Set مشترك لـ ID والـ URL
  */
 export async function loadHomeData(locale: string): Promise<HomeData> {
   let communityPosts: any[] = [];
@@ -46,7 +57,14 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
     const [rawCommunityPosts, rawSyriaPosts, rawGeneralPosts, rawVideoPosts] = await Promise.all([
       prisma.post.findMany({
         // الأولوية لأخبار الجالية السورية أولاً مع تثبيت الأهم
-        where: { published: true, locale, newsCategory: "community", source: { not: "youtube" } },
+        // استبعاد رياضة وتكنولوجيا من «أخبار الجالية»
+        where: { 
+          published: true, 
+          locale, 
+          newsCategory: "community", 
+          source: { not: "youtube" },
+          category: { notIn: EXCLUDED_FROM_COMMUNITY },
+        },
         orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         take: 40,
         select: HOME_LIST_SELECT,
@@ -58,7 +76,14 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
         select: HOME_LIST_SELECT,
       }),
       prisma.post.findMany({
-        where: { published: true, locale, newsCategory: "partner_general", source: { not: "youtube" } },
+        // استبعاد رياضة وتكنولوجيا من «أخبار هولندا/العامة»
+        where: { 
+          published: true, 
+          locale, 
+          newsCategory: "partner_general", 
+          source: { not: "youtube" },
+          category: { notIn: EXCLUDED_FROM_GENERAL },
+        },
         orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         take: 40,
         select: HOME_LIST_SELECT,
@@ -73,39 +98,42 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
 
     const { resolveImage } = await import("@/lib/image-fallback");
 
-    // Enforce strict language isolation: Arabic must have Arabic chars, En/Nl must NOT
-    // ثم إزالة النسخ المكررة قبل أي تقطيع — لا نعرض نفس الخبر في قسمين.
-    communityPosts = dedupePosts(rawCommunityPosts.filter((p) => isPureLocaleText(p.title, locale)))
-      .map((p) => ({
-        ...p,
-        image: resolveImage(p.image, p.title, p.category),
-        category: localizeCategory(p.category || "", locale),
-      }))
-      .slice(0, 16);
+    // ❤️‍🔥 مشاركة Set للتحقق من التكرار عبر جميع الأقسام (الهوية + URL الصورة)
+    // الهوية: postId دائرة؟ لا، نستخدم slug أو id
+    const globalSeen = new Set<string>();
+    const globalSeenImages = new Set<string>();
 
-    syriaPosts = dedupePosts(rawSyriaPosts.filter((p) => isPureLocaleText(p.title, locale)))
-      .map((p) => ({
+    const processAndDeduplicate = (
+      rawList: any[], 
+      locale: string,
+      targetArray: any[],
+      maxItems: number
+    ) => {
+      const filtered = rawList.filter((p) => isPureLocaleText(p.title, locale));
+      const deduped = dedupePosts(filtered);
+      const mapped = deduped.map((p) => ({
         ...p,
         image: resolveImage(p.image, p.title, p.category),
         category: localizeCategory(p.category || "", locale),
-      }))
-      .slice(0, 8);
+      }));
 
-    generalPosts = dedupePosts(rawGeneralPosts.filter((p) => isPureLocaleText(p.title, locale)))
-      .map((p) => ({
-        ...p,
-        image: resolveImage(p.image, p.title, p.category),
-        category: localizeCategory(p.category || "", locale),
-      }))
-      .slice(0, 8);
+      for (const p of mapped) {
+        const key = p.id || p.slug;
+        const imgUrl = p.image;
+        if (!key || globalSeen.has(key)) continue;
+        if (imgUrl && globalSeenImages.has(imgUrl)) continue;
+        globalSeen.add(key);
+        if (imgUrl) globalSeenImages.add(imgUrl);
+        targetArray.push(p);
+        if (targetArray.length >= maxItems) break;
+      }
+    };
 
-    videoPosts = dedupePosts(rawVideoPosts.filter((p) => isPureLocaleText(p.title, locale)))
-      .map((p) => ({
-        ...p,
-        image: resolveImage(p.image, p.title, p.category),
-        category: localizeCategory(p.category || "", locale),
-      }))
-      .slice(0, 6);
+    processAndDeduplicate(rawCommunityPosts, locale, communityPosts, 16);
+    processAndDeduplicate(rawSyriaPosts, locale, syriaPosts, 8);
+    processAndDeduplicate(rawGeneralPosts, locale, generalPosts, 8);
+    processAndDeduplicate(rawVideoPosts, locale, videoPosts, 6);
+
   } catch (e) {
     console.error("[Home] Failed to fetch posts:", e);
   }

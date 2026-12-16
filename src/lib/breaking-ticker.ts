@@ -5,6 +5,9 @@ import { isPureLocaleText, localizeCategory } from "@/lib/language-guard";
 export const TICKER_SETTING_KEY = "breaking_ticker";
 export const SYRIA_TV_RSS_URL = "https://www.syria.tv/rss";
 
+// الفئات التي يجب استبعادها من شريط الأخبار العاجلة
+const EXCLUDED_TICKER_CATEGORIES = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+
 export interface TickerItem {
   id: string;
   title: string;
@@ -128,6 +131,15 @@ function toTickerItem(r: { id: string; title: string; slug: string | null; categ
   };
 }
 
+/**
+ * هل يجب استبعاد الفئة من شريط الأخبار العاجلة؟
+ * الرياضة والتقنية تُستبعد من الأقسام العامة.
+ */
+function isExcludedCategory(category: string | null | undefined): boolean {
+  if (!category) return false;
+  return EXCLUDED_TICKER_CATEGORIES.includes(category as any);
+}
+
 export async function getBreakingTickerPayload(
   locale = "ar",
   excludeSlugs: string[] = []
@@ -142,19 +154,35 @@ export async function getBreakingTickerPayload(
 
   const [communityRows, syriaRows, generalRows, syriaRss] = await Promise.all([
     prisma.post.findMany({
-      where: { published: true, locale: safeLocale, newsCategory: "community" },
+      where: { 
+        published: true, 
+        locale: safeLocale, 
+        newsCategory: "community",
+        category: { notIn: EXCLUDED_TICKER_CATEGORIES },
+      },
       orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
       take: 10,
       select: { id: true, title: true, slug: true, category: true },
     }).catch(() => []),
     prisma.post.findMany({
-      where: { published: true, locale: safeLocale, newsCategory: "syria" },
+      where: { 
+        published: true, 
+        locale: safeLocale, 
+        newsCategory: "syria",
+        category: { notIn: EXCLUDED_TICKER_CATEGORIES },
+      },
       orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
       take: 10,
       select: { id: true, title: true, slug: true, category: true },
     }).catch(() => []),
     prisma.post.findMany({
-      where: { published: true, locale: safeLocale, newsCategory: "partner_general" },
+      // استبعاد الرياضة والتقنية من أخبار هولندا/العامة
+      where: { 
+        published: true, 
+        locale: safeLocale, 
+        newsCategory: "partner_general",
+        category: { notIn: EXCLUDED_TICKER_CATEGORIES },
+      },
       orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
       take: 10,
       select: { id: true, title: true, slug: true, category: true },
@@ -164,7 +192,7 @@ export async function getBreakingTickerPayload(
 
   const pick = (rows: { id: string; title: string; slug: string | null; category: string | null }[], n: number) =>
     rows
-      .filter((r) => r.slug && !excluded.has(r.slug) && isPureLocaleText(r.title, safeLocale))
+      .filter((r) => r.slug && !excluded.has(r.slug) && isPureLocaleText(r.title, safeLocale) && !isExcludedCategory(r.category))
       .slice(0, n)
       .map((r) => toTickerItem(r, safeLocale));
 
@@ -188,7 +216,7 @@ export async function getBreakingTickerPayload(
     for (const b of buckets) if (b[i]) pushUnique(b[i]);
   }
 
-  // For Arabic, if DB has little Syria content, supplement with Syria TV RSS
+  // For Arabic, if DB has little Syria content, supplement with Syria RSS
   if (safeLocale === "ar" && syriaItems.length < 2) {
     for (const item of syriaRss) pushUnique(item);
   }
