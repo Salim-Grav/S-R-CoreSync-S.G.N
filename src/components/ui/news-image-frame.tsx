@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 /**
- * إطار صورة بسيط لبطاقات الأخبار:
+ * إطار صورة لبطاقات الأخبار:
  *   - الصورة مقصوصة بالنسبة الصحيحة من الخادم (fit: "cover" position: "centre" في /api/media)
- *   - لا محتاج طبقة خلفية مموّهة أو object-contain زائر.
+ *   - طبقة خلفية شفافة لإغلاق أي فراغات حتى تظهر الصورة في المنتصف.
  *   - البديل الأخضر يظهر **فقط** عند فشل التحميل (`onError`).
  *   - `referrerPolicy="no-referrer"` لمنع حجب صور فيسبوك.
  */
@@ -60,7 +60,7 @@ export default function NewsImageFrame({
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      {/* الصورة المقصوصة من الخادم — لا حاجة لطبقة خلفية مموّهة */}
+      {/* الصورة الواصلة - مقصوصة من الخادم على النسبة الصحيحة */}
       <img
         src={imgSrc}
         alt={alt}
@@ -72,8 +72,10 @@ export default function NewsImageFrame({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={handleError}
-        className={`w-full h-full object-cover ${imageClassName}`}
+        className={`absolute inset-0 w-full h-full object-cover ${imageClassName}`}
       />
+      {/* خلفية شفافة لإغلاق أي فراغات أو صورة فاشلة */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900" />
     </div>
   );
 }
