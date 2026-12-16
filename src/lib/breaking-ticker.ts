@@ -6,7 +6,7 @@ export const TICKER_SETTING_KEY = "breaking_ticker";
 export const SYRIA_TV_RSS_URL = "https://www.syria.tv/rss";
 
 // الفئات التي يجب استبعادها من شريط الأخبار العاجلة
-const EXCLUDED_TICKER_CATEGORIES = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+const EXCLUDED_TICKER_CATEGORIES = ["رياضة", "تكنولوجيا", "تقنية"] as const; // i18n-ignore — قيم تصنيف مخزّنة في قاعدة البيانات
 
 export interface TickerItem {
   id: string;

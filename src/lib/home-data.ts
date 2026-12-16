@@ -32,10 +32,10 @@ export interface HomeData {
 }
 
 // الفئات التي يجب استبعادها من «أخبار الجالية» (رياضة، تكنولوجيا)
-const EXCLUDED_FROM_COMMUNITY = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+const EXCLUDED_FROM_COMMUNITY = ["رياضة", "تكنولوجيا", "تقنية"] as const; // i18n-ignore — قيم تصنيف مخزّنة في قاعدة البيانات
 
 // الفئات التي يجب استبعادها من «أخبار هولندا/العامة» (رياضة، تكنولوجيا)
-const EXCLUDED_FROM_GENERAL = ["رياضة", "تكنولوجيا", "تقنية"] as const;
+const EXCLUDED_FROM_GENERAL = ["رياضة", "تكنولوجيا", "تقنية"] as const; // i18n-ignore — قيم تصنيف مخزّنة في قاعدة البيانات
 
 /**
  * جلب بيانات الصفحة الرئيسية لمنطقة (locale) معيّنة.

@@ -189,7 +189,7 @@ export const DEFAULT_SOURCES: SyncSource[] = [
     type: "rss",
     url: "https://www.euronews.com/rss?level=vertical&name=culture",
     enabled: true,
-    category: "ثقافيات",
+    category: "ثقافيات", // i18n-ignore — قيمة تصنيف مخزّنة في Post، ليست نص واجهة
     translate: true,
   },
   // مصادر قسم التقنية — تُحفظ في Post بفئة «تكنولوجيا» مثل بقية الأقسام
