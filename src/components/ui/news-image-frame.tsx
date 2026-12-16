@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 
 /**
  * إطار صورة لبطاقات الأخبار:
- *   - الصورة مقصوصة بالنسبة الصحيحة من الخادم (fit: "cover" position: "centre" في /api/media)
- *   - طبقة خلفية شفافة لإغلاق أي فراغات حتى تظهر الصورة في المنتصف.
+ *   - الصورة مقصوصة بالنسبة الصحيحة من الخادم عند استخدام `/api/media?u=...&s=card`
+ *   - عند عرض صور مباشرة (نطاقات غير مدرجة في MEDIA_PROXY_DOMAINS)، تُحافظ على النسبة الأصلية
+ *     عبر `object-contain` مع تغطية الفراغات من الخلفية `object-cover` + `backdrop-blur`.
  *   - البديل الأخضر يظهر **فقط** عند فشل التحميل (`onError`).
  *   - `referrerPolicy="no-referrer"` لمنع حجب صور فيسبوك.
  */
@@ -60,7 +61,22 @@ export default function NewsImageFrame({
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      {/* الصورة الواصلة - مقصوصة من الخادم على النسبة الصحيحة */}
+      {/* الخلفية: تغطي الفراغات وتشبه اللون الطبيعي للبطاقة */}
+      <img
+        src={imgSrc}
+        alt=""
+        aria-hidden="true"
+        width={width}
+        height={height}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        sizes={sizes}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={handleError}
+        className="absolute inset-0 w-full h-full object-cover backdrop-filter backdrop-blur-xl scale-110 opacity-30"
+      />
+      {/* الصورة الواصلة: تحافظ على النسبة الأصلية أو تقصّها حسب الحاوية */}
       <img
         src={imgSrc}
         alt={alt}
@@ -72,10 +88,8 @@ export default function NewsImageFrame({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={handleError}
-        className={`absolute inset-0 w-full h-full object-cover ${imageClassName}`}
+        className={`absolute inset-0 w-full h-full object-contain ${imageClassName}`}
       />
-      {/* خلفية شفافة لإغلاق أي فراغات أو صورة فاشلة */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900" />
     </div>
   );
 }
