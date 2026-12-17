@@ -228,7 +228,7 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
     }
 
     // Proxy images to bypass 403/Hotlink protection
-    if (firstImage) {
+    if (firstImage && !firstImage.startsWith("/api/image-proxy")) {
       firstImage = `/api/image-proxy?url=${encodeURIComponent(firstImage)}`
     }
 
