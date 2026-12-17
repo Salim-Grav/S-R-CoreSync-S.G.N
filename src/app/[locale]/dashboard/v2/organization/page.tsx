@@ -392,16 +392,13 @@ export default function V2OrganizationPage() {
     return (
       <article
         key={unit.id}
-        className={`flex flex-col rounded-2xl border p-5 shadow-sm ${
-          isAudit ? "border-[#c8a84e] bg-[#fffdf5]" : "border-[#e6ddc9] bg-white"
-        }`}
+        className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                isAudit ? "bg-[#f5ecd6] text-[#8a6a1f]" : "bg-[#e7f0e8] text-[#1a5632]"
-              }`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isAudit ? "bg-[#f5ecd6] text-[#8a6a1f]" : "bg-[#e7f0e8] text-[#1a5632]"
+                }`}
             >
               <Icon size={18} />
             </span>
@@ -678,11 +675,10 @@ export default function V2OrganizationPage() {
                         setCandidateType(type);
                         void loadCandidates(candidateQuery, type);
                       }}
-                      className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition-colors ${
-                        active
+                      className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition-colors ${active
                           ? "border-[#1a5632] bg-[#1a5632] text-white"
                           : "border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
-                      }`}
+                        }`}
                     >
                       {type === "all" ? tp("personTypeAll") : tp(`personTypes.${type}`)}
                     </button>
@@ -745,9 +741,8 @@ export default function V2OrganizationPage() {
                   return (
                     <label
                       key={key}
-                      className={`flex items-center gap-2 text-[11px] font-bold ${
-                        locked ? "cursor-not-allowed text-[#b8bfb6]" : "cursor-pointer text-[#203026]"
-                      }`}
+                      className={`flex items-center gap-2 text-[11px] font-bold ${locked ? "cursor-not-allowed text-[#b8bfb6]" : "cursor-pointer text-[#203026]"
+                        }`}
                     >
                       <input
                         type="checkbox"

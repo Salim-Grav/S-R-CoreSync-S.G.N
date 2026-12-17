@@ -179,8 +179,8 @@ export function V2Shell({
                     href={item.href as "/dashboard/v2"}
                     onClick={onNavigate}
                     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${isActive
-                        ? `bg-white/10 font-bold text-white ${isRtl ? "border-r-2 border-[#c8a84e]" : "border-l-2 border-[#c8a84e]"}`
-                        : "text-white/65 hover:bg-white/5 hover:text-white"
+                      ? `bg-white/10 font-bold text-white ${isRtl ? "border-r-2 border-[#c8a84e]" : "border-l-2 border-[#c8a84e]"}`
+                      : "text-white/65 hover:bg-white/5 hover:text-white"
                       }`}
                   >
                     <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
@@ -276,7 +276,7 @@ export function V2Shell({
       )}
 
       <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} mx-auto w-full max-w-[1840px] px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14 min-w-0 flex-1 overflow-x-hidden`}>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
             <span>{t("breadcrumbDashboard")}</span>
             <span className="text-[#c8a84e]">/</span>
