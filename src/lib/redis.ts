@@ -63,6 +63,7 @@ export function getRedisConfigStatus(): RedisConfigStatus {
 function getRedisClient(): Redis | null {
   const status = getRedisConfigStatus();
   if (!status.configured) {
+    logger.warn("Redis", `Redis not configured: ${status.reason || "unknown"}`);
     if (status.hasUrl && !status.hasToken) {
       throw new Error("Redis URL is set but REDIS_TOKEN / UPSTASH_REDIS_REST_TOKEN is missing");
     }

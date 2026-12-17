@@ -129,7 +129,10 @@ export function createSharedRateLimiter(options: SharedRateLimiterOptions): Shar
 
   async function isLimited(key: string): Promise<boolean> {
     const redis = await getRedis();
-    if (!redis) return memoryFallback.isLimited(key);
+    if (!redis) {
+      logger.info("RateLimit", `Using memory fallback for limiter "${name}"`);
+      return memoryFallback.isLimited(key);
+    }
 
     try {
       const rKey = redisKey(key);

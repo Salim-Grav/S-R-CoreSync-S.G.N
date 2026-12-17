@@ -96,8 +96,8 @@ export default function DashboardV2Page() {
 
   const pending = stats
     ? Object.entries(stats.membersByStatus)
-        .filter(([status]) => /pending|new/i.test(status))
-        .reduce((sum, [, count]) => sum + count, 0)
+      .filter(([status]) => /pending|new/i.test(status))
+      .reduce((sum, [, count]) => sum + count, 0)
     : 0;
 
   const last14 = (daily: Daily[] | undefined) => (daily ?? []).slice(-14).map((d) => d.count);
@@ -112,16 +112,19 @@ export default function DashboardV2Page() {
   ];
 
   // المقالات معروضة أصلاً في نبض الجالية — لا نكررها في «يحتاج انتباهك».
+  const db = health?.checks?.database;
+  const facebook = health?.checks?.facebook;
+
   const actions = [
     { key: "approvals", value: pending, href: "/dashboard/v2/members", icon: CheckSquare },
     { key: "messages", value: stats?.messages ?? 0, href: "/dashboard/v2/messages", icon: Mail },
+    { key: "tasks", value: 0, href: "/dashboard/v2/tasks", icon: CheckSquare },
+    { key: "sync", value: facebook?.status === "ok" ? 0 : 1, href: "/dashboard/v2/facebook-sync", icon: RefreshCw },
   ];
 
   const activity = (stats?.usersByDay ?? []).slice(-7);
   const activityComments = (stats?.commentsByDay ?? []).slice(-7);
   const activityMax = Math.max(1, ...activity.map((d) => d.count), ...activityComments.map((d) => d.count));
-  const db = health?.checks?.database;
-  const facebook = health?.checks?.facebook;
 
   return (
     <V2Shell active="/dashboard/v2" section={t("breadcrumbOverview")}>
