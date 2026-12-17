@@ -221,10 +221,15 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
       firstImage = `https://i.ytimg.com/vi/${videoIds[0]}/hqdefault.jpg`
     }
 
-    //eur.page og:image as fallback (e.g. sections without inline images)
+    // Fallback to og:image if no inline image found
     if (!firstImage) {
       const ogImage = extractOgImage(html)
       if (ogImage) firstImage = ogImage
+    }
+
+    // Proxy images to bypass 403/Hotlink protection
+    if (firstImage) {
+      firstImage = `/api/image-proxy?url=${encodeURIComponent(firstImage)}`
     }
 
     const contentParts: string[] = []
@@ -235,8 +240,9 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
     }
 
     for (const imgUrl of remainingImages) {
+      const proxiedUrl = `/api/image-proxy?url=${encodeURIComponent(imgUrl)}`
       contentParts.push(
-        `<img src="${imgUrl}" alt="" style="max-width:100%;height:auto;border-radius:8px;margin:12px 0;display:block;" />`
+        `<img src="${proxiedUrl}" alt="" style="max-width:100%;height:auto;border-radius:8px;margin:12px 0;display:block;" />`
       )
     }
 
@@ -275,18 +281,18 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
       try {
         const decoded = match[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')
         const data = JSON.parse(decoded)
-        
+
         const blocksMap = new Map<string, { texts: string[], images: string[], videoIds: string[] }>()
-        
+
         const traverse = (obj: any, currentBlockId: string | null) => {
           if (!obj) return
           let nextBlockId = currentBlockId
-          
+
           if (typeof obj === "object") {
             if (obj.type === "BlockLayout" || obj.type === "BlockNavigation" || (obj.id && typeof obj.id === "string" && obj.id.startsWith("z"))) {
               nextBlockId = obj.id || currentBlockId
             }
-            
+
             for (const key in obj) {
               const val = obj[key]
               if (typeof val === "string") {
@@ -347,52 +353,52 @@ function extractAllImagesAndText(html: string): ExtractedArticle[] {
             }
           }
         }
-        
+
         traverse(data, null)
-        
+
         for (const [blockId, blockData] of blocksMap.entries()) {
           const textBlocks = blockData.texts
           if (textBlocks.length === 0) continue
-          
+
           const title = pickBestTitle(textBlocks) || textBlocks[0].slice(0, 200)
           if (title.length < 15) continue
-          
+
           if (title.includes("جميع الحقوق محفوظة") || title.includes("All rights reserved")) continue
           if (title.includes("النشرة البريدية")) continue
           if (title.includes("إرسال الطلب الآن")) continue
           if (BAD_TITLE_STARTS.some((b) => title.startsWith(b))) continue
-          
+
           const blockImages = dedupeImages(blockData.images)
           let firstImage = blockImages[0]
           const remainingImages = blockImages.slice(1)
-          
+
           if (!firstImage && blockData.videoIds.length > 0) {
             firstImage = `https://i.ytimg.com/vi/${blockData.videoIds[0]}/hqdefault.jpg`
           }
-          
+
           const contentParts: string[] = []
           const videoHtmlParts = blockData.videoIds.map(makeYoutubeIframeHtml)
-          
+
           if (videoHtmlParts.length > 0) {
             contentParts.push(...videoHtmlParts)
           }
-          
+
           for (const imgUrl of remainingImages) {
             contentParts.push(
               `<img src="${imgUrl}" alt="" style="max-width:100%;height:auto;border-radius:8px;margin:12px 0;display:block;" />`
             )
           }
-          
+
           const paragraphText = textBlocks
             .filter((t) => t !== title)
             .join("</p>\n<p>")
           if (paragraphText) {
             contentParts.push(`<p>${paragraphText}</p>`)
           }
-          
+
           const content = contentParts.join("\n")
           const plainText = textBlocks.join(" ")
-          
+
           articles.push({
             title,
             content,
@@ -493,7 +499,7 @@ function extractRSS(xml: string, source: SyncSource): ExtractedArticle[] {
     )
     const creator = cleanText(item.match(/<(?:author|dc:creator)>([^<]+)<\/(?:author|dc:creator)>/)?.[1] || "")
     if (!title || title.length < 5) continue
-    
+
     // صور العنصر فقط — لا صورة القناة ولا شعار الموقع
     const mediaUrls = extractRssImageUrls(item, allContentHtml, channelImage)
 
