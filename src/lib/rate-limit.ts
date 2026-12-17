@@ -1,5 +1,14 @@
 import { logger } from "@/lib/logger";
 
+// إضافة سجلات للتحقق من عمل الـ rate-limiter
+export function logRateLimit(name: string, key: string, limited: boolean) {
+  if (limited) {
+    logger.warn("RateLimit", `Request limited for limiter "${name}" on key "${key}"`);
+  } else {
+    logger.info("RateLimit", `Request allowed for limiter "${name}" on key "${key}"`);
+  }
+}
+
 interface WindowEntry {
   count: number;
   resetAt: number;
@@ -35,14 +44,17 @@ export function createRateLimiter(options: {
 
     if (!entry || now > entry.resetAt) {
       store.set(key, { count: 1, resetAt: now + windowMs });
+      logRateLimit(name, key, false);
       return false;
     }
 
     if (entry.count >= maxRequests) {
+      logRateLimit(name, key, true);
       return true;
     }
 
     entry.count++;
+    logRateLimit(name, key, false);
     return false;
   }
 
@@ -123,7 +135,9 @@ export function createSharedRateLimiter(options: SharedRateLimiterOptions): Shar
       const rKey = redisKey(key);
       const count = await redis.incr(rKey);
       if (count === 1) await redis.expire(rKey, windowSeconds);
-      return count > maxRequests;
+      const limited = count > maxRequests;
+      logRateLimit(name, key, limited);
+      return limited;
     } catch (error) {
       logger.error("RateLimit", `Redis error in limiter "${name}":`, error);
       if (failClosed) return true; // fail-closed
