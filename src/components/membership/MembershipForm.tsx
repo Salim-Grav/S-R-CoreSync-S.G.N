@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useRouter } from "@/i18n/routing";
-import { CheckCircle, Camera, WandSparkles, Sparkles, Badge, Loader2, Check } from "lucide-react";
+import { CheckCircle, Camera, WandSparkles, Sparkles, Badge, Loader2, Check, Mail, MessageCircle } from "lucide-react";
 import { FreeSyrianFlag, DutchFlag } from "@/components/flags";
 import { SgnLogo } from "@/components/sgn-logo";
 import ActivateCard from "./ActivateCard";
@@ -610,13 +610,25 @@ export default function MembershipForm() {
                     <p className="text-sm font-bold text-blue-900 mb-3">{t("chooseVerifyMethod")}</p>
                     <div className="grid grid-cols-2 gap-3">
                       <button type="button" onClick={() => { if (verifyMethod !== "whatsapp") { setVerifyMethod("whatsapp"); clearOtpVerification(); } }}
-                        className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition ${verifyMethod === "whatsapp" ? "border-emerald-600 bg-emerald-50 text-emerald-950" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
-                        {verifyMethod === "whatsapp" && <Check className="w-4 h-4 shrink-0" />}
+                        aria-pressed={verifyMethod === "whatsapp"}
+                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "whatsapp" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        {verifyMethod === "whatsapp" && (
+                          <span className="absolute top-2 end-2 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                            <Check className="w-3 h-3" />
+                          </span>
+                        )}
+                        <MessageCircle className={`w-6 h-6 ${verifyMethod === "whatsapp" ? "text-emerald-700" : "text-slate-500"}`} />
                         <span>{t("verifyViaWhatsapp")}</span>
                       </button>
                       <button type="button" onClick={() => { if (verifyMethod !== "email") { setVerifyMethod("email"); clearOtpVerification(); } }}
-                        className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition ${verifyMethod === "email" ? "border-emerald-600 bg-emerald-50 text-emerald-950" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
-                        {verifyMethod === "email" && <Check className="w-4 h-4 shrink-0" />}
+                        aria-pressed={verifyMethod === "email"}
+                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "email" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        {verifyMethod === "email" && (
+                          <span className="absolute top-2 end-2 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                            <Check className="w-3 h-3" />
+                          </span>
+                        )}
+                        <Mail className={`w-6 h-6 ${verifyMethod === "email" ? "text-emerald-700" : "text-slate-500"}`} />
                         <span>{t("verifyViaEmail")}</span>
                       </button>
                     </div>
@@ -628,9 +640,9 @@ export default function MembershipForm() {
                   </div>
                 )}
                 <div className="flex gap-4">
-                  <button type="button" onClick={prevStep} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition">{t("prev")}</button>
-                  <button type="button" onClick={nextStep} className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-900/20">
-                    {t("next")}
+                  <button type="button" onClick={prevStep} disabled={otpSending} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">{t("prev")}</button>
+                  <button type="button" onClick={nextStep} disabled={otpSending} className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-900/20 disabled:opacity-50 disabled:transform-none disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    {otpSending ? <><Loader2 className="w-5 h-5 animate-spin" /> {t("next")}</> : t("next")}
                   </button>
                 </div>
               </div>
