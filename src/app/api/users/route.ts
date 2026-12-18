@@ -16,6 +16,7 @@ import {
 } from "@/lib/org-rbac";
 import { recordAuditLog } from "@/lib/audit";
 import { USER_MEMBERSHIP_TYPES, computeSubscriptionExpiry } from "@/lib/service-quota";
+import { filterHiddenUsers } from "@/lib/rbac-roles";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
@@ -89,7 +90,7 @@ export async function GET(req: NextRequest) {
     ];
   }
 
-  const [users, total] = await Promise.all([
+  const [rawUsers, total] = await Promise.all([
     prisma.user.findMany({
       where,
       select: USER_SELECT,
@@ -100,6 +101,7 @@ export async function GET(req: NextRequest) {
     prisma.user.count({ where }),
   ]);
 
+  const users = filterHiddenUsers(rawUsers);
   return NextResponse.json({ users, total, limit, offset });
 }
 
@@ -178,7 +180,7 @@ export async function POST(req: NextRequest) {
       action: "user.create",
       targetTable: "User",
       targetId: created.id,
-      details: { email, roleLevel, departmentId, status },
+      details: { email, roleLevel, departmentId, status, actorRole: ctx.role },
       req,
     });
 
@@ -209,12 +211,12 @@ export async function PATCH(req: Request) {
     body?.roleLevel !== undefined
       ? normalizeRoleLevel(body.roleLevel)
       : body?.role === "admin"
-      ? 1
-      : body?.role === "editor"
-      ? 2
-      : body?.role === "member"
-      ? 3
-      : undefined;
+        ? 1
+        : body?.role === "editor"
+          ? 2
+          : body?.role === "member"
+            ? 3
+            : undefined;
 
   const allowed = canActorManageTarget(
     {
@@ -284,7 +286,7 @@ export async function PATCH(req: Request) {
     action: "user.update",
     targetTable: "User",
     targetId: id,
-    details: data,
+    details: { ...data, actorRole: ctx.role },
     req,
   });
   return NextResponse.json(updated);
@@ -339,7 +341,7 @@ export async function DELETE(req: Request) {
     action: "user.delete",
     targetTable: "User",
     targetId: id,
-    details: { email: target.email },
+    details: { email: target.email, actorRole: ctx.role },
     req,
   });
   return NextResponse.json({ success: true });

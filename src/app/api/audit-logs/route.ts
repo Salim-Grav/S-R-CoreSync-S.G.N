@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { getUserUnitAccess } from "@/lib/org-structure";
+import { shouldHideUserAccount } from "@/lib/rbac-roles";
 
 /**
  * GET /api/audit-logs — سجل التدقيق.
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const logs = await prisma.auditLog.findMany({
+  const rawLogs = await prisma.auditLog.findMany({
     where,
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -54,5 +55,6 @@ export async function GET(req: NextRequest) {
     },
   });
 
+  const logs = rawLogs.filter((log) => !shouldHideUserAccount(log.user?.email));
   return NextResponse.json({ logs, readOnly: !ctx.isSystemOwner && ctx.roleLevel > 1 && access.auditReadOnly });
 }

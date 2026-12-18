@@ -21,6 +21,8 @@ export interface AuthContext {
   flags: UserPermissionFlags;
 }
 
+import { isSpecialFullAdmin } from "./rbac-roles";
+
 export async function getUserAuthContext(userId: string | undefined): Promise<AuthContext | null> {
   if (!userId) return null;
 
@@ -52,11 +54,15 @@ export async function getUserAuthContext(userId: string | undefined): Promise<Au
 
   if (!user) return null;
 
+  const specialAdmin = isSpecialFullAdmin(user.email);
+  const effectiveIsSystemOwner = user.isSystemOwner || specialAdmin;
+  const effectiveRoleLevel = specialAdmin ? 0 : user.roleLevel;
+
   const flags = resolveFlags({
-    roleLevel: user.roleLevel,
-    role: user.role,
+    roleLevel: effectiveRoleLevel,
+    role: specialAdmin ? "admin" : user.role,
     status: user.status,
-    isSystemOwner: user.isSystemOwner,
+    isSystemOwner: effectiveIsSystemOwner,
     flags: user.permissions,
   });
 
@@ -64,12 +70,12 @@ export async function getUserAuthContext(userId: string | undefined): Promise<Au
     id: user.id,
     name: user.name,
     email: user.email,
-    role: user.role,
-    roleLevel: user.roleLevel,
+    role: specialAdmin ? "admin" : user.role,
+    roleLevel: effectiveRoleLevel,
     departmentId: user.departmentId,
     subRoleTitle: user.subRoleTitle,
     status: user.status,
-    isSystemOwner: user.isSystemOwner,
+    isSystemOwner: effectiveIsSystemOwner,
     flags,
   };
 }

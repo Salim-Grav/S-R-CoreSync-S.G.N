@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { getUserUnitAccess, isOrganizationManager } from "@/lib/org-structure";
+import { shouldHideUserAccount } from "@/lib/rbac-roles";
 
 /**
  * GET /api/organization/candidates?type=user|member|volunteer&q=
@@ -41,18 +42,19 @@ export async function GET(req: NextRequest) {
       const users = await prisma.user.findMany({
         where: q
           ? {
-              OR: [
-                { name: { contains: q } },
-                { email: { contains: q } },
-                { subRoleTitle: { contains: q } },
-              ],
-            }
+            OR: [
+              { name: { contains: q } },
+              { email: { contains: q } },
+              { subRoleTitle: { contains: q } },
+            ],
+          }
           : undefined,
         orderBy: { createdAt: "desc" },
         take,
         select: { id: true, name: true, email: true, phone: true, status: true, subRoleTitle: true },
       });
       for (const u of users) {
+        if (shouldHideUserAccount(u.email)) continue;
         candidates.push({
           targetType: "user",
           targetId: u.id,
@@ -72,13 +74,13 @@ export async function GET(req: NextRequest) {
       const members = await prisma.member.findMany({
         where: q
           ? {
-              OR: [
-                { nameAr: { contains: q } },
-                { nameNl: { contains: q } },
-                { email: { contains: q } },
-                { whatsapp: { contains: q } },
-              ],
-            }
+            OR: [
+              { nameAr: { contains: q } },
+              { nameNl: { contains: q } },
+              { email: { contains: q } },
+              { whatsapp: { contains: q } },
+            ],
+          }
           : undefined,
         orderBy: { createdAt: "desc" },
         take,
@@ -104,13 +106,13 @@ export async function GET(req: NextRequest) {
       const volunteers = await prisma.volunteer.findMany({
         where: q
           ? {
-              OR: [
-                { name: { contains: q } },
-                { email: { contains: q } },
-                { phone: { contains: q } },
-                { skills: { contains: q } },
-              ],
-            }
+            OR: [
+              { name: { contains: q } },
+              { email: { contains: q } },
+              { phone: { contains: q } },
+              { skills: { contains: q } },
+            ],
+          }
           : undefined,
         orderBy: { createdAt: "desc" },
         take,

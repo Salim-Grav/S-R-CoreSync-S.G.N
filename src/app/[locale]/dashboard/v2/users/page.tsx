@@ -19,6 +19,7 @@ import {
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
 import { KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { TECH_SUPERVISOR_EMAIL } from "@/lib/rbac-roles";
 
 type Department = { id: string; slug: string; nameAr: string; nameNl: string; nameEn: string };
 
@@ -54,6 +55,10 @@ function deptTitle(d: { nameAr: string; nameNl: string; nameEn: string }, locale
   if (locale === "nl") return d.nameNl;
   if (locale === "en") return d.nameEn;
   return d.nameAr;
+}
+
+function isTechSupervisor(email: string | null | undefined) {
+  return !!email && email.trim().toLowerCase() === TECH_SUPERVISOR_EMAIL;
 }
 
 function statusTone(status: string) {
@@ -288,7 +293,9 @@ export default function V2UsersPage() {
                           {user.isSystemOwner && <ShieldCheck size={14} className="text-[#8a6a1f]" />}
                           <span>{user.name || "—"}</span>
                         </div>
-                        <p className="text-[10px] text-[#8a958b]">{user.subRoleTitle}</p>
+                        <p className="text-[10px] text-[#8a958b]">
+                          {isTechSupervisor(user.email) ? "مشرف تقني" : user.subRoleTitle}
+                        </p>
                       </td>
                       <td className="py-3.5 text-xs text-[#6f7a70]" dir="ltr">{user.email || "—"}</td>
                       <td className="py-3.5">
