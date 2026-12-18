@@ -87,18 +87,16 @@ export default function V2AuditLogsPage() {
             <button
               type="button"
               onClick={() => setTab("audit")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${
-                tab === "audit" ? "bg-[#1a5632] text-white" : "text-[#6f7a70] hover:text-[#203026]"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${tab === "audit" ? "bg-[#1a5632] text-white" : "text-[#6f7a70] hover:text-[#203026]"
+                }`}
             >
               {tp("title")}
             </button>
             <button
               type="button"
               onClick={() => setTab("usage")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${
-                tab === "usage" ? "bg-[#1a5632] text-white" : "text-[#6f7a70] hover:text-[#203026]"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${tab === "usage" ? "bg-[#1a5632] text-white" : "text-[#6f7a70] hover:text-[#203026]"
+                }`}
             >
               {tsq("usageLogsTitle")}
             </button>
@@ -157,7 +155,7 @@ export default function V2AuditLogsPage() {
           {usageLogs.length === 0 ? (
             <p className="py-10 text-center text-xs text-[#9aa399]">{tsq("noLogs")}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
@@ -195,7 +193,7 @@ export default function V2AuditLogsPage() {
           {logs.length === 0 ? (
             <p className="py-10 text-center text-xs text-[#9aa399]">{tp("empty")}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">

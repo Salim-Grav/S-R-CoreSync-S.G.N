@@ -100,7 +100,7 @@ export default function V2VaultPage() {
         <V2Message text={tp("empty")} />
       ) : (
         <V2Panel>
-          <div className="overflow-x-auto">
+          <div className="w-full max-w-full overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">

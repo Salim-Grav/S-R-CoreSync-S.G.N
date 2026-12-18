@@ -226,18 +226,18 @@ export default function V2UsersPage() {
   return (
     <V2Shell active="/dashboard/v2/users" section={t("breadcrumbUsers")}>
       <V2Intro title={tp("title")} note={tp("note")}>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 text-xs font-bold text-[#203026] shadow-sm"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm"
           >
             <option value="">{tOrg("fields.allDepartments")}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>{deptTitle(d, locale)}</option>
             ))}
           </select>
-          <div className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 shadow-sm">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
             <Search size={15} className="text-[#8a6a1f]" />
             <input
               value={query}
@@ -272,7 +272,7 @@ export default function V2UsersPage() {
           {users.length === 0 ? (
             <p className="py-10 text-center text-xs text-[#9aa399]">{tp("emptyUsers")}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full min-w-[820px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">

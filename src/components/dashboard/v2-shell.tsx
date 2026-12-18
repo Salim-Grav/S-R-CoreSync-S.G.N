@@ -226,7 +226,7 @@ export function V2Shell({
   );
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#f7f4ed] font-sans text-[#203026]">
+    <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#f7f4ed] font-sans text-[#203026]">
       <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[#e6ddc9] bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <LogoBadge size={36} />
@@ -275,7 +275,7 @@ export function V2Shell({
         </div>
       )}
 
-      <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} mx-auto w-full max-w-[1840px] px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14 min-w-0 flex-1 overflow-x-hidden`}>
+      <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} min-w-0 w-full max-w-full overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14 flex-1`}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
             <span>{t("breadcrumbDashboard")}</span>

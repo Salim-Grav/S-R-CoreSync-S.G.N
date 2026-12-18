@@ -539,7 +539,7 @@ export default function V2OrganizationPage() {
             {assignments.length === 0 ? (
               <p className="py-8 text-center text-xs text-[#9aa399]">{tp("noAssignments")}</p>
             ) : (
-              <div className="mt-4 overflow-x-auto">
+              <div className="mt-4 w-full max-w-full overflow-x-auto">
                 <table className="w-full min-w-[820px] border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
@@ -676,8 +676,8 @@ export default function V2OrganizationPage() {
                         void loadCandidates(candidateQuery, type);
                       }}
                       className={`rounded-lg border px-2.5 py-1 text-[10px] font-black transition-colors ${active
-                          ? "border-[#1a5632] bg-[#1a5632] text-white"
-                          : "border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
+                        ? "border-[#1a5632] bg-[#1a5632] text-white"
+                        : "border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
                         }`}
                     >
                       {type === "all" ? tp("personTypeAll") : tp(`personTypes.${type}`)}

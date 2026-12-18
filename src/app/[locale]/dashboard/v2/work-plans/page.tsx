@@ -331,11 +331,10 @@ export default function V2WorkPlansPage() {
                   key={dept.id}
                   type="button"
                   onClick={() => setSelectedDept(active ? "" : dept.id)}
-                  className={`rounded-2xl border p-4 text-start transition-all ${
-                    active
+                  className={`rounded-2xl border p-4 text-start transition-all ${active
                       ? "border-[#1a5632] bg-[#1a5632] text-white shadow-md"
                       : "border-[#e6ddc9] bg-white text-[#203026] shadow-sm hover:border-[#c8a84e]"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <Building2 size={16} className={active ? "text-[#e2c77c]" : "text-[#8a6a1f]"} />
@@ -536,7 +535,7 @@ export default function V2WorkPlansPage() {
           {/* جدول الهيكل التنظيمي الفعّال حالياً */}
           <V2Panel>
             <h3 className="mb-4 text-sm font-black text-[#123b24]">{tp("activeOrgTitle")}</h3>
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">

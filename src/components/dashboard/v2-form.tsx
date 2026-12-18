@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
 export const v2InputClass =
-  "w-full rounded-xl border border-[#e6ddc9] bg-[#fdfcf9] px-3 py-2.5 text-sm text-[#203026] outline-none transition-colors focus:border-[#1a5632]";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-[#1a5632]";
 
 export async function v2Api<T = any>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, { cache: "no-store", ...init });
@@ -131,11 +131,10 @@ export function V2IconButton({
       title={label}
       aria-label={label}
       disabled={disabled}
-      className={`rounded-lg border p-1.5 transition-colors disabled:opacity-50 ${
-        danger
+      className={`rounded-lg border p-1.5 transition-colors disabled:opacity-50 ${danger
           ? "border-[#f2c9c4] text-[#b42318] hover:bg-[#fbe9e7]"
           : "border-[#e6ddc9] text-[#6f7a70] hover:bg-[#f5ecd6]"
-      }`}
+        }`}
     >
       {children}
     </button>

@@ -494,7 +494,7 @@ export default function V2MembersPage() {
           {members.length === 0 ? (
             <p className="py-10 text-center text-xs text-[#9aa399]">{tp("empty")}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full max-w-full overflow-x-auto">
               <table className="w-full min-w-[700px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
@@ -736,13 +736,13 @@ export default function V2MembersPage() {
                 const action = visible(log.action || log.type);
                 const description = visible(log.details);
                 return (
-                <div key={log.id} className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3">
-                  <p className="text-xs font-bold text-[#203026]">{action || "—"}</p>
-                  {description && <p className="mt-1 text-[11px] text-[#6f7a70]">{description}</p>}
-                  <p className="mt-1 text-[10px] tabular-nums text-[#9aa399]">
-                    {log.createdAt ? formatLocalizedDigits(log.createdAt.slice(0, 10), locale) : "—"}
-                  </p>
-                </div>
+                  <div key={log.id} className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3">
+                    <p className="text-xs font-bold text-[#203026]">{action || "—"}</p>
+                    {description && <p className="mt-1 text-[11px] text-[#6f7a70]">{description}</p>}
+                    <p className="mt-1 text-[10px] tabular-nums text-[#9aa399]">
+                      {log.createdAt ? formatLocalizedDigits(log.createdAt.slice(0, 10), locale) : "—"}
+                    </p>
+                  </div>
                 );
               })}
             </div>
