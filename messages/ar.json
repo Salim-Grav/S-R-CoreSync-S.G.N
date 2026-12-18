@@ -1021,11 +1021,17 @@
     "skills": "المهارات",
     "skillsPlaceholder": "أدخل مهاراتك...",
     "otpVerified": "تم التحقق بنجاح",
-    "chooseVerifyMethod": "���� ����� ������",
-    "verifyViaWhatsapp": "��� ��������",
-    "verifyViaEmail": "��� ������ ����������",
-    "willVerifyByEmail": "���� ����� ��� ������ ��� ����� ����������.",
-    "otpDescEmail": "�� ����� ����� ��� ����� ����������:"
+    "chooseVerifyMethod": "اختر طريقة التحقق",
+    "verifyViaWhatsapp": "عبر واتساب",
+    "verifyViaEmail": "عبر البريد الإلكتروني",
+    "willVerifyByEmail": "سيتم إرسال رمز التحقق إلى بريدك الإلكتروني.",
+    "otpDescEmail": "تم إرسال رمز التحقق إلى بريدك الإلكتروني:",
+    "otpTitleWhatsapp": "التحقق من رقم واتساب",
+    "otpTitleEmail": "التحقق من البريد الإلكتروني",
+    "otpSuccessWhatsapp": "✅ تم التحقق من رقم واتساب بنجاح",
+    "otpSuccessEmail": "✅ تم التحقق من البريد الإلكتروني بنجاح",
+    "otpRequiredWhatsapp": "يرجى التحقق من رقم واتساب أولاً",
+    "otpRequiredEmail": "يرجى التحقق من البريد الإلكتروني أولاً"
   },
   "membersDashboard": {
     "title": "طلبات الانتساب",
@@ -1511,8 +1517,8 @@
     "emailBody": "استخدم الرمز أدناه للتحقق من هويتك:",
     "emailExpiry": "صلاحية هذا الرمز لمدة {minutes} دقائق.",
     "senderName": "الجالية السورية في هولندا",
-    "whatsappUnavailable": "���� �������� ��� ����� ������. ���� ������ ��� ������ ���������� �� ��� �������.",
-    "emailUnavailable": "���� ������ ���������� ��� ������ ������. ���� ������ ��� �������� �� ����� ����."
+    "whatsappUnavailable": "خدمة واتساب غير متاحة حالياً. جرّب التحقق عبر البريد الإلكتروني إن كان موجوداً.",
+    "emailUnavailable": "خدمة البريد الإلكتروني غير مهيأة. جرّب التحقق عبر واتساب أو تواصل معنا."
   },
   "richTextEditor": {
     "linkPrompt": "الرابط:",
@@ -1785,10 +1791,10 @@
     "membershipUnknownPlan": "باقة غير معروفة",
     "membershipInvalidDate": "تاريخ انتهاء غير صالح",
     "membershipExpiryTooFar": "تاريخ الانتهاء أبعد من الحد المسموح",
-    "newVolunteerApplication": "��� ���� ����",
-    "newVolunteerApplicationBy": "���� {name} ���� ����",
-    "otpSendFailed": "���� ����� �����. ���� ��� ���� ������.",
-    "otpIdentifierInvalid": "���� ��� �������� �� ������ ���������� ��� �����.",
+    "newVolunteerApplication": "طلب جديد للتطوع",
+    "newVolunteerApplicationBy": "{name} قدّم طلب تطوع جديد",
+    "otpSendFailed": "تعذّر إرسال الرمز. يرجى المحاولة لاحقاً.",
+    "otpIdentifierInvalid": "رقم واتساب أو بريد إلكتروني غير صالح.",
     "otpVerificationRequired": "انتهت صلاحية التحقق أو لم يكتمل. يرجى إعادة التحقق من رمز OTP.",
     "memberEmailAlreadyRegistered": "يوجد طلب انتساب مسجّل بهذا البريد الإلكتروني مسبقاً.",
     "emailLinkedToAccount": "هذا البريد مرتبط بحساب مسجّل. سجّل الدخول أولاً أو استخدم بريداً آخر."

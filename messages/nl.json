@@ -1025,7 +1025,13 @@
     "verifyViaWhatsapp": "Via WhatsApp",
     "verifyViaEmail": "Via e-mail",
     "willVerifyByEmail": "Er wordt een verificatiecode naar uw e-mailadres gestuurd.",
-    "otpDescEmail": "Een code is verstuurd naar uw e-mail:"
+    "otpDescEmail": "Een code is verstuurd naar uw e-mail:",
+    "otpTitleWhatsapp": "Verifieer WhatsApp-nummer",
+    "otpTitleEmail": "Verifieer e-mailadres",
+    "otpSuccessWhatsapp": "✅ WhatsApp-nummer succesvol geverifieerd",
+    "otpSuccessEmail": "✅ E-mailadres succesvol geverifieerd",
+    "otpRequiredWhatsapp": "Verifieer eerst uw WhatsApp-nummer",
+    "otpRequiredEmail": "Verifieer eerst uw e-mailadres"
   },
   "membersDashboard": {
     "title": "Aanmeldingen",

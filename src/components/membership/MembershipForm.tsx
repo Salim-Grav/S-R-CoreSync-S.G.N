@@ -113,7 +113,7 @@ export default function MembershipForm() {
   }, [searchParams, locale]);
 
   useEffect(() => {
-    fetch("/api/settings/membership").then(r => r.json()).then(setSettings).catch(() => {});
+    fetch("/api/settings/membership").then(r => r.json()).then(setSettings).catch(() => { });
     const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
     if (!siteKey || typeof window === "undefined") return;
     (window as any).recaptchaSiteKey = siteKey;
@@ -141,6 +141,10 @@ export default function MembershipForm() {
     }
   };
 
+  const otpTitleKey = verifyMethod === "email" ? "otpTitleEmail" : "otpTitleWhatsapp";
+  const otpSuccessKey = verifyMethod === "email" ? "otpSuccessEmail" : "otpSuccessWhatsapp";
+  const otpRequiredKey = verifyMethod === "email" ? "otpRequiredEmail" : "otpRequiredWhatsapp";
+
   const nextStep = () => {
     if (step === 1) {
       const required: string[] = [];
@@ -165,7 +169,7 @@ export default function MembershipForm() {
       return;
     }
     if (step === 3) {
-      if (!otpVerified || !otpToken) { setStatus("error"); setMsg(t("otpRequired")); return; }
+      if (!otpVerified || !otpToken) { setStatus("error"); setMsg(t(otpRequiredKey)); return; }
     }
     setStatus("idle"); setMsg("");
     setStep(step + 1);
@@ -187,7 +191,7 @@ export default function MembershipForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setOtpVerified(false);
         setOtpToken("");
@@ -195,7 +199,8 @@ export default function MembershipForm() {
         setVerifyMethod(m);
         setStep(3);
       } else {
-        setOtpError(data.error || t("sendOtpError"));
+        // رسالة خطأ واضحة من الخادم (503/502/400) أو رسالة افتراضية
+        setOtpError(data?.error || t("sendOtpError"));
       }
     } catch {
       setOtpError(t("connectionError"));
@@ -217,13 +222,13 @@ export default function MembershipForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier, code: otpCode }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && typeof data.verificationToken === "string" && data.verificationToken.length > 0) {
         // التوكن يُعاد من الخادم ويُرسل مع الطلب النهائي — التحقق لم يعد تجميليًا
         setOtpToken(data.verificationToken);
         setOtpVerified(true);
         setStatus("success");
-        setMsg(t("otpVerified"));
+        setMsg(t(otpSuccessKey));
       } else if (res.ok) {
         setOtpError(t("otpError"));
       } else {
@@ -334,7 +339,7 @@ export default function MembershipForm() {
       return;
     }
     if (!otpToken) {
-      setStatus("error"); setMsg(t("otpRequired"));
+      setStatus("error"); setMsg(t(otpRequiredKey));
       return;
     }
     setStatus("loading");
@@ -434,9 +439,8 @@ export default function MembershipForm() {
             </div>
           )}
           {msg && (
-            <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-bold shadow-lg z-10 flex items-center gap-2 transition-all ${
-              status === "error" ? "bg-red-500 text-white" : "bg-emerald-600 text-white"
-            }`}>
+            <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-bold shadow-lg z-10 flex items-center gap-2 transition-all ${status === "error" ? "bg-red-500 text-white" : "bg-emerald-600 text-white"
+              }`}>
               {status === "loading" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
               <span>{msg}</span>
             </div>
@@ -454,26 +458,26 @@ export default function MembershipForm() {
             {step === 1 && (
               <div className="space-y-8 animate-fade">
                 {isEnabled("aiScanner") && (
-                <div className="bg-violet-50/70 p-5 rounded-2xl border border-violet-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-violet-200 rounded-full flex items-center justify-center text-violet-700">
-                      <Badge className="w-5 h-5" />
+                  <div className="bg-violet-50/70 p-5 rounded-2xl border border-violet-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-violet-200 rounded-full flex items-center justify-center text-violet-700">
+                        <Badge className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-800">{t("aiScannerTitle")}</h3>
+                        <p className="text-xs text-slate-500 mt-1">{t("aiScannerDesc")}</p>
+                        <p className="text-[10px] text-violet-500 mt-1 font-medium">{t("aiScannerFormats")}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-800">{t("aiScannerTitle")}</h3>
-                      <p className="text-xs text-slate-500 mt-1">{t("aiScannerDesc")}</p>
-                      <p className="text-[10px] text-violet-500 mt-1 font-medium">{t("aiScannerFormats")}</p>
+                    <div className="w-full sm:w-auto">
+                      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleIdUpload} title={t("aiScannerTitle")} aria-label={t("aiScannerTitle")} placeholder={t("aiScannerTitle")} />
+                      <button type="button" onClick={() => fileRef.current?.click()} disabled={scanning}
+                        className="w-full sm:w-auto bg-violet-600 hover:bg-violet-700 disabled:bg-violet-400 text-white px-5 py-3 rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center gap-2">
+                        {scanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                        <span>{scanning ? t("aiScannerLoading") : t("aiScannerBtn")}</span>
+                      </button>
                     </div>
                   </div>
-                  <div className="w-full sm:w-auto">
-                    <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleIdUpload} title={t("aiScannerTitle")} aria-label={t("aiScannerTitle")} placeholder={t("aiScannerTitle")} />
-                    <button type="button" onClick={() => fileRef.current?.click()} disabled={scanning}
-                      className="w-full sm:w-auto bg-violet-600 hover:bg-violet-700 disabled:bg-violet-400 text-white px-5 py-3 rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center gap-2">
-                      {scanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
-                      <span>{scanning ? t("aiScannerLoading") : t("aiScannerBtn")}</span>
-                    </button>
-                  </div>
-                </div>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
@@ -485,11 +489,11 @@ export default function MembershipForm() {
                     <div className="relative">
                       <input type="text" value={form.nameNl} onChange={e => updateField("nameNl", e.target.value)} required className={inputClass} placeholder={t("nameNlPlaceholder")} dir="ltr" />
                       {isEnabled("transliterate") && (
-                      <button type="button" onClick={transliterateName} disabled={translating}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 bg-violet-100 hover:bg-violet-200 text-violet-700 p-2 rounded-xl text-xs font-bold transition flex items-center gap-2"
-                        title={t("transliterateBtn")}>
-                        {translating ? <Loader2 className="w-4 h-4 animate-spin" /> : <WandSparkles className="w-4 h-4" />}
-                      </button>
+                        <button type="button" onClick={transliterateName} disabled={translating}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 bg-violet-100 hover:bg-violet-200 text-violet-700 p-2 rounded-xl text-xs font-bold transition flex items-center gap-2"
+                          title={t("transliterateBtn")}>
+                          {translating ? <Loader2 className="w-4 h-4 animate-spin" /> : <WandSparkles className="w-4 h-4" />}
+                        </button>
                       )}
                     </div>
                   </div>
@@ -501,9 +505,8 @@ export default function MembershipForm() {
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("gender")}</label>
                     <div className="flex gap-4">
                       {[t("male"), t("female")].map(g => (
-                        <label key={g} className={`flex-1 flex items-center justify-center p-4 rounded-2xl cursor-pointer border-2 transition ${
-                          form.gender === g ? "border-emerald-500 bg-emerald-50" : "border-transparent bg-gray-50 hover:border-emerald-200"
-                        }`}>
+                        <label key={g} className={`flex-1 flex items-center justify-center p-4 rounded-2xl cursor-pointer border-2 transition ${form.gender === g ? "border-emerald-500 bg-emerald-50" : "border-transparent bg-gray-50 hover:border-emerald-200"
+                          }`}>
                           <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={e => updateField("gender", e.target.value)} required className="ml-2 accent-emerald-700" />
                           {g}
                         </label>
@@ -548,49 +551,49 @@ export default function MembershipForm() {
                   </div>
                 </div>
                 {isEnabled("educationLevel") && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 mr-2">{t("educationLevel")}</label>
-                    <select value={form.educationLevel || ""} onChange={e => updateField("educationLevel", e.target.value)} className={selectClass} title={t("educationLevel")}>
-                      <option value="">{t("educationLevelPlaceholder")}</option>
-                      <option>أمي</option>
-                      <option>ابتدائي</option>
-                      <option>إعدادي</option>
-                      <option>ثانوي</option>
-                      <option>معهد متوسط</option>
-                      <option>جامعي</option>
-                      <option>دراسات عليا</option>
-                    </select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-slate-700 mr-2">{t("educationLevel")}</label>
+                      <select value={form.educationLevel || ""} onChange={e => updateField("educationLevel", e.target.value)} className={selectClass} title={t("educationLevel")}>
+                        <option value="">{t("educationLevelPlaceholder")}</option>
+                        <option>أمي</option>
+                        <option>ابتدائي</option>
+                        <option>إعدادي</option>
+                        <option>ثانوي</option>
+                        <option>معهد متوسط</option>
+                        <option>جامعي</option>
+                        <option>دراسات عليا</option>
+                      </select>
+                    </div>
+                    {isEnabled("maritalStatus") && (
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-slate-700 mr-2">{t("maritalStatus")}</label>
+                        <select value={form.maritalStatus || ""} onChange={e => updateField("maritalStatus", e.target.value)} className={selectClass} title={t("maritalStatus")}>
+                          <option value="">{t("maritalStatusPlaceholder")}</option>
+                          <option>أعزب</option>
+                          <option>متزوج</option>
+                          <option>مطلق</option>
+                          <option>أرمل</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
-                  {isEnabled("maritalStatus") && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 mr-2">{t("maritalStatus")}</label>
-                    <select value={form.maritalStatus || ""} onChange={e => updateField("maritalStatus", e.target.value)} className={selectClass} title={t("maritalStatus")}>
-                      <option value="">{t("maritalStatusPlaceholder")}</option>
-                      <option>أعزب</option>
-                      <option>متزوج</option>
-                      <option>مطلق</option>
-                      <option>أرمل</option>
-                    </select>
-                  </div>
-                  )}
-                </div>
                 )}
                 {(isEnabled("profession") || isEnabled("skills")) && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {isEnabled("profession") && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 mr-2">{t("profession")}</label>
-                    <input type="text" value={form.profession || ""} onChange={e => updateField("profession", e.target.value)} className={inputClass} placeholder={t("professionPlaceholder")} />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {isEnabled("profession") && (
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-slate-700 mr-2">{t("profession")}</label>
+                        <input type="text" value={form.profession || ""} onChange={e => updateField("profession", e.target.value)} className={inputClass} placeholder={t("professionPlaceholder")} />
+                      </div>
+                    )}
+                    {isEnabled("skills") && (
+                      <div className="space-y-2">
+                        <label className="text-sm font-bold text-slate-700 mr-2">{t("skills")}</label>
+                        <input type="text" value={form.skills || ""} onChange={e => updateField("skills", e.target.value)} className={inputClass} placeholder={t("skillsPlaceholder")} />
+                      </div>
+                    )}
                   </div>
-                  )}
-                  {isEnabled("skills") && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 mr-2">{t("skills")}</label>
-                    <input type="text" value={form.skills || ""} onChange={e => updateField("skills", e.target.value)} className={inputClass} placeholder={t("skillsPlaceholder")} />
-                  </div>
-                  )}
-                </div>
                 )}
                 {(form.email && form.whatsapp) && (
                   <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100">
@@ -628,10 +631,10 @@ export default function MembershipForm() {
                     {otpVerified ? (
                       <CheckCircle className="w-8 h-8 text-emerald-700" />
                     ) : (
-                      <svg className="w-8 h-8 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                      <svg className="w-8 h-8 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
                     )}
                   </div>
-                  <h3 className="text-lg font-bold text-emerald-900 mb-2">🔐 {t("otpTitle")}</h3>
+                  <h3 className="text-lg font-bold text-emerald-900 mb-2">🔐 {t(otpTitleKey)}</h3>
                   <p className="text-sm text-emerald-700 mb-4">
                     {verifyMethod === "email" ? t("otpDescEmail") : t("otpDesc")} <strong dir="ltr">{verifyMethod === "email" ? form.email : form.whatsapp}</strong>
                   </p>
@@ -653,7 +656,7 @@ export default function MembershipForm() {
                       </button>
                     </div>
                   ) : (
-                    <p className="text-emerald-800 font-bold text-sm">{t("otpSuccess")}</p>
+                    <p className="text-emerald-800 font-bold text-sm">{t(otpSuccessKey)}</p>
                   )}
                 </div>
                 <div className="flex gap-4">
@@ -676,11 +679,11 @@ export default function MembershipForm() {
                           {field === "expNl" ? t("expNl") : t("expOutside")}
                         </label>
                         {isEnabled("polish") && (
-                        <button type="button" onClick={() => polishText(field)} disabled={polishingId === field}
-                          className="bg-gradient-to-r from-violet-600 to-purple-700 text-white px-3 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 shadow-md hover:shadow-lg hover:shadow-violet-400/30 transition disabled:opacity-50">
-                          {polishingId === field ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-                          {t("polishBtn")}
-                        </button>
+                          <button type="button" onClick={() => polishText(field)} disabled={polishingId === field}
+                            className="bg-gradient-to-r from-violet-600 to-purple-700 text-white px-3 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 shadow-md hover:shadow-lg hover:shadow-violet-400/30 transition disabled:opacity-50">
+                            {polishingId === field ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                            {t("polishBtn")}
+                          </button>
                         )}
                       </div>
                       <textarea value={form[field]} onChange={e => updateField(field, e.target.value)}

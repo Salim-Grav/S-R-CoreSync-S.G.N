@@ -1025,7 +1025,13 @@
     "verifyViaWhatsapp": "Via WhatsApp",
     "verifyViaEmail": "Via email",
     "willVerifyByEmail": "A verification code will be sent to your email address.",
-    "otpDescEmail": "A code was sent to your email:"
+    "otpDescEmail": "A code was sent to your email:",
+    "otpTitleWhatsapp": "Verify WhatsApp Number",
+    "otpTitleEmail": "Verify Email Address",
+    "otpSuccessWhatsapp": "✅ WhatsApp number verified successfully",
+    "otpSuccessEmail": "✅ Email address verified successfully",
+    "otpRequiredWhatsapp": "Please verify your WhatsApp number first",
+    "otpRequiredEmail": "Please verify your email address first"
   },
   "membersDashboard": {
     "title": "Membership Applications",
