@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { sendOtpEmail } from "@/lib/email";
 import { getApiMessage } from "@/lib/api-messages";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { clientKey, tooManyShared } from "@/lib/request-guard";
@@ -76,31 +77,10 @@ export async function POST(req: Request) {
       }
     } else if (isEmail) {
       try {
-        const nodemailer = await import("nodemailer");
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST || "smtp.hostinger.com",
-          port: Number(process.env.SMTP_PORT) || 465,
-          secure: (Number(process.env.SMTP_PORT) || 465) === 465,
-          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-        });
-        const fromAddr = process.env.SMTP_FROM || process.env.SMTP_USER || "";
-        if (!fromAddr || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        const sent = await sendOtpEmail(identifier, code, locale);
+        if (!sent) {
           return NextResponse.json({ error: getApiMessage(locale, 'otp.emailUnavailable') }, { status: 503 });
         }
-        const senderName = process.env.SMTP_FROM_NAME || tReq(req, 'otp.senderName');
-        await transporter.sendMail({
-          from: `"${senderName}" <${fromAddr}>`,
-          to: identifier,
-          subject: tReq(req, 'otp.emailSubject'),
-          html: `
-            <div style="font-family: Arial; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-              <h2 style="color: #1a5632;">${getApiMessage(locale, 'otp.emailHeading')}</h2>
-              <p>${getApiMessage(locale, 'otp.emailBody')}</p>
-              <div style="font-size: 32px; font-weight: bold; text-align: center; color: #1a5632; letter-spacing: 8px; padding: 16px; background: #f0fdf4; border-radius: 8px; margin: 16px 0;">${code}</div>
-              <p style="color: #6b7280; font-size: 12px;">${getApiMessage(locale, 'otp.emailExpiry', { minutes: "5" })}</p>
-            </div>
-          `,
-        });
       } catch (e: unknown) {
         logger.error("API/otp/send email", e);
         return NextResponse.json({ error: getApiMessage(locale, 'api.otpSendFailed') }, { status: 502 });

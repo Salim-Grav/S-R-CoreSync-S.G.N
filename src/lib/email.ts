@@ -220,3 +220,23 @@ export async function sendAuditReportEmail(report: AuditReport): Promise<boolean
   });
   return true;
 }
+
+/** إرسال رمز OTP عبر البريد الإلكتروني — يُستخدم من /api/otp/send. */
+export async function sendOtpEmail(email: string, code: string, locale = 'ar'): Promise<boolean> {
+  if (!isConfigured() || !email) return false;
+  const senderName = fromName || t(locale, 'otp.senderName');
+  await transporter.sendMail({
+    from: `"${senderName}" <${fromAddr}>`,
+    to: email,
+    subject: t(locale, 'otp.emailSubject'),
+    html: `
+      <div dir="${locale === 'ar' ? 'rtl' : 'ltr'}" style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+        <h2 style="color: #1a5632;">${t(locale, 'otp.emailHeading')}</h2>
+        <p>${t(locale, 'otp.emailBody')}</p>
+        <div style="font-size: 32px; font-weight: bold; text-align: center; color: #1a5632; letter-spacing: 8px; padding: 16px; background: #f0fdf4; border-radius: 8px; margin: 16px 0;">${code}</div>
+        <p style="color: #6b7280; font-size: 12px;">${t(locale, 'otp.emailExpiry', { minutes: "5" })}</p>
+      </div>
+    `,
+  });
+  return true;
+}
