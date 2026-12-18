@@ -75,6 +75,7 @@ export default function MembershipForm() {
   const [submitted, setSubmitted] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpSending, setOtpSending] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
   const [otpError, setOtpError] = useState("");
   const [verifyMethod, setVerifyMethod] = useState<"whatsapp" | "email">("whatsapp");
   const [settings, setSettings] = useState<Record<string, boolean> | null>(null);
@@ -123,6 +124,13 @@ export default function MembershipForm() {
     document.head.appendChild(script);
   }, []);
 
+  // 60-second cooldown after sending OTP to prevent double-sending
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setTimeout(() => setOtpCooldown(prev => Math.max(0, prev - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [otpCooldown]);
+
   const isEnabled = (key: string) => settings === null || settings[key] !== false;
 
   const clearOtpVerification = () => {
@@ -131,6 +139,7 @@ export default function MembershipForm() {
     setOtpSent(false);
     setOtpCode("");
     setOtpError("");
+    setOtpCooldown(0);
   };
 
   const updateField = (field: keyof FormData, value: string | boolean) => {
@@ -197,6 +206,7 @@ export default function MembershipForm() {
         setOtpToken("");
         setOtpSent(true);
         setVerifyMethod(m);
+        setOtpCooldown(60);
         setStep(3);
       } else {
         // رسالة خطأ واضحة من الخادم (503/502/400) أو رسالة افتراضية
@@ -597,16 +607,18 @@ export default function MembershipForm() {
                 )}
                 {(form.email && form.whatsapp) && (
                   <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100">
-                    <p className="text-sm font-bold text-blue-900 mb-2">{t("chooseVerifyMethod")}</p>
-                    <div className="flex gap-4 flex-wrap">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="verifyMethod" checked={verifyMethod === "whatsapp"} onChange={() => { if (verifyMethod !== "whatsapp") { setVerifyMethod("whatsapp"); clearOtpVerification(); } }} />
-                        <span className="text-sm">{t("verifyViaWhatsapp")}</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="verifyMethod" checked={verifyMethod === "email"} onChange={() => { if (verifyMethod !== "email") { setVerifyMethod("email"); clearOtpVerification(); } }} />
-                        <span className="text-sm">{t("verifyViaEmail")}</span>
-                      </label>
+                    <p className="text-sm font-bold text-blue-900 mb-3">{t("chooseVerifyMethod")}</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button type="button" onClick={() => { if (verifyMethod !== "whatsapp") { setVerifyMethod("whatsapp"); clearOtpVerification(); } }}
+                        className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition ${verifyMethod === "whatsapp" ? "border-emerald-600 bg-emerald-50 text-emerald-950" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        {verifyMethod === "whatsapp" && <Check className="w-4 h-4 shrink-0" />}
+                        <span>{t("verifyViaWhatsapp")}</span>
+                      </button>
+                      <button type="button" onClick={() => { if (verifyMethod !== "email") { setVerifyMethod("email"); clearOtpVerification(); } }}
+                        className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition ${verifyMethod === "email" ? "border-emerald-600 bg-emerald-50 text-emerald-950" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        {verifyMethod === "email" && <Check className="w-4 h-4 shrink-0" />}
+                        <span>{t("verifyViaEmail")}</span>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -650,10 +662,11 @@ export default function MembershipForm() {
                         {otpSending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         {t("otpVerifyBtn")}
                       </button>
-                      <button type="button" onClick={() => sendOtp()} disabled={otpSending}
-                        className="text-emerald-700 text-xs font-bold hover:underline">
-                        {t("otpResend")}
+                      <button type="button" onClick={() => sendOtp()} disabled={otpSending || otpCooldown > 0}
+                        className="text-emerald-700 text-xs font-bold hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed">
+                        {otpCooldown > 0 ? `${t("otpResend")} (${otpCooldown}s)` : t("otpResend")}
                       </button>
+                      <p className="text-[11px] text-slate-500 text-center">استخدم أحدث رمز وصل إلى بريدك</p>
                     </div>
                   ) : (
                     <p className="text-emerald-800 font-bold text-sm">{t(otpSuccessKey)}</p>

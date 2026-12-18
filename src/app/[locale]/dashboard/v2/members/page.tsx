@@ -8,7 +8,7 @@ import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import { V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, v2Api, v2InputClass } from "@/components/dashboard/v2-form";
 import {
-  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Upload, X,
+  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Trash2, Upload, X,
 } from "lucide-react";
 
 const PAGE_SIZE = 50;
@@ -147,6 +147,21 @@ export default function V2MembersPage() {
         body: JSON.stringify({ status }),
       });
       await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteMember(member: Member) {
+    if (!window.confirm("هل أنت متأكد من الحذف النهائي؟")) return;
+    setBusy(true);
+    try {
+      await v2Api(`/api/members/${member.id}`, { method: "DELETE" });
+      setMembers((prev) => prev.filter((m) => m.id !== member.id));
+      setTotal((prev) => Math.max(0, prev - 1));
+      setSelected((prev) => prev.filter((id) => id !== member.id));
     } catch {
       setError(true);
     } finally {
@@ -540,7 +555,7 @@ export default function V2MembersPage() {
                               ? formatLocalizedDigits(`SGN-${String(member.memberNumber).padStart(4, "0")}`, locale)
                               : "—"}
                         </td>
-                        <td className="py-3.5 font-bold text-[#203026]">{name || "—"}</td>
+                        <td className="py-3.5 font-bold text-slate-100">{name || "—"}</td>
                         <td className="py-3.5 text-[#6f7a70]">
                           <span>{city || "—"}</span>
                           {member.user?.provinceCode && (
@@ -598,6 +613,14 @@ export default function V2MembersPage() {
                               disabled={busy || info.key === "rejected"}
                             >
                               <X size={13} />
+                            </V2IconButton>
+                            <V2IconButton
+                              label="حذف"
+                              onClick={() => void deleteMember(member)}
+                              danger
+                              disabled={busy}
+                            >
+                              <Trash2 size={13} />
                             </V2IconButton>
                           </div>
                         </td>
