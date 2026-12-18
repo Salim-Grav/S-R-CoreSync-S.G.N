@@ -145,6 +145,9 @@ export const authOptions = {
       authorization: {
         params: { scope: "email public_profile" },
       },
+      userinfo: {
+        url: "https://graph.facebook.com/v19.0/me?fields=id,name,email,picture",
+      },
     })] : []),
 
     ...(process.env.AZURE_AD_CLIENT_ID ? [AzureADProvider({
