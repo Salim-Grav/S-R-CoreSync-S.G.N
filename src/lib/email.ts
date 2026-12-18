@@ -225,16 +225,30 @@ export async function sendAuditReportEmail(report: AuditReport): Promise<boolean
 export async function sendOtpEmail(email: string, code: string, locale = 'ar'): Promise<boolean> {
   if (!isConfigured() || !email) return false;
   const senderName = fromName || t(locale, 'otp.senderName');
+  const digits = String(code).split('').slice(0, 6);
+  const boxes = digits
+    .map(
+      (d) =>
+        `<div style="display:inline-block;width:44px;height:56px;line-height:56px;text-align:center;font-size:28px;font-weight:700;color:#065f46;background:#f0fdf4;border:1px solid #d1d5db;border-radius:10px;margin:0 4px;">${d}</div>`
+    )
+    .join('');
+  const plainSentence = `رمز التحقق الخاص بك هو: ${code}. صالح لمدة 5 دقائق.`;
   await transporter.sendMail({
     from: `"${senderName}" <${fromAddr}>`,
     to: email,
     subject: t(locale, 'otp.emailSubject'),
     html: `
-      <div dir="${locale === 'ar' ? 'rtl' : 'ltr'}" style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-        <h2 style="color: #1a5632;">${t(locale, 'otp.emailHeading')}</h2>
-        <p>${t(locale, 'otp.emailBody')}</p>
-        <div style="font-size: 32px; font-weight: bold; text-align: center; color: #1a5632; letter-spacing: 8px; padding: 16px; background: #f0fdf4; border-radius: 8px; margin: 16px 0;">${code}</div>
-        <p style="color: #6b7280; font-size: 12px;">${t(locale, 'otp.emailExpiry', { minutes: "5" })}</p>
+      <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; text-align: right;">
+        <div style="background: #065f46; padding: 20px 24px; text-align: right; border-bottom: 3px solid #d97706;">
+          <div style="color: #ffffff; font-size: 18px; font-weight: 700; letter-spacing: 0.5px;">الجالية السورية في هولندا — SGN</div>
+          <div style="color: #fcd34d; font-size: 12px; margin-top: 6px;">${t(locale, 'otp.emailHeading')}</div>
+        </div>
+        <div style="padding: 24px; text-align: right;">
+          <p style="color: #374151; font-size: 15px; line-height: 1.8; margin: 0 0 16px 0;">${t(locale, 'otp.emailBody')}</p>
+          <div dir="ltr" style="direction: ltr; text-align: center; margin: 20px 0;">${boxes}</div>
+          <p style="color: #065f46; font-size: 15px; font-weight: 600; line-height: 1.8; margin: 16px 0;">${plainSentence}</p>
+          <p style="color: #6b7280; font-size: 12px; margin-top: 16px;">${t(locale, 'otp.emailExpiry', { minutes: "5" })}</p>
+        </div>
       </div>
     `,
   });
