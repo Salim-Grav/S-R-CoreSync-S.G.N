@@ -142,10 +142,8 @@ export const authOptions = {
       clientId: process.env.FACEBOOK_CLIENT_ID!,
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
       allowDangerousEmailAccountLinking: false,
-      // الصلاحيات مضافة على مستوى Standard Access في لوحة التطبيق، فتُطلب هنا
-      // ليُخزَّن توكن صالح لقراءة صفحة الجالية (يُستخدم لاستخراج page token).
       authorization: {
-        params: { scope: "email,public_profile,pages_show_list,pages_read_engagement" },
+        params: { scope: "email public_profile" },
       },
     })] : []),
 
