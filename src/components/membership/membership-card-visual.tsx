@@ -177,15 +177,15 @@ export function MembershipCardVisual({
             <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent mx-6" />
 
             {/* الرأس: الشعار واسم الجالية + شارة الحالة */}
-            <div className="relative z-10 px-5 pt-5 flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative z-10 px-4 pt-4 flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <img
                   src="/logo.png"
                   alt="SGN"
                   className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-amber-400/60 bg-white object-contain p-0.5 shrink-0"
                 />
                 <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs font-black text-white leading-tight truncate">
+                  <p className="text-[10px] sm:text-xs font-black text-white leading-tight">
                     {t("orgName")}
                   </p>
                   <p className="text-[8px] text-amber-200 font-mono tracking-wider uppercase">
@@ -201,73 +201,72 @@ export function MembershipCardVisual({
               </span>
             </div>
 
-            {/* الوسط: صورة العضو + الاسم + نوع العضوية + رقم البطاقة + المدينة + تاريخ الانتهاء + رمز QR صغير */}
-            <div className="relative z-10 flex flex-col h-full px-5 pb-5 pt-3 gap-3">
-              <div className="flex items-center justify-between gap-3 min-h-[40%]">
-                <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <div className="relative shrink-0">
-                    {photoUrl ? (
-                      <img
-                        src={photoUrl}
-                        alt={nameAr}
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-amber-400/60 object-cover shadow-lg"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-amber-400/60 bg-amber-500/20 flex items-center justify-center shadow-lg">
-                        <span className="text-amber-100 font-black text-lg sm:text-xl">
-                          {initialsFromName(nameAr)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-base sm:text-lg font-black text-white leading-tight mt-2.5 truncate">
+            {/* الوسط: صورة العضو + الاسم + نوع العضوية + المدينة + رقم البطاقة */}
+            <div className="relative z-10 flex flex-col h-full px-4 pb-4 pt-2 gap-2">
+              <div className="flex items-center gap-3">
+                {/* صورة العضو */}
+                <div className="shrink-0">
+                  {photoUrl ? (
+                    <img
+                      src={photoUrl}
+                      alt={nameAr}
+                      className="w-20 h-24 rounded-xl border border-amber-300/60 object-cover shadow-lg"
+                    />
+                  ) : (
+                    <div className="w-20 h-24 rounded-xl border border-amber-300/60 bg-amber-500/20 flex items-center justify-center shadow-lg">
+                      <span className="text-amber-100 font-black text-lg sm:text-xl">
+                        {initialsFromName(nameAr)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {/* التفاصيل المكدسة */}
+                <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                  <p className="text-sm sm:text-base font-black text-white leading-tight">
                     {nameAr}
                   </p>
                   {nameNl ? (
-                    <p className="text-[9px] sm:text-xs font-semibold text-emerald-200 truncate">
+                    <p className="text-[9px] sm:text-[10px] font-semibold text-emerald-200">
                       {nameNl}
                     </p>
                   ) : null}
-                  <p className="text-[9px] text-emerald-100/85 mt-1.5 font-bold">
+                  <p className="text-[9px] text-emerald-100/85 font-bold">
                     <span className="text-emerald-300/70 font-normal">
                       {t("membershipType")}:
                     </span>{" "}
                     {membershipTypeLabel}
                   </p>
+                  {city ? (
+                    <p className="text-[9px] text-amber-200 font-bold">
+                      <span className="text-emerald-300/70 font-normal">
+                        {t("residence")}:
+                      </span>{" "}
+                      {city}
+                    </p>
+                  ) : null}
+                  <p className="text-[9px] text-emerald-100/85 font-bold">
+                    <span className="text-emerald-300/70 font-normal">
+                      {t("cardNumber")}:
+                    </span>{" "}
+                    <span className="font-mono">{cardNumber}</span>
+                  </p>
                 </div>
-                <div className="shrink-0 bg-white p-1.5 rounded-xl shadow-md">
+              </div>
+
+              {/* الشريط السفلي: رمز QR + تاريخ الانتهاء */}
+              <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/20 pt-2">
+                <div className="shrink-0 bg-white p-1 rounded-lg shadow-md">
                   <img
                     src={qrUrl}
                     alt={t("scanToVerify")}
-                    width={64}
-                    height={64}
-                    className="w-14 h-14 sm:w-[64px] sm:h-[64px] rounded-md cursor-pointer hover:scale-105 transition-transform"
+                    width={56}
+                    height={56}
+                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-md cursor-pointer hover:scale-105 transition-transform"
                     style={{ imageRendering: "pixelated" }}
                     onClick={openZoom}
                   />
                 </div>
-              </div>
-
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/20 pt-3">
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[8px] sm:text-[9px] text-emerald-300/75 font-bold uppercase">
-                    {t("cardNumber")}
-                  </span>
-                  <span className="block font-mono font-black text-xs sm:text-sm text-white tracking-wide truncate">
-                    {cardNumber}
-                  </span>
-                </div>
-                {city ? (
-                  <div className="text-right shrink-0">
-                    <span className="block text-[8px] sm:text-[9px] text-emerald-300/75 font-bold uppercase">
-                      {t("residence")}
-                    </span>
-                    <span className="block font-mono font-bold text-xs sm:text-sm text-amber-300">
-                      {city}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="text-right shrink-0">
+                <div className="text-right shrink-0 pr-12">
                   <span className="block text-[8px] sm:text-[9px] text-emerald-300/75 font-bold uppercase">
                     {t("validUntil")}
                   </span>
