@@ -24,6 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     select: {
       id: true, memberNumber: true, nameAr: true, nameNl: true,
       nlProvincie: true, nlCity: true,
+      avatar: true, originCity: true,
       educationLevel: true, profession: true, skills: true,
       expNl: true, expOutside: true, createdAt: true,
       isCvPublic: true, isServiceProvider: true, serviceDescription: true,
