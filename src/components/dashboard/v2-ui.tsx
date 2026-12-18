@@ -52,3 +52,34 @@ export function V2Pill({ tone, children }: { tone: "good" | "warn" | "bad" | "ne
   }[tone];
   return <span className={`rounded-full px-2.5 py-1 text-[10px] font-black ${styles}`}>{children}</span>;
 }
+
+export function V2Table({
+  headers,
+  children,
+  minWidth = "700px",
+  className = "",
+}: {
+  headers: ReactNode[];
+  children: ReactNode;
+  minWidth?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`w-full max-w-full overflow-x-auto ${className}`}>
+      <table className={`w-full border-collapse text-sm`} style={{ minWidth }}>
+        <thead>
+          <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
+            {headers.map((header, idx) => (
+              <th key={idx} className="py-2.5 px-3 text-start">
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#f2f0ea]">
+          {children}
+        </tbody>
+      </table>
+    </div>
+  );
+}

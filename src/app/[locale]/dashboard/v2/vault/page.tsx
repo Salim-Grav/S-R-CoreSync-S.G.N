@@ -78,7 +78,7 @@ export default function V2VaultPage() {
   return (
     <V2Shell active="/dashboard/v2/vault" section={t("breadcrumbVault")}>
       <V2Intro title={tp("title")} note={tp("note")}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <V2Pill tone="neutral">{tp("total")}: {formatLocalizedDigits(documents.length, locale)}</V2Pill>
           <V2Pill tone="warn">{tp("pending")}: {formatLocalizedDigits(pending, locale)}</V2Pill>
           <button

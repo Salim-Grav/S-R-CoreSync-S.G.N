@@ -230,7 +230,7 @@ export default function V2BoardPage() {
   return (
     <V2Shell active="/dashboard/v2/board" section={t("breadcrumbBoard")}>
       <V2Intro title={tp("title")} note={tp("note")}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <V2Pill tone="neutral">{tp("total")}: {formatLocalizedDigits(members.length, locale)}</V2Pill>
           <V2Pill tone="good">{tp("linked")}: {formatLocalizedDigits(linkedCount, locale)}</V2Pill>
           <V2Pill tone="warn">{tp("invited")}: {formatLocalizedDigits(invitedCount, locale)}</V2Pill>
