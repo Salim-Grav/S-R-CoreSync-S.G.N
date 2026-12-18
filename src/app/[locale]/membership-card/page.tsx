@@ -47,6 +47,10 @@ interface MyMember {
   nameAr: string;
   nameNl?: string | null;
   status?: string | null;
+  avatar?: string | null;
+  originCity?: string | null;
+  nlCity?: string | null;
+  memberNumber?: number | null;
   membershipCard?: MemberCardRecord | null;
 }
 
@@ -227,6 +231,10 @@ export default function MembershipCardHubPage() {
                 expiryDate={formatCardDate(card.expiryDate)}
                 qrUrl={qrUrl}
                 status={computeCardDisplayStatus(card.cardStatus, card.expiryDate)}
+                photoUrl={member.avatar ?? null}
+                city={member.nlCity ?? member.originCity ?? null}
+                serialNumber={member.memberNumber ? String(member.memberNumber) : null}
+                issueDate={formatCardDate(card.issueDate)}
               />
 
               <dl className="grid grid-cols-2 gap-3 text-xs">

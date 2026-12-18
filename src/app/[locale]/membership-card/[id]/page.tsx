@@ -33,6 +33,10 @@ interface PublicMemberCardData {
   id: string;
   nameAr: string;
   nameNl?: string | null;
+  avatar?: string | null;
+  memberNumber?: number | null;
+  originCity?: string | null;
+  nlCity?: string | null;
   membershipCard?: PublicCardRecord | null;
 }
 
@@ -167,6 +171,10 @@ export default function MembershipCardByIdPage() {
                 expiryDate={formatCardDate(card.expiryDate)}
                 qrUrl={qrUrl}
                 status={computeCardDisplayStatus(card.cardStatus, card.expiryDate)}
+                photoUrl={data.avatar ?? null}
+                city={data.nlCity ?? data.originCity ?? null}
+                serialNumber={data.memberNumber ? String(data.memberNumber) : null}
+                issueDate={formatCardDate(card.issueDate)}
               />
             </div>
 
