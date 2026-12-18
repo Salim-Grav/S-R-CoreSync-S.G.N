@@ -74,7 +74,7 @@ export default function SignupPage() {
         <div className="absolute top-1/3 right-1/4 w-20 h-20 bg-[#c8a84e]/20 rounded-full" />
 
         <div className="relative z-10 text-center text-white">
-            <SgnLogo size={128} className="mx-auto mb-8" />
+          <SgnLogo size={128} className="mx-auto mb-8" />
           <div className="flex items-center gap-2 justify-center mb-4" dir={isRtl ? "rtl" : "ltr"}>
             <FreeSyrianFlag className="w-9 h-6 flex-shrink-0 transition-transform hover:scale-105" />
             <h2 className="text-2xl sm:text-3xl font-bold text-white leading-none">{t("joinTitle")}</h2>
@@ -172,6 +172,8 @@ export default function SignupPage() {
                 <span>Facebook</span>
               </button>
 
+              {/* تم إخفاء زر Microsoft و Apple مؤقتاً لحين ضبط متغيرات البيئة الخاصة بهما */}
+              {/*
               <button
                 type="button"
                 onClick={(e) => {
@@ -212,6 +214,7 @@ export default function SignupPage() {
                 )}
                 <span>Apple</span>
               </button>
+              */}
             </div>
 
             {/* فاصل */}
@@ -281,9 +284,8 @@ export default function SignupPage() {
                       {[1, 2, 3, 4].map((i) => (
                         <div
                           key={i}
-                          className={`h-1 flex-1 rounded-full transition-all ${
-                            i <= strength.level ? strength.color : "bg-gray-200"
-                          }`}
+                          className={`h-1 flex-1 rounded-full transition-all ${i <= strength.level ? strength.color : "bg-gray-200"
+                            }`}
                         />
                       ))}
                     </div>
