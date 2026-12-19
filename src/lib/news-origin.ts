@@ -80,6 +80,53 @@ export function isRelevantNews(
   });
 }
 
+/**
+ * Strict Syria-internal keyword check.
+ * Returns true only when the article title/excerpt clearly refers to INTERNAL
+ * Syrian affairs (Syria, its cities, governorates, or Syrian people).
+ * Foreign/world news (e.g. Colombia, India, China, USA) is excluded even if
+ * published by a Syrian outlet.
+ */
+export const SYRIA_INTERNAL_KEYWORDS = [
+  "سوريا", // i18n-ignore
+  "سورية", // i18n-ignore
+  "السوري", // i18n-ignore
+  "السورية", // i18n-ignore
+  "السوريين", // i18n-ignore
+  "دمشق", // i18n-ignore
+  "ريف دمشق", // i18n-ignore
+  "حلب", // i18n-ignore
+  "حمص", // i18n-ignore
+  "حماة", // i18n-ignore
+  "اللاذقية", // i18n-ignore
+  "طرطوس", // i18n-ignore
+  "إدلب", // i18n-ignore
+  "درعا", // i18n-ignore
+  "السويداء", // i18n-ignore
+  "دير الزور", // i18n-ignore
+  "الحسكة", // i18n-ignore
+  "الرقة", // i18n-ignore
+  "القنيطرة", // i18n-ignore
+  "القامشلي", // i18n-ignore
+  "syrië",
+  "syrisch",
+  "syriër",
+  "syrian",
+  "syria",
+] as const;
+
+export function isSyriaInternalNews(
+  title: string,
+  description: string = ""
+): boolean {
+  const plainDesc = description.replace(/<[^>]+>/g, " ");
+  const haystack = `${title} ${plainDesc}`.toLowerCase();
+  return SYRIA_INTERNAL_KEYWORDS.some((kw) => {
+    const clean = String(kw || "").trim().toLowerCase();
+    return clean.length > 0 && haystack.includes(clean);
+  });
+}
+
 function escapeHtmlAttr(value: string): string {
   return value
     .replace(/&/g, "&amp;")

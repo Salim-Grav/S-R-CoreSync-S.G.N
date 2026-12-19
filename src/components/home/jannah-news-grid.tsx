@@ -103,6 +103,8 @@ function JannahNewsBlock({
               sizes="(max-width: 1024px) 100vw, 58vw"
               className="absolute inset-0 w-full h-full"
               imageClassName="group-hover:scale-105 transition-transform duration-700"
+              loading="eager"
+              fetchPriority="high"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <span

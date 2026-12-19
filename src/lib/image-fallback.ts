@@ -32,12 +32,12 @@ export function getPremiumPlaceholder(title?: string | null, category?: string |
   const cleanTitle = title ? title.trim() : "";
   const lines = cleanTitle ? splitTextIntoLines(cleanTitle, 35).slice(0, 3) : [];
   const direction = /[\u0600-\u06FF]/.test(cleanTitle) ? "rtl" : "ltr";
-  
+
   // Decide colors based on category to make them look distinct and premium
   let fromColor = "#113d22";
   let toColor = "#1a5632";
   let accentColor = "#c8a84e";
-  
+
   const lowerCat = cat.toLowerCase();
   if (lowerCat.includes("هولندا")) {
     fromColor = "#0d2b18";
@@ -134,7 +134,7 @@ const CATEGORY_EDITORIAL_IMAGES: Record<string, string> = {
 
 export function getEditorialFallback(title?: string | null, category?: string | null): string {
   const combined = `${title || ""} ${category || ""}`.toLowerCase();
-  
+
   if (/حج|سفارة|بروكسل|إسلام|عيد|رمضان|مبارك|هجري/.test(combined)) {
     return CATEGORY_EDITORIAL_IMAGES.islamic;
   }
@@ -215,7 +215,15 @@ export function handleImgError(e: SyntheticEvent<HTMLImageElement>, title?: stri
 /** رابط صورة صالح للمتصفح — الصور العامة تُعتبر كأنها غير موجودة */
 function hasUsableImage(img?: string | null): boolean {
   if (!img || isGenericImageUrl(img)) return false;
-  return img.startsWith("http") || img.startsWith("/") || img.startsWith("data:");
+  const value = img.trim();
+  if (!value) return false;
+  // صور محلية: /images/news/... أو /uploads/... أو أي مسار نسبي يبدأ بـ /
+  if (value.startsWith("/")) return true;
+  // روابط خارجية http/https
+  if (/^https?:\/\//i.test(value)) return true;
+  // data-uri (SVG placeholders)
+  if (value.startsWith("data:")) return true;
+  return false;
 }
 
 /**
@@ -236,15 +244,23 @@ export function remoteMediaUrl(
   size: "thumb" | "card" | "hero" | "detail" | "small" = "card"
 ): string | null {
   const clean = img?.trim();
-  if (!clean || !/^https?:\/\//i.test(clean) || isGenericImageUrl(clean)) return null;
-  if (!isMediaProxyAllowedUrl(clean)) return clean;
-  const params = new URLSearchParams();
-  params.set("u", clean);
-  params.set("s", size);
-  params.set("v", "2");
-  if (title) params.set("t", String(title).slice(0, 120));
-  if (category) params.set("c", String(category).slice(0, 60));
-  return `/api/media?${params.toString()}`;
+  if (!clean || isGenericImageUrl(clean)) return null;
+  // صور محلية (/images/news/... أو /uploads/... أو أي مسار نسبي) — تُعاد كما هي
+  if (clean.startsWith("/")) return clean;
+  // روابط خارجية http/https
+  if (!/^https?:\/\//i.test(clean)) return null;
+  // نطاقات مسموحة تمرّ عبر البروكسي /api/media
+  if (isMediaProxyAllowedUrl(clean)) {
+    const params = new URLSearchParams();
+    params.set("u", clean);
+    params.set("s", size);
+    params.set("v", "2");
+    if (title) params.set("t", String(title).slice(0, 120));
+    if (category) params.set("c", String(category).slice(0, 60));
+    return `/api/media?${params.toString()}`;
+  }
+  // نطاقات غير مدرجة — تُعاد مباشرة للمتصفح (مع referrerPolicy="no-referrer")
+  return clean;
 }
 
 /** للويب: بديل فريد بعنوان المقال (SVG محلي بلا شبكة خارجية) */

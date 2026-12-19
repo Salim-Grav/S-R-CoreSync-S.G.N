@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { isPureLocaleText, localizeCategory } from "@/lib/language-guard";
 import { dedupePosts } from "@/lib/post-dedup";
 import { localizeSourceLabel } from "@/lib/source-label";
+import { isSyriaInternalNews } from "@/lib/news-origin";
 
 export const HOME_LIST_SELECT = {
   id: true,
@@ -47,6 +48,8 @@ const EXCLUDED_FROM_GENERAL = ["رياضة", "تكنولوجيا", "تقنية"]
  * - أخبار الجالية تستبعد الرياضة والتقنية
  * - أخبار هولندا/العامة تستبعد الرياضة والتقنية
  * - منع التكرار عبر Set مشترك لـ ID والـ URL
+ * - أخبار سوريا تستبعد الأخبار الأجنبية/العالمية (مثل كولومبيا، الهند، الصين، أمريكا)
+ *   حتى لو نُشرت عبر مصدر سوري — تُعرض فقط الأخبار الداخلية السورية
  */
 export async function loadHomeData(locale: string): Promise<HomeData> {
   let communityPosts: any[] = [];
@@ -59,10 +62,10 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
       prisma.post.findMany({
         // الأولوية لأخبار الجالية السورية أولاً مع تثبيت الأهم
         // استبعاد رياضة وتكنولوجيا من «أخبار الجالية»
-        where: { 
-          published: true, 
-          locale, 
-          newsCategory: "community", 
+        where: {
+          published: true,
+          locale,
+          newsCategory: "community",
           source: { not: "youtube" },
           category: { notIn: EXCLUDED_FROM_COMMUNITY },
         },
@@ -78,10 +81,10 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
       }),
       prisma.post.findMany({
         // استبعاد رياضة وتكنولوجيا من «أخبار هولندا/العامة»
-        where: { 
-          published: true, 
-          locale, 
-          newsCategory: "partner_general", 
+        where: {
+          published: true,
+          locale,
+          newsCategory: "partner_general",
           source: { not: "youtube" },
           category: { notIn: EXCLUDED_FROM_GENERAL },
         },
@@ -105,13 +108,17 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
     const globalSeenImages = new Set<string>();
 
     const processAndDeduplicate = (
-      rawList: any[], 
+      rawList: any[],
       locale: string,
       targetArray: any[],
-      maxItems: number
+      maxItems: number,
+      strictSyriaInternal: boolean = false
     ) => {
       const filtered = rawList.filter((p) => isPureLocaleText(p.title, locale));
-      const deduped = dedupePosts(filtered);
+      const syriaFiltered = strictSyriaInternal
+        ? filtered.filter((p) => isSyriaInternalNews(p.title, p.excerpt || ""))
+        : filtered;
+      const deduped = dedupePosts(syriaFiltered);
       const mapped = deduped.map((p) => ({
         ...p,
         image: resolveImage(p.image, p.title, p.category),
@@ -132,7 +139,7 @@ export async function loadHomeData(locale: string): Promise<HomeData> {
     };
 
     processAndDeduplicate(rawCommunityPosts, locale, communityPosts, 16);
-    processAndDeduplicate(rawSyriaPosts, locale, syriaPosts, 8);
+    processAndDeduplicate(rawSyriaPosts, locale, syriaPosts, 8, true);
     processAndDeduplicate(rawGeneralPosts, locale, generalPosts, 8);
     processAndDeduplicate(rawVideoPosts, locale, videoPosts, 6);
 

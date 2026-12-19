@@ -32,6 +32,19 @@ export const MEDIA_PROXY_DOMAINS = [
   "sana.sy",
   // التلفزيون السوري — صوره على syria.tv
   "syria.tv",
+  // مصادر إضافية شائعة لأخبار سوريا والمنطقة
+  "reuters.com",
+  "bbc.com",
+  "bbci.co.uk",
+  "aljazeera.com",
+  "aljazeera.net",
+  "france24.com",
+  "dw.com",
+  "apnews.com",
+  "afp.com",
+  "gettyimages.com",
+  "wikimedia.org",
+  "wikipedia.org",
 ] as const;
 
 /** هل المضيف (أو أحد نطاقاته الفرعية) مسموح بتمريره عبر `/api/media`؟ */
