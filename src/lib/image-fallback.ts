@@ -4,7 +4,6 @@
  */
 import type { SyntheticEvent } from "react";
 import { isGenericImageUrl } from "./post-dedup";
-import { isMediaProxyAllowedUrl } from "./media-allowlist";
 
 /** Helper to wrap text in SVG placeholders */
 function splitTextIntoLines(text: string, maxCharPerLine: number = 30): string[] {
@@ -247,20 +246,9 @@ export function remoteMediaUrl(
   if (!clean || isGenericImageUrl(clean)) return null;
   // صور محلية (/images/news/... أو /uploads/... أو أي مسار نسبي) — تُعاد كما هي
   if (clean.startsWith("/")) return clean;
-  // روابط خارجية http/https
-  if (!/^https?:\/\//i.test(clean)) return null;
-  // نطاقات مسموحة تمرّ عبر البروكسي /api/media
-  if (isMediaProxyAllowedUrl(clean)) {
-    const params = new URLSearchParams();
-    params.set("u", clean);
-    params.set("s", size);
-    params.set("v", "2");
-    if (title) params.set("t", String(title).slice(0, 120));
-    if (category) params.set("c", String(category).slice(0, 60));
-    return `/api/media?${params.toString()}`;
-  }
-  // نطاقات غير مدرجة — تُعاد مباشرة للمتصفح (مع referrerPolicy="no-referrer")
-  return clean;
+  // روابط خارجية http/https — تُعاد مباشرة للمتصفح (بدون بروكسي /api/media)
+  if (/^https?:\/\//i.test(clean)) return clean;
+  return null;
 }
 
 /** للويب: بديل فريد بعنوان المقال (SVG محلي بلا شبكة خارجية) */
