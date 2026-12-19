@@ -555,7 +555,7 @@ export default function V2MembersPage() {
                               ? formatLocalizedDigits(`SGN-${String(member.memberNumber).padStart(4, "0")}`, locale)
                               : "—"}
                         </td>
-                        <td className="py-3.5 font-bold text-white">{name || "—"}</td>
+                        <td className="py-3.5 font-bold text-slate-100">{name || "—"}</td>
                         <td className="py-3.5 text-[#6f7a70]">
                           <span>{city || "—"}</span>
                           {member.user?.provinceCode && (
