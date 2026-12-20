@@ -111,7 +111,7 @@ export async function downloadMedia(
       const videoId = videoIdMatch[1]
       const maxResUrl = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
       const sdResUrl = `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`
-      
+
       // Try maxresdefault first
       downloaded = await downloadFile(maxResUrl)
       if (downloaded) {
@@ -214,4 +214,22 @@ export async function processArticleMedia(
     mediaUrls: downloadedUrls,
     iframeUrls,
   }
+}
+
+/**
+ * رفع صورة إلى Vercel Blob تحت مسار news/ مع إضافة لاحقة عشوائية لتجنب التصادم.
+ * يعيد الرابط الدائم العام للصورة.
+ */
+export async function uploadImageToBlob(
+  buffer: Buffer,
+  fileName: string,
+  contentType = "image/jpeg"
+): Promise<string> {
+  const { put } = await import("@vercel/blob")
+  const blob = await put(`news/${fileName}`, buffer, {
+    access: "public",
+    contentType,
+    addRandomSuffix: true,
+  })
+  return blob.url
 }
