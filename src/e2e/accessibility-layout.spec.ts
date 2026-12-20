@@ -28,7 +28,7 @@ test.describe("Accessibility & Layout Audit (Mobile & Desktop)", () => {
 
             // Check that interactive elements (buttons, links) have accessible names or aria-labels/text
             const interactiveWithoutName = await page.evaluate(() => {
-                const buttons = Array.from(querySelectorAll("button, a"));
+                const buttons = Array.from(document.querySelectorAll("button, a"));
                 return buttons.filter((el) => {
                     const text = el.textContent?.trim();
                     const ariaLabel = el.getAttribute("aria-label");
