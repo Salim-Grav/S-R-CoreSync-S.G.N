@@ -132,41 +132,35 @@ const CATEGORY_EDITORIAL_IMAGES: Record<string, string> = {
   general: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80", // صحافة وأخبار عامة
 };
 
+/** deterministic djb2-style string hash */
+function strHash(s: string): number {
+  let hash = 5381;
+  for (let i = 0; i < s.length; i++) {
+    hash = (hash * 33) ^ s.charCodeAt(i);
+  }
+  return hash;
+}
+
+/** pool of high-resolution Unsplash editorial/news photos (no fixed Arabic text) */
+const EDITORIAL_FALLBACK_POOL: string[] = [
+  "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80", // journalism / newsroom
+  "https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=1200&q=80", // europe / diplomacy
+  "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80", // law / courts
+  "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1200&q=80", // netherlands / cityscape
+  "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80", // community / gathering
+  "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80", // culture / events
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80", // economy / business
+  "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1200&q=80", // islamic / pilgrimage
+  "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80", // sports
+  "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=80", // health / medicine
+  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80", // education / students
+  "https://images.unsplash.com/photo-1507679799987-c7377957353c?auto=format&fit=crop&w=1200&q=80", // technology / devices
+];
+
 export function getEditorialFallback(title?: string | null, category?: string | null): string {
-  const combined = `${title || ""} ${category || ""}`.toLowerCase();
-
-  if (/حج|سفارة|بروكسل|إسلام|عيد|رمضان|مبارك|هجري/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.islamic;
-  }
-  if (/لجوء|إقامة|ind|محكمة|قانون|حقوق|جواز|شمل|طعن|ترحيل/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.law;
-  }
-  if (/هولندا|لاهاي|أمستردام|شيوخ|برلمان|وزير|روتردام|أوتريخت/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.netherlands;
-  }
-  if (/رياضة|تجديف|بطولة|كأس|سباق/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.sports;
-  }
-  if (/اقتصاد|أعمال|مال|عمل|وظائف|ضرائب|شركات|استثمار/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.economy;
-  }
-  if (/ثقافة|فن|معرض|موسيقى|حوار|مسرح|تراث/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.culture;
-  }
-  if (/صحة|طبي|دواء|مستشفى|نفسي/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.health;
-  }
-  if (/تعليم|جامعة|طلاب|مدرسة|دراسة/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.education;
-  }
-  if (/أوروبا|اتحاد أوروبي|دولية/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.europe;
-  }
-  if (/جالية|سوري|سورية|وطن|مجتمع|أهلنا/.test(combined)) {
-    return CATEGORY_EDITORIAL_IMAGES.community;
-  }
-
-  return CATEGORY_EDITORIAL_IMAGES.general;
+  const key = (title || category || "").trim();
+  const index = Math.abs(strHash(key)) % EDITORIAL_FALLBACK_POOL.length;
+  return EDITORIAL_FALLBACK_POOL[index];
 }
 
 /**
