@@ -4,6 +4,7 @@
  */
 import type { SyntheticEvent } from "react";
 import { isGenericImageUrl } from "./post-dedup";
+import { isMediaProxyAllowedUrl } from "./media-allowlist";
 
 /** Helper to wrap text in SVG placeholders */
 function splitTextIntoLines(text: string, maxCharPerLine: number = 30): string[] {
@@ -245,12 +246,22 @@ export function remoteMediaUrl(
   const clean = img?.trim();
   if (!clean || isGenericImageUrl(clean)) return null;
   // صور محلية (/images/news/... أو /uploads/... أو أي مسار نسبي) — تُعاد كما هي
-  if (clean.startsWith("/")) return clean;
-  // روابط خارجية http/https — تُعاد مباشرة للمتصفح (بدون بروكسي /api/media)
-  if (/^https?:\/\//i.test(clean)) return clean;
+  // روابط خارجية http/https — تُمرَّر عبر بروكسي الصور لتجاوز الحجب والحماية
+  // من المصدر (hotlink / referrer). النطاقات المدرجة في allowlist تمر عبر
+  // /api/media (تحويل WebP + تخزين مؤقت)، والنطاقات غير المدرجة تمر عبر
+  // /api/image-proxy (بروكسي بسيط بدون allowlist). الصور المحلية تمر كما هي.
+  if (/^https?:\/\//i.test(clean)) {
+    const params = new URLSearchParams();
+    params.set("u", clean);
+    params.set("s", size);
+    if (title) params.set("t", title);
+    if (category) params.set("c", category);
+    return isMediaProxyAllowedUrl(clean)
+      ? `/api/media?${params.toString()}`
+      : `/api/image-proxy?url=${encodeURIComponent(clean)}`;
+  }
   return null;
-}
-
+  }
 /** للويب: بديل فريد بعنوان المقال (SVG محلي بلا شبكة خارجية) */
 export function resolveImage(
   img?: string | null,

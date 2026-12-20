@@ -372,7 +372,12 @@ function NewsPageInner() {
             ) : (
               <>
                 <div className="text-xs font-semibold text-[#1a5632] mb-5 bg-[#1a5632]/5 w-fit px-3 py-1.5 rounded-lg border border-[#1a5632]/10">
-                  {t('countIn', { total: formatLocalizedNumber(total, locale), category: labelFor(activeCategory) })}
+                  {t('countIn', { total: formatLocalizedNumber(total, locale), category: newsScope                      ? newsScope === 'syria'
+                        ? tnc('syriaSectionTitle')
+                        : newsScope === 'community'
+                          ? tnc('communityOnly')
+                          : tnc('partnerGeneral')
+                        : labelFor(activeCategory) })}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
