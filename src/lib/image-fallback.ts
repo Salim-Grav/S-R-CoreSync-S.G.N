@@ -252,6 +252,9 @@ export function remoteMediaUrl(
     try {
       const urlObj = new URL(clean);
       const hostname = urlObj.hostname.toLowerCase();
+      if (hostname === "sananews.sy" || hostname.endsWith(".sananews.sy")) {
+        return getEditorialFallback(title, category);
+      }
       const shouldBypass = DIRECT_BROWSER_DOMAINS.some(
         (d) => hostname === d || hostname.endsWith("." + d)
       );
@@ -283,7 +286,7 @@ export function resolveImage(
   const proxied = remoteMediaUrl(img, title, category, size);
   if (proxied) return proxied;
   if (hasUsableImage(img)) return img!;
-  return PLACEHOLDER_IMG;
+  return getEditorialFallback(title, category);
 }
 
 /** لـ API والموبايل: بديل فريد برابط حقيقي (React لا يعرض SVG من data-uri) */
