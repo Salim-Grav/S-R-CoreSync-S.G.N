@@ -245,12 +245,23 @@ export function remoteMediaUrl(
 ): string | null {
   const clean = img?.trim();
   if (!clean || isGenericImageUrl(clean)) return null;
-  // صور محلية (/images/news/... أو /uploads/... أو أي مسار نسبي) — تُعاد كما هي
-  // روابط خارجية http/https — تُمرَّر عبر بروكسي الصور لتجاوز الحجب والحماية
-  // من المصدر (hotlink / referrer). النطاقات المدرجة في allowlist تمر عبر
-  // /api/media (تحويل WebP + تخزين مؤقت)، والنطاقات غير المدرجة تمر عبر
-  // /api/image-proxy (بروكسي بسيط بدون allowlist). الصور المحلية تمر كما هي.
+
+  const DIRECT_BROWSER_DOMAINS = ["sananews.sy"];
+
   if (/^https?:\/\//i.test(clean)) {
+    try {
+      const urlObj = new URL(clean);
+      const hostname = urlObj.hostname.toLowerCase();
+      const shouldBypass = DIRECT_BROWSER_DOMAINS.some(
+        (d) => hostname === d || hostname.endsWith("." + d)
+      );
+      if (shouldBypass) {
+        return clean;
+      }
+    } catch {
+      // ignore invalid URL
+    }
+
     const params = new URLSearchParams();
     params.set("u", clean);
     params.set("s", size);
@@ -261,7 +272,7 @@ export function remoteMediaUrl(
       : clean;
   }
   return null;
-  }
+}
 /** للويب: بديل فريد بعنوان المقال (SVG محلي بلا شبكة خارجية) */
 export function resolveImage(
   img?: string | null,
