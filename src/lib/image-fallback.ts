@@ -258,7 +258,7 @@ export function remoteMediaUrl(
     if (category) params.set("c", category);
     return isMediaProxyAllowedUrl(clean)
       ? `/api/media?${params.toString()}`
-      : `/api/image-proxy?url=${encodeURIComponent(clean)}`;
+      : clean;
   }
   return null;
   }
@@ -272,10 +272,7 @@ export function resolveImage(
   const proxied = remoteMediaUrl(img, title, category, size);
   if (proxied) return proxied;
   if (hasUsableImage(img)) return img!;
-  // لا placeholder أخضر فارغ: use صورة تحريرية حقيقية من Unsplash حسب التصنيف,
-  // تمر عبر البروكسي (tخزين مؤقت + WebP) إن كانت من نطاق خارجي.
-  const editorial = getEditorialFallback(title, category);
-  return remoteMediaUrl(editorial, title, category, size) || editorial;
+  return PLACEHOLDER_IMG;
 }
 
 /** لـ API والموبايل: بديل فريد برابط حقيقي (React لا يعرض SVG من data-uri) */
@@ -288,8 +285,5 @@ export function resolveApiImage(
   const proxied = remoteMediaUrl(img, title, category, size);
   if (proxied) return proxied;
   if (hasUsableImage(img)) return img!;
-  // لا placeholder أخضر فارغ: use صورة تحريرية حقيقية من Unsplash حسب التصنيف,
-  // تمر عبر البروكسي إن كانت من نطاق خارجي.
-  const editorial = getEditorialFallback(title, category);
-  return remoteMediaUrl(editorial, title, category, size) || editorial;
+  return PLACEHOLDER_IMG;
 }
