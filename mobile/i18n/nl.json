@@ -1127,7 +1127,8 @@
     "verifyViaWhatsapp": "Via WhatsApp",
     "verifyViaEmail": "Via e-mail",
     "willVerifyByEmail": "Er wordt een verificatiecode naar uw e-mailadres gestuurd.",
-    "otpDescEmail": "Een code is verstuurd naar uw e-mail:"
+    "otpDescEmail": "Een code is verstuurd naar uw e-mail:",
+    "otpUseLatestCode": "Gebruik de nieuwste code die naar je e-mail is gestuurd"
   },
   "announcement": {
     "message": "Bestuursleden en medewerkers: log in met één klik via Facebook of Google — geen nieuw wachtwoord nodig",
@@ -2578,7 +2579,9 @@
         "bodyNl": "Nederlandse inhoud",
         "bodyEn": "Engelse inhoud"
       }
-    }
+    },
+    "confirmDeleteFinal": "Weet je zeker dat je dit permanent wilt verwijderen?",
+    "techSupervisor": "Technisch supervisor"
   },
   "communityMap": {
     "provinceAll": "Alle",
@@ -2801,7 +2804,9 @@
   },
   "otp": {
     "whatsappUnavailable": "WhatsApp is momenteel niet beschikbaar. Probeer verificatie per e-mail als die is ingevuld.",
-    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op."
+    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op.",
+    "plainSentence": "Je verificatiecode is: {code}. Geldig gedurende 5 minuten.",
+    "emailHeader": "Syrische Gemeenschap in Nederland — SGN"
   },
   "featureFlags": {
     "disabledTitle": "Dienst wordt binnenkort geactiveerd",
@@ -2818,5 +2823,8 @@
     "memberNameLabel": "Naam Lid",
     "cardNumberLabel": "Pasnummer",
     "expiryDateLabel": "Vervaldatum"
+  },
+  "membershipCard": {
+    "cardBack": "Achterkant kaart"
   }
 }

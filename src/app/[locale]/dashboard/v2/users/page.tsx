@@ -294,7 +294,7 @@ export default function V2UsersPage() {
                           <span>{user.name || "—"}</span>
                         </div>
                         <p className="text-[10px] text-[#8a958b]">
-                          {isTechSupervisor(user.email) ? "مشرف تقني" : user.subRoleTitle}
+                          {isTechSupervisor(user.email) ? t("techSupervisor") : user.subRoleTitle}
                         </p>
                       </td>
                       <td className="py-3.5 text-xs text-[#6f7a70]" dir="ltr">{user.email || "—"}</td>

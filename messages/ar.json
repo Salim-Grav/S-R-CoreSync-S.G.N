@@ -1031,7 +1031,8 @@
     "otpSuccessWhatsapp": "✅ تم التحقق من رقم واتساب بنجاح",
     "otpSuccessEmail": "✅ تم التحقق من البريد الإلكتروني بنجاح",
     "otpRequiredWhatsapp": "يرجى التحقق من رقم واتساب أولاً",
-    "otpRequiredEmail": "يرجى التحقق من البريد الإلكتروني أولاً"
+    "otpRequiredEmail": "يرجى التحقق من البريد الإلكتروني أولاً",
+    "otpUseLatestCode": "استخدم أحدث رمز وصل إلى بريدك"
   },
   "membersDashboard": {
     "title": "طلبات الانتساب",
@@ -1374,7 +1375,8 @@
     "typeFounder": "مؤسس",
     "typeRegular": "عادي",
     "typeHonorary": "فخري",
-    "typeHonor": "شرف"
+    "typeHonor": "شرف",
+    "cardBack": "الوجه الخلفي"
   },
   "userProfile": {
     "notFound": "المستخدم غير موجود",
@@ -1518,7 +1520,9 @@
     "emailExpiry": "صلاحية هذا الرمز لمدة {minutes} دقائق.",
     "senderName": "الجالية السورية في هولندا",
     "whatsappUnavailable": "خدمة واتساب غير متاحة حالياً. جرّب التحقق عبر البريد الإلكتروني إن كان موجوداً.",
-    "emailUnavailable": "خدمة البريد الإلكتروني غير مهيأة. جرّب التحقق عبر واتساب أو تواصل معنا."
+    "emailUnavailable": "خدمة البريد الإلكتروني غير مهيأة. جرّب التحقق عبر واتساب أو تواصل معنا.",
+    "plainSentence": "رمز التحقق الخاص بك هو: {code}. صالح لمدة ٥ دقائق..",
+    "emailHeader": "الجالية السورية في هولندا — SGN"
   },
   "richTextEditor": {
     "linkPrompt": "الرابط:",
@@ -3717,7 +3721,9 @@
         "bodyEn": "المحتوى بالإنجليزية"
       }
     },
-    "breadcrumbOrganization": "الهيكل التنظيمي"
+    "breadcrumbOrganization": "الهيكل التنظيمي",
+    "confirmDeleteFinal": "هل أنت متأكد من الحذف النهائي؟",
+    "techSupervisor": "مشرف تقني"
   },
   "pricingCheckout": {
     "title": "إتمام الاشتراك",

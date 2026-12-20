@@ -1127,7 +1127,8 @@
     "verifyViaWhatsapp": "Via WhatsApp",
     "verifyViaEmail": "Via email",
     "willVerifyByEmail": "A verification code will be sent to your email address.",
-    "otpDescEmail": "A code was sent to your email:"
+    "otpDescEmail": "A code was sent to your email:",
+    "otpUseLatestCode": "Use the latest code sent to your email"
   },
   "announcement": {
     "message": "Board members and staff: sign in with one click using Facebook or Google — no new password needed",
@@ -2578,7 +2579,9 @@
         "bodyNl": "Dutch Content",
         "bodyEn": "English Content"
       }
-    }
+    },
+    "confirmDeleteFinal": "Are you sure you want to permanently delete?",
+    "techSupervisor": "Technical Supervisor"
   },
   "communityMap": {
     "provinceAll": "All",
@@ -2801,7 +2804,9 @@
   },
   "otp": {
     "whatsappUnavailable": "WhatsApp service is currently unavailable. Try verifying by email if available.",
-    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us."
+    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us.",
+    "plainSentence": "Your verification code is: {code}. Valid for 5 minutes.",
+    "emailHeader": "Syrian Community in the Netherlands — SGN"
   },
   "featureFlags": {
     "disabledTitle": "Service activating soon",
@@ -2818,5 +2823,8 @@
     "memberNameLabel": "Member Name",
     "cardNumberLabel": "Card Number",
     "expiryDateLabel": "Expiry Date"
+  },
+  "membershipCard": {
+    "cardBack": "Back of card"
   }
 }

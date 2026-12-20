@@ -1031,7 +1031,8 @@
     "otpSuccessWhatsapp": "✅ WhatsApp-nummer succesvol geverifieerd",
     "otpSuccessEmail": "✅ E-mailadres succesvol geverifieerd",
     "otpRequiredWhatsapp": "Verifieer eerst uw WhatsApp-nummer",
-    "otpRequiredEmail": "Verifieer eerst uw e-mailadres"
+    "otpRequiredEmail": "Verifieer eerst uw e-mailadres",
+    "otpUseLatestCode": "Gebruik de nieuwste code die naar je e-mail is gestuurd"
   },
   "membersDashboard": {
     "title": "Aanmeldingen",
@@ -1374,7 +1375,8 @@
     "typeFounder": "Oprichter",
     "typeRegular": "Regulier",
     "typeHonorary": "Erelid",
-    "typeHonor": "Ere-titel"
+    "typeHonor": "Ere-titel",
+    "cardBack": "Achterkant kaart"
   },
   "userProfile": {
     "notFound": "Gebruiker niet gevonden",
@@ -1518,7 +1520,9 @@
     "emailExpiry": "Deze code verloopt over {minutes} minuten.",
     "senderName": "Syrische Gemeenschap in Nederland",
     "whatsappUnavailable": "WhatsApp is momenteel niet beschikbaar. Probeer verificatie per e-mail als die is ingevuld.",
-    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op."
+    "emailUnavailable": "E-mailservice is niet ingesteld. Probeer WhatsApp of neem contact op.",
+    "plainSentence": "Je verificatiecode is: {code}. Geldig gedurende 5 minuten.",
+    "emailHeader": "Syrische Gemeenschap in Nederland — SGN"
   },
   "richTextEditor": {
     "linkPrompt": "Link:",
@@ -3717,7 +3721,9 @@
         "bodyEn": "Engelse inhoud"
       }
     },
-    "breadcrumbOrganization": "Organisatiestructuur"
+    "breadcrumbOrganization": "Organisatiestructuur",
+    "confirmDeleteFinal": "Weet je zeker dat je dit permanent wilt verwijderen?",
+    "techSupervisor": "Technisch supervisor"
   },
   "pricingCheckout": {
     "title": "Lidmaatschap afronden",

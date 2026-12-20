@@ -678,7 +678,7 @@ export default function MembershipForm() {
                         className="text-emerald-700 text-xs font-bold hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed">
                         {otpCooldown > 0 ? `${t("otpResend")} (${otpCooldown}s)` : t("otpResend")}
                       </button>
-                      <p className="text-[11px] text-slate-500 text-center">استخدم أحدث رمز وصل إلى بريدك</p>
+                      <p className="text-[11px] text-slate-500 text-center">{t("otpUseLatestCode")}</p>
                     </div>
                   ) : (
                     <p className="text-emerald-800 font-bold text-sm">{t(otpSuccessKey)}</p>

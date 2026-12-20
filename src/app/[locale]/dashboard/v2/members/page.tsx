@@ -155,7 +155,7 @@ export default function V2MembersPage() {
   }
 
   async function deleteMember(member: Member) {
-    if (!window.confirm("هل أنت متأكد من الحذف النهائي؟")) return;
+    if (!window.confirm(t("confirmDeleteFinal"))) return;
     setBusy(true);
     try {
       await v2Api(`/api/members/${member.id}`, { method: "DELETE" });

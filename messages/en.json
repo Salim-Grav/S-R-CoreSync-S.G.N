@@ -1031,7 +1031,8 @@
     "otpSuccessWhatsapp": "✅ WhatsApp number verified successfully",
     "otpSuccessEmail": "✅ Email address verified successfully",
     "otpRequiredWhatsapp": "Please verify your WhatsApp number first",
-    "otpRequiredEmail": "Please verify your email address first"
+    "otpRequiredEmail": "Please verify your email address first",
+    "otpUseLatestCode": "Use the latest code sent to your email"
   },
   "membersDashboard": {
     "title": "Membership Applications",
@@ -1374,7 +1375,8 @@
     "typeFounder": "Founder",
     "typeRegular": "Regular",
     "typeHonorary": "Honorary",
-    "typeHonor": "Honor"
+    "typeHonor": "Honor",
+    "cardBack": "Back of card"
   },
   "userProfile": {
     "notFound": "User not found",
@@ -1518,7 +1520,9 @@
     "emailExpiry": "This code expires in {minutes} minutes.",
     "senderName": "Syrian Community in the Netherlands",
     "whatsappUnavailable": "WhatsApp service is currently unavailable. Try verifying by email if available.",
-    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us."
+    "emailUnavailable": "Email service is not configured. Try WhatsApp verification or contact us.",
+    "plainSentence": "Your verification code is: {code}. Valid for 5 minutes.",
+    "emailHeader": "Syrian Community in the Netherlands — SGN"
   },
   "richTextEditor": {
     "linkPrompt": "Link:",
@@ -3717,7 +3721,9 @@
         "bodyEn": "English Content"
       }
     },
-    "breadcrumbOrganization": "Organizational Structure"
+    "breadcrumbOrganization": "Organizational Structure",
+    "confirmDeleteFinal": "Are you sure you want to permanently delete?",
+    "techSupervisor": "Technical Supervisor"
   },
   "pricingCheckout": {
     "title": "Complete your membership",

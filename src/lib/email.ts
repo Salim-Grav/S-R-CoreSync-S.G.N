@@ -232,7 +232,7 @@ export async function sendOtpEmail(email: string, code: string, locale = 'ar'): 
         `<div style="display:inline-block;width:44px;height:56px;line-height:56px;text-align:center;font-size:28px;font-weight:700;color:#065f46;background:#f0fdf4;border:1px solid #d1d5db;border-radius:10px;margin:0 4px;">${d}</div>`
     )
     .join('');
-  const plainSentence = `رمز التحقق الخاص بك هو: ${code}. صالح لمدة 5 دقائق.`;
+  const plainSentence = t(locale, 'otp.plainSentence', { code });
   await transporter.sendMail({
     from: `"${senderName}" <${fromAddr}>`,
     to: email,
@@ -240,7 +240,7 @@ export async function sendOtpEmail(email: string, code: string, locale = 'ar'): 
     html: `
       <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; text-align: right;">
         <div style="background: #065f46; padding: 20px 24px; text-align: right; border-bottom: 3px solid #d97706;">
-          <div style="color: #ffffff; font-size: 18px; font-weight: 700; letter-spacing: 0.5px;">الجالية السورية في هولندا — SGN</div>
+          <div style="color: #ffffff; font-size: 18px; font-weight: 700; letter-spacing: 0.5px;">${t(locale, 'otp.emailHeader')}</div>
           <div style="color: #fcd34d; font-size: 12px; margin-top: 6px;">${t(locale, 'otp.emailHeading')}</div>
         </div>
         <div style="padding: 24px; text-align: right;">

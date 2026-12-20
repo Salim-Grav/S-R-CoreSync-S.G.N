@@ -77,12 +77,6 @@ const STATUS_BADGE_CLASSES: Record<CardDisplayStatus, string> = {
   expired: "bg-rose-400 text-rose-950",
 };
 
-const STATUS_LABELS: Record<CardDisplayStatus, string> = {
-  active: "نشطة",
-  suspended: "موقوفة",
-  expired: "منتهية",
-};
-
 function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -308,7 +302,7 @@ export function MembershipCardVisual({
                     {t("orgName")}
                   </p>
                   <p className="text-[8px] text-emerald-600 font-mono tracking-wider uppercase">
-                    الوجه الخلفي
+                    {t("cardBack")}
                   </p>
                 </div>
               </div>
