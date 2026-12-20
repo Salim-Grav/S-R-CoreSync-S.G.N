@@ -27,6 +27,8 @@ export const MEDIA_PROXY_DOMAINS = [
   "fbcdn.net",
   "vercel-storage.com",
   "sy-nl.org",
+  // صور تحريرية افتراضية من Unsplash (تُمرّر عبر /api/media لتخزين مؤقت وتحويل WebP)
+  "images.unsplash.com",
   // وكالة سانا (sana.sy) — صورها على cdn.sananews.sy
   "sananews.sy",
   "sana.sy",
