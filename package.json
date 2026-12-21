@@ -58,7 +58,8 @@
     "db:deploy": "node scripts/31-migrate.mjs && node node_modules/tsx/dist/cli.mjs scripts/33-migrate-vault-encryption.ts && node prisma/seed.cjs",
     "db:deploy:local": "node scripts/31-migrate.mjs --target=local && node node_modules/tsx/dist/cli.mjs scripts/33-migrate-vault-encryption.ts --target=local && node prisma/seed.cjs",
     "check:prod": "node scripts/verify-production-env.mjs",
-    "audit:content": "node scripts/audit-content-quality.mjs"
+    "audit:content": "node scripts/audit-content-quality.mjs",
+    "sync:sana": "node --env-file=.env.local --env-file=.env ./node_modules/tsx/dist/cli.mjs scripts/sync-sana-images.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.17.3",

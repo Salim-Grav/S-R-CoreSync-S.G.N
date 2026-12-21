@@ -1,4 +1,4 @@
-import { prisma } from "../db"
+﻿import { prisma } from "../db"
 import type { ExtractedArticle } from "./types"
 import crypto from "crypto"
 import { logger } from "@/lib/logger"
@@ -314,7 +314,7 @@ export async function syncArticleToDb(
   )
 
   let finalContent = article.content
-  let finalImage = article.image || null
+  let finalImage = (article.image && !article.image.includes('cdn.sananews.sy')) ? article.image : null
 
   try {
     const { processArticleMedia, downloadMedia } = await import("./media")
@@ -418,3 +418,4 @@ export async function syncArticleToDb(
 
   return { status: "new", id: post.id }
 }
+
