@@ -2,6 +2,12 @@
 import { put } from "@vercel/blob";
 import { prisma } from "../src/lib/db";
 
+function extractSourceUrl(tags: string | null): string | null {
+  if (!tags) return null;
+  const match = tags.match(/__source:sana-syria:(https?:\/\/[^\s,]+)/);
+  return match ? match[1] : null;
+}
+
 async function main() {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     console.error("Missing BLOB_READ_WRITE_TOKEN in .env.local");
@@ -18,6 +24,7 @@ async function main() {
       id: true,
       title: true,
       image: true,
+      tags: true,
     },
     take: 30,
   });
@@ -33,33 +40,46 @@ async function main() {
   const context = await browser.newContext({
     userAgent:
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    extraHTTPHeaders: {
-      Referer: "https://sananews.sy/",
-      Origin: "https://sananews.sy",
-      Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-    },
   });
   const page = await context.newPage();
-
-  // فتح الصفحة الرئيسية مرة واحدة لتهيئة أي كوكيز أو جلسة Cloudflare محتملة
-  try {
-    await page.goto("https://sananews.sy/", {
-      waitUntil: "domcontentloaded",
-      timeout: 20000,
-    });
-  } catch {
-    // نكمل حتى لو استغرق الموقع الرئيسي وقتاً طويلاً
-  }
 
   const uploadedCache = new Map<string, string>();
   let uploadedCount = 0;
 
   for (const post of posts) {
     try {
-      if (!post.image) continue;
+      const sourceUrl = extractSourceUrl(post.tags);
+      if (!sourceUrl) {
+        console.warn(`لا يوجد رابط مصدر في tags للمقال ${post.id}`);
+        continue;
+      }
 
-      // إعادة استخدام الرابط المرفوع إذا كانت الصورة مكررة في مقال آخر
-      const cachedUrl = uploadedCache.get(post.image);
+      console.log(`جارٍ فتح المقال: ${sourceUrl}`);
+      await page.goto(sourceUrl, { waitUntil: "domcontentloaded", timeout: 25000 });
+      await page.waitForTimeout(1000);
+
+      // جلب رابط الصورة الجديدة من og:image أو twitter:image أو أول صورة رئيسية
+      const newImageUrl = await page.evaluate(() => {
+        const og = document.querySelector('meta[property="og:image"]')?.getAttribute("content");
+        if (og) return og;
+        const tw = document.querySelector('meta[name="twitter:image"]')?.getAttribute("content");
+        if (tw) return tw;
+        const img =
+          document.querySelector("article img") ||
+          document.querySelector(".wp-post-image") ||
+          document.querySelector("main img");
+        return img ? img.getAttribute("src") : null;
+      });
+
+      if (!newImageUrl) {
+        console.warn(`لم يتم العثور على صورة داخل صفحة المقال: ${sourceUrl}`);
+        continue;
+      }
+
+      const fullImgUrl = new URL(newImageUrl, sourceUrl).href;
+
+      // إعادة استخدام الرابط إذا كانت نفس الصورة مرفوعة مسبقاً
+      const cachedUrl = uploadedCache.get(fullImgUrl);
       if (cachedUrl) {
         await prisma.post.update({
           where: { id: post.id },
@@ -70,51 +90,28 @@ async function main() {
         continue;
       }
 
-      const encodedUrl = encodeURI(post.image);
-      let buffer: Buffer | null = null;
-      let contentType = "image/jpeg";
-
-      // المحاولة 1: عبر request داخل سياق المتصفح مع Referer
-      const reqRes = await page.request.get(encodedUrl, {
+      // تحميل الصورة من داخل نفس سياق المتصفح
+      const res = await page.request.get(fullImgUrl, {
         headers: {
-          Referer: "https://sananews.sy/",
+          Referer: sourceUrl,
           Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
         },
-        timeout: 15000,
+        timeout: 20000,
       });
 
-      if (reqRes.ok()) {
-        contentType = reqRes.headers()["content-type"] || "image/jpeg";
-        buffer = await reqRes.body();
-      } else {
-        // المحاولة 2: فتح الرابط مباشرةً في الصفحة مع Referer
-        const pageRes = await page.goto(encodedUrl, {
-          referer: "https://sananews.sy/",
-          waitUntil: "networkidle",
-          timeout: 15000,
-        });
-
-        if (pageRes && pageRes.ok()) {
-          contentType = pageRes.headers()["content-type"] || "image/jpeg";
-          buffer = await pageRes.body();
-        } else {
-          console.warn(
-            `فشل جلب الصورة (${pageRes?.status() ?? reqRes.status()}): ${post.image}`
-          );
-          continue;
-        }
-      }
-
-      if (!buffer || !contentType.startsWith("image/")) {
-        console.warn(`الرابط ليس صورة (${contentType}): ${post.image}`);
+      if (!res.ok()) {
+        console.warn(`فشل تحميل الصورة (${res.status()}): ${fullImgUrl}`);
         continue;
       }
 
-      const ext = contentType.includes("png")
-        ? "png"
-        : contentType.includes("webp")
-          ? "webp"
-          : "jpg";
+      const contentType = res.headers()["content-type"] || "image/jpeg";
+      if (!contentType.startsWith("image/")) {
+        console.warn(`الرابط ليس صورة (${contentType}): ${fullImgUrl}`);
+        continue;
+      }
+
+      const buffer = await res.body();
+      const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
       const fileName = `sana-${post.id}.${ext}`;
 
       const blob = await put(`news/${fileName}`, buffer, {
@@ -123,7 +120,7 @@ async function main() {
         addRandomSuffix: true,
       });
 
-      uploadedCache.set(post.image, blob.url);
+      uploadedCache.set(fullImgUrl, blob.url);
 
       await prisma.post.update({
         where: { id: post.id },
