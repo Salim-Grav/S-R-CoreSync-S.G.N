@@ -6,10 +6,52 @@ import { computeSourceKey, keyTag, appendKeyTag } from "./source-key"
 import { isGenericImageUrl, tagValue } from "@/lib/post-dedup"
 import { sanitizeSyncedContent } from "@/lib/sanitize-html"
 import { appendPartnerReadMoreLink, resolveSyncedPostOrigin, type PostNewsCategory } from "@/lib/news-origin"
+import { uploadImageToBlob } from "./media"
 
 function generateContentHash(article: ExtractedArticle): string {
   const content = `${article.title}|${article.excerpt}|${article.sourceUrl}`
   return crypto.createHash("sha256").update(content).digest("hex").slice(0, 16)
+}
+
+/**
+ * يجلب صورة خارجية ويخزّنها في Vercel Blob إن توفّر التوكن.
+ * يُعيد الرابط الدائم للـ Blob عند النجاح، أو الرابط الأصلي عند أي فشل
+ * (شبكة، نوع محتوى غير صورة، توكن مفقود، إلخ) حتى لا تتعطل المزامنة.
+ */
+async function uploadExternalImageToBlob(
+  imageUrl: string,
+  sourceUrl: string
+): Promise<string> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN
+  if (!token) return imageUrl
+
+  // لا نرفع صوراً من Vercel Blob أو من مسارات API محلية أو من Unsplash (صور عامة مشتركة)
+  if (
+    imageUrl.includes("vercel-storage.com") ||
+    imageUrl.includes("/api/") ||
+    imageUrl.includes("unsplash.com")
+  ) {
+    return imageUrl
+  }
+
+  try {
+    const headers: Record<string, string> = {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+    }
+    const res = await fetch(imageUrl, {
+      signal: AbortSignal.timeout(5000),
+      headers,
+    })
+    if (!res.ok) return imageUrl
+    const contentType = res.headers.get("content-type") ?? ""
+    if (!contentType.startsWith("image/")) return imageUrl
+    const buffer = Buffer.from(await res.arrayBuffer())
+    const fileName = `${crypto.createHash("sha1").update(imageUrl).digest("hex").slice(0, 20)}.jpg`
+    const blobUrl = await uploadImageToBlob(buffer, fileName, contentType)
+    return blobUrl
+  } catch {
+    return imageUrl
+  }
 }
 
 function generateSlug(title: string): string {
@@ -212,10 +254,9 @@ export async function syncArticleToDb(
       !(await isSharedImage(article.image, sourceKey, sourceInfo))
     ) {
       try {
-        const { downloadMedia } = await import("./media")
-        const stored = (await downloadMedia(article.image, article.sourceUrl)) || article.image
-        if (stored && stored !== existing.image) {
-          updates.image = stored
+        const blobUrl = await uploadExternalImageToBlob(article.image, article.sourceUrl)
+        if (blobUrl && blobUrl !== existing.image) {
+          updates.image = blobUrl
         }
       } catch {
         updates.image = article.image
@@ -255,7 +296,7 @@ export async function syncArticleToDb(
 
   const baseSlug = generateSlug(article.title)
   const slug = locale === "ar" ? baseSlug : `${baseSlug}-${locale}`
-  
+
   if (slug) {
     const existingSlug = await prisma.post.findUnique({ where: { slug } })
     if (existingSlug) return { status: "skipped" }
@@ -283,9 +324,9 @@ export async function syncArticleToDb(
 
     // Process main article.image
     if (article.image) {
-      const localImage = await downloadMedia(article.image, article.sourceUrl)
-      if (localImage) {
-        finalImage = localImage
+      const blobUrl = await uploadExternalImageToBlob(article.image, article.sourceUrl)
+      if (blobUrl) {
+        finalImage = blobUrl
       }
     } else if (mediaResult.thumbnail) {
       finalImage = mediaResult.thumbnail
@@ -302,9 +343,10 @@ export async function syncArticleToDb(
     if (canBackfillNow()) {
       const backfilled = await fetchArticleImage(article.sourceUrl)
       if (backfilled && !isGenericImageUrl(backfilled)) {
-        // نمرّرها على downloadMedia أيضاً حتى تُخزَّن في Blob (إن كان مضبوطاً)
-        const { downloadMedia } = await import("./media")
-        finalImage = (await downloadMedia(backfilled, article.sourceUrl)) || backfilled
+        const blobUrl = await uploadExternalImageToBlob(backfilled, article.sourceUrl)
+        if (blobUrl) {
+          finalImage = blobUrl
+        }
         logger.info("Sync", `Backfilled image from source page: ${article.sourceUrl.slice(0, 80)}`)
       }
     }
@@ -335,9 +377,9 @@ export async function syncArticleToDb(
   const mediaDept =
     origin.newsCategory === "partner_general"
       ? await (prisma as any).department?.findUnique?.({
-          where: { slug: "media" },
-          select: { id: true },
-        }).catch(() => null)
+        where: { slug: "media" },
+        select: { id: true },
+      }).catch(() => null)
       : null
 
   const post = await prisma.post.create({
