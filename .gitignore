@@ -62,3 +62,5 @@ prisma/prisma/
 /tmp-*
 /scripts/tmp-*
 export-coresync.ps1
+
+.env*
