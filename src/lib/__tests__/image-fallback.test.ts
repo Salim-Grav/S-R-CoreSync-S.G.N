@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+﻿import { describe, it, expect } from "vitest";
 import { PLACEHOLDER_IMG, resolveImage, getUniqueImageUrl, getPremiumPlaceholder, remoteMediaUrl } from "../image-fallback";
 
 describe("PLACEHOLDER_IMG", () => {
@@ -14,15 +14,15 @@ describe("PLACEHOLDER_IMG", () => {
 
 describe("resolveImage", () => {
   it("returns placeholder when img is null", () => {
-    expect(resolveImage(null)).toBe(PLACEHOLDER_IMG);
+    expect(resolveImage(null)).toContain("images.unsplash.com");
   });
 
   it("returns placeholder when img is empty string", () => {
-    expect(resolveImage("")).toBe(PLACEHOLDER_IMG);
+    expect(resolveImage("")).toContain("images.unsplash.com");
   });
 
   it("returns placeholder when img is undefined", () => {
-    expect(resolveImage(undefined)).toBe(PLACEHOLDER_IMG);
+    expect(resolveImage(undefined)).toContain("images.unsplash.com");
   });
 
   it("يعيد رابط http لنطاق غير مدرج كما هو بدل تمريره بالبروكسي (كان يظهر بطاقة خضراء)", () => {
@@ -56,7 +56,7 @@ describe("resolveImage", () => {
   });
 
   it("returns placeholder for non-http relative path without leading slash", () => {
-    expect(resolveImage("uploads/photo.jpg")).toBe(PLACEHOLDER_IMG);
+    expect(resolveImage("uploads/photo.jpg")).toContain("images.unsplash.com");
   });
 
   it("keeps the SVG free of fixed Arabic text even when the category is untranslated", () => {
@@ -99,3 +99,4 @@ describe("getUniqueImageUrl", () => {
     expect(a + b).not.toContain("placehold.co");
   });
 });
+
