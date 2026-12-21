@@ -1,4 +1,4 @@
-import crypto from "crypto"
+﻿import crypto from "crypto"
 import { logger } from "@/lib/logger"
 
 function ensureAbsolute(url: string, baseUrl: string): string {
@@ -55,6 +55,7 @@ async function storeImage(
     const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 20)
     const blob = await put(`sync/${hash}.${ext}`, buffer, {
       access: "public",
+    allowOverwrite: true,
       contentType: contentType ?? undefined,
       addRandomSuffix: false,
       token,
@@ -228,8 +229,10 @@ export async function uploadImageToBlob(
   const { put } = await import("@vercel/blob")
   const blob = await put(`news/${fileName}`, buffer, {
     access: "public",
+    allowOverwrite: true,
     contentType,
     addRandomSuffix: true,
   })
   return blob.url
 }
+
