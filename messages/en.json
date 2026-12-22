@@ -3948,7 +3948,7 @@
     "printModeA4": "A4 Sheet",
     "openPrintPage": "Isolated Print (Duplex)",
     "livePreviewTitle": "Live Membership Card Preview",
-    "placeholderNameAr": "الاسم الكامل",
+    "placeholderNameAr": "Full Name (Arabic)",
     "placeholderNameEn": "Full Name",
     "avatarUrlLabel": "Photo URL (optional)",
     "generateCardNumBtn": "Generate Card Number",
