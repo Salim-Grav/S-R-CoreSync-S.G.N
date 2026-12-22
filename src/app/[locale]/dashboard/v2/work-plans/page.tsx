@@ -66,10 +66,16 @@ type WorkPlan = {
   startDate?: string | null;
   endDate?: string | null;
   status: string;
+  submittedAt?: string | null;
+  votingClosedAt?: string | null;
+  chairApprovedAt?: string | null;
+  chairApprovedById?: string | null;
+  chairNotes?: string | null;
   createdAt: string;
   department?: { id: string; nameAr: string; nameNl: string; nameEn: string };
   createdBy?: { id: string; name?: string | null; email?: string | null };
   tasks?: { id: string; status: string }[];
+  votes?: Array<{ id: string; vote: string; comment?: string | null; createdAt: string; user: { id: string; name?: string | null; email?: string | null } }>;
 };
 
 type PlanDialogForm = {
@@ -102,8 +108,9 @@ function unitToDeptId(orgUnits: OrgUnit[], unitId: string): string {
 }
 
 function statusTone(status: string) {
-  if (status === "completed" || status === "active") return "good" as const;
-  if (status === "draft" || status === "pending") return "warn" as const;
+  if (status === "APPROVED" || status === "active" || status === "completed") return "good" as const;
+  if (status === "DRAFT" || status === "draft" || status === "pending" || status === "PENDING_CHAIR_APPROVAL") return "warn" as const;
+  if (status === "BOARD_VOTING") return "warn" as const;
   return "bad" as const;
 }
 
@@ -319,6 +326,67 @@ export default function V2WorkPlansPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: plan.id }),
       });
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitPlan(plan: WorkPlan) {
+    setBusy(true);
+    try {
+      await v2Api(`/api/work-plans/${plan.id}/submit`, { method: "POST" });
+      setNotice(tp("submittedNotice"));
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function castVote(planId: string, vote: "APPROVE" | "REJECT" | "ABSTAIN") {
+    setBusy(true);
+    try {
+      await v2Api(`/api/work-plans/${planId}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vote }),
+      });
+      setNotice(tp("voteCastNotice"));
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function closeVoting(plan: WorkPlan) {
+    if (!window.confirm(tp("confirmCloseVoting"))) return;
+    setBusy(true);
+    try {
+      await v2Api(`/api/work-plans/${plan.id}/close-voting`, { method: "POST" });
+      setNotice(tp("votingClosedNotice"));
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function chairDecision(planId: string, action: "approve" | "request_changes" | "reject") {
+    setBusy(true);
+    try {
+      await v2Api(`/api/work-plans/${planId}/chair-decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      setNotice(tp("chairDecisionNotice"));
       await load();
     } catch {
       setError(true);
@@ -571,6 +639,116 @@ export default function V2WorkPlansPage() {
                           <Trash2 size={13} />
                         </V2IconButton>
                       </div>
+
+                      {/* أزرار دورة الحوكمة حسب الحالة */}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {plan.status === "DRAFT" && (
+                          <button
+                            type="button"
+                            onClick={() => void submitPlan(plan)}
+                            disabled={busy}
+                            className="rounded-xl border border-[#1a5632] bg-[#1a5632] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#226b3f] disabled:opacity-50"
+                          >
+                            {tp("btnSubmit")}
+                          </button>
+                        )}
+                        {plan.status === "BOARD_VOTING" && (
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void castVote(plan.id, "APPROVE")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#123b24] bg-[#123b24] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#1a5632] disabled:opacity-50"
+                            >
+                              {tp("btnVoteApprove")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void castVote(plan.id, "REJECT")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#b3261e] bg-[#b3261e] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#d93025] disabled:opacity-50"
+                            >
+                              {tp("btnVoteReject")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void castVote(plan.id, "ABSTAIN")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#8a6a1f] bg-[#8a6a1f] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#a8823c] disabled:opacity-50"
+                            >
+                              {tp("btnVoteAbstain")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void closeVoting(plan)}
+                              disabled={busy}
+                              className="rounded-xl border border-[#6f7a70] bg-[#6f7a70] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#8a958b] disabled:opacity-50"
+                            >
+                              {tp("btnCloseVoting")}
+                            </button>
+                          </div>
+                        )}
+                        {plan.status === "PENDING_CHAIR_APPROVAL" && (
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void chairDecision(plan.id, "approve")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#123b24] bg-[#123b24] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#1a5632] disabled:opacity-50"
+                            >
+                              {tp("btnChairApprove")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void chairDecision(plan.id, "request_changes")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#8a6a1f] bg-[#8a6a1f] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#a8823c] disabled:opacity-50"
+                            >
+                              {tp("btnChairChanges")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void chairDecision(plan.id, "reject")}
+                              disabled={busy}
+                              className="rounded-xl border border-[#b3261e] bg-[#b3261e] px-3 py-1.5 text-[10px] font-black text-white shadow-sm hover:bg-[#d93025] disabled:opacity-50"
+                            >
+                              {tp("btnChairReject")}
+                            </button>
+                          </div>
+                        )}
+                        {plan.status === "APPROVED" && (
+                          <span className="rounded-xl border border-[#123b24] bg-[#123b24]/10 px-3 py-1.5 text-[10px] font-black text-[#123b26]">
+                            {tOrg("planStatuses.APPROVED")}
+                          </span>
+                        )}
+                        {plan.status === "CHANGES_REQUESTED" && (
+                          <span className="rounded-xl border border-[#8a6a1f] bg-[#8a6a1f]/10 px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
+                            {tOrg("planStatuses.CHANGES_REQUESTED")}
+                          </span>
+                        )}
+                        {plan.status === "REJECTED" && (
+                          <span className="rounded-xl border border-[#b3261e] bg-[#b3261e]/10 px-3 py-1.5 text-[10px] font-black text-[#b3261e]">
+                            {tOrg("planStatuses.REJECTED")}
+                          </span>
+                        )}
+                      </div>
+
+                      {plan.votes && plan.votes.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-[#f0ead9]">
+                          <p className="mb-1 text-[10px] font-black text-[#8a6a1f]">{tp("voteSummary")}</p>
+                          <div className="flex flex-wrap gap-2">
+                            <span className="rounded-md bg-[#123b24]/10 px-2 py-0.5 text-[10px] font-bold text-[#123b24]">
+                              {tp("voteApprove")}: {plan.votes.filter((v) => v.vote === "APPROVE").length}
+                            </span>
+                            <span className="rounded-md bg-[#b3261e]/10 px-2 py-0.5 text-[10px] font-bold text-[#b3261e]">
+                              {tp("voteReject")}: {plan.votes.filter((v) => v.vote === "REJECT").length}
+                            </span>
+                            <span className="rounded-md bg-[#8a6a1f]/10 px-2 py-0.5 text-[10px] font-bold text-[#8a6a1f]">
+                              {tp("voteAbstain")}: {plan.votes.filter((v) => v.vote === "ABSTAIN").length}
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -701,7 +879,7 @@ export default function V2WorkPlansPage() {
                   onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
                   className={v2InputClass}
                 >
-                  {(["draft", "active", "completed"] as const).map((st) => (
+                  {(["DRAFT", "BOARD_VOTING", "PENDING_CHAIR_APPROVAL", "APPROVED", "CHANGES_REQUESTED", "REJECTED", "draft", "active", "completed"] as const).map((st) => (
                     <option key={st} value={st}>{tOrg(`planStatuses.${st}`)}</option>
                   ))}
                 </select>

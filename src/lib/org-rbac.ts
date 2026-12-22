@@ -23,7 +23,7 @@ export type RoleLevel = 0 | 1 | 2 | 3;
 export const USER_STATUSES = ["pending", "active", "suspended"] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
-export const WORK_PLAN_STATUSES = ["draft", "active", "completed"] as const;
+export const WORK_PLAN_STATUSES = ["DRAFT", "BOARD_VOTING", "PENDING_CHAIR_APPROVAL", "APPROVED", "CHANGES_REQUESTED", "REJECTED", "draft", "active", "completed"] as const;
 export type WorkPlanStatus = (typeof WORK_PLAN_STATUSES)[number];
 
 export const TASK_STATUSES = ["todo", "in_progress", "review", "done"] as const;

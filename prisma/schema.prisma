@@ -87,6 +87,7 @@ model User {
   createdTasks      Task[]             @relation("TaskAssigner")
   unitAssignments   UnitAssignment[]
   auditLogs         AuditLog[]
+  workPlanVotes     WorkPlanVote[]
   serviceUsageLogs  ServiceUsageLog[]
 
   @@index([departmentId])
@@ -311,25 +312,56 @@ model JobApplication {
 }
 
 model WorkPlan {
-  id           String     @id @default(cuid())
-  departmentId String
-  createdById  String
-  title        String
-  description  String?
-  startDate    DateTime?
-  endDate      DateTime?
-  status       String     @default("active")
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id              String     @id @default(cuid())
+  departmentId    String
+  createdById     String
+  title           String
+  description     String?
+  startDate       DateTime?
+  endDate         DateTime?
+  /// DRAFT | BOARD_VOTING | PENDING_CHAIR_APPROVAL | APPROVED | CHANGES_REQUESTED | REJECTED
+  status          String     @default("DRAFT")
+  /// لحظة إرسال الخطة للتصويت من قبل مجلس الإدارة
+  submittedAt     DateTime?
+  /// لحظة إغلاق التصويت
+  votingClosedAt  DateTime?
+  /// لحظة اعتماد رئيس المجلس للخطة
+  chairApprovedAt DateTime?
+  /// معرف المستخدم الذي اعتمد الخطة (رئيس المجلس أو SUPER_ADMIN)
+  chairApprovedById String?
+  /// ملاحظات رئيس المجلس عند الاعتماد أو طلب التعديل أو الرفض
+  chairNotes      String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
   /// الوحدة التنظيمية التي تتبع لها الخطة (organizational_units) — إضافي اختياري
-  unitId       String?
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  createdBy    User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  unit         OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
-  tasks        Task[]
+  unitId          String?
+  department      Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy       User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  unit            OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tasks           Task[]
+  votes           WorkPlanVote[]
 
   @@index([departmentId, status])
   @@index([unitId, status])
+  @@index([status, createdAt])
+  @@index([createdById, status])
+}
+
+model WorkPlanVote {
+  id        String   @id @default(cuid())
+  workPlan  WorkPlan @relation(fields: [workPlanId], references: [id], onDelete: Cascade)
+  workPlanId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  /// APPROVE | REJECT | ABSTAIN
+  vote      String
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workPlanId, userId])
+  @@index([workPlanId, vote])
+  @@index([userId])
 }
 
 model Task {
