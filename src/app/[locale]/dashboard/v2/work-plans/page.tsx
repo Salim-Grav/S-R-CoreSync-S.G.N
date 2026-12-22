@@ -27,6 +27,24 @@ type Department = {
   _count?: { users: number; workPlans: number; posts: number };
 };
 
+type OrgUnit = {
+  id: string;
+  code: string;
+  kind: string;
+  nameAr: string;
+  nameNl: string | null;
+  nameEn: string | null;
+  descriptionAr: string;
+  subCommittees: string[];
+  subTabs: string[];
+  icon: string | null;
+  displayOrder: number;
+  departmentId: string | null;
+  isActive: boolean;
+  counts: { people: number; activeWorkPlans: number; openTasks: number };
+  activeWorkPlans: Array<{ id: string; title: string; status: string; startDate: string | null; endDate: string | null; createdAt: string }>;
+};
+
 type OrgUser = {
   id: string;
   name: string | null;
@@ -72,10 +90,15 @@ const emptyPlanDialog: PlanDialogForm = {
   status: "active",
 };
 
-function deptTitle(d: { nameAr: string; nameNl: string; nameEn: string }, locale: string) {
-  if (locale === "nl") return d.nameNl;
-  if (locale === "en") return d.nameEn;
+function deptTitle(d: { nameAr: string; nameNl: string | null; nameEn: string | null }, locale: string) {
+  if (locale === "nl") return d.nameNl ?? d.nameAr;
+  if (locale === "en") return d.nameEn ?? d.nameAr;
   return d.nameAr;
+}
+
+function unitToDeptId(orgUnits: OrgUnit[], unitId: string): string {
+  const unit = orgUnits.find((u) => u.id === unitId);
+  return unit?.departmentId ?? unitId;
 }
 
 function statusTone(status: string) {
@@ -91,6 +114,7 @@ export default function V2WorkPlansPage() {
   const locale = useLocale();
 
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [orgUnits, setOrgUnits] = useState<OrgUnit[]>([]);
   const [plans, setPlans] = useState<WorkPlan[]>([]);
   const [users, setUsers] = useState<OrgUser[]>([]);
   const [selectedDept, setSelectedDept] = useState("");
@@ -101,7 +125,7 @@ export default function V2WorkPlansPage() {
 
   // Panel 1: Assign department & 6 permission flags to a user
   const [targetUserId, setTargetUserId] = useState("");
-  const [assignDeptId, setAssignDeptId] = useState("dept_media");
+  const [assignDeptId, setAssignDeptId] = useState("");
   const [assignLevel, setAssignLevel] = useState<number>(2);
   const [assignSubTitle, setAssignSubTitle] = useState("");
   const [assignFlags, setAssignFlags] = useState<UserPermissionFlags>({ ...defaultFlagsForLevel(2) });
@@ -109,7 +133,7 @@ export default function V2WorkPlansPage() {
   // Panel 2: Quick create work plan + optional direct volunteer task
   const [quickPlanTitle, setQuickPlanTitle] = useState("");
   const [quickPlanDesc, setQuickPlanDesc] = useState("");
-  const [quickPlanDeptId, setQuickPlanDeptId] = useState("dept_media");
+  const [quickPlanDeptId, setQuickPlanDeptId] = useState("");
   const [quickTaskAssignee, setQuickTaskAssignee] = useState("");
   const [quickTaskTitle, setQuickTaskTitle] = useState("");
   const [quickTaskDue, setQuickTaskDue] = useState("");
@@ -123,18 +147,26 @@ export default function V2WorkPlansPage() {
     setLoading(true);
     setError(false);
     try {
-      const [deptRes, planRes, userRes] = await Promise.all([
-        v2Api<{ departments?: Department[] }>("/api/departments"),
+      const [unitRes, planRes, userRes] = await Promise.all([
+        v2Api<{ units?: OrgUnit[] }>("/api/organization/units"),
         v2Api<{ plans?: WorkPlan[] }>(selectedDept ? `/api/work-plans?departmentId=${encodeURIComponent(selectedDept)}` : "/api/work-plans"),
         v2Api<{ users?: OrgUser[] }>("/api/users?limit=200").catch(() => ({ users: [] })),
       ]);
-      const depts = deptRes.departments ?? [];
-      setDepartments(depts);
+      const units = (unitRes.units ?? []).filter((u) => u.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
+      setOrgUnits(units);
+      setDepartments(units.map((u) => ({
+        id: u.id,
+        slug: u.code,
+        nameAr: u.nameAr,
+        nameNl: u.nameNl ?? "",
+        nameEn: u.nameEn ?? "",
+        _count: { users: u.counts.people, workPlans: u.counts.activeWorkPlans, posts: u.counts.openTasks },
+      })));
       setPlans(planRes.plans ?? []);
       setUsers(userRes.users ?? []);
-      if (depts.length > 0 && !depts.some((d) => d.id === assignDeptId)) {
-        setAssignDeptId(depts[0].id);
-        setQuickPlanDeptId(depts[0].id);
+      if (units.length > 0 && !units.some((u) => u.id === assignDeptId)) {
+        setAssignDeptId(units[0].id);
+        setQuickPlanDeptId(units[0].id);
       }
     } catch {
       setError(true);
@@ -169,7 +201,7 @@ export default function V2WorkPlansPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: targetUserId,
-          departmentId: assignDeptId,
+          departmentId: unitToDeptId(orgUnits, assignDeptId),
           roleLevel: assignLevel,
           subRoleTitle: assignSubTitle.trim(),
           status: "active",
@@ -200,7 +232,7 @@ export default function V2WorkPlansPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          departmentId: quickPlanDeptId,
+          departmentId: unitToDeptId(orgUnits, quickPlanDeptId),
           title: quickPlanTitle.trim(),
           description: quickPlanDesc.trim() || null,
           status: "active",
@@ -224,7 +256,7 @@ export default function V2WorkPlansPage() {
   }
 
   function openNew() {
-    setForm({ ...emptyPlanDialog, departmentId: selectedDept || departments[0]?.id || "" });
+    setForm({ ...emptyPlanDialog, departmentId: unitToDeptId(orgUnits, selectedDept || departments[0]?.id || "") });
     setFormError("");
     setEditing("new");
   }
@@ -295,7 +327,9 @@ export default function V2WorkPlansPage() {
     }
   }
 
-  const departmentMembers = users.filter((u) => !selectedDept || u.departmentId === selectedDept);
+  const selectedUnit = orgUnits.find((u) => u.id === selectedDept);
+  const selectedDeptId = selectedUnit?.departmentId ?? selectedDept;
+  const departmentMembers = users.filter((u) => !selectedDept || u.departmentId === selectedDeptId);
 
   return (
     <V2Shell active="/dashboard/v2/work-plans" section={t("breadcrumbWorkPlans")}>
@@ -322,29 +356,41 @@ export default function V2WorkPlansPage() {
         <V2Message text={t("loading")} />
       ) : (
         <div className="space-y-6">
-          {/* بطاقات المكاتب الستة */}
+          {/* بطاقات الوحدات التنظيمية */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {departments.map((dept) => {
-              const active = selectedDept === dept.id;
+            {orgUnits.map((unit) => {
+              const active = selectedDept === unit.id;
               return (
                 <button
-                  key={dept.id}
+                  key={unit.id}
                   type="button"
-                  onClick={() => setSelectedDept(active ? "" : dept.id)}
+                  onClick={() => setSelectedDept(active ? "" : unit.id)}
                   className={`rounded-2xl border p-4 text-start transition-all ${active
-                      ? "border-[#1a5632] bg-[#1a5632] text-white shadow-md"
-                      : "border-[#e6ddc9] bg-white text-[#203026] shadow-sm hover:border-[#c8a84e]"
+                    ? "border-[#1a5632] bg-[#1a5632] text-white shadow-md"
+                    : "border-[#e6ddc9] bg-white text-[#203026] shadow-sm hover:border-[#c8a84e]"
                     }`}
                 >
                   <div className="flex items-center gap-2">
                     <Building2 size={16} className={active ? "text-[#e2c77c]" : "text-[#8a6a1f]"} />
-                    <h2 className="text-sm font-black">{deptTitle(dept, locale)}</h2>
+                    <h2 className="text-sm font-black">{deptTitle(unit, locale)}</h2>
                   </div>
                   <div className={`mt-3 flex gap-4 text-[11px] font-bold ${active ? "text-white/80" : "text-[#6f7a70]"}`}>
-                    <span>{tp("membersCount")}: {formatLocalizedDigits(dept._count?.users ?? 0, locale)}</span>
-                    <span>{tp("plansCount")}: {formatLocalizedDigits(dept._count?.workPlans ?? 0, locale)}</span>
-                    <span>{tp("postsCount")}: {formatLocalizedDigits(dept._count?.posts ?? 0, locale)}</span>
+                    <span>{tp("membersCount")}: {formatLocalizedDigits(unit.counts.people, locale)}</span>
+                    <span>{tp("plansCount")}: {formatLocalizedDigits(unit.counts.activeWorkPlans, locale)}</span>
+                    <span>{tp("postsCount")}: {formatLocalizedDigits(unit.counts.openTasks, locale)}</span>
                   </div>
+                  {unit.subTabs.length > 0 && (
+                    <div className="mt-3 pt-2 border-t border-[#f0ead9]">
+                      <p className="mb-1 text-[10px] font-black text-[#8a6a1f]">{tOrg("subCommittees")}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {unit.subTabs.map((tab) => (
+                          <span key={tab} className="rounded-md border border-[#f0ead9] bg-[#fdfcf9] px-2 py-0.5 text-[10px] font-bold text-[#6f7a70]">
+                            {tab}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </button>
               );
             })}
