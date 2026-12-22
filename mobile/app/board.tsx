@@ -5,6 +5,7 @@ import { COLORS } from "../constants/colors";
 import { apiFetch } from "../lib/api";
 import { CONFIG } from "../constants/config";
 import { useI18n } from "../lib/i18n-context";
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
 
 interface BoardMember {
   id: string;
@@ -20,6 +21,7 @@ interface BoardMember {
 
 export default function BoardScreen() {
   const { t, locale, isRTL } = useI18n();
+  const insets = useSafeAreaInsets();
   const [members, setMembers] = useState<BoardMember[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +30,7 @@ export default function BoardScreen() {
       .then((data) => {
         if (Array.isArray(data)) setMembers(data);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 
@@ -77,7 +79,7 @@ export default function BoardScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: t("aboutBoard.title") }} />
       {loading ? (
         <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 48 }} />
@@ -86,7 +88,7 @@ export default function BoardScreen() {
           <Text style={styles.empty}>{t("aboutBoard.empty")}</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView contentContainerStyle={{ ...styles.scroll, paddingBottom: 16 + insets.bottom }}>
           {currentBoard.length > 0 && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { textAlign: isRTL ? "right" : "left" }]}>
@@ -106,7 +108,7 @@ export default function BoardScreen() {
           )}
         </ScrollView>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -7,10 +7,12 @@ import { getImageUrl } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
 
 export default function EventsScreen() {
   const router = useRouter();
   const { t, isRTL, locale } = useI18n();
+  const insets = useSafeAreaInsets();
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpcoming, setShowUpcoming] = useState(true);
@@ -31,7 +33,7 @@ export default function EventsScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background, paddingBottom: insets.bottom }}>
       <View style={{ flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
         <TouchableOpacity
           onPress={() => setShowUpcoming(true)}
@@ -69,7 +71,7 @@ export default function EventsScreen() {
       ) : (
         <FlatList
           data={events}
-          contentContainerStyle={{ padding: 16, gap: 12 }}
+          contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 16 + insets.bottom }}
           renderItem={({ item }: { item: any }) => (
             <TouchableOpacity
               onPress={() => router.push({ pathname: `/events/${item.id}`, params: { id: item.id, title: item.title, description: item.description || "", date: item.date, location: item.location || "", image: getImageUrl(item.image) || "", category: item.category || "" } })}
@@ -101,8 +103,7 @@ export default function EventsScreen() {
           keyExtractor={(item: any) => item.id}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 // Touch comment to trigger type checker refresh
-

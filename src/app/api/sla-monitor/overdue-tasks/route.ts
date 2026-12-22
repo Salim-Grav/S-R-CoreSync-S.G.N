@@ -1,0 +1,70 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { getSessionUser } from "@/lib/mobile-auth";
+import { getUserAuthContext } from "@/lib/server-permissions";
+import { recordAuditLog } from "@/lib/audit";
+import { canReadOfficeReports } from "@/lib/org-structure";
+import { getUserUnitAccess } from "@/lib/org-structure";
+
+async function getAuthContext(req: NextRequest) {
+    const sessionUser = await getSessionUser(req);
+    const ctx = await getUserAuthContext(sessionUser?.id);
+    if (!ctx) return null;
+    const access = await getUserUnitAccess(ctx.id);
+    const isTop = ctx.isSystemOwner || (ctx.roleLevel ?? 3) <= 1;
+    const canRead = isTop || canReadOfficeReports(ctx, access);
+    if (!canRead) return null;
+    return { ctx, access };
+}
+
+export async function GET(req: NextRequest) {
+    const auth = await getAuthContext(req);
+    if (!auth) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+    const { ctx } = auth;
+    const now = new Date();
+
+    const tasks = await prisma.task.findMany({
+        where: {
+            status: { not: "done" },
+            dueDate: { lt: now },
+        },
+        select: {
+            id: true,
+            title: true,
+            unitId: true,
+            assignedTo: true,
+            dueDate: true,
+        },
+        include: {
+            unit: { select: { nameAr: true, nameNl: true, nameEn: true, code: true } },
+            assignee: { select: { name: true } },
+        },
+        orderBy: { dueDate: "asc" },
+    });
+
+    const result = tasks.map((t) => {
+        const daysOverdue = Math.max(0, (now.getTime() - new Date(t.dueDate!).getTime()) / (1000 * 60 * 60 * 24));
+        const officeName = t.unit?.nameAr || t.unit?.nameNl || t.unit?.nameEn || t.unit?.code || "غير محدد";
+        return {
+            id: t.id,
+            title: t.title,
+            officeName,
+            unitId: t.unitId,
+            assigneeName: t.assignee?.name ?? null,
+            assigneeId: t.assignedTo ?? null,
+            dueDate: t.dueDate?.toISOString() ?? null,
+            daysOverdue,
+        };
+    });
+
+    await recordAuditLog({
+        userId: ctx.id,
+        action: "sla_monitor.overdue_tasks.view",
+        targetTable: "Task",
+        details: { count: result.length },
+        req,
+    });
+
+    return NextResponse.json(result);
+}

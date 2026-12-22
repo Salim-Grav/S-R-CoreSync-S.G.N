@@ -117,6 +117,7 @@ export const authOptions = {
   adapter: PrismaAdapter(prisma),
   secret: resolveAuthSecret(),
   session: { strategy: "jwt" },
+  trustHost: true,
   pages: {
     signIn: "/login",
     newUser: "/dashboard/v2",
@@ -265,6 +266,11 @@ export const authOptions = {
                 data: { image: user.image },
               });
             }
+            // تسجيل وقت آخر دخول للمستخدم عبر OAuth
+            await prisma.user.update({
+              where: { id: existingUser.id },
+              data: { lastLoginAt: new Date() },
+            }).catch(() => { });
           }
         } catch (error) {
           logger.error("Auth", "signIn callback error:", error);

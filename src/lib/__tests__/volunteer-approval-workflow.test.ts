@@ -1,5 +1,118 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from "vitest";
 import { prisma } from "@/lib/db";
+
+vi.mock("@/lib/db", () => ({
+    prisma: {
+        user: {
+            create: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+        organizationalUnit: {
+            create: vi.fn(),
+            deleteMany: vi.fn(),
+            delete: vi.fn(),
+        },
+        volunteerRequest: {
+            create: vi.fn(),
+            findUnique: vi.fn(),
+            update: vi.fn(),
+            delete: vi.fn(),
+            deleteMany: vi.fn(),
+            findMany: vi.fn(),
+        },
+        volunteer: {
+            create: vi.fn(),
+            delete: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+        unitAssignment: {
+            create: vi.fn(),
+            delete: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+    },
+}));
+
+const prismaMock = prisma as any;
+
+// حالة داخلية للمحاكاة الديناميكية
+const units: Record<string, any> = {};
+const requests: Record<string, any> = {};
+const volunteers: Record<string, any> = {};
+const assignments: Record<string, any> = {};
+
+prismaMock.user.create.mockImplementation(async ({ data }: any) => {
+    const id = `user_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    return { id, ...data };
+});
+prismaMock.user.deleteMany.mockResolvedValue({ count: 1 });
+
+prismaMock.organizationalUnit.create.mockImplementation(async ({ data }: any) => {
+    const id = `unit_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const unit = { id, ...data };
+    units[id] = unit;
+    return unit;
+});
+prismaMock.organizationalUnit.delete.mockImplementation(async ({ where }: any) => {
+    const unit = units[where.id];
+    delete units[where.id];
+    return unit || { id: where.id };
+});
+prismaMock.organizationalUnit.deleteMany.mockResolvedValue({ count: 1 });
+
+prismaMock.volunteerRequest.create.mockImplementation(async ({ data }: any) => {
+    const id = `req_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const request = { id, ...data };
+    requests[id] = request;
+    return request;
+});
+prismaMock.volunteerRequest.findUnique.mockImplementation(async ({ where }: any) => {
+    return requests[where.id] || null;
+});
+prismaMock.volunteerRequest.update.mockImplementation(async ({ where, data }: any) => {
+    const request = requests[where.id];
+    if (!request) return null;
+    Object.assign(request, data);
+    return request;
+});
+prismaMock.volunteerRequest.delete.mockImplementation(async ({ where }: any) => {
+    const request = requests[where.id];
+    delete requests[where.id];
+    return request || { id: where.id };
+});
+prismaMock.volunteerRequest.deleteMany.mockResolvedValue({ count: 1 });
+prismaMock.volunteerRequest.findMany.mockImplementation(async ({ where }: any) => {
+    if (where?.unitId) {
+        return Object.values(requests).filter((r: any) => r.unitId === where.unitId);
+    }
+    return Object.values(requests);
+});
+
+prismaMock.volunteer.create.mockImplementation(async ({ data }: any) => {
+    const id = `vol_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const volunteer = { id, ...data };
+    volunteers[id] = volunteer;
+    return volunteer;
+});
+prismaMock.volunteer.delete.mockImplementation(async ({ where }: any) => {
+    const volunteer = volunteers[where.id];
+    delete volunteers[where.id];
+    return volunteer || { id: where.id };
+});
+prismaMock.volunteer.deleteMany.mockResolvedValue({ count: 1 });
+
+prismaMock.unitAssignment.create.mockImplementation(async ({ data }: any) => {
+    const id = `as_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const assignment = { id, ...data };
+    assignments[id] = assignment;
+    return assignment;
+});
+prismaMock.unitAssignment.delete.mockImplementation(async ({ where }: any) => {
+    const assignment = assignments[where.id];
+    delete assignments[where.id];
+    return assignment || { id: where.id };
+});
+prismaMock.unitAssignment.deleteMany.mockResolvedValue({ count: 1 });
 
 describe("Two-Step Volunteer Approval Cycle", () => {
     let techUserId: string;
@@ -10,6 +123,7 @@ describe("Two-Step Volunteer Approval Cycle", () => {
     const uniqueSuffix = Date.now().toString(36);
 
     beforeAll(async () => {
+
         // إنشاء مستخدم مكتب تقني (roleLevel = 2، canManageDepartmentMembers = true)
         const techUser = await prisma.user.create({
             data: {

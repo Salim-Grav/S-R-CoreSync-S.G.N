@@ -38,8 +38,14 @@ const USER_SELECT = {
   membershipType: true,
   freeUsesCount: true,
   membershipExpiresAt: true,
+  lastLoginAt: true,
   createdAt: true,
   department: { select: { id: true, slug: true, nameAr: true, nameNl: true, nameEn: true } },
+  accounts: {
+    select: {
+      provider: true,
+    },
+  },
   permissions: {
     select: {
       canManageDepartmentMembers: true,

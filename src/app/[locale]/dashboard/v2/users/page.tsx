@@ -36,6 +36,8 @@ type UserItem = {
   membershipType?: string;
   freeUsesCount?: number;
   membershipExpiresAt?: string | null;
+  lastLoginAt?: string | null;
+  provider?: string | null;
   createdAt: string;
   department?: Department | null;
   permissions?: UserPermissionFlags | null;
@@ -282,6 +284,8 @@ export default function V2UsersPage() {
                     <th className="py-2.5 text-start">{tOrg("fields.roleLevel")}</th>
                     <th className="py-2.5 text-start">{tOrg("fields.status")}</th>
                     <th className="py-2.5 text-start">{tsq("membershipColumn")}</th>
+                    <th className="py-2.5 text-start">{tp("table.provider")}</th>
+                    <th className="py-2.5 text-start">{tp("table.lastLogin")}</th>
                     <th className="py-2.5 text-start">{tp("table.actions")}</th>
                   </tr>
                 </thead>
@@ -388,6 +392,21 @@ export default function V2UsersPage() {
                             )}
                           </div>
                         </div>
+                      </td>
+                      <td className="py-3.5 text-xs text-[#6f7a70]">
+                        {user.provider ? (
+                          <span className="flex items-center gap-1">
+                            {user.provider === "google" && <span className="w-3 h-3 rounded-full bg-[#4285F4]" />}
+                            {user.provider === "facebook" && <span className="w-3 h-3 rounded-full bg-[#1877F2]" />}
+                            {user.provider === "credentials" && <span className="w-3 h-3 rounded-full bg-[#6f7a70]" />}
+                            {user.provider}
+                          </span>
+                        ) : (
+                          <span className="text-[#9aa399]">—</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 text-xs text-[#6f7a70]">
+                        {user.lastLoginAt ? formatLocalizedDigits(user.lastLoginAt.slice(0, 16), locale) : <span className="text-[#9aa399]">—</span>}
                       </td>
                       <td className="py-3.5">
                         <div className="flex items-center gap-1.5">

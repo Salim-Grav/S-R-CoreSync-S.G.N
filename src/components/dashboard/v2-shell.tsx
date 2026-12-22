@@ -11,7 +11,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import {
   BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
-  MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, UserCog, Users,
+  MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Target, UserCog, Users,
   Wallet, X,
 } from "lucide-react";
 
@@ -33,6 +33,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     key: "community",
     items: [
       { key: "members", href: "/dashboard/v2/members", icon: Users },
+      { key: "membershipOverview", href: "/dashboard/v2/membership-overview", icon: Users },
       { key: "membershipCards", href: "/dashboard/v2/membership-cards", icon: CreditCard },
       { key: "board", href: "/dashboard/v2/board", icon: Landmark },
       { key: "comments", href: "/dashboard/v2/comments", icon: MessageSquare },
@@ -66,6 +67,7 @@ const groups: { key: string; items: NavItem[] }[] = [
       { key: "settings", href: "/dashboard/v2/settings", icon: UserCog },
       { key: "featureFlags", href: "/dashboard/v2/feature-flags", icon: SlidersHorizontal },
       { key: "mobileControl", href: "/dashboard/v2/mobile-control", icon: Smartphone },
+      { key: "slaMonitor", href: "/dashboard/v2/sla-monitor", icon: Target },
     ],
   },
   {
@@ -103,6 +105,14 @@ export function V2Shell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [pendingMembersCount, setPendingMembersCount] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/member/count", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => setPendingMembersCount(Number(data?.pendingCount || 0)))
+      .catch(() => { });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -186,6 +196,11 @@ export function V2Shell({
                   >
                     <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
                     <span className="truncate">{t(`nav.${item.key}`)}</span>
+                    {item.key === "members" && pendingMembersCount > 0 && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                        {pendingMembersCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -276,7 +291,7 @@ export function V2Shell({
         </div>
       )}
 
-      <main className={`${isRtl ? "lg:mr-64" : "lg:ml-64"} min-w-0 flex-1 w-full max-w-full lg:w-[calc(100%-16rem)] overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14`}>
+      <main className="min-w-0 flex-1 w-full max-w-full overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
             <span>{t("breadcrumbDashboard")}</span>

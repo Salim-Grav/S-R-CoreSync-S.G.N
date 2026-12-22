@@ -5,10 +5,12 @@ import { COLORS } from "../../constants/colors";
 import { apiFetch, getToken, logout } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { t, isRTL } = useI18n();
+  const insets = useSafeAreaInsets();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checking, setChecking] = useState(true);
   const [quotaBadge, setQuotaBadge] = useState<{ label: string; locked: boolean } | null>(null);
@@ -99,7 +101,7 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background, padding: 16 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background, padding: 16, paddingBottom: 16 + insets.bottom }}>
       <View style={{ backgroundColor: COLORS.card, borderRadius: 24, padding: 24, alignItems: "center", marginBottom: 16 }}>
         <Ionicons name="person-circle" size={72} color={COLORS.primary} />
         <Text style={{ fontSize: 18, fontWeight: "bold", color: COLORS.text, marginTop: 8 }}>{t("profile.user")}</Text>
@@ -213,6 +215,6 @@ export default function ProfileScreen() {
           </Text>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

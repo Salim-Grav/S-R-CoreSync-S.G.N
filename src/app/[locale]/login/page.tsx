@@ -26,9 +26,37 @@ export default function LoginPage() {
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("error");
     if (!code) return;
-    if (code === "OAuthAccountNotLinked") setAuthError(t("oauthError"));
-    else if (code === "NoPermission") setAuthError(t("noPermissionError"));
-    else setAuthError(t("signupError"));
+    switch (code) {
+      case "OAuthAccountNotLinked":
+        setAuthError(t("oauthError"));
+        break;
+      case "OAuthCallbackError":
+        setAuthError(t("oauthCallbackError"));
+        break;
+      case "AccessDenied":
+        setAuthError(t("oauthAccessDenied"));
+        break;
+      case "Configuration":
+        setAuthError(t("oauthConfigurationError"));
+        break;
+      case "OAuthSignInError":
+        setAuthError(t("oauthSignInError"));
+        break;
+      case "OAuthCreateAccountError":
+        setAuthError(t("oauthCreateAccountError"));
+        break;
+      case "EmailCreateAccountError":
+        setAuthError(t("emailCreateAccountError"));
+        break;
+      case "Callback":
+        setAuthError(t("oauthCallbackError"));
+        break;
+      case "NoPermission":
+        setAuthError(t("noPermissionError"));
+        break;
+      default:
+        setAuthError(t("signupError"));
+    }
   }, [t]);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
@@ -49,7 +77,8 @@ export default function LoginPage() {
 
   const handleSocialLogin = async (provider: string) => {
     setSocialLoading(provider);
-    await signIn(provider, { callbackUrl: `/${locale}/dashboard` });
+    const callbackUrl = `${window.location.origin}/${locale}/dashboard`;
+    await signIn(provider, { callbackUrl });
   };
 
   return (

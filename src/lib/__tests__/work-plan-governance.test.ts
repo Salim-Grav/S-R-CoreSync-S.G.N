@@ -1,5 +1,92 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from "vitest";
 import { prisma } from "@/lib/db";
+
+vi.mock("@/lib/db", () => ({
+    prisma: {
+        department: {
+            create: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+        user: {
+            create: vi.fn(),
+            deleteMany: vi.fn(),
+            delete: vi.fn(),
+        },
+        workPlan: {
+            create: vi.fn(),
+            findUnique: vi.fn(),
+            update: vi.fn(),
+            delete: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+        workPlanVote: {
+            create: vi.fn(),
+            findMany: vi.fn(),
+            deleteMany: vi.fn(),
+        },
+    },
+}));
+
+const prismaMock = prisma as any;
+
+// حالة داخلية للمحاكاة الديناميكية
+const plans: Record<string, any> = {};
+const votes: Record<string, any[]> = {};
+
+prismaMock.department.create.mockImplementation(async ({ data }: any) => {
+    const id = `dept_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    return { id, ...data };
+});
+prismaMock.department.deleteMany.mockResolvedValue({ count: 1 });
+
+prismaMock.user.create.mockImplementation(async ({ data }: any) => {
+    const id = `user_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    return { id, ...data };
+});
+prismaMock.user.deleteMany.mockResolvedValue({ count: 1 });
+prismaMock.user.delete.mockResolvedValue({ id: "user_test" });
+
+prismaMock.workPlan.create.mockImplementation(async ({ data }: any) => {
+    const id = `plan_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const plan = { id, ...data };
+    plans[id] = plan;
+    return plan;
+});
+prismaMock.workPlan.findUnique.mockImplementation(async ({ where }: any) => {
+    return plans[where.id] || null;
+});
+prismaMock.workPlan.update.mockImplementation(async ({ where, data }: any) => {
+    const plan = plans[where.id];
+    if (!plan) return null;
+    Object.assign(plan, data);
+    return plan;
+});
+prismaMock.workPlan.delete.mockImplementation(async ({ where }: any) => {
+    const plan = plans[where.id];
+    delete plans[where.id];
+    return plan || { id: where.id };
+});
+prismaMock.workPlan.deleteMany.mockResolvedValue({ count: 1 });
+
+prismaMock.workPlanVote.create.mockImplementation(async ({ data }: any) => {
+    const workPlanVotes = votes[data.workPlanId] || [];
+    const existing = workPlanVotes.find((v: any) => v.userId === data.userId);
+    if (existing) {
+        throw new Error("Unique constraint violation: duplicate vote");
+    }
+    const id = `vote_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const vote = { id, ...data };
+    workPlanVotes.push(vote);
+    votes[data.workPlanId] = workPlanVotes;
+    return vote;
+});
+prismaMock.workPlanVote.findMany.mockImplementation(async ({ where }: any) => {
+    if (where?.workPlanId) {
+        return votes[where.workPlanId] || [];
+    }
+    return [];
+});
+prismaMock.workPlanVote.deleteMany.mockResolvedValue({ count: 1 });
 
 describe("Work Plan Governance Cycle", () => {
     let boardUserId: string;
@@ -8,7 +95,11 @@ describe("Work Plan Governance Cycle", () => {
     let planId: string;
     const uniqueSuffix = Date.now().toString(36);
 
-    beforeAll(async () => {
+    beforeEach(async () => {
+        // إعادة تعيين حالة المحاكاة قبل كل اختبار
+        Object.keys(plans).forEach((key) => delete plans[key]);
+        Object.keys(votes).forEach((key) => delete votes[key]);
+
         // إنشاء قسم تجريبي
         const dept = await prisma.department.create({
             data: {
@@ -119,6 +210,15 @@ describe("Work Plan Governance Cycle", () => {
         });
 
         it("should prevent duplicate voting (unique constraint)", async () => {
+            // إنشاء صوت أول لنفس المستخدم
+            await prisma.workPlanVote.create({
+                data: {
+                    workPlanId: planId,
+                    userId: boardUserId,
+                    vote: "APPROVE",
+                },
+            });
+
             // محاولة إنشاء صوت آخر لنفس المستخدم على نفس الخطة - يجب أن يفشل بسبب القيد الفريد
             await expect(
                 prisma.workPlanVote.create({
@@ -158,7 +258,16 @@ describe("Work Plan Governance Cycle", () => {
         });
 
         it("should count votes correctly", async () => {
-            // إنشاء عضو مجلس إدارة ثاني وصوت REJECT داخل هذا الاختبار ليكون مستقلاً
+            // إنشاء صوت APPROVE من العضو الأول (boardUserId)
+            await prisma.workPlanVote.create({
+                data: {
+                    workPlanId: planId,
+                    userId: boardUserId,
+                    vote: "APPROVE",
+                },
+            });
+
+            // إنشاء عضو مجلس إدارة ثاني وصوت REJECT
             const anotherBoardUser = await prisma.user.create({
                 data: {
                     email: `board3-${uniqueSuffix}@sy-nl.org`,

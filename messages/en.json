@@ -368,6 +368,12 @@
     "loginTerms": "By logging in, you agree to the {privacy} and {terms}.",
     "loginNoRich": "By logging in, you agree to the Privacy Policy and Terms of Service.",
     "oauthError": "You previously signed in with a different provider for this email. Use the same sign-in method, or contact the administration to link your account.",
+    "oauthCallbackError": "The social provider callback failed. Please try again or contact the administration.",
+    "oauthAccessDenied": "Access was denied by the service provider. Please try again.",
+    "oauthConfigurationError": "Configuration error with the sign-in provider. Please contact the administration.",
+    "oauthSignInError": "Sign-in via the service provider failed. Please try again.",
+    "oauthCreateAccountError": "Account creation via the service provider failed. Please contact the administration.",
+    "emailCreateAccountError": "Account creation via email failed. Please contact the administration.",
     "noPermissionError": "You are signed in but your account does not have dashboard access. Please contact the administration."
   },
   "common": {
@@ -387,7 +393,8 @@
     "noResults": "No results found",
     "error": "An error occurred",
     "retry": "Retry",
-    "anonymous": "Anonymous"
+    "anonymous": "Anonymous",
+    "unassigned": "Unassigned"
   },
   "dashboard": {
     "navGroups": {
@@ -2536,7 +2543,27 @@
       "workPlans": "Departments & Plans",
       "auditLogs": "Audit Logs",
       "organization": "Organizational Structure",
-      "proposals": "Proposals & Plans"
+      "proposals": "Proposals & Plans",
+      "slaMonitor": "SLA Monitor"
+    },
+    "slaMonitor": {
+      "title": "SLA Monitoring",
+      "note": "Work plans past voting SLA and overdue tasks across offices",
+      "votingSlaTitle": "Work Plans Past Voting SLA",
+      "votingSlaNote": "Plans in BOARD_VOTING status for more than 72 hours",
+      "overdueTasksTitle": "Overdue Tasks Across Offices",
+      "overdueTasksNote": "Tasks not done and past their due date",
+      "office": "Office",
+      "plan": "Plan",
+      "hoursOverdue": "Hours Overdue",
+      "assignee": "Assignee",
+      "daysOverdue": "Days Overdue",
+      "link": "Open Plan",
+      "noData": "No data",
+      "statVotingPlans": "Plans Past Voting SLA",
+      "statOverdueTasks": "Overdue Tasks",
+      "statAvgHours": "Avg Hours Overdue",
+      "statAvgDays": "Avg Days Overdue"
     },
     "tasksTitle": "Needs your attention",
     "tasksNote": "Real items from platform data, ordered by importance",
@@ -2571,6 +2598,7 @@
     "breadcrumbTasks": "Tasks",
     "breadcrumbMembers": "Members",
     "breadcrumbMessages": "Messages",
+    "breadcrumbMembershipOverview": "Membership overview",
     "breadcrumbSystem": "System status",
     "pages": {
       "members": {
@@ -2649,6 +2677,61 @@
           "whatsapp": "Phone number",
           "originCity": "City of origin",
           "nlCity": "City in the Netherlands"
+        }
+      },
+      "membershipOverview": {
+        "title": "Membership Overview",
+        "note": "The difference between registered user accounts (User), pending membership requests (Member PENDING), and approved members (Approved Member).",
+        "panelUsers": {
+          "title": "Account types in the system",
+          "description": "The system contains three types of records related to members:",
+          "item1": {
+            "label": "User account",
+            "desc": "Created when registering via Google, Facebook, or email and password. Used to log in to the dashboard."
+          },
+          "item2": {
+            "label": "Pending membership request (Member PENDING)",
+            "desc": "Created when submitting a membership application via the join page. Remains PENDING until approved or rejected by administration."
+          },
+          "item3": {
+            "label": "Approved member",
+            "desc": "A membership request approved by administration, becoming an active member of the community."
+          },
+          "item4": {
+            "label": "Linking account to member",
+            "desc": "A membership request can be linked to an existing user account via verified email, or a new account can be created upon approval."
+          }
+        },
+        "legendUser": "User account",
+        "legendPending": "Pending request",
+        "legendApproved": "Approved member",
+        "panelMembers": {
+          "title": "Record comparison",
+          "description": "The table below shows the difference between each type of record and how to manage each one."
+        },
+        "table": {
+          "type": "Type",
+          "createdBy": "Created by",
+          "status": "Status",
+          "action": "Action",
+          "rowUser": {
+            "label": "User",
+            "createdBy": "Registration via OAuth or email",
+            "status": "Active / Disabled",
+            "manage": "Manage users"
+          },
+          "rowPending": {
+            "label": "Pending request",
+            "createdBy": "Membership application submission",
+            "status": "Awaiting review",
+            "manage": "Manage membership requests"
+          },
+          "rowApproved": {
+            "label": "Approved member",
+            "createdBy": "Membership request approval",
+            "status": "Approved",
+            "manage": "Manage members"
+          }
         }
       },
       "tasks": {

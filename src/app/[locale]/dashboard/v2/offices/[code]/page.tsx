@@ -669,45 +669,14 @@ export default function OfficeWorkspacePage() {
                             {reportLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
                             <V2PrimaryButton
                                 label={tp("exportReport")}
-                                onClick={() => setExportOpen(true)}
-                                children={<FileText size={14} />}
+                                onClick={() => {
+                                    const pdfUrl = `/api/reports/office-performance/pdf?unitId=${encodeURIComponent(office.id)}`;
+                                    window.location.href = pdfUrl;
+                                }}
+                                children={<Download size={14} />}
                             />
                         </div>
                     </div>
-
-                    {exportOpen && (
-                        <V2Dialog
-                            title={tp("exportDialogTitle")}
-                            closeLabel={t("close")}
-                            onClose={() => setExportOpen(false)}
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[11px] text-[#6f7a70]">{tp("exportDialogNote")}</p>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        defaultChecked
-                                        className="rounded border-[#e6ddc9] text-[#123b24] focus:ring-[#123b24]"
-                                    />
-                                    <label className="text-[11px] font-bold">{tp("exportIncludeCharts")}</label>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        defaultChecked
-                                        className="rounded border-[#e6ddc9] text-[#123b24] focus:ring-[#123b24]"
-                                    />
-                                    <label className="text-[11px] font-bold">{tp("exportIncludeVolunteers")}</label>
-                                </div>
-                                <V2FormActions
-                                    saveLabel={t("export")}
-                                    cancelLabel={t("cancel")}
-                                    busy={false}
-                                    onCancel={() => setExportOpen(false)}
-                                />
-                            </div>
-                        </V2Dialog>
-                    )}
                 </V2Panel>
             </div>
         </V2Shell>

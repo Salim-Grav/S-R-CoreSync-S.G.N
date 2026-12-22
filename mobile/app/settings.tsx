@@ -6,9 +6,11 @@ import { getToken } from "../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../lib/i18n-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
 
 export default function SettingsScreen() {
   const { t, locale, setLocale, isRTL, locales } = useI18n();
+  const insets = useSafeAreaInsets();
   const [pushEnabled, setPushEnabled] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -81,7 +83,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background, padding: 16 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background, padding: 16, paddingBottom: 16 + insets.bottom }}>
       <View style={{ backgroundColor: COLORS.card, borderRadius: 24, padding: 20 }}>
         <Text style={{ fontSize: 16, fontWeight: "bold", color: COLORS.text, marginBottom: 16 }}>
           {t("settings.title")}
@@ -173,6 +175,6 @@ export default function SettingsScreen() {
           <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 4 }}>{t("app.version")}</Text>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

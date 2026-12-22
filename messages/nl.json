@@ -368,6 +368,12 @@
     "loginTerms": "Door in te loggen gaat u akkoord met het {privacy} en de {terms}.",
     "loginNoRich": "Door in te loggen gaat u akkoord met het Privacybeleid en de Algemene Voorwaarden.",
     "oauthError": "Je bent eerder ingelogd met een andere provider voor dit e-mailadres. Gebruik dezelfde inlogmethode of neem contact op met de beheerder.",
+    "oauthCallbackError": "De callback van de sociale provider is mislukt. Probeer het opnieuw of neem contact op met de beheerder.",
+    "oauthAccessDenied": "Toegang is geweigerd door de serviceprovider. Probeer het opnieuw.",
+    "oauthConfigurationError": "Configuratiefout bij de inlogprovider. Neem contact op met de beheerder.",
+    "oauthSignInError": "Inloggen via de serviceprovider is mislukt. Probeer het opnieuw.",
+    "oauthCreateAccountError": "Accountaanmaken via de serviceprovider is mislukt. Neem contact op met de beheerder.",
+    "emailCreateAccountError": "Accountaanmaken via e-mail is mislukt. Neem contact op met de beheerder.",
     "noPermissionError": "Je bent ingelogd, maar je account heeft geen toegang tot het dashboard. Neem contact op met de beheerder."
   },
   "common": {
@@ -387,7 +393,8 @@
     "noResults": "Geen resultaten gevonden",
     "error": "Er is een fout opgetreden",
     "retry": "Opnieuw Proberen",
-    "anonymous": "Anoniem"
+    "anonymous": "Anoniem",
+    "unassigned": "Niet toegewezen"
   },
   "dashboard": {
     "navGroups": {
@@ -2536,7 +2543,27 @@
       "workPlans": "Afdelingen & Werkplannen",
       "auditLogs": "Auditlogboek",
       "organization": "Organisatiestructuur",
-      "proposals": "Werkplannen & Voorstellen"
+      "proposals": "Werkplannen & Voorstellen",
+      "slaMonitor": "SLA Monitor"
+    },
+    "slaMonitor": {
+      "title": "SLA Monitoring",
+      "note": "Werkplannen die de stemtermijn overschrijden en overgedane taken over kantoren",
+      "votingSlaTitle": "Werkplannen die de stemtermijn overschrijden",
+      "votingSlaNote": "Plannen met status BOARD_VOTING langer dan 72 uur",
+      "overdueTasksTitle": "Overgedane taken over kantoren",
+      "overdueTasksNote": "Taken die niet af zijn en de vervaldatum zijn gepasseerd",
+      "office": "Kantoor",
+      "plan": "Plan",
+      "hoursOverdue": "Uren te laat",
+      "assignee": "Toegewezen aan",
+      "daysOverdue": "Dagen te laat",
+      "link": "Plan openen",
+      "noData": "Geen gegevens",
+      "statVotingPlans": "Plannen die de stemtermijn overschrijden",
+      "statOverdueTasks": "Overgedane taken",
+      "statAvgHours": "Gemiddeld uren te laat",
+      "statAvgDays": "Gemiddeld dagen te laat"
     },
     "tasksTitle": "Vraagt uw aandacht",
     "tasksNote": "Echte items uit platformgegevens, gesorteerd op belangrijkheid",
@@ -2571,6 +2598,7 @@
     "breadcrumbTasks": "Taken",
     "breadcrumbMembers": "Leden",
     "breadcrumbMessages": "Berichten",
+    "breadcrumbMembershipOverview": "Lidmaatschap overzicht",
     "breadcrumbSystem": "Systeemstatus",
     "pages": {
       "members": {
@@ -2649,6 +2677,61 @@
           "whatsapp": "Telefoonnummer",
           "originCity": "Stad van herkomst",
           "nlCity": "Woonplaats in Nederland"
+        }
+      },
+      "membershipOverview": {
+        "title": "Lidmaatschap overzicht",
+        "note": "Het verschil tussen geregistreerde gebruikersaccounts (User), lopende lidmaatschapsaanvragen (Member PENDING) en goedgekeurde leden (Approved Member).",
+        "panelUsers": {
+          "title": "Accounttypen in het systeem",
+          "description": "Het systeem bevat drie soorten records gerelateerd aan leden:",
+          "item1": {
+            "label": "Gebruikersaccount",
+            "desc": "Gemaakt bij registratie via Google, Facebook of e-mail en wachtwoord. Gebruikt om in te loggen op het dashboard."
+          },
+          "item2": {
+            "label": "Lopende lidmaatschapsaanvraag (Member PENDING)",
+            "desc": "Gemaakt bij het indienen van een lidmaatschapsaanvraag via de aanmeldpagina. Blijft PENDING totdat de administratie goedkeurt of afwijst."
+          },
+          "item3": {
+            "label": "Goedgekeurd lid",
+            "desc": "Een lidmaatschapsaanvraag goedgekeurd door de administratie, waardoor een actief lid van de gemeenschap wordt."
+          },
+          "item4": {
+            "label": "Koppeling account aan lid",
+            "desc": "Een lidmaatschapsaanvraag kan worden gekoppeld aan een bestaand gebruikersaccount via geverifieerd e-mailadres, of een nieuw account kan worden aangemaakt bij goedkeuring."
+          }
+        },
+        "legendUser": "Gebruikersaccount",
+        "legendPending": "Lopende aanvraag",
+        "legendApproved": "Goedgekeurd lid",
+        "panelMembers": {
+          "title": "Recordvergelijking",
+          "description": "De tabel hieronder toont het verschil tussen elk type record en hoe elk te beheren."
+        },
+        "table": {
+          "type": "Type",
+          "createdBy": "Gemaakt door",
+          "status": "Status",
+          "action": "Actie",
+          "rowUser": {
+            "label": "Gebruiker",
+            "createdBy": "Registratie via OAuth of e-mail",
+            "status": "Actief / Uitgeschakeld",
+            "manage": "Gebruikers beheren"
+          },
+          "rowPending": {
+            "label": "Lopende aanvraag",
+            "createdBy": "Indiening lidmaatschapsaanvraag",
+            "status": "Wachtend op beoordeling",
+            "manage": "Lidmaatschapsaanvragen beheren"
+          },
+          "rowApproved": {
+            "label": "Goedgekeurd lid",
+            "createdBy": "Goedkeuring lidmaatschapsaanvraag",
+            "status": "Goedgekeurd",
+            "manage": "Leden beheren"
+          }
         }
       },
       "tasks": {
