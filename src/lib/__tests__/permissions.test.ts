@@ -5,6 +5,8 @@ import {
   resolveFlags,
   hasFlag,
   hasCapability,
+  resolveUnionFlags,
+  hasCapabilityUnion,
 } from "../permissions";
 import { getModuleFromPermission } from "../server-permissions";
 
@@ -88,5 +90,87 @@ describe("7 Permission Flags & RBAC", () => {
     expect(getModuleFromPermission("news.create")).toBe("news");
     expect(getModuleFromPermission("work_plans.create")).toBe("work_plans");
     expect(getModuleFromPermission("audit.view")).toBe("audit");
+  });
+});
+
+describe("RBAC Union (Multi-Role / Multi-Office)", () => {
+  const baseFlags = {
+    canManageDepartmentMembers: false,
+    canCreateWorkPlans: false,
+    canAssignTasks: false,
+    canWriteContent: false,
+    canApprovePublish: false,
+    canViewReports: false,
+    canManageMembershipCards: false,
+  };
+
+  it("resolveUnionFlags merges base flags with all active assignment flags (UNION)", () => {
+    const result = resolveUnionFlags(baseFlags, [
+      { canCreateWorkPlans: true, canAssignTasks: false },
+      { canAssignTasks: true, canViewReports: true },
+      null,
+      undefined,
+    ]);
+
+    expect(result.canCreateWorkPlans).toBe(true);
+    expect(result.canAssignTasks).toBe(true);
+    expect(result.canViewReports).toBe(true);
+    expect(result.canWriteContent).toBe(false);
+    expect(result.canManageDepartmentMembers).toBe(false);
+  });
+
+  it("resolveUnionFlags returns empty flags when no base and no assignments", () => {
+    const result = resolveUnionFlags(null, []);
+    for (const key of PERMISSION_FLAG_KEYS) {
+      expect(result[key]).toBe(false);
+    }
+  });
+
+  it("resolveUnionFlags keeps base flags when assignments list is empty", () => {
+    const result = resolveUnionFlags({ canWriteContent: true }, []);
+    expect(result.canWriteContent).toBe(true);
+    expect(result.canCreateWorkPlans).toBe(false);
+  });
+
+  it("hasCapabilityUnion returns true when any active assignment grants the permission", () => {
+    const subject = { roleLevel: 3, status: "active", flags: baseFlags };
+    expect(
+      hasCapabilityUnion(subject, "work_plans.create", [
+        { canCreateWorkPlans: true },
+        { canAssignTasks: true },
+      ])
+    ).toBe(true);
+  });
+
+  it("hasCapabilityUnion returns false when no assignment grants the permission", () => {
+    const subject = { roleLevel: 3, status: "active", flags: baseFlags };
+    expect(
+      hasCapabilityUnion(subject, "news.publish", [
+        { canCreateWorkPlans: true },
+        { canAssignTasks: true },
+      ])
+    ).toBe(false);
+  });
+
+  it("hasCapabilityUnion returns true when base flag grants the permission (no assignments needed)", () => {
+    const subject = { roleLevel: 3, status: "active", flags: { canWriteContent: true } };
+    expect(hasCapabilityUnion(subject, "news.create", [])).toBe(true);
+  });
+
+  it("hasCapabilityUnion returns false when subject status is not active", () => {
+    const subject = { roleLevel: 3, status: "suspended", flags: baseFlags };
+    expect(
+      hasCapabilityUnion(subject, "work_plans.create", [{ canCreateWorkPlans: true }])
+    ).toBe(false);
+  });
+
+  it("hasCapabilityUnion returns true for system owner regardless of assignments", () => {
+    const subject = { roleLevel: 3, status: "active", isSystemOwner: true, flags: baseFlags };
+    expect(hasCapabilityUnion(subject, "settings.edit", [])).toBe(true);
+  });
+
+  it("hasCapabilityUnion returns true for level 1 (leadership) regardless of assignments", () => {
+    const subject = { roleLevel: 1, status: "active", flags: baseFlags };
+    expect(hasCapabilityUnion(subject, "settings.edit", [])).toBe(true);
   });
 });

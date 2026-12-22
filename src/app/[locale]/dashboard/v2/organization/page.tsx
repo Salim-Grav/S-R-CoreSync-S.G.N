@@ -562,7 +562,7 @@ export default function V2OrganizationPage() {
               <p className="py-8 text-center text-xs text-[#9aa399]">{tp("noAssignments")}</p>
             ) : (
               <div className="mt-4 w-full max-w-full overflow-x-auto">
-                <table className="w-full min-w-[820px] border-collapse text-xs">
+                <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
                       <th className="py-2.5 text-start">{tp("colPerson")}</th>

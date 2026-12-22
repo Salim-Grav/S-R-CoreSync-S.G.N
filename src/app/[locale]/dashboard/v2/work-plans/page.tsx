@@ -136,6 +136,8 @@ export default function V2WorkPlansPage() {
   const [assignLevel, setAssignLevel] = useState<number>(2);
   const [assignSubTitle, setAssignSubTitle] = useState("");
   const [assignFlags, setAssignFlags] = useState<UserPermissionFlags>({ ...defaultFlagsForLevel(2) });
+  const [userAssignments, setUserAssignments] = useState<Array<{ id: string; unitId: string; position: string; title: string | null; unit: { code: string; nameAr: string; nameNl: string | null; nameEn: string | null } }>>([]);
+  const [assignmentsLoading, setAssignmentsLoading] = useState(false);
 
   // Panel 2: Quick create work plan + optional direct volunteer task
   const [quickPlanTitle, setQuickPlanTitle] = useState("");
@@ -194,6 +196,62 @@ export default function V2WorkPlansPage() {
     setAssignLevel(found.roleLevel ?? 3);
     setAssignSubTitle(found.subRoleTitle || "");
     setAssignFlags({ ...EMPTY_PERMISSION_FLAGS, ...(found.permissions || defaultFlagsForLevel(found.roleLevel ?? 3)) });
+    void loadUserAssignments(userId);
+  }
+
+  async function loadUserAssignments(userId: string) {
+    setAssignmentsLoading(true);
+    try {
+      const data = await v2Api<Array<{ id: string; unitId: string; position: string; title: string | null; unit: { code: string; nameAr: string; nameNl: string | null; nameEn: string | null } }>>(`/api/users/${userId}/assignments`);
+      setUserAssignments(data ?? []);
+    } catch {
+      setUserAssignments([]);
+    } finally {
+      setAssignmentsLoading(false);
+    }
+  }
+
+  async function addUserAssignment() {
+    if (!targetUserId || !assignDeptId || !assignSubTitle.trim()) return;
+    setBusy(true);
+    setNotice("");
+    setError(false);
+    try {
+      await v2Api(`/api/users/${targetUserId}/assignments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          unitId: assignDeptId,
+          position: assignSubTitle.trim(),
+          title: assignSubTitle.trim(),
+          permissions: assignFlags,
+          status: "active",
+        }),
+      });
+      setNotice(tp("savedNotice"));
+      await loadUserAssignments(targetUserId);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeUserAssignment(assignmentId: string) {
+    if (!targetUserId) return;
+    setBusy(true);
+    try {
+      await v2Api(`/api/users/${targetUserId}/assignments`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignmentId }),
+      });
+      setUserAssignments((prev) => prev.filter((a) => a.id !== assignmentId));
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitRoleAssignment(event: React.FormEvent) {
@@ -524,6 +582,44 @@ export default function V2WorkPlansPage() {
                 >
                   {tp("saveActivateRole")}
                 </button>
+                {targetUserId && (
+                  <div className="mt-4 space-y-2">
+                    <h4 className="text-xs font-black text-[#1a5632]">{tp("activePositions")}</h4>
+                    {assignmentsLoading ? (
+                      <p className="text-[11px] text-[#9aa399]">{tp("loadingPositions")}</p>
+                    ) : userAssignments.length === 0 ? (
+                      <p className="text-[11px] text-[#9aa399]">{tp("noPositionsYet")}</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {userAssignments.map((a) => (
+                          <span
+                            key={a.id}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#e6ddc9] bg-white px-2.5 py-1 text-[10px] font-bold text-[#203026]"
+                          >
+                            <span className="truncate">{a.position}</span>
+                            <button
+                              type="button"
+                              onClick={() => void removeUserAssignment(a.id)}
+                              disabled={busy}
+                              className="rounded-full p-1 text-[#6f7a70] hover:bg-[#f5ecd6] hover:text-[#b42318] disabled:opacity-40"
+                              aria-label={tp("removePosition")}
+                            >
+                              <span className="text-[9px]">×</span>
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void addUserAssignment()}
+                      disabled={busy || !targetUserId || !assignDeptId || !assignSubTitle.trim()}
+                      className="mt-2 w-full rounded-xl border border-[#e6ddc9] bg-[#fbf7ea] px-3 py-2 text-[11px] font-bold text-[#8a6a1f] hover:bg-[#f5ecd6] disabled:opacity-50"
+                    >
+                      {tp("addAnotherPosition")}
+                    </button>
+                  </div>
+                )}
               </form>
             </V2Panel>
 
@@ -760,7 +856,7 @@ export default function V2WorkPlansPage() {
           <V2Panel>
             <h3 className="mb-4 text-sm font-black text-[#123b24]">{tp("activeOrgTitle")}</h3>
             <div className="w-full max-w-full overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-xs">
+              <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#e6ddc9] text-[11px] font-black text-[#9aa399]">
                     <th className="py-2.5 text-start">{t("pages.users.table.name")}</th>

@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Switch, TouchableOpacity, ActivityIndicator, Alert, Linking, StyleSheet, Modal, Image, Dimensions, TextInput } from "react-native";
+import { View, Text, ScrollView, Switch, TouchableOpacity, ActivityIndicator, Alert, Linking, StyleSheet, Modal, Image, Dimensions, TextInput, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { COLORS } from "../constants/colors";
 import { apiFetch, getToken } from "../lib/api";
@@ -8,7 +8,7 @@ import { API_URL } from "../constants/api";
 import { CONFIG } from "../constants/config";
 import { getServiceReviews, submitReview, type Review } from "../lib/reviews";
 
-const { width } = Dimensions.get("window");
+const { width } = useWindowDimensions();
 
 interface MemberData {
   id: string;
@@ -344,8 +344,8 @@ export default function MemberProfileScreen() {
                 {quota.unlimited
                   ? t("serviceQuota.badgeActiveMember")
                   : quota.membershipType === "expired"
-                  ? t("serviceQuota.badgeExpired")
-                  : t("serviceQuota.badgeFreeTrial")}
+                    ? t("serviceQuota.badgeExpired")
+                    : t("serviceQuota.badgeFreeTrial")}
               </Text>
               {!quota.unlimited && (
                 <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 2 }}>
@@ -425,7 +425,7 @@ export default function MemberProfileScreen() {
       {member.status === "accepted" && (
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>{t("settings.title")}</Text>
-          
+
           <View style={[styles.settingRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t("memberProfilePage.profileVisible")}</Text>
@@ -448,8 +448,8 @@ export default function MemberProfileScreen() {
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t("memberProfilePage.cvVisible") || "CV Privacy"}</Text>
               <Text style={styles.settingDesc}>
-                {isCvPublicVal 
-                  ? t("memberProfilePage.cvPublic") || "Public (anyone can see experiences)" 
+                {isCvPublicVal
+                  ? t("memberProfilePage.cvPublic") || "Public (anyone can see experiences)"
                   : t("memberProfilePage.cvPrivate") || "Private (only you and admins)"}
               </Text>
             </View>
@@ -548,7 +548,7 @@ export default function MemberProfileScreen() {
       {/* Profile Details List */}
       <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>{t("memberProfilePage.sectionTitle")}</Text>
-        
+
         <DetailItem label={t("memberProfilePage.nameAr")} value={member.nameAr} icon="person-outline" isRTL={isRTL} />
         <DetailItem label={t("memberProfilePage.nameNl")} value={member.nameNl} icon="person-outline" isRTL={isRTL} />
         <DetailItem label={t("memberProfilePage.birthYear")} value={String(member.birthYear)} icon="calendar-outline" isRTL={isRTL} />
@@ -1114,3 +1114,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 });
+
+
+

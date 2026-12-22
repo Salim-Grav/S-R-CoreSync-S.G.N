@@ -94,7 +94,44 @@ export async function GET(req: NextRequest) {
     include: PLAN_INCLUDE,
   });
 
-  return NextResponse.json({ plans });
+  // حساب progress% و SLA لكل خطة عمل
+  const now = new Date();
+  const VOTING_SLA_HOURS = 72;
+  const plansWithProgress = plans.map((plan: any) => {
+    const tasks = plan.tasks || [];
+    const total = tasks.length;
+    const completed = tasks.filter((t: any) => t.status === "done").length;
+    const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    // SLA: إذا كانت الخطة في BOARD_VOTING لأكثر من 72 ساعة → تجاوزت مهلة التصويت
+    let slaStatus: string | null = null;
+    if (plan.status === "BOARD_VOTING" && plan.submittedAt) {
+      const submitted = new Date(plan.submittedAt);
+      const hoursDiff = (now.getTime() - submitted.getTime()) / (1000 * 60 * 60);
+      if (hoursDiff > VOTING_SLA_HOURS) {
+        slaStatus = "voting_overdue";
+      }
+    }
+
+    // المهام المتأخرة (past due date وغير مكتملة)
+    const overdueTasks = tasks.filter(
+      (t: any) =>
+        t.status !== "done" &&
+        t.dueDate &&
+        new Date(t.dueDate) < now
+    ).length;
+
+    return {
+      ...plan,
+      progress,
+      taskCount: total,
+      completedTaskCount: completed,
+      slaStatus,
+      overdueTaskCount: overdueTasks,
+    };
+  });
+
+  return NextResponse.json({ plans: plansWithProgress });
 }
 
 export async function POST(req: NextRequest) {
@@ -130,8 +167,8 @@ export async function POST(req: NextRequest) {
   const departmentId = isTop
     ? requestedDept || unit?.departmentId || ctx.departmentId || ""
     : unitAllows && unit?.departmentId
-    ? unit.departmentId
-    : ctx.departmentId || "";
+      ? unit.departmentId
+      : ctx.departmentId || "";
 
   if (!title || !departmentId) {
     return NextResponse.json({ error: "Title and departmentId are required" }, { status: 400 });
@@ -255,7 +292,7 @@ export async function POST(req: NextRequest) {
           message: getApiMessage(locale, "notification.newTaskMessage", { title: taskTitle }),
           link: "/dashboard/v2/tasks",
         },
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }
 
@@ -340,6 +377,42 @@ export async function PATCH(req: NextRequest) {
     details: data,
     req,
   });
+
+  // Loop 2: إشعارات الأحداث الحوكمة عند تغيير حالة خطة العمل
+  const prevStatus = (existing as any).status;
+  const nextStatus = data.status as string | undefined;
+  if (nextStatus && nextStatus !== prevStatus) {
+    const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
+    const t = (key: string, vars?: Record<string, string>) => getApiMessage(locale, key, vars);
+
+    // جلب أعضاء مجلس الإدارة (القيادة roleLevel <= 1)
+    const boardMembers = await prisma.user.findMany({
+      where: { OR: [{ roleLevel: { lte: 1 } }, { isSystemOwner: true }] },
+      select: { id: true, name: true },
+    });
+
+    if (nextStatus === "BOARD_VOTING") {
+      // الخطة أُرسلت للتصويت → إشعار أعضاء المجلس
+      await prisma.notification.createMany({
+        data: boardMembers.map((u) => ({
+          userId: u.id,
+          title: t("notification.workPlanSubmittedForVoting"),
+          message: t("notification.workPlanSubmittedForVotingMessage", { title: plan.title }),
+          link: `/dashboard/v2/work-plans/${id}`,
+        })),
+      }).catch(() => { });
+    } else if (nextStatus === "PENDING_CHAIR_APPROVAL") {
+      // التصويت أُغلق → إشعار رئيس المجلس
+      await prisma.notification.createMany({
+        data: boardMembers.map((u) => ({
+          userId: u.id,
+          title: t("notification.workPlanVotingClosed"),
+          message: t("notification.workPlanVotingClosedMessage", { title: plan.title }),
+          link: `/dashboard/v2/work-plans/${id}`,
+        })),
+      }).catch(() => { });
+    }
+  }
 
   return NextResponse.json({ plan });
 }

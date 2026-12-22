@@ -133,3 +133,51 @@ export function hasCapability(subject: RbacSubject, permission: Permission): boo
   if (!required || required === "ownerOnly") return false;
   return Boolean(subject.flags?.[required]);
 }
+
+/**
+ * يحسب اتحاد (UNION) جميع الصلاحيات من جميع التعيينات النشطة للمستخدم.
+ * يُستخدم عندما يكون للمستخدم مناصب متعددة في مكاتب مختلفة.
+ * يدمج الصلاحيات من UserPermission.flags ومن جميع UnitAssignment.permissions النشطة.
+ */
+export function resolveUnionFlags(
+  baseFlags: Partial<UserPermissionFlags> | null | undefined,
+  assignmentFlagsList: Array<Record<string, boolean> | null | undefined>
+): UserPermissionFlags {
+  const result: UserPermissionFlags = { ...EMPTY_PERMISSION_FLAGS };
+
+  // ابدأ من الأعلام الأساسية للمستخدم (إن وجدت)
+  if (baseFlags) {
+    for (const key of PERMISSION_FLAG_KEYS) {
+      if (baseFlags[key]) result[key] = true;
+    }
+  }
+
+  // ادمج أعلام كل تعيين نشط (UNION)
+  for (const flags of assignmentFlagsList) {
+    if (!flags) continue;
+    for (const key of PERMISSION_FLAG_KEYS) {
+      if (flags[key]) result[key] = true;
+    }
+  }
+
+  return result;
+}
+
+/**
+ * يتحقق من وجود صلاحية معينة في اتحاد الصلاحيات (من UserPermission + جميع التعيينات النشطة).
+ */
+export function hasCapabilityUnion(
+  subject: RbacSubject,
+  permission: Permission,
+  assignmentFlagsList: Array<Record<string, boolean> | null | undefined> = []
+): boolean {
+  if (subject.status && subject.status !== "active") return false;
+  const level = subject.roleLevel ?? (subject.role === "admin" ? 1 : subject.role === "editor" ? 2 : 3);
+  if (subject.isSystemOwner || level <= 1 || subject.role === "admin") return true;
+
+  const required = PERMISSION_TO_FLAG[permission];
+  if (!required || required === "ownerOnly") return false;
+
+  const union = resolveUnionFlags(subject.flags, assignmentFlagsList);
+  return Boolean(union[required]);
+}

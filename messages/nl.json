@@ -3558,6 +3558,21 @@
           "statusInProgress": "Bezig",
           "statusDone": "Gedaan",
           "statusNew": "Nieuw",
+          "colProgress": "Voortgang",
+          "slaVotingOverdue": "Stemtermijn verstreken",
+          "colContract": "Contract",
+          "downloadContract": "Contract downloaden",
+          "reportTitle": "Kantoorprestatierapport",
+          "reportNote": "Reële statistieken voor werkplannen, taken, vrijwilligers en contracten",
+          "reportPlans": "Plannen",
+          "reportTasks": "Taken",
+          "reportCompleted": "Voltooid",
+          "reportCompletion": "Voltooiing",
+          "exportReport": "Kantoorrapport exporteren",
+          "exportDialogTitle": "Rapport exporteren",
+          "exportDialogNote": "Selecteer de inhoud die moet worden opgenomen in het rapport",
+          "exportIncludeCharts": "Grafieken opnemen",
+          "exportIncludeVolunteers": "Vrijwilligers opnemen",
           "openOfficeWorkspace": "Open kantoorwerkruimte"
         }
       }

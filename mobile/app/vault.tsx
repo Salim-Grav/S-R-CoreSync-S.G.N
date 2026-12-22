@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Image, StyleSheet, Modal } from "react-native";
 import { useEffect, useState } from "react";
+import { useWindowDimensions } from "react-native";
 import { COLORS } from "../constants/colors";
 import { apiFetch, getToken } from "../lib/api";
 import { Ionicons } from "@expo/vector-icons";
@@ -27,6 +28,7 @@ function vaultFileSource(doc: Doc, token: string | null) {
 
 export default function VaultScreen() {
   const { t, isRTL } = useI18n();
+  const { width: screenWidth } = useWindowDimensions();
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -108,15 +110,17 @@ export default function VaultScreen() {
   async function deleteDoc(id: string) {
     Alert.alert(t("common.error"), t("memberProfilePage.deleteConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
-      { text: t("common.ok"), style: "destructive", onPress: async () => {
-        try {
-          await apiFetch(`/member/vault/${id}`, { method: "DELETE" });
-          loadDocs();
-          setSelectedDoc(null);
-        } catch (e) {
-          Alert.alert("Error deleting");
+      {
+        text: t("common.ok"), style: "destructive", onPress: async () => {
+          try {
+            await apiFetch(`/member/vault/${id}`, { method: "DELETE" });
+            loadDocs();
+            setSelectedDoc(null);
+          } catch (e) {
+            Alert.alert("Error deleting");
+          }
         }
-      }}
+      }
     ]);
   }
 
@@ -153,7 +157,14 @@ export default function VaultScreen() {
         ) : (
           <View style={styles.grid}>
             {docs.map((doc) => (
-              <TouchableOpacity key={doc.id} style={styles.card} onPress={() => setSelectedDoc(doc)}>
+              <TouchableOpacity
+                key={doc.id}
+                style={[
+                  styles.card,
+                  { width: screenWidth >= 760 ? "48%" : "100%" },
+                ]}
+                onPress={() => setSelectedDoc(doc)}
+              >
                 {doc.hasFile !== false ? (
                   <Image source={vaultFileSource(doc, authToken)} style={styles.thumbnail} />
                 ) : (
@@ -227,7 +238,6 @@ const styles = StyleSheet.create({
   emptyText: { color: COLORS.textSecondary, marginTop: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   card: {
-    width: "48%",
     backgroundColor: COLORS.card,
     borderRadius: 16,
     overflow: "hidden",

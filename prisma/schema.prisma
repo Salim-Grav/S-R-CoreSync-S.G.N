@@ -473,6 +473,7 @@ model Volunteer {
   status       String   @default("new")
   createdAt    DateTime @default(now())
   unitAssignments UnitAssignment[]
+  contracts    VolunteerContract[]
 
   @@index([status])
 }
@@ -510,6 +511,32 @@ model VolunteerRequest {
   @@index([status, createdAt])
   @@index([requestedById])
   @@index([createdUserId])
+  contracts VolunteerContract[]
+}
+
+/// عقد التطوع (Vrijwilligersovereenkomst) يُنشأ تلقائياً عند اعتماد طلب التطوع (Loop 3)
+model VolunteerContract {
+  id             String   @id @default(cuid())
+  volunteerRequestId String
+  volunteerId    String
+  /// draft | generated | signed | downloaded
+  status         String   @default("draft")
+  contractType   String   @default("Vrijwilligersovereenkomst")
+  draftUrl       String?
+  qrCodeUrl      String?
+  signedUrl      String?
+  generatedAt    DateTime?
+  signedAt       DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  volunteerRequest VolunteerRequest @relation(fields: [volunteerRequestId], references: [id], onDelete: Cascade)
+  volunteer        Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@unique([volunteerRequestId])
+  @@index([volunteerId])
+  @@index([status])
+  @@index([createdAt])
 }
 
 model Member {
@@ -781,7 +808,6 @@ model UnitAssignment {
   volunteer    Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   tasks        Task[]
 
-  @@unique([unitId, targetType, targetId])
   @@index([unitId, status])
   @@index([userId])
   @@index([memberId])

@@ -4,6 +4,9 @@ import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { recordAuditLog } from "@/lib/audit";
 import { getApiMessage } from "@/lib/api-messages";
+import { generateVolunteerContractPdf } from "@/lib/documents/volunteer-pdf-generator";
+import { writeFileSync, mkdirSync, existsSync } from "fs";
+import { join } from "path";
 
 function t(req: Request, key: string, vars?: Record<string, string>) {
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -113,6 +116,48 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
                     data: { createdUserId: linkedUser.id },
                 });
             }
+
+            // Loop 3: إنشاء عقد التطوع تلقائياً عند الاعتماد النهائي (APPROVED)
+            const contract = await tx.volunteerContract.create({
+                data: {
+                    volunteerRequestId: id,
+                    volunteerId: volunteer.id,
+                    status: "draft",
+                    contractType: "Vrijwilligersovereenkomst",
+                },
+            });
+
+            // توليد ملف PDF للعقد وحفظه في المجلد العام
+            try {
+                const pdfBuffer = await generateVolunteerContractPdf({
+                    volunteerId: volunteer.id,
+                    volunteerName: existing.fullName,
+                    volunteerEmail: existing.email,
+                    volunteerPhone: existing.phone || undefined,
+                    startDate: new Date().toISOString(),
+                    language: "nl",
+                });
+
+                const uploadDir = join(process.cwd(), "public", "contracts");
+                if (!existsSync(uploadDir)) {
+                    mkdirSync(uploadDir, { recursive: true });
+                }
+                const fileName = `Vrijwilligersovereenkomst_${volunteer.id}.pdf`;
+                const filePath = join(uploadDir, fileName);
+                writeFileSync(filePath, pdfBuffer.buffer);
+
+                await tx.volunteerContract.update({
+                    where: { id: contract.id },
+                    data: {
+                        status: "generated",
+                        draftUrl: `/contracts/${fileName}`,
+                        generatedAt: new Date(),
+                    },
+                });
+            } catch (pdfErr) {
+                // لا نوقف العملية إذا فشل توليد PDF — يظل العقد مسجلاً بحالة draft
+                console.error("PDF generation failed:", pdfErr);
+            }
         }
 
         return updated;
@@ -126,6 +171,43 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         details: { status: newStatus, boardNotes, unitId: existing.unitId, volunteerEmail: existing.email },
         req,
     });
+
+    // Loop 2: إشعارات الأحداث الحوكمة لطلب التطوع
+    const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+
+    if (decision === "approve") {
+        // technical approval (PENDING_BOARD) → إشعار مجلس الإدارة
+        const boardMembers = await prisma.user.findMany({
+            where: { roleLevel: { lte: 1 } },
+            select: { id: true },
+        });
+        if (boardMembers.length > 0) {
+            await prisma.notification.createMany({
+                data: boardMembers.map((u) => ({
+                    userId: u.id,
+                    title: t(req, 'notification.volunteerTechApproved'),
+                    message: t(req, 'notification.volunteerTechApprovedMessage', { name: existing.fullName }),
+                    link: `/dashboard/v2/volunteer-requests/${id}`,
+                })),
+            }).catch(() => { });
+        }
+
+        // final approval (APPROVED) → إشعار صاحب المكتب (رئيس الوحدة)
+        const owner = await prisma.user.findUnique({
+            where: { id: existing.requestedById },
+            select: { id: true, name: true },
+        });
+        if (owner) {
+            await prisma.notification.create({
+                data: {
+                    userId: owner.id,
+                    title: t(req, 'notification.volunteerApproved'),
+                    message: t(req, 'notification.volunteerApprovedMessage', { name: existing.fullName }),
+                    link: `/dashboard/v2/offices/${existing.unitId}`,
+                },
+            }).catch(() => { });
+        }
+    }
 
     return NextResponse.json({ request });
 }

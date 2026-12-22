@@ -417,7 +417,7 @@ export default function V2TasksPage() {
           {/* لوحة توزيع المسؤوليات والأحمال */}
           {workload && workload.units.length > 0 && (
             <V2Panel title={tp("workload.title")} note={tp("workload.note")}>
-              <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-4 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {workload.units.map((unit) => (
                   <div key={unit.unitId} className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3.5">
                     <div className="flex items-start justify-between gap-2">
@@ -496,18 +496,17 @@ export default function V2TasksPage() {
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-black transition-colors ${
-                  filter === key
+                className={`rounded-full px-3 py-1.5 text-[11px] font-black transition-colors ${filter === key
                     ? "bg-[#123b24] text-white"
                     : "border border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
-                }`}
+                  }`}
               >
                 {tp(`filters.${key}`)}
               </button>
             ))}
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {columns.map((column) => {
               const items = sortTasksForBoard(
                 visibleTasks.filter((task) => columnOf(task.status) === column.key)
@@ -530,7 +529,7 @@ export default function V2TasksPage() {
                         const state = taskScheduleState(task);
                         const recurrence =
                           task.recurrence && task.recurrence !== "none" &&
-                          (RECURRENCE_OPTIONS as readonly string[]).includes(task.recurrence)
+                            (RECURRENCE_OPTIONS as readonly string[]).includes(task.recurrence)
                             ? task.recurrence
                             : null;
                         const unitLabel = taskUnitLabel(task);
@@ -656,9 +655,8 @@ export default function V2TasksPage() {
                   <optgroup key={unit.unitId} label={unitTitle(unit, locale)}>
                     {unit.members.map((member, index) => (
                       <option key={member.assignmentId} value={member.assignmentId}>
-                        {`${memberLabel(member.name, index)} — ${tp("assignmentLoad", { count: fmt(member.load.open) })}${
-                          member.recommended ? ` ★ ${tp("recommendedBadge")}` : ""
-                        }`}
+                        {`${memberLabel(member.name, index)} — ${tp("assignmentLoad", { count: fmt(member.load.open) })}${member.recommended ? ` ★ ${tp("recommendedBadge")}` : ""
+                          }`}
                       </option>
                     ))}
                   </optgroup>

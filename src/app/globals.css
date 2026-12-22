@@ -72,71 +72,121 @@
   --ring: #22c56e;
 
   /* Overrides for hardcoded colors in dark mode */
-  &.bg-white, .bg-white {
+  &.bg-white,
+  .bg-white {
     background-color: var(--card) !important;
   }
-  &.bg-gray-50, .bg-gray-50 {
+
+  &.bg-gray-50,
+  .bg-gray-50 {
     background-color: var(--background) !important;
   }
-  &.bg-gray-100, .bg-gray-100 {
+
+  &.bg-gray-100,
+  .bg-gray-100 {
     background-color: var(--muted) !important;
   }
-  &.text-gray-900, .text-gray-900 {
+
+  &.text-gray-900,
+  .text-gray-900 {
     color: var(--foreground) !important;
   }
-  &.text-gray-800, .text-gray-800 {
+
+  &.text-gray-800,
+  .text-gray-800 {
     color: var(--foreground) !important;
   }
-  &.text-gray-700, .text-gray-700 {
+
+  &.text-gray-700,
+  .text-gray-700 {
     color: var(--foreground) !important;
   }
-  &.text-gray-600, .text-gray-600 {
+
+  &.text-gray-600,
+  .text-gray-600 {
     color: var(--muted-foreground) !important;
   }
-  &.text-gray-500, .text-gray-500 {
+
+  &.text-gray-500,
+  .text-gray-500 {
     color: var(--muted-foreground) !important;
   }
-  &.border-gray-100, .border-gray-100,
-  &.border-gray-200, .border-gray-200 {
+
+  &.border-gray-100,
+  .border-gray-100,
+  &.border-gray-200,
+  .border-gray-200 {
     border-color: var(--border) !important;
   }
 }
 
 /* English and Dutch sections must never use the Arabic typeface. */
-[data-locale="en"], [data-locale="nl"] { --font-sans: system-ui, sans-serif; }
+[data-locale="en"],
+[data-locale="nl"] {
+  --font-sans: system-ui, sans-serif;
+}
 
 @layer base {
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
+
   /*
    * شبكة أمان للاحتواء: أي عنصر شارد (صورة طويلة، رابط بلا مسافات، زر عائم)
    * لا يجعل الصفحة كلها قابلة للتمرير أفقياً على أي متصفح.
    * `clip` بدل `hidden` لأنه لا ينشئ حاوية تمرير ولا يكسر `position: sticky`.
    */
-  html { overflow-x: clip; }
-  body { @apply bg-background text-foreground; overflow-x: clip; }
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: hidden;
+  }
 }
 
 /* RTL support */
-[dir="rtl"] { text-align: right; }
+[dir="rtl"] {
+  text-align: right;
+}
 
 /* Breaking news ticker */
 @keyframes marquee {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+  0% {
+    transform: translateX(100%);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
 }
+
 .animate-marquee {
   animation: marquee 20s linear infinite;
 }
 
 /* Breaking news ticker - Continuous loop */
 @keyframes marquee-continuous {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
+
 @keyframes marquee-continuous-rtl {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(50%, 0, 0); }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
 }
+
 .animate-marquee-continuous {
   display: flex;
   will-change: transform;
@@ -145,9 +195,11 @@
   transform: translate3d(0, 0, 0);
   animation: marquee-continuous 120s linear infinite;
 }
+
 [dir="rtl"] .animate-marquee-continuous {
   animation: marquee-continuous-rtl 120s linear infinite;
 }
+
 .animate-marquee-continuous:hover {
   animation-play-state: paused !important;
 }
@@ -162,16 +214,44 @@
 }
 
 /* Line clamp */
-.line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
-.line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
 
 /* Custom animation delays */
-.animation-delay-0 { animation-delay: 0ms; }
-.animation-delay-150 { animation-delay: 150ms; }
-.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-0 {
+  animation-delay: 0ms;
+}
+
+.animation-delay-150 {
+  animation-delay: 150ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
 
 /* Repeating lines background pattern */
 .bg-repeating-lines {
-  background-image: repeating-linear-gradient(135deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 4px);
+  background-image: repeating-linear-gradient(135deg, transparent, transparent 2px, rgba(255, 255, 255, 0.1) 2px, rgba(255, 255, 255, 0.1) 4px);
 }

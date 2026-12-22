@@ -131,5 +131,23 @@ export async function POST(req: NextRequest) {
         req,
     });
 
+    // Loop 2: إشعار المكتب التقني عند طلب تطوع جديد (PENDING_TECH)
+    const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+    const tLocal = (key: string, vars?: Record<string, string>) => getApiMessage(locale, key, vars);
+    const techUsers = await prisma.user.findMany({
+        where: { roleLevel: { lte: 1 } },
+        select: { id: true },
+    });
+    if (techUsers.length > 0) {
+        await prisma.notification.createMany({
+            data: techUsers.map((u) => ({
+                userId: u.id,
+                title: tLocal('notification.volunteerRequestNew'),
+                message: tLocal('notification.volunteerRequestNewMessage', { name: fullName, role: proposedRole }),
+                link: `/dashboard/v2/volunteer-requests/${request.id}`,
+            })),
+        }).catch(() => { });
+    }
+
     return NextResponse.json({ request }, { status: 201 });
 }

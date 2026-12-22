@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, RefreshControl } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, RefreshControl, useWindowDimensions } from "react-native";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -36,6 +36,7 @@ const TOOLS = ["search_news", "upcoming_events", "community_stats", "request_sta
 export default function AIOpsScreen() {
   const router = useRouter();
   const { t, locale, isRTL } = useI18n();
+  const { width: screenWidth } = useWindowDimensions();
   const [data, setData] = useState<OpsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -138,7 +139,13 @@ export default function AIOpsScreen() {
 
       <View style={{ flexDirection: isRTL ? "row-reverse" : "row", flexWrap: "wrap", gap: 10 }}>
         {cards.map((card, i) => (
-          <View key={i} style={{ width: "47%", backgroundColor: COLORS.card, borderRadius: 16, padding: 14, gap: 6, borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" }}>
+          <View
+            key={i}
+            style={[
+              { backgroundColor: COLORS.card, borderRadius: 16, padding: 14, gap: 6, borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" },
+              { width: screenWidth >= 760 ? "47%" : "100%" },
+            ]}
+          >
             <Text style={{ fontSize: 18, fontWeight: "bold", color: card.color }}>{card.value}</Text>
             <Text style={{ fontSize: 10, color: COLORS.textSecondary }}>{card.label}</Text>
           </View>

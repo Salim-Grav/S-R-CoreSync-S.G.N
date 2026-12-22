@@ -3558,6 +3558,21 @@
           "statusInProgress": "In Progress",
           "statusDone": "Done",
           "statusNew": "New",
+          "colProgress": "Progress",
+          "slaVotingOverdue": "Voting Overdue",
+          "colContract": "Contract",
+          "downloadContract": "Download Contract",
+          "reportTitle": "Office Performance Report",
+          "reportNote": "Real stats for work plans, tasks, volunteers, and contracts",
+          "reportPlans": "Plans",
+          "reportTasks": "Tasks",
+          "reportCompleted": "Completed",
+          "reportCompletion": "Completion",
+          "exportReport": "Export Office Report",
+          "exportDialogTitle": "Export Report",
+          "exportDialogNote": "Select content to include in the report",
+          "exportIncludeCharts": "Include charts",
+          "exportIncludeVolunteers": "Include volunteers",
           "openOfficeWorkspace": "Open Office Workspace"
         }
       }

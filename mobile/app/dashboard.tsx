@@ -1,4 +1,4 @@
-import { View, Text, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ActivityIndicator, ScrollView, TouchableOpacity, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../constants/colors";
@@ -10,6 +10,7 @@ import { formatMobileDigits } from "../lib/prayers";
 export default function DashboardScreen() {
   const router = useRouter();
   const { t, locale, isRTL } = useI18n();
+  const { width } = useWindowDimensions();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,6 +53,10 @@ export default function DashboardScreen() {
     { icon: "heart" as const, label: t("dashboard.overviewStats.volunteers"), value: stats?.volunteers ?? 0, color: "#9333ea" },
   ];
 
+  // توزيع ديناميكي بين الهواتف والأجهزة اللوحية: عمود واحد على الهاتف، عمودان على التابلت
+  const isTablet = width >= 768;
+  const cardWidth = isTablet ? "48%" : "100%";
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: COLORS.background }} contentContainerStyle={{ padding: 16, gap: 16 }}>
       {/* Executive Command Header */}
@@ -90,10 +95,10 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-      {/* Bento Grid */}
+      {/* Bento Grid - توزيع ديناميكي حسب حجم الشاشة */}
       <View style={{ flexDirection: isRTL ? "row-reverse" : "row", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>
         {cards.map((card, index) => (
-          <View key={index} style={{ width: "48%", backgroundColor: COLORS.card, borderRadius: 20, padding: 16, gap: 10, borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" }}>
+          <View key={index} style={{ width: cardWidth, backgroundColor: COLORS.card, borderRadius: 20, padding: 16, gap: 10, borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" }}>
             <View style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}>
               <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: `${card.color}15`, justifyContent: "center", alignItems: "center" }}>
                 <Ionicons name={card.icon} size={20} color={card.color} />

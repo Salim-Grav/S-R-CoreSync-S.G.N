@@ -9,7 +9,7 @@ import {
     V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
     v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { Plus, ClipboardList, CheckCircle2, User, UserPlus, Mail, Phone, Clock, ShieldAlert, RefreshCw } from "lucide-react";
+import { Plus, ClipboardList, CheckCircle2, User, UserPlus, Mail, Phone, Clock, ShieldAlert, RefreshCw, Download, FileText } from "lucide-react";
 
 type TabKey = "workPlan" | "tasks" | "volunteers";
 
@@ -37,6 +37,11 @@ type WorkPlanItem = {
     unitId: string | null;
     createdBy: { id: string; name: string | null; email: string | null } | null;
     createdAt: string;
+    progress?: number;
+    taskCount?: number;
+    completedTaskCount?: number;
+    slaStatus?: string | null;
+    overdueTaskCount?: number;
 };
 
 type OfficeTask = {
@@ -59,6 +64,7 @@ type VolunteerItem = {
     status: string;
     skills: string | null;
     createdAt: string;
+    contractUrl?: string | null;
 };
 
 type VolunteerRequestItem = {
@@ -72,6 +78,32 @@ type VolunteerRequestItem = {
     boardNotes: string | null;
     createdAt: string;
     requestedBy: { id: string; name: string | null; email: string | null } | null;
+};
+
+type OfficeReport = {
+    unitId: string;
+    generatedAt: string;
+    plans: {
+        total: number;
+        byStatus: Record<string, number>;
+    };
+    tasks: {
+        total: number;
+        completed: number;
+        overdue: number;
+        completionPercent: number;
+    };
+    volunteerRequests: {
+        total: number;
+        byStatus: Record<string, number>;
+    };
+    volunteers: {
+        active: number;
+    };
+    contracts: {
+        total: number;
+        byStatus: Record<string, number>;
+    };
 };
 
 function unitTitle(unit: OfficeUnit, locale: string) {
@@ -135,6 +167,11 @@ export default function OfficeWorkspacePage() {
     const [requestsLoading, setRequestsLoading] = useState(false);
     const [createRequestOpen, setCreateRequestOpen] = useState(false);
     const [requestForm, setRequestForm] = useState({ fullName: "", email: "", phone: "", proposedRole: "", notes: "" });
+
+    // Office Performance Report
+    const [report, setReport] = useState<OfficeReport | null>(null);
+    const [reportLoading, setReportLoading] = useState(false);
+    const [exportOpen, setExportOpen] = useState(false);
 
     const loadOffice = useCallback(async () => {
         if (!code) return;
@@ -214,6 +251,21 @@ export default function OfficeWorkspacePage() {
         }
     }, [office]);
 
+    const loadReport = useCallback(async () => {
+        if (!office) return;
+        setReportLoading(true);
+        try {
+            const data = await v2Api<OfficeReport>(
+                `/api/reports/office-performance?unitId=${encodeURIComponent(office.id)}`
+            );
+            setReport(data as any);
+        } catch {
+            setReport(null);
+        } finally {
+            setReportLoading(false);
+        }
+    }, [office]);
+
     useEffect(() => {
         loadOffice();
     }, [loadOffice]);
@@ -224,8 +276,9 @@ export default function OfficeWorkspacePage() {
             loadTasks();
             loadVolunteers();
             loadVolunteerRequests();
+            loadReport();
         }
-    }, [office, loadWorkPlans, loadTasks, loadVolunteers, loadVolunteerRequests]);
+    }, [office, loadWorkPlans, loadTasks, loadVolunteers, loadVolunteerRequests, loadReport]);
 
     if (loading) {
         return (
@@ -269,8 +322,8 @@ export default function OfficeWorkspacePage() {
                             type="button"
                             onClick={() => setActiveTab(tab.key)}
                             className={`-mb-2 border-b-2 px-3 py-2 text-xs font-bold transition-colors ${activeTab === tab.key
-                                    ? "border-[#123b24] text-[#123b24]"
-                                    : "border-transparent text-[#6f7a70] hover:border-[#f0ead9]"
+                                ? "border-[#123b24] text-[#123b24]"
+                                : "border-transparent text-[#6f7a70] hover:border-[#f0ead9]"
                                 }`}
                         >
                             <tab.icon size={14} className="mr-1.5" />
@@ -337,12 +390,13 @@ export default function OfficeWorkspacePage() {
                         <V2Table headers={[
                             tp("colTitle"),
                             tp("colStatus"),
+                            tp("colProgress"),
                             tp("colCreatedBy"),
                             tp("colCreatedAt"),
                         ]}>
                             {workPlans.length === 0 ? (
                                 <tr>
-                                    <td colSpan={4} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                    <td colSpan={5} className="py-4 text-center text-[11px] text-[#9aa399]">
                                         {tp("noWorkPlans")}
                                     </td>
                                 </tr>
@@ -351,6 +405,20 @@ export default function OfficeWorkspacePage() {
                                     <tr key={p.id} className="border-b border-[#f0ead9]">
                                         <td className="py-3 px-3 text-[11px] font-bold">{p.title}</td>
                                         <td className="py-3 px-3 text-[11px]">{p.status}</td>
+                                        <td className="py-3 px-3 text-[11px]">
+                                            {p.progress != null ? (
+                                                <>
+                                                    {p.progress}%
+                                                    {p.slaStatus === "voting_overdue" && (
+                                                        <span className="ml-1 inline-block rounded bg-[#fdecea] px-1.5 py-0.5 text-[9px] font-bold text-[#b91c1c]">
+                                                            {tp("slaVotingOverdue")}
+                                                        </span>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <span className="text-[#9aa399]">-</span>
+                                            )}
+                                        </td>
                                         <td className="py-3 px-3 text-[11px]">{p.createdBy?.name || p.createdBy?.email || "-"}</td>
                                         <td className="py-3 px-3 text-[11px]">{new Date(p.createdAt).toLocaleDateString(dateLocale)}</td>
                                     </tr>
@@ -411,10 +479,11 @@ export default function OfficeWorkspacePage() {
                                 tp("colPhone"),
                                 tp("colStatus"),
                                 tp("colSkills"),
+                                tp("colContract"),
                             ]}>
                                 {volunteers.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                        <td colSpan={6} className="py-4 text-center text-[11px] text-[#9aa399]">
                                             {tp("noVolunteers")}
                                         </td>
                                     </tr>
@@ -426,6 +495,19 @@ export default function OfficeWorkspacePage() {
                                             <td className="py-3 px-3 text-[11px]">{v.phone || "-"}</td>
                                             <td className="py-3 px-3 text-[11px]">{v.status}</td>
                                             <td className="py-3 px-3 text-[11px]">{v.skills || "-"}</td>
+                                            <td className="py-3 px-3 text-[11px]">
+                                                {v.status === "approved" && v.contractUrl ? (
+                                                    <V2IconButton
+                                                        label={tp("downloadContract")}
+                                                        onClick={() => {
+                                                            if (v.contractUrl) window.open(v.contractUrl, "_blank");
+                                                        }}
+                                                        children={<Download size={12} />}
+                                                    />
+                                                ) : (
+                                                    <span className="text-[#9aa399]">-</span>
+                                                )}
+                                            </td>
                                         </tr>
                                     ))
                                 )}
@@ -561,6 +643,72 @@ export default function OfficeWorkspacePage() {
                         </V2Panel>
                     </>
                 )}
+
+                {/* قسم تقرير الأداء والتصدير */}
+                <V2Panel title={tp("reportTitle")} note={tp("reportNote")}>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                            <div className="rounded-lg border border-[#e6ddc9] bg-[#fdfcf9] p-3">
+                                <div className="text-[10px] text-[#6f7a70]">{tp("reportPlans")}</div>
+                                <div className="text-[13px] font-bold text-[#123b24]">{report?.plans?.total ?? 0}</div>
+                            </div>
+                            <div className="rounded-lg border border-[#e6ddc9] bg-[#fdfcf9] p-3">
+                                <div className="text-[10px] text-[#6f7a70]">{tp("reportTasks")}</div>
+                                <div className="text-[13px] font-bold text-[#123b24]">{report?.tasks?.total ?? 0}</div>
+                            </div>
+                            <div className="rounded-lg border border-[#e6ddc9] bg-[#fdfcf9] p-3">
+                                <div className="text-[10px] text-[#6f7a70]">{tp("reportCompleted")}</div>
+                                <div className="text-[13px] font-bold text-[#123b24]">{report?.tasks?.completed ?? 0}</div>
+                            </div>
+                            <div className="rounded-lg border border-[#e6ddc9] bg-[#fdfcf9] p-3">
+                                <div className="text-[10px] text-[#6f7a70]">{tp("reportCompletion")}</div>
+                                <div className="text-[13px] font-bold text-[#123b24]">{report?.tasks?.completionPercent ?? 0}%</div>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {reportLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                            <V2PrimaryButton
+                                label={tp("exportReport")}
+                                onClick={() => setExportOpen(true)}
+                                children={<FileText size={14} />}
+                            />
+                        </div>
+                    </div>
+
+                    {exportOpen && (
+                        <V2Dialog
+                            title={tp("exportDialogTitle")}
+                            closeLabel={t("close")}
+                            onClose={() => setExportOpen(false)}
+                        >
+                            <div className="space-y-3">
+                                <p className="text-[11px] text-[#6f7a70]">{tp("exportDialogNote")}</p>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        defaultChecked
+                                        className="rounded border-[#e6ddc9] text-[#123b24] focus:ring-[#123b24]"
+                                    />
+                                    <label className="text-[11px] font-bold">{tp("exportIncludeCharts")}</label>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        defaultChecked
+                                        className="rounded border-[#e6ddc9] text-[#123b24] focus:ring-[#123b24]"
+                                    />
+                                    <label className="text-[11px] font-bold">{tp("exportIncludeVolunteers")}</label>
+                                </div>
+                                <V2FormActions
+                                    saveLabel={t("export")}
+                                    cancelLabel={t("cancel")}
+                                    busy={false}
+                                    onCancel={() => setExportOpen(false)}
+                                />
+                            </div>
+                        </V2Dialog>
+                    )}
+                </V2Panel>
             </div>
         </V2Shell>
     );
