@@ -82,6 +82,7 @@ export async function GET(req: NextRequest) {
       nameEn: unit.nameEn,
       descriptionAr: unit.descriptionAr,
       subCommittees: parseSubCommittees(unit.subCommittees),
+      subTabs: parseSubCommittees(unit.subTabs),
       icon: unit.icon,
       displayOrder: unit.displayOrder,
       departmentId: unit.departmentId,

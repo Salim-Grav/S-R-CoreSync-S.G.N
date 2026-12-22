@@ -1,10 +1,25 @@
 {
   "positions": [
-    { "key": "head", "labelAr": "رئيس مكتب" },
-    { "key": "coordinator", "labelAr": "منسق لجنة" },
-    { "key": "office_member", "labelAr": "عضو مكتب" },
-    { "key": "volunteer", "labelAr": "متطوع" },
-    { "key": "committee_member", "labelAr": "عضو هيئة/لجنة" }
+    {
+      "key": "head",
+      "labelAr": "رئيس مكتب"
+    },
+    {
+      "key": "coordinator",
+      "labelAr": "منسق لجنة"
+    },
+    {
+      "key": "office_member",
+      "labelAr": "عضو مكتب"
+    },
+    {
+      "key": "volunteer",
+      "labelAr": "متطوع"
+    },
+    {
+      "key": "committee_member",
+      "labelAr": "عضو هيئة/لجنة"
+    }
   ],
   "permissionLabels": {
     "canManageUnitMembers": "إدارة أعضاء الوحدة",
@@ -24,6 +39,7 @@
       "nameEn": "Board Chair",
       "descriptionAr": "الهيئة القيادية العليا: الاعتماد النهائي للقرارات والخطط الاستراتيجية، والإشراف الشامل على كافة المكاتب.",
       "subCommittees": [],
+      "subTabs": [],
       "icon": "Crown",
       "displayOrder": 1,
       "departmentId": "dept_board"
@@ -37,6 +53,7 @@
       "nameEn": "Internal Audit Committee",
       "descriptionAr": "هيئة رقابية مستقلة (3 أعضاء منتخبين): صلاحية الاطلاع والتدقيق (Read & Audit) على سير عمل المكاتب والتقارير المالية والالتزام بالنظام الداخلي دون تدخل تنفيذي.",
       "subCommittees": [],
+      "subTabs": [],
       "icon": "ShieldCheck",
       "displayOrder": 2,
       "departmentId": "dept_board"
@@ -50,6 +67,7 @@
       "nameEn": "Advisory Council",
       "descriptionAr": "هيئة استشارية: مراجعة الخطط والمبادرات وتقديم التوصيات القانونية والتنظيمية لمجلس الإدارة.",
       "subCommittees": [],
+      "subTabs": [],
       "icon": "Scale",
       "displayOrder": 3,
       "departmentId": "dept_board"
@@ -62,23 +80,19 @@
       "nameNl": "Algemeen Secretariaat",
       "nameEn": "General Secretariat",
       "descriptionAr": "أمانة السر، لجنة التنظيم والتخطيط، لجنة الشؤون القانونية، قبول طلبات الانتساب والتطوع، وإدارة المحاضر والأرشيف.",
-      "subCommittees": ["أمانة السر", "لجنة التنظيم والتخطيط", "لجنة الشؤون القانونية"],
+      "subCommittees": [
+        "أمانة السر",
+        "لجنة التنظيم والتخطيط",
+        "لجنة الشؤون القانونية"
+      ],
+      "subTabs": [
+        "secretariat",
+        "planning",
+        "legal"
+      ],
       "icon": "FileText",
       "displayOrder": 4,
       "departmentId": "dept_board"
-    },
-    {
-      "id": "unit_tech",
-      "code": "tech",
-      "kind": "executive",
-      "nameAr": "مكتب التقانة",
-      "nameNl": "Technologiebureau",
-      "nameEn": "Technology Office",
-      "descriptionAr": "إدارة الموقع الإلكتروني ولوحة التحكم، إدارة قواعد البيانات والإحصائيات، الأمن السيبراني، والدعم الفني للأعضاء.",
-      "subCommittees": ["إدارة الموقع الإلكتروني ولوحة التحكم", "إدارة قواعد البيانات والإحصائيات", "الأمن السيبراني", "الدعم الفني للأعضاء"],
-      "icon": "Cpu",
-      "displayOrder": 5,
-      "departmentId": "dept_tech"
     },
     {
       "id": "unit_finance",
@@ -88,9 +102,20 @@
       "nameNl": "Financieel Bureau",
       "nameEn": "Finance Office",
       "descriptionAr": "الصندوق والمحاسبة، إدارة رسوم الانتساب والاشتراكات السنوية، تسجيل التبرعات، وتفعيل تجديد العضويات.",
-      "subCommittees": ["الصندوق والمحاسبة", "إدارة رسوم الانتساب والاشتراكات السنوية", "تسجيل التبرعات", "تفعيل تجديد العضويات"],
+      "subCommittees": [
+        "الصندوق والمحاسبة",
+        "إدارة رسوم الانتساب والاشتراكات السنوية",
+        "تسجيل التبرعات",
+        "تفعيل تجديد العضويات"
+      ],
+      "subTabs": [
+        "treasury",
+        "accounting",
+        "membership_fees",
+        "donations"
+      ],
       "icon": "Wallet",
-      "displayOrder": 6,
+      "displayOrder": 5,
       "departmentId": "dept_finance"
     },
     {
@@ -101,9 +126,20 @@
       "nameNl": "Mediabureau",
       "nameEn": "Media Office",
       "descriptionAr": "لجنة الموقع الإلكتروني وصفحات التواصل الاجتماعي، نشر أخبار الجالية، إدارة معرض الصور الخاص بالفعاليات، وتحرير البيانات الصحفية.",
-      "subCommittees": ["لجنة الموقع الإلكتروني وصفحات التواصل الاجتماعي", "نشر أخبار الجالية", "إدارة معرض الصور الخاص بالفعاليات", "تحرير البيانات الصحفية"],
+      "subCommittees": [
+        "لجنة الموقع الإلكتروني وصفحات التواصل الاجتماعي",
+        "نشر أخبار الجالية",
+        "إدارة معرض الصور الخاص بالفعاليات",
+        "تحرير البيانات الصحفية"
+      ],
+      "subTabs": [
+        "web_social",
+        "news",
+        "photo_gallery",
+        "press_releases"
+      ],
       "icon": "Megaphone",
-      "displayOrder": 7,
+      "displayOrder": 6,
       "departmentId": "dept_media"
     },
     {
@@ -114,9 +150,18 @@
       "nameNl": "Bureau Public Relations",
       "nameEn": "Public Relations Office",
       "descriptionAr": "لجنة منظمات المجتمع المدني، التنسيق مع البلديات والمنظمات الهولندية (مثل VWN)، وإدارة الشراكات المحلية في المقاطعات.",
-      "subCommittees": ["لجنة منظمات المجتمع المدني", "التنسيق مع البلديات والمنظمات الهولندية (مثل VWN)", "إدارة الشراكات المحلية في المقاطعات"],
+      "subCommittees": [
+        "لجنة منظمات المجتمع المدني",
+        "التنسيق مع البلديات والمنظمات الهولندية (مثل VWN)",
+        "إدارة الشراكات المحلية في المقاطعات"
+      ],
+      "subTabs": [
+        "civil_society",
+        "municipalities",
+        "local_partnerships"
+      ],
       "icon": "Handshake",
-      "displayOrder": 8,
+      "displayOrder": 7,
       "departmentId": "dept_org"
     },
     {
@@ -127,9 +172,20 @@
       "nameNl": "Bureau Externe Betrekkingen",
       "nameEn": "External Relations Office",
       "descriptionAr": "لجنة الارتباط بالوطن الأم ولجنة الجاليات، التواصل مع الجهات الأوروبية والدولية، والتنسيق مع الجاليات السورية في أوروبا.",
-      "subCommittees": ["لجنة الارتباط بالوطن الأم", "لجنة الجاليات", "التواصل مع الجهات الأوروبية والدولية", "التنسيق مع الجاليات السورية في أوروبا"],
+      "subCommittees": [
+        "لجنة الارتباط بالوطن الأم",
+        "لجنة الجاليات",
+        "التواصل مع الجهات الأوروبية والدولية",
+        "التنسيق مع الجاليات السورية في أوروبا"
+      ],
+      "subTabs": [
+        "homeland_link",
+        "communities",
+        "european_international",
+        "syrian_communities_europe"
+      ],
       "icon": "Globe2",
-      "displayOrder": 9,
+      "displayOrder": 8,
       "departmentId": "dept_org"
     },
     {
@@ -140,9 +196,22 @@
       "nameNl": "Bureau Activiteiten",
       "nameEn": "Activities Office",
       "descriptionAr": "لجنة المرأة والمجتمع ولجنة الشباب والتنمية، تنظيم الفعاليات الثقافية والاجتماعية، شؤون الطلاب والتعليم، ومبادرات الصحة والدعم النفسي.",
-      "subCommittees": ["لجنة المرأة والمجتمع", "لجنة الشباب والتنمية", "تنظيم الفعاليات الثقافية والاجتماعية", "شؤون الطلاب والتعليم", "مبادرات الصحة والدعم النفسي"],
+      "subCommittees": [
+        "لجنة المرأة والمجتمع",
+        "لجنة الشباب والتنمية",
+        "تنظيم الفعاليات الثقافية والاجتماعية",
+        "شؤون الطلاب والتعليم",
+        "مبادرات الصحة والدعم النفسي"
+      ],
+      "subTabs": [
+        "women_society",
+        "youth_development",
+        "cultural_social_events",
+        "students_education",
+        "health_psychological_support"
+      ],
       "icon": "CalendarHeart",
-      "displayOrder": 10,
+      "displayOrder": 9,
       "departmentId": "dept_events"
     },
     {
@@ -153,10 +222,45 @@
       "nameNl": "Bureau Ondernemers",
       "nameEn": "Business Office",
       "descriptionAr": "لجنة المؤتمرات والمعارض ولجنة الإغاثة، دعم رواد الأعمال والمشاريع الاقتصادية، وإدارة المشاريع التنموية.",
-      "subCommittees": ["لجنة المؤتمرات والمعارض", "لجنة الإغاثة", "دعم رواد الأعمال والمشاريع الاقتصادية", "إدارة المشاريع التنموية"],
+      "subCommittees": [
+        "لجنة المؤتمرات والمعارض",
+        "لجنة الإغاثة",
+        "دعم رواد الأعمال والمشاريع الاقتصادية",
+        "إدارة المشاريع التنموية"
+      ],
+      "subTabs": [
+        "conferences_exhibitions",
+        "relief",
+        "entrepreneurs_support",
+        "development_projects"
+      ],
       "icon": "Briefcase",
-      "displayOrder": 11,
+      "displayOrder": 10,
       "departmentId": "dept_business"
+    },
+    {
+      "id": "unit_tech",
+      "code": "tech",
+      "kind": "executive",
+      "nameAr": "المكتب التقني",
+      "nameNl": "Technologiebureau",
+      "nameEn": "Technology Office",
+      "descriptionAr": "إدارة الموقع الإلكتروني ولوحة التحكم، إدارة قواعد البيانات والإحصائيات، الأمن السيبراني، والدعم الفني للأعضاء.",
+      "subCommittees": [
+        "إدارة الموقع الإلكتروني ولوحة التحكم",
+        "إدارة قواعد البيانات والإحصائيات",
+        "الأمن السيبراني",
+        "الدعم الفني للأعضاء"
+      ],
+      "subTabs": [
+        "website_dashboard",
+        "database_stats",
+        "cybersecurity",
+        "technical_support"
+      ],
+      "icon": "Cpu",
+      "displayOrder": 11,
+      "departmentId": "dept_tech"
     }
   ]
 }

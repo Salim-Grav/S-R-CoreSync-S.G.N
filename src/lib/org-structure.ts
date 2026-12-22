@@ -45,6 +45,7 @@ export type SeedUnit = {
   nameEn: string;
   descriptionAr: string;
   subCommittees: string[];
+  subTabs: string[];
   icon: string;
   displayOrder: number;
   departmentId: string;
@@ -193,6 +194,7 @@ export async function ensureOrganizationalUnits(): Promise<void> {
         nameEn: unit.nameEn,
         descriptionAr: unit.descriptionAr,
         subCommittees: JSON.stringify(unit.subCommittees),
+        subTabs: JSON.stringify(unit.subTabs),
         icon: unit.icon,
         displayOrder: unit.displayOrder,
         departmentId: unit.departmentId,
@@ -353,10 +355,10 @@ export function canReadOfficeReports(
 ): boolean {
   return Boolean(
     ctx.isSystemOwner ||
-      (typeof ctx.roleLevel === "number" && ctx.roleLevel <= 1) ||
-      ctx.flags?.canViewReports ||
-      access.auditReadOnly ||
-      access.flags.canViewReports
+    (typeof ctx.roleLevel === "number" && ctx.roleLevel <= 1) ||
+    ctx.flags?.canViewReports ||
+    access.auditReadOnly ||
+    access.flags.canViewReports
   );
 }
 

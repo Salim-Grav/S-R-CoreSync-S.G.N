@@ -25,6 +25,7 @@ type Unit = {
   nameEn: string | null;
   descriptionAr: string;
   subCommittees: string[];
+  subTabs: string[];
   icon: string | null;
   displayOrder: number;
   departmentId: string | null;
@@ -431,6 +432,19 @@ export default function V2OrganizationPage() {
             <p className="text-[11px] text-[#9aa399]">{tp("noSubCommittees")}</p>
           )}
         </div>
+
+        {unit.subTabs && unit.subTabs.length > 0 && (
+          <div className="mt-3">
+            <p className="mb-1.5 text-[10px] font-black text-[#9aa399]">{tp("subTabs")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {unit.subTabs.map((tab) => (
+                <span key={tab} className="rounded-lg bg-[#eef2f7] px-2 py-1 text-[10px] font-bold text-[#1a5632]">
+                  {tab}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] px-2 py-2 text-center">
