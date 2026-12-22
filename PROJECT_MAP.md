@@ -203,6 +203,8 @@ SGN/
 | ORP-005 | Mollie API Key غير مضبوط | مفتوح | `.env.example` يذكر أن Mollie مؤجّل | غير مطلوب حالياً | إضافة عند تفعيل الدفع الإلكتروني |
 | ORP-006 | ٩ أعضاء مجلس بلا بيانات تواصل | مفتوح | AGENTS.md يذكر ٩ أعضاء بلا بيانات | غير متوفر | جمع بيانات التواصل وإرسال الدعوات |
 | ORP-007 | إعادة مزامنة المصادر لاستبدال الصور الفارغة | مفتوح | AGENTS.md يذكر ٤٠٠ مقال بلا صورة | غير منجز | تشغيل المزامنة مرة أخرى |
+| ORP-008 | مولّد PDF عقد التطوع الهولندي (Vrijwilligersovereenkomst) | منجز | `src/lib/documents/volunteer-pdf-generator.ts` + إصلاح `één maand / 4 weken` في `templates.ts` | لا شيء | اختبار النوع والبناء |
+| ORP-009 | توقيع S&R CoreSync في تطبيق الموبايل | منجز | `mobile/app/(tabs)/profile.tsx` + `mobile/i18n/{ar,en,nl}.json` | لا شيء | اختبار النوع والبناء |
 
 ---
 

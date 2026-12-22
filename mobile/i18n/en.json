@@ -2826,5 +2826,12 @@
   },
   "membershipCard": {
     "cardBack": "Back of card"
+  },
+  "sgnSignature": {
+    "title": "S&R CoreSync",
+    "subtitle": "Syrian Community in the Netherlands — Digital Platform",
+    "link": "https://sr-coresync.com/?utm_source=sgn_mobile&utm_medium=about",
+    "linkText": "Visit S&R CoreSync",
+    "description": "Developed with dedication for the Syrian community in the Netherlands."
   }
 }

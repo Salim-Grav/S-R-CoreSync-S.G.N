@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert, Linking } from "react-native";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../../constants/colors";
@@ -33,7 +33,7 @@ export default function ProfileScreen() {
             setQuotaBadge({ label: `${q.freeUsesRemaining}/3`, locked: false });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
     setChecking(false);
   }
@@ -41,11 +41,13 @@ export default function ProfileScreen() {
   async function handleLogout() {
     Alert.alert(t("profile.logoutConfirm"), "", [
       { text: t("profile.cancel"), style: "cancel" },
-      { text: t("profile.logoutAction"), style: "destructive", onPress: async () => {
-        await logout();
-        setIsLoggedIn(false);
-        router.replace("/");
-      }},
+      {
+        text: t("profile.logoutAction"), style: "destructive", onPress: async () => {
+          await logout();
+          setIsLoggedIn(false);
+          router.replace("/");
+        }
+      },
     ]);
   }
 
@@ -188,6 +190,29 @@ export default function ProfileScreen() {
         <Ionicons name="log-out-outline" size={22} color={COLORS.error} />
         <Text style={{ fontSize: 15, color: COLORS.error }}>{t("profile.logout")}</Text>
       </TouchableOpacity>
+
+      <View style={{ marginTop: 24, paddingHorizontal: 16 }}>
+        <View style={{ height: 1, backgroundColor: COLORS.border, marginBottom: 16 }} />
+        <View style={{ alignItems: isRTL ? "flex-end" : "flex-start" }}>
+          <Text style={{ fontSize: 13, fontWeight: "bold", color: COLORS.primary, marginBottom: 4 }}>
+            {t("sgnSignature.title")}
+          </Text>
+          <Text style={{ fontSize: 11, color: COLORS.textSecondary, marginBottom: 8 }}>
+            {t("sgnSignature.subtitle")}
+          </Text>
+          <TouchableOpacity
+            onPress={() => Linking.openURL(t("sgnSignature.link"))}
+            style={{ marginBottom: 6 }}
+          >
+            <Text style={{ fontSize: 12, color: COLORS.accent, fontWeight: "600", textDecorationLine: "underline" }}>
+              {t("sgnSignature.linkText")}
+            </Text>
+          </TouchableOpacity>
+          <Text style={{ fontSize: 10, color: COLORS.textSecondary, lineHeight: 16 }}>
+            {t("sgnSignature.description")}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }

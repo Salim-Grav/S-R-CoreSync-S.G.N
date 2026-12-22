@@ -2826,5 +2826,12 @@
   },
   "membershipCard": {
     "cardBack": "الوجه الخلفي"
+  },
+  "sgnSignature": {
+    "title": "S&R CoreSync",
+    "subtitle": "الجالية السورية في هولندا — منصة رقمية",
+    "link": "https://sr-coresync.com/?utm_source=sgn_mobile&utm_medium=about",
+    "linkText": "زيارة S&R CoreSync",
+    "description": "تم تطويره بتفاني للجالية السورية في هولندا."
   }
 }

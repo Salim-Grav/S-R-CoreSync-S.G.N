@@ -98,7 +98,7 @@ export const OFFICIAL_VOLUNTEER_ARTICLES: VolunteerArticle[] = [
     titleAr: "المادة الثانية - مدة الاتفاقية وساعات العمل",
     paragraphsNl: [
       "1. De vrijwilliger treedt in dienst op de hierboven genoemde startdatum en zet zich gemiddeld :(10-12) uur per week in.",
-      "2. De overeenkomst kan door beide partijen worden beëindigd met een opzegtermijn van één maand, acht weken gerekend."
+      "2. De overeenkomst kan door beide partijen worden beëindigd met een opzegtermijn van één maand, oftewel 4 weken."
     ],
     paragraphsAr: [
       "١. تسري هذه الاتفاقية من تاريخ البدء المذكور، ويلتزم المتطوع بتقديم متوسط (١٠-١٢) ساعة أسبوعياً.",

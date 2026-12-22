@@ -2826,5 +2826,12 @@
   },
   "membershipCard": {
     "cardBack": "Achterkant kaart"
+  },
+  "sgnSignature": {
+    "title": "S&R CoreSync",
+    "subtitle": "Syrische Gemeenschap in Nederland — Digitale Platform",
+    "link": "https://sr-coresync.com/?utm_source=sgn_mobile&utm_medium=about",
+    "linkText": "Bezoek S&R CoreSync",
+    "description": "Ontwikkeld met toewijding voor de Syrische gemeenschap in Nederland."
   }
 }
