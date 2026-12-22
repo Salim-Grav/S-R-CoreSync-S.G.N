@@ -3946,7 +3946,14 @@
     "nfcWriteError": "تعذّر الكتابة على بطاقة NFC — قرّب البطاقة وحاول مجدداً",
     "printModeCr80": "مقاس البطاقة CR80 (85.6×54 مم)",
     "printModeA4": "ورقة A4",
-    "openPrintPage": "طباعة معزولة (وجهين)"
+    "openPrintPage": "طباعة معزولة (وجهين)",
+    "livePreviewTitle": "معاينة حية لبطاقة العضوية",
+    "placeholderNameAr": "الاسم الكامل",
+    "placeholderNameEn": "Full Name",
+    "avatarUrlLabel": "رابط الصورة (اختياري)",
+    "generateCardNumBtn": "توليد رقم البطاقة",
+    "arabicNameLabel": "الاسم بالعربية",
+    "englishNameLabel": "الاسم بالإنجليزية"
   },
   "verifyCard": {
     "backHome": "العودة إلى الرئيسية",

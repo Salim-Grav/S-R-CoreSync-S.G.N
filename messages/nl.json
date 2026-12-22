@@ -3946,7 +3946,14 @@
     "nfcWriteError": "Schrijven naar NFC mislukt — houd de kaart dichtbij en probeer opnieuw",
     "printModeCr80": "CR80 Kaart (85.6×54mm)",
     "printModeA4": "A4-vel",
-    "openPrintPage": "Geïsoleerd Printen (Dubbelzijdig)"
+    "openPrintPage": "Geïsoleerd Printen (Dubbelzijdig)",
+    "livePreviewTitle": "Live Lidmaatschapspas Voorbeeld",
+    "placeholderNameAr": "الاسم الكامل",
+    "placeholderNameEn": "Volledige Naam",
+    "avatarUrlLabel": "Foto-URL (optioneel)",
+    "generateCardNumBtn": "Genereer Pasnummer",
+    "arabicNameLabel": "Arabische Naam",
+    "englishNameLabel": "Engelse / Latijnse Naam"
   },
   "verifyCard": {
     "backHome": "Terug naar Home",

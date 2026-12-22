@@ -3946,7 +3946,14 @@
     "nfcWriteError": "Failed to write NFC card — hold card steady and retry",
     "printModeCr80": "CR80 Card (85.6×54mm)",
     "printModeA4": "A4 Sheet",
-    "openPrintPage": "Isolated Print (Duplex)"
+    "openPrintPage": "Isolated Print (Duplex)",
+    "livePreviewTitle": "Live Membership Card Preview",
+    "placeholderNameAr": "الاسم الكامل",
+    "placeholderNameEn": "Full Name",
+    "avatarUrlLabel": "Photo URL (optional)",
+    "generateCardNumBtn": "Generate Card Number",
+    "arabicNameLabel": "Arabic Name",
+    "englishNameLabel": "English Name"
   },
   "verifyCard": {
     "backHome": "Back to Home",
