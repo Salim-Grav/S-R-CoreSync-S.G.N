@@ -88,6 +88,14 @@ export function MembershipCardsManager() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended" | "expired">("all");
 
+  // Live Card Preview state (Split Layout)
+  const [liveNameAr, setLiveNameAr] = useState("");
+  const [liveNameNl, setLiveNameNl] = useState("");
+  const [liveAvatar, setLiveAvatar] = useState("");
+  const [liveCardNum, setLiveCardNum] = useState("");
+  const [liveFace, setLiveFace] = useState<"front" | "back">("front");
+  const [liveNfcNotice, setLiveNfcNotice] = useState("");
+
   // Single issue form state
   const [selectedMemberId, setSelectedMemberId] = useState("");
   const [selectedType, setSelectedType] = useState<string>(CARD_TYPE_VALUES[1]);
@@ -306,59 +314,249 @@ export function MembershipCardsManager() {
         </div>
       </div>
 
-      {/* Single Member Card Issue Panel */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-          <div className="sm:col-span-2 space-y-1">
-            <label className="text-xs font-bold text-slate-700">{t("selectMember")}</label>
-            <select
-              value={selectedMemberId}
-              onChange={(e) => setSelectedMemberId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
+      {/* Split Layout: Live Card Studio (Form + Sticky CR80 Preview) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Member Data & Issue Form */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="font-black text-sm text-slate-900">{t("issueSingleBtn")}</h2>
+            <button
+              type="button"
+              onClick={() => {
+                const nextSeq = String(stats.totalCards + 1).padStart(5, "0");
+                setLiveCardNum(`SGN-${new Date().getFullYear()}-${nextSeq}`);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
             >
-              <option value="">{t("selectMember")}</option>
-              {eligibleMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nameAr} — {m.nlCity}
-                </option>
-              ))}
-            </select>
+              <Sparkles className="w-3.5 h-3.5 text-[#1a5632]" />
+              <span>{t("generateCardNumBtn")}</span>
+            </button>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">{t("selectType")}</label>
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
-            >
-              {CARD_TYPE_VALUES.map((mt) => (
-                <option key={mt} value={mt}>
-                  {t(cardTypeMessageKey(mt))}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2 space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("selectMember")}</label>
+              <select
+                value={selectedMemberId}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedMemberId(val);
+                  const found = eligibleMembers.find((m) => m.id === val);
+                  if (found) {
+                    setLiveNameAr(found.nameAr);
+                    setLiveNameNl(found.nameNl);
+                  }
+                }}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
+              >
+                <option value="">{t("selectMember")}</option>
+                {eligibleMembers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nameAr} — {m.nlCity}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("arabicNameLabel")}</label>
+              <input
+                type="text"
+                value={liveNameAr}
+                onChange={(e) => setLiveNameAr(e.target.value)}
+                placeholder={t("placeholderNameAr")}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("englishNameLabel")}</label>
+              <input
+                type="text"
+                dir="ltr"
+                value={liveNameNl}
+                onChange={(e) => setLiveNameNl(e.target.value)}
+                placeholder={t("placeholderNameEn")}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("selectType")}</label>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
+              >
+                {CARD_TYPE_VALUES.map((mt) => (
+                  <option key={mt} value={mt}>
+                    {t(cardTypeMessageKey(mt))}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("expiryDateLabel")}</label>
+              <input
+                type="date"
+                dir="ltr"
+                value={customExpiry}
+                onChange={(e) => setCustomExpiry(e.target.value)}
+                aria-label={t("expiryDateLabel")}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-900"
+              />
+            </div>
+
+            <div className="sm:col-span-2 space-y-1">
+              <label className="text-xs font-bold text-slate-700">{t("avatarUrlLabel")}</label>
+              <input
+                type="url"
+                dir="ltr"
+                value={liveAvatar}
+                onChange={(e) => setLiveAvatar(e.target.value)}
+                placeholder="https://..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-900"
+              />
+            </div>
           </div>
 
-          <div className="flex gap-2">
-            <input
-              type="date"
-              dir="ltr"
-              value={customExpiry}
-              onChange={(e) => setCustomExpiry(e.target.value)}
-              aria-label={t("expiryDateLabel")}
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-mono text-slate-900"
-            />
+          <div className="pt-2 flex justify-end">
             <button
               type="button"
               onClick={handleIssueSingle}
               disabled={!selectedMemberId || busyId === "issue-single"}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{t("issueSingleBtn")}</span>
             </button>
           </div>
+        </div>
+
+        {/* Right Column (Sticky on Desktop): Live CR80 Card Preview + Controls */}
+        <div className="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+          {(() => {
+            const matchedMember = eligibleMembers.find((m) => m.id === selectedMemberId);
+            const liveCardData = {
+              memberId: selectedMemberId || "preview",
+              cardNumber: liveCardNum || "SGN-2026-00000",
+              qrToken: liveCardNum || "SGN-2026-00000",
+              expiryDate: customExpiry || "2027-12-31",
+              membershipType: t(cardTypeMessageKey(selectedType)),
+              cardStatus: "active" as const,
+              nameAr: liveNameAr.trim() || t("placeholderNameAr"),
+              nameNl: liveNameNl.trim() || t("placeholderNameEn"),
+              city: matchedMember?.nlCity,
+              province: matchedMember?.nlProvincie,
+              avatar: liveAvatar.trim() || null,
+            };
+            const liveNfcUrl = buildNfcVerifyUrl(liveCardData.memberId);
+
+            const handleLiveCopyNfc = async () => {
+              await navigator.clipboard.writeText(liveNfcUrl);
+              setLiveNfcNotice(t("nfcCopied"));
+              setTimeout(() => setLiveNfcNotice(""), 3000);
+            };
+
+            const handleLiveWriteNfc = async () => {
+              const NDEFReaderCtor = (window as unknown as { NDEFReader?: any }).NDEFReader;
+              if (!NDEFReaderCtor) {
+                setLiveNfcNotice(t("nfcUnsupported"));
+                return;
+              }
+              try {
+                const ndef = new NDEFReaderCtor();
+                await ndef.write({
+                  records: [{ recordType: "url", data: liveNfcUrl }],
+                });
+                setLiveNfcNotice(t("nfcSuccess"));
+              } catch {
+                setLiveNfcNotice(t("nfcWriteError"));
+              }
+            };
+
+            return (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black text-slate-900">{t("livePreviewTitle")}</span>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setLiveFace("front")}
+                      className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
+                        liveFace === "front" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+                      }`}
+                    >
+                      {t("frontFace")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLiveFace("back")}
+                      className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
+                        liveFace === "back" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+                      }`}
+                    >
+                      {t("backFace")}
+                    </button>
+                  </div>
+                </div>
+
+                {liveFace === "front" ? (
+                  <Cr80CardFront
+                    card={liveCardData}
+                    statusLabel={t("statusActive")}
+                    cardNumberLabel={t("colCardNumber")}
+                    expiryLabel={t("colExpiryDate")}
+                  />
+                ) : (
+                  <Cr80CardBack card={liveCardData} />
+                )}
+
+                {liveNfcNotice && (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 text-center">
+                    {liveNfcNotice}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <a
+                    href={`/${locale}/membership-card/print/${liveCardData.memberId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs font-bold cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>{t("printCard")}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void exportCr80Card300Dpi(liveCardData)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{t("export300Dpi")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLiveCopyNfc}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{t("copyNfcLink")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLiveWriteNfc}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer"
+                  >
+                    <Wifi className="w-3.5 h-3.5 rotate-90" />
+                    <span>{t("writeNfc")}</span>
+                  </button>
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
 
