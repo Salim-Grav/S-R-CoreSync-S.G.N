@@ -293,6 +293,21 @@ export function V2Shell({
         {children}
       </main>
 
+      <footer className="border-t border-[#e6ddc9] bg-white/80 px-4 py-2 text-[10px] font-bold text-[#6f7a70] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          <a
+            href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=dashboard-v2"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1a5632] hover:text-[#0b2a19] underline underline-offset-2 transition-colors"
+          >
+            S&R CoreSync
+          </a>
+          <span className="text-[#8a958b]">· v2</span>
+        </div>
+      </footer>
+
       {paletteOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-start justify-center bg-[#0b2a19]/50 p-4 pt-24 backdrop-blur-sm"

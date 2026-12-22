@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "SY-NL" },
+  authors: [{ name: "S&R CoreSync", url: "https://sr-coresync.com/" }],
+  creator: "S&R CoreSync",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
