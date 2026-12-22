@@ -60,6 +60,9 @@ async function generateTextWithRetry(
       throw new Error("AI time budget exhausted before translation call");
     }
     try {
+      // ⏱️ تأخير ثابت بين طلبات الترجمة لاحترام حد Groq المجاني (30 RPM).
+      // بدون هذا الفاصل، الطلبات المتتالية تتجاوز الحد وتُعيد 429.
+      await new Promise((resolve) => setTimeout(resolve, 2500));
       return await generateText(prompt, systemPrompt, {
         ...currentOptions,
         provider: syncProvider(),

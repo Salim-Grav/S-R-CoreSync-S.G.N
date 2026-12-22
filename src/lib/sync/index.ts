@@ -86,7 +86,7 @@ export async function runSync(
   const downloadMedia = config?.downloadMedia ?? true
   // سقف عدد المقالات لكل مصدر في التشغيل الواحد (يحمي من استهلاك AI غير المحدود)
   const limitPerSource = Math.max(1, Math.min(config?.limit ?? 25, 100))
-  const concurrency = Math.max(1, Math.min(config?.concurrency ?? 3, 8))
+  const concurrency = Math.max(1, Math.min(config?.concurrency ?? 1, 8))
   // توازي اللغات داخل المقال — يبقى منخفضاً لاحترام حدود المزوّد (RPM)
   // طلب ترجمة واحد في كل لحظة لكل مصدر: أربع مجموعات متوازية × طلبين سابقاً
   // كانت تضرب حد output-tokens/دقيقة في Groq المجاني فتُرجِع 429 وتترك ترجمات ناقصة.
@@ -132,14 +132,14 @@ export async function runSync(
       const extracted =
         source.isOfficialPartner === false
           ? rawExtracted.filter((article) => {
-              const matched = isRelevantNews(
-                article.title,
-                article.excerpt || article.content,
-                source.allowedKeywords
-              )
-              if (!matched) result.skipped++
-              return matched
-            })
+            const matched = isRelevantNews(
+              article.title,
+              article.excerpt || article.content,
+              source.allowedKeywords
+            )
+            if (!matched) result.skipped++
+            return matched
+          })
           : rawExtracted
 
       // الأحدث أولاً ثم السقف — المزامنة تخدم الجديد أساساً
