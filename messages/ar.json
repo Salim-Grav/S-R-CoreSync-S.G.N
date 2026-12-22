@@ -3594,7 +3594,10 @@
           "volunteer": "متطوع"
         },
         "savedNotice": "تم حفظ التعيين بنجاح",
-        "removedNotice": "تمت إزالة التعيين"
+        "removedNotice": "تمت إزالة التعيين",
+        "subTabs": "العلامات الفرعية",
+        "conferences_exhibitions": "المؤتمرات والمعارض",
+        "relief": "الإغاثة"
       },
       "offices": {
         "workPlanTitle": "خطة العمل",

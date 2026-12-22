@@ -3595,6 +3595,9 @@
         },
         "savedNotice": "Assignment saved successfully",
         "removedNotice": "Assignment removed",
+        "subTabs": "Sub-tabs",
+        "conferences_exhibitions": "Conferences & Exhibitions",
+        "relief": "Relief",
         "offices": {
           "workPlanTitle": "Work Plan",
           "workPlanNote": "View and create work plans for this office only",

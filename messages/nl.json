@@ -3595,6 +3595,9 @@
         },
         "savedNotice": "Toewijzing opgeslagen",
         "removedNotice": "Toewijzing verwijderd",
+        "subTabs": "Sub-tabs",
+        "conferences_exhibitions": "Conferenties en tentoonstellingen",
+        "relief": "Hulpverlening",
         "offices": {
           "workPlanTitle": "Werkplan",
           "workPlanNote": "Bekijk en maak werkplannen aan voor dit kantoor alleen",

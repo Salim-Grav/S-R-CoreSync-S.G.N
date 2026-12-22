@@ -393,7 +393,7 @@ export default function V2OrganizationPage() {
     return (
       <article
         key={unit.id}
-        className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm"
+        className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-slate-100 shadow-sm"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -401,17 +401,17 @@ export default function V2OrganizationPage() {
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isAudit ? "bg-[#f5ecd6] text-[#8a6a1f]" : "bg-[#e7f0e8] text-[#1a5632]"
                 }`}
             >
-              <Icon size={18} />
+              <Icon size={18} className="text-white" />
             </span>
             <div>
-              <h3 className="text-sm font-black text-[#123b24]">{unitTitle(unit, locale)}</h3>
-              <p className="mt-0.5 text-[10px] font-bold text-[#8a6a1f]">{tp(`kinds.${unit.kind}`)}</p>
+              <h3 className="text-sm font-black text-white">{unitTitle(unit, locale)}</h3>
+              <p className="mt-0.5 text-[10px] font-bold text-emerald-300">{tp(`kinds.${unit.kind}`)}</p>
             </div>
           </div>
           {isAudit && <V2Pill tone="warn">{tp("readOnlyBadge")}</V2Pill>}
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#4d5a50]">{unit.descriptionAr}</p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-300">{unit.descriptionAr}</p>
         {isAudit && (
           <p className="mt-2 rounded-xl border border-[#f0e2c0] bg-[#fbf5e6] px-3 py-2 text-[11px] font-bold leading-relaxed text-[#8a6a1f]">
             {tp("auditUnitNote")}
@@ -419,26 +419,26 @@ export default function V2OrganizationPage() {
         )}
 
         <div className="mt-3">
-          <p className="mb-1.5 text-[10px] font-black text-[#9aa399]">{tp("subCommittees")}</p>
+          <p className="mb-1.5 text-[10px] font-black text-slate-400">{tp("subCommittees")}</p>
           {unit.subCommittees.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {unit.subCommittees.map((sc) => (
-                <span key={sc} className="rounded-lg bg-[#f7f5ef] px-2 py-1 text-[10px] font-bold text-[#4d5a50]">
+                <span key={sc} className="rounded-lg bg-[#f7f5ef] px-2 py-1 text-[10px] font-bold text-slate-700">
                   {sc}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="text-[11px] text-[#9aa399]">{tp("noSubCommittees")}</p>
+            <p className="text-[11px] text-slate-400">{tp("noSubCommittees")}</p>
           )}
         </div>
 
         {unit.subTabs && unit.subTabs.length > 0 && (
           <div className="mt-3">
-            <p className="mb-1.5 text-[10px] font-black text-[#9aa399]">{tp("subTabs")}</p>
+            <p className="mb-1.5 text-[10px] font-black text-slate-400">{tp("subTabs")}</p>
             <div className="flex flex-wrap gap-1.5">
               {unit.subTabs.map((tab) => (
-                <span key={tab} className="rounded-lg bg-[#eef2f7] px-2 py-1 text-[10px] font-bold text-[#1a5632]">
+                <span key={tab} className="rounded-lg bg-[#eef2f7] px-2 py-1 text-[10px] font-bold text-emerald-600">
                   {tab}
                 </span>
               ))}
@@ -448,32 +448,32 @@ export default function V2OrganizationPage() {
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] px-2 py-2 text-center">
-            <div className="text-base font-black tabular-nums text-[#123b24]">{unit.counts.people}</div>
-            <div className="text-[10px] font-bold text-[#8a958b]">{tp("peopleCount")}</div>
+            <div className="text-base font-black tabular-nums text-emerald-300">{unit.counts.people}</div>
+            <div className="text-[10px] font-bold text-slate-500">{tp("peopleCount")}</div>
           </div>
           <div className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] px-2 py-2 text-center">
-            <div className="text-base font-black tabular-nums text-[#123b24]">{unit.counts.activeWorkPlans}</div>
-            <div className="text-[10px] font-bold text-[#8a958b]">{tp("plansCount")}</div>
+            <div className="text-base font-black tabular-nums text-emerald-300">{unit.counts.activeWorkPlans}</div>
+            <div className="text-[10px] font-bold text-slate-500">{tp("plansCount")}</div>
           </div>
           <div className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] px-2 py-2 text-center">
-            <div className="text-base font-black tabular-nums text-[#123b24]">{unit.counts.openTasks}</div>
-            <div className="text-[10px] font-bold text-[#8a958b]">{tp("tasksCount")}</div>
+            <div className="text-base font-black tabular-nums text-emerald-300">{unit.counts.openTasks}</div>
+            <div className="text-[10px] font-bold text-slate-500">{tp("tasksCount")}</div>
           </div>
         </div>
 
         <div className="mt-4 flex-1">
-          <p className="mb-1.5 text-[10px] font-black text-[#9aa399]">{tp("activePlans")}</p>
+          <p className="mb-1.5 text-[10px] font-bold text-slate-400">{tp("activePlans")}</p>
           {unit.activeWorkPlans.length > 0 ? (
             <ul className="space-y-1.5">
               {unit.activeWorkPlans.slice(0, 3).map((plan) => (
-                <li key={plan.id} className="flex items-center gap-2 rounded-lg border border-[#f0ead9] bg-[#fdfcf9] px-2.5 py-1.5 text-[11px] font-bold text-[#203026]">
+                <li key={plan.id} className="flex items-center gap-2 rounded-lg border border-[#f0ead9] bg-[#fdfcf9] px-2.5 py-1.5 text-[11px] font-bold text-slate-800">
                   <ClipboardList size={12} className="shrink-0 text-[#8a6a1f]" />
-                  <span className="truncate">{plan.title}</span>
+                  <span className="truncate text-slate-800">{plan.title}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[11px] text-[#9aa399]">{tp("noActivePlans")}</p>
+            <p className="text-[11px] text-slate-400">{tp("noActivePlans")}</p>
           )}
         </div>
 
@@ -537,7 +537,7 @@ export default function V2OrganizationPage() {
                   <stat.icon size={13} className="text-[#8a6a1f]" />
                   {stat.label}
                 </div>
-                <div className="mt-1 text-2xl font-black tabular-nums text-[#123b24]">{stat.value}</div>
+                <div className="mt-1 text-2xl font-black tabular-nums text-emerald-600">{stat.value}</div>
               </div>
             ))}
           </div>
@@ -551,7 +551,7 @@ export default function V2OrganizationPage() {
 
           {/* المكاتب التنفيذية */}
           <V2Panel title={tp("executiveTitle")} note={`${executive.length} / ${units.length}`}>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {executive.map((unit) => renderUnitCard(unit))}
             </div>
           </V2Panel>

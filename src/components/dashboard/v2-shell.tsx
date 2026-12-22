@@ -242,42 +242,85 @@ export function V2Shell({
   );
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#f7f4ed] font-sans text-[#203026]">
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[#e6ddc9] bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <LogoBadge size={36} />
-          <div className="min-w-0">
-            <p className="text-xs font-black">SGN</p>
-            <p className="truncate text-[10px] font-bold text-[#8a6a1f]">{section}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <NotificationBell />
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            aria-label={t("searchPlaceholder")}
-            className="rounded-xl border border-[#e6ddc9] p-2 text-[#6f7a70] hover:bg-[#f5ecd6]"
-          >
-            <Search size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label={t("menu")}
-            className="rounded-xl border border-[#e6ddc9] bg-[#123b24] p-2 text-white hover:bg-[#1a5632]"
-          >
-            <Menu size={16} />
-          </button>
-        </div>
-      </header>
-
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className="min-h-screen w-full overflow-x-hidden bg-[#f7f4ed] font-sans text-[#203026] flex flex-col lg:flex-row"
+    >
+      {/* الشريط الجانبي: عمود ثابت فقط على lg:، مخفي على الموبايل (يُفتح كدرج عند الضغط على زر القائمة) */}
       <aside
-        className={`fixed top-0 ${isRtl ? "right-0 border-l" : "left-0 border-r"} z-30 hidden h-screen w-64 flex-col border-[#0b2a19] bg-[#123b24] text-white lg:flex`}
+        className={`hidden lg:flex lg:w-64 lg:shrink-0 flex-col z-30 border-[#0b2a19] bg-[#123b24] text-white ${isRtl ? "border-l" : "border-r"}`}
       >
         {sidebarContent()}
       </aside>
 
+      {/* عمود المحتوى الرئيسي: يحتوي على الهيدر والمحتوى والفوتر بالترتيب العمودي (flex-col) */}
+      <main className="flex flex-col flex-1 min-w-0 w-full">
+        {/* الهيدر: يظهر على الموبايل فقط (lg:hidden) */}
+        <header className="w-full shrink-0 sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[#e6ddc9] bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <LogoBadge size={36} />
+            <div className="min-w-0">
+              <p className="text-xs font-black">SGN</p>
+              <p className="truncate text-[10px] font-bold text-[#8a6a1f]">{section}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={t("searchPlaceholder")}
+              className="rounded-xl border border-[#e6ddc9] p-2 text-[#6f7a70] hover:bg-[#f5ecd6]"
+            >
+              <Search size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label={t("menu")}
+              className="rounded-xl border border-[#e6ddc9] bg-[#123b24] p-2 text-white hover:bg-[#1a5632]"
+            >
+              <Menu size={16} />
+            </button>
+          </div>
+        </header>
+
+        {/* المحتوى الرئيسي */}
+        <div className="flex-1 w-full min-w-0 overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
+              <span>{t("breadcrumbDashboard")}</span>
+              <span className="text-[#c8a84e]">/</span>
+              <span className="text-[#1a5632]">{section}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <NotificationBell />
+              <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
+                {formattedDate}
+              </span>
+            </div>
+          </div>
+          {children}
+        </div>
+
+        {/* الفوتر */}
+        <footer className="w-full shrink-0 border-t border-[#e6ddc9] bg-white/80 px-4 py-2 text-[10px] font-bold text-[#6f7a70] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <a
+              href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=dashboard-v2"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1a5632] hover:text-[#0b2a19] underline underline-offset-2 transition-colors"
+            >
+              S&R CoreSync
+            </a>
+            <span className="text-[#8a958b]">· v2</span>
+          </div>
+        </footer>
+      </main>
+
+      {/* درج الموبايل: يظهر فقط على الموبايل عند الفتح */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" onClick={() => setMobileOpen(false)}>
           <div className="absolute inset-0 bg-[#0b2a19]/60 backdrop-blur-sm" />
@@ -290,38 +333,6 @@ export function V2Shell({
           </aside>
         </div>
       )}
-
-      <main className="min-w-0 flex-1 w-full max-w-full overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
-            <span>{t("breadcrumbDashboard")}</span>
-            <span className="text-[#c8a84e]">/</span>
-            <span className="text-[#1a5632]">{section}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
-              {formattedDate}
-            </span>
-          </div>
-        </div>
-        {children}
-      </main>
-
-      <footer className="border-t border-[#e6ddc9] bg-white/80 px-4 py-2 text-[10px] font-bold text-[#6f7a70] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-          <a
-            href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=dashboard-v2"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#1a5632] hover:text-[#0b2a19] underline underline-offset-2 transition-colors"
-          >
-            S&R CoreSync
-          </a>
-          <span className="text-[#8a958b]">· v2</span>
-        </div>
-      </footer>
 
       {paletteOpen && (
         <div
