@@ -2534,7 +2534,8 @@
       "aiHub": "مساعد الذكاء",
       "workPlans": "المكاتب وخطط العمل",
       "auditLogs": "سجل الرقابة",
-      "organization": "الهيكل التنظيمي والمكاتب"
+      "organization": "الهيكل التنظيمي والمكاتب",
+      "proposals": "خطط العمل والمقترحات"
     },
     "tasksTitle": "يحتاج انتباهك",
     "tasksNote": "أمور حقيقية من بيانات المنصة، مرتبة حسب الأهمية",
@@ -3802,7 +3803,7 @@
     "readFullDetails": "اقرأ التفاصيل الكاملة",
     "communitySectionTitle": "أخبار وأنشطة الجالية السورية في هولندا",
     "communityStatementBadge": "بيان / نشاط الجالية",
-    "viewDetailsArrow": "التفاصيل ←",
+    "viewDetailsArrow": "اقرأ التقرير الكامل ←",
     "generalSectionTitle": "أخبار هولندا والشؤون العامة للجاليات",
     "netherlandsUpdatesBadge": "مستجدات هولندا",
     "readArticle": "قراءة الخبر",
@@ -3971,5 +3972,41 @@
     "invalidPartnerCode": "رمز وصول الشريك غير صحيح.",
     "partnerNotConfigured": "لم يتم تفعيل وصول الشركاء بعد. يرجى التواصل مع إدارة الجالية.",
     "partnerUnlockFailed": "تعذر فتح جلسة التحقق. حاول مرة أخرى."
+  },
+  "proposalsWorkflow": {
+    "title": "خطط العمل والمقترحات (معزولة حسب المكتب)",
+    "subtitle": "يرفع كل رئيس مكتب خطط عمله بشكل معزول، وتُرسل مباشرة لبريد رئيس مجلس الإدارة للمراجعة.",
+    "newProposalTitle": "رفع خطة عمل جديدة",
+    "titlePlaceholder": "عنوان الخطة أو المقترح...",
+    "budgetPlaceholder": "الميزانية التقديرية (اختياري)...",
+    "summaryPlaceholder": "ملخص تنفيذي قصير...",
+    "detailsPlaceholder": "التفاصيل والأهداف والجدول الزمني...",
+    "submitBtn": "إرسال الخطة للمراجعة",
+    "empty": "لا توجد خطط عمل مسجلة لهذا المكتب حالياً.",
+    "chairmanNoteLabel": "ملاحظة رئيس المجلس",
+    "commentPlaceholder": "أضف ملاحظة للمكتب (اختياري)...",
+    "actionApprove": "اعتماد",
+    "actionRequestChanges": "طلب تعديل",
+    "actionReject": "رفض",
+    "status": {
+      "pending": "بانتظار المراجعة",
+      "approved": "معتمدة",
+      "changes_requested": "مطلوب تعديل",
+      "rejected": "مرفوضة"
+    }
+  },
+  "partnerOrgs": {
+    "title": "بوابة تسجيل المنظمات الشريكة",
+    "subtitle": "سجّل منظمتك المرخّصة في هولندا للتعاون والشراكة المجتمعية مع الجالية السورية.",
+    "orgName": "اسم المنظمة",
+    "kvkNumber": "رقم السجل التجاري (KvK)",
+    "city": "المدينة",
+    "province": "المقاطعة",
+    "contactEmail": "البريد الإلكتروني الرسمي",
+    "contactPhone": "رقم الهاتف (اختياري)",
+    "website": "الموقع الإلكتروني (اختياري)",
+    "cooperationPlan": "خطة التعاون المقترحة",
+    "submitBtn": "إرسال طلب الشراكة",
+    "successMsg": "تم استلام طلب تسجيل المنظمة بنجاح، وسيتم مراجعته من مكتب العلاقات العامة."
   }
 }

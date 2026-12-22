@@ -669,12 +669,16 @@ model OrganizationalUnit {
   displayOrder  Int              @default(1)
   /// المكتب الإرثي المرتبط (Department.id) لأجل خطط العمل
   departmentId  String?
+  parentId      String?
+  /// JSON array من التبويبات الفرعية المعزولة داخل المكتب (مثل: ["secretariat","finance"])
+  subTabs       String           @default("[]")
   isActive      Boolean          @default(true)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   assignments   UnitAssignment[]
   workPlans     WorkPlan[]
   tasks         Task[]
+  proposals     WorkProposal[]
 
   @@index([kind, displayOrder])
   @@map("organizational_units")
@@ -1176,4 +1180,50 @@ model MembershipCard {
 
   @@index([cardStatus, expiryDate])
   @@map("membership_cards")
+}
+
+/// خطط العمل والمقترحات المعزولة لكل مكتب — يراجعها رئيس مجلس الإدارة فقط
+model WorkProposal {
+  id              String             @id @default(cuid())
+  unitId          String             @map("unit_id")
+  authorId        String             @map("author_id")
+  title           String
+  summary         String
+  details         String?
+  budgetEstimate  String?            @map("budget_estimate")
+  /// pending | approved | changes_requested | rejected
+  status          String             @default("pending")
+  chairmanComment String?            @map("chairman_comment")
+  reviewedById    String?            @map("reviewed_by_id")
+  reviewedAt      DateTime?          @map("reviewed_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  unit            OrganizationalUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, status])
+  @@index([authorId, createdAt])
+  @@map("work_proposals")
+}
+
+/// بوابة تسجيل المنظمات الشريكة المرخصة (Partner Organizations)
+model PartnerOrganization {
+  id              String    @id @default(cuid())
+  orgName         String    @map("org_name")
+  kvkNumber       String    @map("kvk_number")
+  city            String
+  province        String
+  cooperationPlan String    @map("cooperation_plan")
+  contactEmail    String    @map("contact_email")
+  contactPhone    String?   @map("contact_phone")
+  website         String?
+  /// pending | approved | rejected
+  status          String    @default("pending")
+  reviewedById    String?   @map("reviewed_by_id")
+  reviewedAt      DateTime? @map("reviewed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([kvkNumber])
+  @@map("partner_organizations")
 }

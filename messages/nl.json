@@ -2534,7 +2534,8 @@
       "aiHub": "AI-assistent",
       "workPlans": "Afdelingen & Werkplannen",
       "auditLogs": "Auditlogboek",
-      "organization": "Organisatiestructuur"
+      "organization": "Organisatiestructuur",
+      "proposals": "Werkplannen & Voorstellen"
     },
     "tasksTitle": "Vraagt uw aandacht",
     "tasksNote": "Echte items uit platformgegevens, gesorteerd op belangrijkheid",
@@ -3802,7 +3803,7 @@
     "readFullDetails": "Lees het volledige bericht",
     "communitySectionTitle": "Nieuws en activiteiten van de Syrische gemeenschap in Nederland",
     "communityStatementBadge": "Verklaring / Activiteit",
-    "viewDetailsArrow": "Details →",
+    "viewDetailsArrow": "Lees volledig rapport →",
     "generalSectionTitle": "Nederlands nieuws & algemene zaken",
     "netherlandsUpdatesBadge": "Nieuws uit Nederland",
     "readArticle": "Lees artikel",
@@ -3971,5 +3972,41 @@
     "invalidPartnerCode": "Onjuiste partnertoegangscode.",
     "partnerNotConfigured": "Partnertoegang is nog niet ingesteld. Neem contact op met het SGN-bestuur.",
     "partnerUnlockFailed": "Kon verificatie niet ontgrendelen. Probeer het opnieuw."
+  },
+  "proposalsWorkflow": {
+    "title": "Werkplannen per Bureau (Geïsoleerd)",
+    "subtitle": "Elk bureauhoofd dient geïsoleerde voorstellen in; de voorzitter beoordeelt via e-mail en dashboard.",
+    "newProposalTitle": "Nieuw Voorstel Indienen",
+    "titlePlaceholder": "Titel van het voorstel...",
+    "budgetPlaceholder": "Geschat budget (optioneel)...",
+    "summaryPlaceholder": "Korte samenvatting...",
+    "detailsPlaceholder": "Details, doelen en planning...",
+    "submitBtn": "Voorstel Indienen",
+    "empty": "Nog geen voorstellen voor dit bureau.",
+    "chairmanNoteLabel": "Opmerking Voorzitter",
+    "commentPlaceholder": "Voeg opmerking toe (optioneel)...",
+    "actionApprove": "Goedkeuren",
+    "actionRequestChanges": "Wijzigingen Vragen",
+    "actionReject": "Afwijzen",
+    "status": {
+      "pending": "In afwachting",
+      "approved": "Goedgekeurd",
+      "changes_requested": "Wijziging gevraagd",
+      "rejected": "Afgewezen"
+    }
+  },
+  "partnerOrgs": {
+    "title": "Partnerorganisaties Portaal",
+    "subtitle": "Registreer uw erkende Nederlandse organisatie voor samenwerking met de Syrische Gemeenschap.",
+    "orgName": "Naam Organisatie",
+    "kvkNumber": "KvK-nummer",
+    "city": "Stad",
+    "province": "Provincie",
+    "contactEmail": "Officieel E-mailadres",
+    "contactPhone": "Telefoonnummer (optioneel)",
+    "website": "Website (optioneel)",
+    "cooperationPlan": "Voorgesteld Samenwerkingsplan",
+    "submitBtn": "Aanvraag Indienen",
+    "successMsg": "Uw aanvraag is ontvangen en wordt binnenkort beoordeeld."
   }
 }

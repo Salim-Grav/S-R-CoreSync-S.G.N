@@ -2534,7 +2534,8 @@
       "aiHub": "AI assistant",
       "workPlans": "Departments & Plans",
       "auditLogs": "Audit Logs",
-      "organization": "Organizational Structure"
+      "organization": "Organizational Structure",
+      "proposals": "Proposals & Plans"
     },
     "tasksTitle": "Needs your attention",
     "tasksNote": "Real items from platform data, ordered by importance",
@@ -3802,7 +3803,7 @@
     "readFullDetails": "Read full details",
     "communitySectionTitle": "Syrian Community News & Activities in the Netherlands",
     "communityStatementBadge": "Community Statement / Activity",
-    "viewDetailsArrow": "Details →",
+    "viewDetailsArrow": "Read Full Report →",
     "generalSectionTitle": "Netherlands News & Public Affairs",
     "netherlandsUpdatesBadge": "Netherlands Updates",
     "readArticle": "Read Article",
@@ -3971,5 +3972,41 @@
     "invalidPartnerCode": "Incorrect partner access code.",
     "partnerNotConfigured": "Partner access has not been configured yet. Please contact the SGN administration.",
     "partnerUnlockFailed": "Could not unlock verification. Please try again."
+  },
+  "proposalsWorkflow": {
+    "title": "Office Work Proposals (Isolated)",
+    "subtitle": "Each office head submits proposals isolated to their office; Board Chair reviews via email & dashboard.",
+    "newProposalTitle": "Submit New Proposal",
+    "titlePlaceholder": "Proposal title...",
+    "budgetPlaceholder": "Estimated budget (optional)...",
+    "summaryPlaceholder": "Short executive summary...",
+    "detailsPlaceholder": "Details, objectives, and timeline...",
+    "submitBtn": "Submit Proposal",
+    "empty": "No proposals recorded for this office yet.",
+    "chairmanNoteLabel": "Board Chair Note",
+    "commentPlaceholder": "Add review comment (optional)...",
+    "actionApprove": "Approve",
+    "actionRequestChanges": "Request Changes",
+    "actionReject": "Reject",
+    "status": {
+      "pending": "Pending Review",
+      "approved": "Approved",
+      "changes_requested": "Changes Requested",
+      "rejected": "Rejected"
+    }
+  },
+  "partnerOrgs": {
+    "title": "Partner Organizations Portal",
+    "subtitle": "Register your licensed Dutch organization to collaborate with the Syrian Community in the Netherlands.",
+    "orgName": "Organization Name",
+    "kvkNumber": "KvK Number",
+    "city": "City",
+    "province": "Province",
+    "contactEmail": "Official Email",
+    "contactPhone": "Phone (optional)",
+    "website": "Website (optional)",
+    "cooperationPlan": "Proposed Cooperation Plan",
+    "submitBtn": "Submit Partnership Request",
+    "successMsg": "Your organization registration has been received and will be reviewed shortly."
   }
 }

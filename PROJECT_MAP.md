@@ -246,3 +246,10 @@ SGN/
 6. **منخفض:** معالجة مشكلة Groq 429 عبر التأكد من ضبط `SYNC_TRANSLATE_MODEL=openai/gpt-oss-20b`.
 
 يرجى مراجعة هذا التقرير والموافقة على خطة العمل قبل أي تعديل على الكود.
+
+
+## التحديث التنظيمي والتقني (المكاتب السبعة + خطط العمل + الشركاء)
+- **الهيكلة المرنة للمكاتب السبعة (`OrganizationalUnit`):** `parentId` + `subTabs` (فصل تبويب أمانة السر عن المالية، وقابلية فصل مكتب النشاطات والشباب من لوحة الإدارة).
+- **خط سير الموافقات المعزول (`WorkProposal`):** `/api/proposals` (عزل حسب `unitId` + إشعار بريد إلكتروني SMTP) و`/api/proposals/[id]/review` (`approve` / `request_changes` / `reject` لرئيس مجلس الإدارة فقط) + `/[locale]/dashboard/v2/proposals`.
+- **التحقق العام من البطاقة الرقمية:** `/[locale]/verify/[memberId]` و`/[locale]/verify-card` + `/api/membership-cards/verify`.
+- **بوابة المنظمات الشريكة (`PartnerOrganization`):** `/[locale]/partners/register` و`/api/partner-organizations`.
