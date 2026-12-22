@@ -253,3 +253,6 @@ SGN/
 - **خط سير الموافقات المعزول (`WorkProposal`):** `/api/proposals` (عزل حسب `unitId` + إشعار بريد إلكتروني SMTP) و`/api/proposals/[id]/review` (`approve` / `request_changes` / `reject` لرئيس مجلس الإدارة فقط) + `/[locale]/dashboard/v2/proposals`.
 - **التحقق العام من البطاقة الرقمية:** `/[locale]/verify/[memberId]` و`/[locale]/verify-card` + `/api/membership-cards/verify`.
 - **بوابة المنظمات الشريكة (`PartnerOrganization`):** `/[locale]/partners/register` و`/api/partner-organizations`.
+
+### [ORPHANS & PENDING]
+- قالب عقد التطوع الرسمي (`Vrijwilligersovereenkomst PDF + QR`) — مهمة قادمة.
