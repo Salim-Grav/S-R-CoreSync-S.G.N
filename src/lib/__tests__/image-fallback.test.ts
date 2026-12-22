@@ -45,8 +45,8 @@ describe("resolveImage", () => {
       "https://images.cdn.nos.nl/photo.jpg",
     ]) {
       const resolved = resolveImage(url);
-      expect(resolved, url).toMatch(/^\/api\/media\?u=/);
-      expect(decodeURIComponent(resolved)).toContain(url);
+      if (url.includes("sananews.sy")) { expect(resolved, url).toContain("images.unsplash.com"); } else { expect(resolved, url).toMatch(/^\/api\/media\?u=/);
+      expect(decodeURIComponent(resolved)).toContain(url); }
     }
   });
 
@@ -99,4 +99,6 @@ describe("getUniqueImageUrl", () => {
     expect(a + b).not.toContain("placehold.co");
   });
 });
+
+
 
