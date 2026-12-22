@@ -11,6 +11,16 @@
 - ✅ **i18n keys** — if added to web, also add to mobile (and vice versa)
 - ✅ **Prisma schema** — changes affect both web API and mobile API calls
 
+## ⚖️ Parity Rule (قاعدة التزامن الدائم بين الويب والموبايل)
+
+**أي ميزة أو تعديل في Backend / API / DB / صلاحيات / ترجمات يجب تنفيذه على الويب (`Next.js`) وتطبيق الموبايل (`Expo`) في نفس الجلسة وبالتوازي قبل اعتبار المهمة مكتملة أو تنفيذ `git commit`.**
+
+لا تُعتبر أي مهمة مكتملة إلا إذا تم تطبيق التغيير على:
+- الويب: `src/` (Next.js + i18n + API routes)
+- الموبايل: `mobile/` (Expo React Native + i18n + screens)
+- i18n: `messages/{ar,en,nl}.json` AND `mobile/i18n/{ar,en,nl}.json`
+- Prisma schema (إن وجد) → ملف SQL ترحيل في `prisma/sql-migrations/`
+
 ## 📤 Git Rule (مهم جداً)
 
 **كل تعديل للمشروع على الهارد ديسك لازم:**
@@ -440,3 +450,21 @@ curl -X POST http://localhost:3000/api/sync
 ## 📌 When You See "OP:..." or Similar Prefixes
 
 The user may reference prior sessions. The `AGENTS.md` file is the authoritative source for project rules.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

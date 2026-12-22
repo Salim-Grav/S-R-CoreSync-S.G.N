@@ -18,8 +18,9 @@ import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { KeyRound, Plus, RefreshCw, Search, Send, ShieldCheck, Trash2 } from "lucide-react";
 import { TECH_SUPERVISOR_EMAIL } from "@/lib/rbac-roles";
+import { InvitationDialog } from "@/components/dashboard/invitation-dialog";
 
 type Department = { id: string; slug: string; nameAr: string; nameNl: string; nameEn: string };
 
@@ -85,6 +86,7 @@ export default function V2UsersPage() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const [permUser, setPermUser] = useState<UserItem | null>(null);
   const [flags, setFlags] = useState<UserPermissionFlags>({ ...EMPTY_PERMISSION_FLAGS });
@@ -250,6 +252,9 @@ export default function V2UsersPage() {
           </div>
           <V2PrimaryButton label={tOrg("fields.createUser")} onClick={() => { setFormError(""); setCreating(true); }}>
             <Plus size={15} />
+          </V2PrimaryButton>
+          <V2PrimaryButton label={tp("inviteQuick") || "دعوة وتواصل سريع"} onClick={() => setInviteOpen(true)}>
+            <Send size={15} />
           </V2PrimaryButton>
           <button
             onClick={() => void loadData()}
@@ -545,6 +550,16 @@ export default function V2UsersPage() {
             />
           </form>
         </V2Dialog>
+      )}
+
+      {inviteOpen && (
+        <InvitationDialog
+          open={inviteOpen}
+          onClose={() => setInviteOpen(false)}
+          onSent={() => {
+            setInviteOpen(false);
+          }}
+        />
       )}
     </V2Shell>
   );

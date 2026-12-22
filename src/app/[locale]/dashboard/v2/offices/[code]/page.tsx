@@ -9,9 +9,9 @@ import {
     V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
     v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { Plus, ClipboardList, CheckCircle2, User, UserPlus, Mail, Phone, Clock, ShieldAlert, RefreshCw, Download, FileText } from "lucide-react";
+import { Plus, ClipboardList, CheckCircle2, User, UserPlus, Mail, Phone, Clock, ShieldAlert, RefreshCw, Download, FileText, Link, ExternalLink } from "lucide-react";
 
-type TabKey = "workPlan" | "tasks" | "volunteers";
+type TabKey = "workPlan" | "tasks" | "volunteers" | "socialPosts";
 
 type OfficeUnit = {
     id: string;
@@ -80,6 +80,26 @@ type VolunteerRequestItem = {
     requestedBy: { id: string; name: string | null; email: string | null } | null;
 };
 
+type SocialPostItem = {
+    id: string;
+    title: string;
+    content: string;
+    imageUrl: string | null;
+    videoUrl: string | null;
+    platforms: string[];
+    status: string;
+    authorId: string | null;
+    authorName: string | null;
+    approvedById: string | null;
+    approvedByName: string | null;
+    boardNote: string | null;
+    publishedAt: string | null;
+    publishedUrl: string | null;
+    locale: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
 type OfficeReport = {
     unitId: string;
     generatedAt: string;
@@ -116,6 +136,7 @@ const TABS: { key: TabKey; label: string; icon: typeof User }[] = [
     { key: "workPlan", label: "Work Plan", icon: ClipboardList },
     { key: "tasks", label: "Office Tasks", icon: CheckCircle2 },
     { key: "volunteers", label: "Office Volunteers", icon: User },
+    { key: "socialPosts", label: "Social Posts", icon: FileText },
 ];
 
 function statusPill(status: string, t: (key: string, vars?: Record<string, string>) => string) {
@@ -172,6 +193,21 @@ export default function OfficeWorkspacePage() {
     const [report, setReport] = useState<OfficeReport | null>(null);
     const [reportLoading, setReportLoading] = useState(false);
     const [exportOpen, setExportOpen] = useState(false);
+
+    // Social Posts
+    const [socialPosts, setSocialPosts] = useState<SocialPostItem[]>([]);
+    const [socialPostsLoading, setSocialPostsLoading] = useState(false);
+    const [createPostOpen, setCreatePostOpen] = useState(false);
+    const [postForm, setPostForm] = useState({
+        title: "",
+        content: "",
+        imageUrl: "",
+        videoUrl: "",
+        platforms: ["facebook", "instagram", "twitter"],
+    });
+    const [reviewOpen, setReviewOpen] = useState<SocialPostItem | null>(null);
+    const [reviewAction, setReviewAction] = useState<"approve" | "request_changes" | "publish" | "fail">("approve");
+    const [reviewNote, setReviewNote] = useState("");
 
     const loadOffice = useCallback(async () => {
         if (!code) return;
@@ -266,6 +302,21 @@ export default function OfficeWorkspacePage() {
         }
     }, [office]);
 
+    const loadSocialPosts = useCallback(async () => {
+        if (!office) return;
+        setSocialPostsLoading(true);
+        try {
+            const data = await v2Api<{ posts: SocialPostItem[]; total: number }>(
+                `/api/social-posts?locale=${encodeURIComponent(locale)}&limit=100`
+            );
+            setSocialPosts((data as any)?.posts || []);
+        } catch {
+            setSocialPosts([]);
+        } finally {
+            setSocialPostsLoading(false);
+        }
+    }, [office, locale]);
+
     useEffect(() => {
         loadOffice();
     }, [loadOffice]);
@@ -277,8 +328,9 @@ export default function OfficeWorkspacePage() {
             loadVolunteers();
             loadVolunteerRequests();
             loadReport();
+            loadSocialPosts();
         }
-    }, [office, loadWorkPlans, loadTasks, loadVolunteers, loadVolunteerRequests, loadReport]);
+    }, [office, loadWorkPlans, loadTasks, loadVolunteers, loadVolunteerRequests, loadReport, loadSocialPosts]);
 
     if (loading) {
         return (
@@ -678,6 +730,256 @@ export default function OfficeWorkspacePage() {
                         </div>
                     </div>
                 </V2Panel>
+
+                {/* التبويب 4: المنشورات الاجتماعية */}
+                {activeTab === "socialPosts" && (
+                    <V2Panel title={tp("socialPostsTitle")} note={tp("socialPostsNote")}>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                            <V2PrimaryButton
+                                label={tp("createPost")}
+                                onClick={() => setCreatePostOpen(true)}
+                                children={<Plus size={14} />}
+                            />
+                            {socialPostsLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                        </div>
+
+                        {createPostOpen && (
+                            <V2Dialog
+                                title={tp("createPostTitle")}
+                                closeLabel={t("close")}
+                                onClose={() => {
+                                    setCreatePostOpen(false);
+                                    setPostForm({ title: "", content: "", imageUrl: "", videoUrl: "", platforms: ["facebook", "instagram", "twitter"] });
+                                }}
+                            >
+                                <form
+                                    onSubmit={async (e) => {
+                                        e.preventDefault();
+                                        try {
+                                            await v2Api("/api/social-posts", {
+                                                method: "POST",
+                                                headers: { "Content-Type": "application/json" },
+                                                body: JSON.stringify({
+                                                    title: postForm.title,
+                                                    content: postForm.content,
+                                                    imageUrl: postForm.imageUrl || null,
+                                                    videoUrl: postForm.videoUrl || null,
+                                                    platforms: postForm.platforms,
+                                                    locale,
+                                                }),
+                                            });
+                                            setCreatePostOpen(false);
+                                            setPostForm({ title: "", content: "", imageUrl: "", videoUrl: "", platforms: ["facebook", "instagram", "twitter"] });
+                                            loadSocialPosts();
+                                        } catch (err: any) {
+                                            console.error(err);
+                                        }
+                                    }}
+                                    className="space-y-3"
+                                >
+                                    <V2Field label={tp("postTitleLabel")}>
+                                        <input
+                                            type="text"
+                                            value={postForm.title}
+                                            onChange={(e) => setPostForm({ ...postForm, title: e.target.value })}
+                                            className={v2InputClass}
+                                            required
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("postContentLabel")}>
+                                        <textarea
+                                            value={postForm.content}
+                                            onChange={(e) => setPostForm({ ...postForm, content: e.target.value })}
+                                            className={`${v2InputClass} h-32`}
+                                            required
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("postImageUrlLabel")}>
+                                        <input
+                                            type="url"
+                                            value={postForm.imageUrl}
+                                            onChange={(e) => setPostForm({ ...postForm, imageUrl: e.target.value })}
+                                            className={v2InputClass}
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("postVideoUrlLabel")}>
+                                        <input
+                                            type="url"
+                                            value={postForm.videoUrl}
+                                            onChange={(e) => setPostForm({ ...postForm, videoUrl: e.target.value })}
+                                            className={v2InputClass}
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("postPlatformsLabel")}>
+                                        <div className="flex flex-wrap gap-2">
+                                            {["facebook", "instagram", "twitter", "youtube", "tiktok"].map((p) => (
+                                                <label key={p} className="flex items-center gap-2 cursor-pointer select-none">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={postForm.platforms.includes(p)}
+                                                        onChange={(e) => {
+                                                            const checked = e.target.checked;
+                                                            setPostForm({
+                                                                ...postForm,
+                                                                platforms: checked
+                                                                    ? [...postForm.platforms, p]
+                                                                    : postForm.platforms.filter((x) => x !== p),
+                                                            });
+                                                        }}
+                                                        className="rounded border-[#c9c9c9] text-[#123b24] focus:ring-[#123b24]"
+                                                    />
+                                                    {p}
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </V2Field>
+                                    <V2FormActions
+                                        saveLabel={t("save")}
+                                        cancelLabel={t("cancel")}
+                                        busy={false}
+                                        onCancel={() => {
+                                            setCreatePostOpen(false);
+                                            setPostForm({ title: "", content: "", imageUrl: "", videoUrl: "", platforms: ["facebook", "instagram", "twitter"] });
+                                        }}
+                                    />
+                                </form>
+                            </V2Dialog>
+                        )}
+
+                        <V2Table headers={[
+                            tp("colTitle"),
+                            tp("colContent"),
+                            tp("colPlatforms"),
+                            tp("colStatus"),
+                            tp("colAuthor"),
+                            tp("colCreatedAt"),
+                        ]}>
+                            {socialPosts.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                        {tp("noSocialPosts")}
+                                    </td>
+                                </tr>
+                            ) : (
+                                socialPosts.map((post) => (
+                                    <tr key={post.id} className="border-b border-[#f0ead9]">
+                                        <td className="py-3 px-3 text-[11px] font-bold">{post.title}</td>
+                                        <td className="py-3 px-3 text-[11px] text-[#6f7a70] truncate max-w-[200px]">{post.content}</td>
+                                        <td className="py-3 px-3 text-[11px]">{post.platforms.join(", ")}</td>
+                                        <td className="py-3 px-3 text-[11px]">{statusPill(post.status, t)}</td>
+                                        <td className="py-3 px-3 text-[11px]">{post.authorName || "-"}</td>
+                                        <td className="py-3 px-3 text-[11px]">{new Date(post.createdAt).toLocaleDateString(dateLocale)}</td>
+                                        <td className="py-3 px-3 text-[11px]">
+                                            {post.status === "draft" && (
+                                                <>
+                                                    <V2IconButton
+                                                        label={tp("approve")}
+                                                        onClick={() => {
+                                                            setReviewOpen(post);
+                                                            setReviewAction("approve");
+                                                        }}
+                                                        children={<CheckCircle2 size={12} />}
+                                                    />
+                                                    <V2IconButton
+                                                        label={tp("requestChanges")}
+                                                        onClick={() => {
+                                                            setReviewOpen(post);
+                                                            setReviewAction("request_changes");
+                                                        }}
+                                                        children={<ShieldAlert size={12} />}
+                                                    />
+                                                </>
+                                            )}
+                                            {post.status === "approved" && (
+                                                <V2IconButton
+                                                    label={tp("publish")}
+                                                    onClick={() => {
+                                                        setReviewOpen(post);
+                                                        setReviewAction("publish");
+                                                    }}
+                                                    children={<RefreshCw size={12} />}
+                                                />
+                                            )}
+                                            {post.status === "published" && post.publishedUrl && (
+                                                <V2IconButton
+                                                    label={tp("openPlatform")}
+                                                    onClick={() => window.open(post.publishedUrl!, "_blank")}
+                                                    children={<ExternalLink size={12} />}
+                                                />
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </V2Table>
+
+                        {reviewOpen && (
+                            <V2Dialog
+                                title={tp("reviewTitle")}
+                                closeLabel={t("close")}
+                                onClose={() => {
+                                    setReviewOpen(null);
+                                    setReviewNote("");
+                                }}
+                            >
+                                <form
+                                    onSubmit={async (e) => {
+                                        e.preventDefault();
+                                        try {
+                                            await v2Api(`/api/social-posts/${reviewOpen.id}/review`, {
+                                                method: "PATCH",
+                                                headers: { "Content-Type": "application/json" },
+                                                body: JSON.stringify({ action: reviewAction, note: reviewNote }),
+                                            });
+                                            setReviewOpen(null);
+                                            setReviewNote("");
+                                            loadSocialPosts();
+                                        } catch (err: any) {
+                                            console.error(err);
+                                        }
+                                    }}
+                                    className="space-y-3"
+                                >
+                                    <V2Field label={tp("postContentLabel")}>
+                                        <textarea
+                                            value={reviewOpen.content}
+                                            readOnly
+                                            className={`${v2InputClass} h-24 bg-[#fdfcf9]`}
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("reviewActionLabel")}>
+                                        <select
+                                            value={reviewAction}
+                                            onChange={(e) => setReviewAction(e.target.value as any)}
+                                            className={v2InputClass}
+                                        >
+                                            <option value="approve">{tp("actionApprove")}</option>
+                                            <option value="request_changes">{tp("actionRequestChanges")}</option>
+                                            <option value="publish">{tp("actionPublish")}</option>
+                                            <option value="fail">{tp("actionFail")}</option>
+                                        </select>
+                                    </V2Field>
+                                    <V2Field label={tp("reviewNoteLabel")}>
+                                        <textarea
+                                            value={reviewNote}
+                                            onChange={(e) => setReviewNote(e.target.value)}
+                                            className={`${v2InputClass} h-24`}
+                                        />
+                                    </V2Field>
+                                    <V2FormActions
+                                        saveLabel={t("save")}
+                                        cancelLabel={t("cancel")}
+                                        busy={false}
+                                        onCancel={() => {
+                                            setReviewOpen(null);
+                                            setReviewNote("");
+                                        }}
+                                    />
+                                </form>
+                            </V2Dialog>
+                        )}
+                    </V2Panel>
+                )}
             </div>
         </V2Shell>
     );

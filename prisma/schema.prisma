@@ -1326,3 +1326,33 @@ model PartnerOrganization {
   @@index([kvkNumber])
   @@map("partner_organizations")
 }
+
+/// منشور اجتماعي لدورة حوكمة النشر في مكتب الإعلام — مسودة ← اعتماد ← نشر
+model SocialPost {
+  id            String   @id @default(cuid()) @map("id")
+  title         String   @map("title")
+  content       String   @map("content")
+  imageUrl      String?  @map("image_url")
+  videoUrl      String?  @map("video_url")
+  /// facebook | instagram | tiktok | x
+  platforms     String   @default("[]") @map("platforms") // JSON array
+  /// draft | pending_board_approval | approved | changes_requested | published | failed
+  status        String   @default("draft") @map("status")
+  authorId      String   @map("author_id")
+  approvedById  String?  @map("approved_by_id")
+  approvedAt    DateTime? @map("approved_at")
+  boardNote     String?  @map("board_note")
+  publishedAt   DateTime? @map("published_at")
+  publishedUrl  String?  @map("published_url")
+  locale        String   @default("ar") @map("locale")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  approvedBy    User?    @relation("SocialPostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([authorId, createdAt])
+  @@index([locale])
+  @@map("social_posts")
+}

@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Panel, V2Pill, V2Message } from "@/components/dashboard/v2-ui";
+import { V2PrimaryButton } from "@/components/dashboard/v2-form";
 import { Link } from "@/i18n/routing";
+import { Send } from "lucide-react";
+import { InvitationDialog } from "@/components/dashboard/invitation-dialog";
 
 export default function MembershipOverviewPage() {
     const t = useTranslations("dashboardV2");
@@ -12,9 +16,17 @@ export default function MembershipOverviewPage() {
     const locale = useLocale();
     const isRtl = locale === "ar";
 
+    const [inviteOpen, setInviteOpen] = useState(false);
+
     return (
         <V2Shell active="/dashboard/v2/membership-overview" section={t("breadcrumbMembershipOverview")}>
-            <V2Intro title={tp("title")} note={tp("note")} />
+            <V2Intro title={tp("title")} note={tp("note")}>
+                <div className="flex items-center justify-between gap-3">
+                    <V2PrimaryButton label={tp("inviteQuick") || "دعوة وتواصل سريع"} onClick={() => setInviteOpen(true)}>
+                        <Send size={15} />
+                    </V2PrimaryButton>
+                </div>
+            </V2Intro>
 
             <V2Panel title={tp("panelUsers.title")}>
                 <V2Message text={tp("panelUsers.description")} />
@@ -111,6 +123,16 @@ export default function MembershipOverviewPage() {
                     </table>
                 </div>
             </V2Panel>
+
+            {inviteOpen && (
+                <InvitationDialog
+                    open={inviteOpen}
+                    onClose={() => setInviteOpen(false)}
+                    onSent={() => {
+                        setInviteOpen(false);
+                    }}
+                />
+            )}
         </V2Shell>
     );
 }

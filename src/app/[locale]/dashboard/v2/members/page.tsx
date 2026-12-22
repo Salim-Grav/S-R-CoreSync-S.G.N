@@ -8,8 +8,9 @@ import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import { V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, v2Api, v2InputClass } from "@/components/dashboard/v2-form";
 import {
-  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Trash2, Upload, X,
+  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Trash2, Upload, X, Send,
 } from "lucide-react";
+import { InvitationDialog } from "@/components/dashboard/invitation-dialog";
 
 const PAGE_SIZE = 50;
 
@@ -88,6 +89,7 @@ export default function V2MembersPage() {
   const [broadcastMessage, setBroadcastMessage] = useState("");
   const [broadcastBusy, setBroadcastBusy] = useState(false);
   const [broadcastNotice, setBroadcastNotice] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [activityLogs, setActivityLogs] = useState<any[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
@@ -446,6 +448,16 @@ export default function V2MembersPage() {
             <Upload size={15} />
           </button>
           <button
+            type="button"
+            onClick={() => setInviteOpen(true)}
+            title={tp("inviteQuick") || "دعوة وتواصل سريع"}
+            aria-label={tp("inviteQuick") || "دعوة وتواصل سريع"}
+            className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#1a5632] shadow-sm hover:bg-[#f5ecd6]"
+          >
+            <Send size={15} />
+          </button>
+          <button
+            type="button"
             onClick={() => void load()}
             title={t("retry")}
             aria-label={t("retry")}
@@ -663,6 +675,17 @@ export default function V2MembersPage() {
             </div>
           </div>
         </V2Panel>
+      )}
+
+      {inviteOpen && (
+        <InvitationDialog
+          open={inviteOpen}
+          onClose={() => setInviteOpen(false)}
+          onSent={() => {
+            setInviteOpen(false);
+            setNotice(tp("inviteSent") || "تم إرسال الدعوة وتسجيلها في سجل الرقابة");
+          }}
+        />
       )}
 
       {importOpen && (
