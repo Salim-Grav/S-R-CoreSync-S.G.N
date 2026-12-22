@@ -1,0 +1,567 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter, usePathname } from "next/navigation";
+import { V2Shell } from "@/components/dashboard/v2-shell";
+import { V2Intro, V2Message, V2Panel, V2Pill, V2Table } from "@/components/dashboard/v2-ui";
+import {
+    V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
+    v2Api, v2InputClass,
+} from "@/components/dashboard/v2-form";
+import { Plus, ClipboardList, CheckCircle2, User, UserPlus, Mail, Phone, Clock, ShieldAlert, RefreshCw } from "lucide-react";
+
+type TabKey = "workPlan" | "tasks" | "volunteers";
+
+type OfficeUnit = {
+    id: string;
+    code: string;
+    kind: string;
+    nameAr: string;
+    nameNl: string | null;
+    nameEn: string | null;
+    descriptionAr: string;
+    subCommittees: string[];
+    subTabs: string[];
+    icon: string | null;
+    displayOrder: number;
+    departmentId: string | null;
+    isActive: boolean;
+};
+
+type WorkPlanItem = {
+    id: string;
+    title: string;
+    status: string;
+    departmentId: string | null;
+    unitId: string | null;
+    createdBy: { id: string; name: string | null; email: string | null } | null;
+    createdAt: string;
+};
+
+type OfficeTask = {
+    id: string;
+    title: string;
+    status: string;
+    priority: string;
+    dueDate: string | null;
+    assignedTo: string | null;
+    assigneeName: string | null;
+    unitId: string | null;
+    createdAt: string;
+};
+
+type VolunteerItem = {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    status: string;
+    skills: string | null;
+    createdAt: string;
+};
+
+type VolunteerRequestItem = {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+    proposedRole: string;
+    status: string;
+    techNotes: string | null;
+    boardNotes: string | null;
+    createdAt: string;
+    requestedBy: { id: string; name: string | null; email: string | null } | null;
+};
+
+function unitTitle(unit: OfficeUnit, locale: string) {
+    if (locale === "nl") return unit.nameNl || unit.nameAr;
+    if (locale === "en") return unit.nameEn || unit.nameAr;
+    return unit.nameAr;
+}
+
+const TABS: { key: TabKey; label: string; icon: typeof User }[] = [
+    { key: "workPlan", label: "Work Plan", icon: ClipboardList },
+    { key: "tasks", label: "Office Tasks", icon: CheckCircle2 },
+    { key: "volunteers", label: "Office Volunteers", icon: User },
+];
+
+function statusPill(status: string, t: (key: string, vars?: Record<string, string>) => string) {
+    const map: Record<string, { tone: "good" | "warn" | "bad" | "neutral"; label: string }> = {
+        PENDING_TECH: { tone: "neutral", label: t("statusPendingTech") },
+        PENDING_BOARD: { tone: "neutral", label: t("statusPendingBoard") },
+        APPROVED: { tone: "good", label: t("statusApproved") },
+        REJECTED: { tone: "bad", label: t("statusRejected") },
+        todo: { tone: "neutral", label: t("statusTodo") },
+        in_progress: { tone: "neutral", label: t("statusInProgress") },
+        done: { tone: "good", label: t("statusDone") },
+        approved: { tone: "good", label: t("statusApproved") },
+        new: { tone: "neutral", label: t("statusNew") },
+    };
+    const m = map[status] || { tone: "neutral", label: status };
+    return <V2Pill tone={m.tone}>{m.label}</V2Pill>;
+}
+
+export default function OfficeWorkspacePage() {
+    const t = useTranslations("dashboardV2");
+    const tp = useTranslations("dashboardV2.pages.offices");
+    const locale = useLocale();
+    const router = useRouter();
+    const pathname = usePathname();
+
+    // استخراج code من المسار: /[locale]/dashboard/v2/offices/[code]
+    const codeSegments = pathname.split("/");
+    const code = codeSegments[codeSegments.length - 1] || "";
+
+    const [office, setOffice] = useState<OfficeUnit | null>(null);
+    const [activeTab, setActiveTab] = useState<TabKey>("workPlan");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    // Work Plan
+    const [workPlans, setWorkPlans] = useState<WorkPlanItem[]>([]);
+    const [workPlanLoading, setWorkPlanLoading] = useState(false);
+    const [createPlanOpen, setCreatePlanOpen] = useState(false);
+    const [planForm, setPlanForm] = useState({ title: "", description: "" });
+
+    // Tasks
+    const [tasks, setTasks] = useState<OfficeTask[]>([]);
+    const [tasksLoading, setTasksLoading] = useState(false);
+
+    // Volunteers
+    const [volunteers, setVolunteers] = useState<VolunteerItem[]>([]);
+    const [volunteersLoading, setVolunteersLoading] = useState(false);
+    const [volunteerRequests, setVolunteerRequests] = useState<VolunteerRequestItem[]>([]);
+    const [requestsLoading, setRequestsLoading] = useState(false);
+    const [createRequestOpen, setCreateRequestOpen] = useState(false);
+    const [requestForm, setRequestForm] = useState({ fullName: "", email: "", phone: "", proposedRole: "", notes: "" });
+
+    const loadOffice = useCallback(async () => {
+        if (!code) return;
+        try {
+            const data = await v2Api<{ units: OfficeUnit[] }>(`/api/organization/units?code=${encodeURIComponent(code)}`);
+            const units: OfficeUnit[] = (data as any)?.units || [];
+            const found = units.find((u) => u.code === code);
+            if (!found) {
+                setError("Office not found");
+                return;
+            }
+            setOffice(found);
+        } catch (err: any) {
+            setError(err.message || "Failed to load office");
+        } finally {
+            setLoading(false);
+        }
+    }, [code]);
+
+    const loadWorkPlans = useCallback(async () => {
+        if (!office) return;
+        setWorkPlanLoading(true);
+        try {
+            const data = await v2Api<{ plans: WorkPlanItem[] }>(
+                `/api/work-plans?unitId=${encodeURIComponent(office.id)}`
+            );
+            setWorkPlans((data as any)?.plans || []);
+        } catch {
+            setWorkPlans([]);
+        } finally {
+            setWorkPlanLoading(false);
+        }
+    }, [office]);
+
+    const loadTasks = useCallback(async () => {
+        if (!office) return;
+        setTasksLoading(true);
+        try {
+            const data = await v2Api<{ tasks: OfficeTask[] }>(
+                `/api/tasks?unitId=${encodeURIComponent(office.id)}`
+            );
+            setTasks((data as any)?.tasks || []);
+        } catch {
+            setTasks([]);
+        } finally {
+            setTasksLoading(false);
+        }
+    }, [office]);
+
+    const loadVolunteers = useCallback(async () => {
+        if (!office) return;
+        setVolunteersLoading(true);
+        try {
+            const data = await v2Api<{ volunteers: VolunteerItem[] }>(
+                `/api/volunteer?unitId=${encodeURIComponent(office.id)}&status=approved`
+            );
+            setVolunteers((data as any)?.volunteers || []);
+        } catch {
+            setVolunteers([]);
+        } finally {
+            setVolunteersLoading(false);
+        }
+    }, [office]);
+
+    const loadVolunteerRequests = useCallback(async () => {
+        if (!office) return;
+        setRequestsLoading(true);
+        try {
+            const data = await v2Api<{ requests: VolunteerRequestItem[] }>(
+                `/api/volunteer-requests?unitId=${encodeURIComponent(office.id)}`
+            );
+            setVolunteerRequests((data as any)?.requests || []);
+        } catch {
+            setVolunteerRequests([]);
+        } finally {
+            setRequestsLoading(false);
+        }
+    }, [office]);
+
+    useEffect(() => {
+        loadOffice();
+    }, [loadOffice]);
+
+    useEffect(() => {
+        if (office) {
+            loadWorkPlans();
+            loadTasks();
+            loadVolunteers();
+            loadVolunteerRequests();
+        }
+    }, [office, loadWorkPlans, loadTasks, loadVolunteers, loadVolunteerRequests]);
+
+    if (loading) {
+        return (
+            <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>
+                <V2Intro title={t("loading")} note="" />
+            </V2Shell>
+        );
+    }
+
+    if (error || !office) {
+        return (
+            <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>
+                <V2Message text={error || t("officeNotFound")} error={Boolean(error)} />
+            </V2Shell>
+        );
+    }
+
+    const dateLocale = locale === "ar" ? "ar-SA" : locale === "nl" ? "nl-NL" : "en-US";
+
+    return (
+        <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>
+            <V2Intro
+                title={unitTitle(office, locale)}
+                note={office.descriptionAr}
+            >
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {office.subTabs.map((tab) => (
+                        <span key={tab} className="rounded-lg bg-[#eef2f7] px-2 py-1 text-[10px] font-bold text-[#1a5632]">
+                            {tab}
+                        </span>
+                    ))}
+                </div>
+            </V2Intro>
+
+            <div className="space-y-4">
+                {/* التبويبات */}
+                <div className="flex gap-1 border-b border-[#e6ddc9] pb-2">
+                    {TABS.map((tab) => (
+                        <button
+                            key={tab.key}
+                            type="button"
+                            onClick={() => setActiveTab(tab.key)}
+                            className={`-mb-2 border-b-2 px-3 py-2 text-xs font-bold transition-colors ${activeTab === tab.key
+                                    ? "border-[#123b24] text-[#123b24]"
+                                    : "border-transparent text-[#6f7a70] hover:border-[#f0ead9]"
+                                }`}
+                        >
+                            <tab.icon size={14} className="mr-1.5" />
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* التبويب 1: خطة العمل */}
+                {activeTab === "workPlan" && (
+                    <V2Panel title={tp("workPlanTitle")} note={tp("workPlanNote")}>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                            <V2PrimaryButton
+                                label={tp("createDraft")}
+                                onClick={() => setCreatePlanOpen(true)}
+                                children={<Plus size={14} />}
+                            />
+                            {workPlanLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                        </div>
+
+                        {createPlanOpen && (
+                            <V2Dialog
+                                title={tp("createDraftTitle")}
+                                closeLabel={t("close")}
+                                onClose={() => setCreatePlanOpen(false)}
+                            >
+                                <form
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        setCreatePlanOpen(false);
+                                        setPlanForm({ title: "", description: "" });
+                                    }}
+                                    className="space-y-3"
+                                >
+                                    <V2Field label={tp("planTitleLabel")}>
+                                        <input
+                                            type="text"
+                                            value={planForm.title}
+                                            onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
+                                            className={v2InputClass}
+                                            required
+                                        />
+                                    </V2Field>
+                                    <V2Field label={tp("planDescLabel")}>
+                                        <textarea
+                                            value={planForm.description}
+                                            onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
+                                            className={`${v2InputClass} h-24`}
+                                        />
+                                    </V2Field>
+                                    <V2FormActions
+                                        saveLabel={t("save")}
+                                        cancelLabel={t("cancel")}
+                                        busy={false}
+                                        onCancel={() => {
+                                            setCreatePlanOpen(false);
+                                            setPlanForm({ title: "", description: "" });
+                                        }}
+                                    />
+                                </form>
+                            </V2Dialog>
+                        )}
+
+                        <V2Table headers={[
+                            tp("colTitle"),
+                            tp("colStatus"),
+                            tp("colCreatedBy"),
+                            tp("colCreatedAt"),
+                        ]}>
+                            {workPlans.length === 0 ? (
+                                <tr>
+                                    <td colSpan={4} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                        {tp("noWorkPlans")}
+                                    </td>
+                                </tr>
+                            ) : (
+                                workPlans.map((p) => (
+                                    <tr key={p.id} className="border-b border-[#f0ead9]">
+                                        <td className="py-3 px-3 text-[11px] font-bold">{p.title}</td>
+                                        <td className="py-3 px-3 text-[11px]">{p.status}</td>
+                                        <td className="py-3 px-3 text-[11px]">{p.createdBy?.name || p.createdBy?.email || "-"}</td>
+                                        <td className="py-3 px-3 text-[11px]">{new Date(p.createdAt).toLocaleDateString(dateLocale)}</td>
+                                    </tr>
+                                ))
+                            )}
+                        </V2Table>
+                    </V2Panel>
+                )}
+
+                {/* التبويب 2: مهام المكتب */}
+                {activeTab === "tasks" && (
+                    <V2Panel title={tp("tasksTitle")} note={tp("tasksNote")}>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                            {tasksLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                        </div>
+
+                        <V2Table headers={[
+                            tp("colTitle"),
+                            tp("colStatus"),
+                            tp("colPriority"),
+                            tp("colDueDate"),
+                            tp("colAssignee"),
+                        ]}>
+                            {tasks.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                        {tp("noTasks")}
+                                    </td>
+                                </tr>
+                            ) : (
+                                tasks.map((task) => (
+                                    <tr key={task.id} className="border-b border-[#f0ead9]">
+                                        <td className="py-3 px-3 text-[11px] font-bold">{task.title}</td>
+                                        <td className="py-3 px-3 text-[11px]">{task.status}</td>
+                                        <td className="py-3 px-3 text-[11px]">{task.priority}</td>
+                                        <td className="py-3 px-3 text-[11px]">
+                                            {task.dueDate ? new Date(task.dueDate).toLocaleDateString(dateLocale) : "-"}
+                                        </td>
+                                        <td className="py-3 px-3 text-[11px]">{task.assigneeName || "-"}</td>
+                                    </tr>
+                                ))
+                            )}
+                        </V2Table>
+                    </V2Panel>
+                )}
+
+                {/* التبويب 3: متطوعو المكتب + طلبات الانضمام */}
+                {activeTab === "volunteers" && (
+                    <>
+                        <V2Panel title={tp("volunteersTitle")} note={tp("volunteersNote")}>
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                                {volunteersLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                            </div>
+
+                            <V2Table headers={[
+                                tp("colName"),
+                                tp("colEmail"),
+                                tp("colPhone"),
+                                tp("colStatus"),
+                                tp("colSkills"),
+                            ]}>
+                                {volunteers.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                            {tp("noVolunteers")}
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    volunteers.map((v) => (
+                                        <tr key={v.id} className="border-b border-[#f0ead9]">
+                                            <td className="py-3 px-3 text-[11px] font-bold">{v.name}</td>
+                                            <td className="py-3 px-3 text-[11px]">{v.email}</td>
+                                            <td className="py-3 px-3 text-[11px]">{v.phone || "-"}</td>
+                                            <td className="py-3 px-3 text-[11px]">{v.status}</td>
+                                            <td className="py-3 px-3 text-[11px]">{v.skills || "-"}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </V2Table>
+                        </V2Panel>
+
+                        <V2Panel title={tp("requestsTitle")} note={tp("requestsNote")}>
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                                <V2PrimaryButton
+                                    label={tp("requestAddVolunteer")}
+                                    onClick={() => setCreateRequestOpen(true)}
+                                    children={<UserPlus size={14} />}
+                                />
+                                {requestsLoading && <span className="text-[10px] text-[#9aa399]">{t("loading")}</span>}
+                            </div>
+
+                            {createRequestOpen && (
+                                <V2Dialog
+                                    title={tp("requestAddTitle")}
+                                    closeLabel={t("close")}
+                                    onClose={() => {
+                                        setCreateRequestOpen(false);
+                                        setRequestForm({ fullName: "", email: "", phone: "", proposedRole: "", notes: "" });
+                                    }}
+                                >
+                                    <form
+                                        onSubmit={async (e) => {
+                                            e.preventDefault();
+                                            try {
+                                                await v2Api("/api/volunteer-requests", {
+                                                    method: "POST",
+                                                    headers: { "Content-Type": "application/json" },
+                                                    body: JSON.stringify({
+                                                        unitId: office.id,
+                                                        fullName: requestForm.fullName,
+                                                        email: requestForm.email,
+                                                        phone: requestForm.phone,
+                                                        proposedRole: requestForm.proposedRole,
+                                                        notes: requestForm.notes,
+                                                    }),
+                                                });
+                                                setCreateRequestOpen(false);
+                                                setRequestForm({ fullName: "", email: "", phone: "", proposedRole: "", notes: "" });
+                                                loadVolunteerRequests();
+                                            } catch (err: any) {
+                                                console.error(err);
+                                            }
+                                        }}
+                                        className="space-y-3"
+                                    >
+                                        <V2Field label={tp("fieldFullName")}>
+                                            <input
+                                                type="text"
+                                                value={requestForm.fullName}
+                                                onChange={(e) => setRequestForm({ ...requestForm, fullName: e.target.value })}
+                                                className={v2InputClass}
+                                                required
+                                            />
+                                        </V2Field>
+                                        <V2Field label={tp("fieldEmail")}>
+                                            <input
+                                                type="email"
+                                                value={requestForm.email}
+                                                onChange={(e) => setRequestForm({ ...requestForm, email: e.target.value })}
+                                                className={v2InputClass}
+                                                required
+                                            />
+                                        </V2Field>
+                                        <V2Field label={tp("fieldPhone")}>
+                                            <input
+                                                type="tel"
+                                                value={requestForm.phone}
+                                                onChange={(e) => setRequestForm({ ...requestForm, phone: e.target.value })}
+                                                className={v2InputClass}
+                                            />
+                                        </V2Field>
+                                        <V2Field label={tp("fieldProposedRole")}>
+                                            <input
+                                                type="text"
+                                                value={requestForm.proposedRole}
+                                                onChange={(e) => setRequestForm({ ...requestForm, proposedRole: e.target.value })}
+                                                className={v2InputClass}
+                                                required
+                                            />
+                                        </V2Field>
+                                        <V2Field label={tp("fieldNotes")}>
+                                            <textarea
+                                                value={requestForm.notes}
+                                                onChange={(e) => setRequestForm({ ...requestForm, notes: e.target.value })}
+                                                className={`${v2InputClass} h-24`}
+                                            />
+                                        </V2Field>
+                                        <V2FormActions
+                                            saveLabel={t("sendRequest")}
+                                            cancelLabel={t("cancel")}
+                                            busy={false}
+                                            onCancel={() => {
+                                                setCreateRequestOpen(false);
+                                                setRequestForm({ fullName: "", email: "", phone: "", proposedRole: "", notes: "" });
+                                            }}
+                                        />
+                                    </form>
+                                </V2Dialog>
+                            )}
+
+                            <V2Table headers={[
+                                tp("colFullName"),
+                                tp("colEmail"),
+                                tp("colProposedRole"),
+                                tp("colStatus"),
+                                tp("colRequestedBy"),
+                                tp("colCreatedAt"),
+                            ]}>
+                                {volunteerRequests.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={6} className="py-4 text-center text-[11px] text-[#9aa399]">
+                                            {tp("noRequests")}
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    volunteerRequests.map((r) => (
+                                        <tr key={r.id} className="border-b border-[#f0ead9]">
+                                            <td className="py-3 px-3 text-[11px] font-bold">{r.fullName}</td>
+                                            <td className="py-3 px-3 text-[11px]">{r.email}</td>
+                                            <td className="py-3 px-3 text-[11px]">{r.proposedRole}</td>
+                                            <td className="py-3 px-3 text-[11px]">{statusPill(r.status, t)}</td>
+                                            <td className="py-3 px-3 text-[11px]">{r.requestedBy?.name || r.requestedBy?.email || "-"}</td>
+                                            <td className="py-3 px-3 text-[11px]">{new Date(r.createdAt).toLocaleDateString(dateLocale)}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </V2Table>
+                        </V2Panel>
+                    </>
+                )}
+            </div>
+        </V2Shell>
+    );
+}

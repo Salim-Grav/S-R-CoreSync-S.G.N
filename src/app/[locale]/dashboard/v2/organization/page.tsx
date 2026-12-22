@@ -9,7 +9,7 @@ import {
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
 import {
-  Briefcase, Building2, CalendarHeart, ClipboardList, Cpu, Crown, FileText, Globe2, Handshake, Lock, Megaphone,
+  Briefcase, Building2, CalendarHeart, ClipboardList, Cpu, Crown, ExternalLink, FileText, Globe2, Handshake, Lock, Megaphone,
   Network, Plus, RefreshCw, Scale, ShieldCheck, Trash2, UserPlus, Users, Wallet,
 } from "lucide-react";
 
@@ -485,6 +485,14 @@ export default function V2OrganizationPage() {
           <UserPlus size={13} />
           {tp("assignToUnit")}
         </button>
+
+        <a
+          href={`/dashboard/v2/offices/${unit.code}`}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1a5632] bg-[#1a5632] px-4 py-2 text-[11px] font-black text-white transition-colors hover:bg-[#123b24]"
+        >
+          <ExternalLink size={13} />
+          {tp("openOfficeWorkspace")}
+        </a>
       </article>
     );
   }

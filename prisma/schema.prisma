@@ -89,6 +89,10 @@ model User {
   auditLogs         AuditLog[]
   workPlanVotes     WorkPlanVote[]
   serviceUsageLogs  ServiceUsageLog[]
+  volunteerRequests VolunteerRequest[]
+  techReviewedRequests VolunteerRequest[] @relation("VolunteerRequestTechReviewer")
+  boardReviewedRequests VolunteerRequest[] @relation("VolunteerRequestBoardReviewer")
+  createdVolunteerRequests VolunteerRequest[] @relation("VolunteerRequestCreatedUser")
 
   @@index([departmentId])
   @@index([roleLevel, status])
@@ -473,6 +477,41 @@ model Volunteer {
   @@index([status])
 }
 
+/// طلب تطوع يمر بدورة اعتماد ثنائية: مكتب الطلب → المكتب التقني → مجلس الإدارة
+model VolunteerRequest {
+  id            String   @id @default(cuid())
+  unitId        String
+  requestedById String
+  fullName      String
+  email         String
+  phone         String?
+  proposedRole  String
+  notes         String?
+  /// PENDING_TECH | PENDING_BOARD | APPROVED | REJECTED
+  status          String   @default("PENDING_TECH")
+  techReviewedById String?
+  techReviewedAt   DateTime?
+  techNotes        String?
+  boardReviewedById String?
+  boardReviewedAt   DateTime?
+  boardNotes        String?
+  /// معرّف المستخدم الذي تم إنشاؤه/تفعيله عند الاعتماد التلقائي (اختياري)
+  createdUserId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  unit          OrganizationalUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  requestedBy   User             @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  techReviewer  User?            @relation("VolunteerRequestTechReviewer", fields: [techReviewedById], references: [id], onDelete: SetNull)
+  boardReviewer User?            @relation("VolunteerRequestBoardReviewer", fields: [boardReviewedById], references: [id], onDelete: SetNull)
+  createdUser   User?            @relation("VolunteerRequestCreatedUser", fields: [createdUserId], references: [id], onDelete: SetNull)
+
+  @@index([unitId, status])
+  @@index([status, createdAt])
+  @@index([requestedById])
+  @@index([createdUserId])
+}
+
 model Member {
   id                  String              @id @default(cuid())
   memberNumber        Int?                @unique
@@ -711,6 +750,7 @@ model OrganizationalUnit {
   workPlans     WorkPlan[]
   tasks         Task[]
   proposals     WorkProposal[]
+  volunteerRequests VolunteerRequest[]
 
   @@index([kind, displayOrder])
   @@map("organizational_units")
