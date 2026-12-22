@@ -113,6 +113,9 @@ const DIGIT_EXCEPTION_KEYS = new Set([
   "nav.b2bNetwork",
   "verifyCard.inputPlaceholder",
   "membershipCardsAdmin.sampleFormat",
+  "membershipCardsAdmin.export300Dpi",
+  "membershipCardsAdmin.printModeCr80",
+  "membershipCardsAdmin.printModeA4",
 ])
 
 /** قيم تقنية خالصة (روابط، بريد، ألوان، هواتف، IBAN) يُستثنى فحص الأرقام فيها */

@@ -16,11 +16,17 @@ import {
   CalendarClock,
   X,
   Loader2,
+  Copy,
+  Wifi,
+  Download,
+  ExternalLink,
 } from "lucide-react";
 import {
-  MembershipCardVisual,
-  MEMBERSHIP_CARD_PRINT_CSS,
-} from "@/components/membership/membership-card-visual";
+  Cr80CardFront,
+  Cr80CardBack,
+  buildNfcVerifyUrl,
+  exportCr80Card300Dpi,
+} from "@/components/membership/cr80-card";
 import {
   buildCardQrImageUrl,
   CARD_TYPE_VALUES,
@@ -89,6 +95,7 @@ export function MembershipCardsManager() {
 
   // Digital card print/preview modal
   const [previewCard, setPreviewCard] = useState<AdminCardRow | null>(null);
+  const [nfcNotice, setNfcNotice] = useState("");
 
   const loadCards = useCallback(async () => {
     setLoading(true);
@@ -514,50 +521,134 @@ export function MembershipCardsManager() {
 
       {/* Digital Membership Card Preview & Print Modal */}
       {previewCard && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between no-print">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl border border-slate-200 my-auto">
+            <div className="flex items-center justify-between">
               <h3 className="font-black text-slate-900 text-base">{t("previewCard")}</h3>
               <button
                 type="button"
-                onClick={() => setPreviewCard(null)}
+                onClick={() => {
+                  setPreviewCard(null);
+                  setNfcNotice("");
+                }}
                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Printable Card Visual — نفس مكوّن البطاقة المعروض للعضو */}
-            <MembershipCardVisual
-              nameAr={previewCard.member.nameAr}
-              nameNl={previewCard.member.nameNl}
-              cardNumber={previewCard.cardNumber}
-              membershipTypeLabel={t(cardTypeMessageKey(previewCard.membershipType))}
-              expiryDate={previewCard.expiryDate}
-              qrUrl={buildCardQrImageUrl(previewCard.qrToken || previewCard.cardNumber, locale)}
-              status={previewCard.cardStatus}
-            />
-            <style>{MEMBERSHIP_CARD_PRINT_CSS}</style>
+            {(() => {
+              const cr80Data = {
+                memberId: previewCard.memberId,
+                cardNumber: previewCard.cardNumber,
+                qrToken: previewCard.qrToken,
+                expiryDate: previewCard.expiryDate,
+                membershipType: t(cardTypeMessageKey(previewCard.membershipType)),
+                cardStatus: previewCard.cardStatus,
+                nameAr: previewCard.member.nameAr,
+                nameNl: previewCard.member.nameNl,
+                city: previewCard.member.nlCity,
+                province: previewCard.member.nlProvincie,
+              };
+              const statusLabel =
+                previewCard.cardStatus === "active"
+                  ? t("statusActive")
+                  : previewCard.cardStatus === "suspended"
+                    ? t("statusSuspended")
+                    : t("statusExpired");
+              const nfcUrl = buildNfcVerifyUrl(previewCard.memberId);
 
-            <p className="text-[11px] text-slate-500 text-center no-print">{t("qrVerifyNote")}</p>
+              const handleCopyNfc = async () => {
+                await navigator.clipboard.writeText(nfcUrl);
+                setNfcNotice(t("nfcCopied"));
+                setTimeout(() => setNfcNotice(""), 3000);
+              };
 
-            <div className="flex justify-end gap-2 no-print">
-              <button
-                type="button"
-                onClick={() => setPreviewCard(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-              >
-                {t("close")}
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs font-bold cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                <span>{t("printCard")}</span>
-              </button>
-            </div>
+              const handleWriteNfc = async () => {
+                const NDEFReaderCtor = (window as unknown as { NDEFReader?: any }).NDEFReader;
+                if (!NDEFReaderCtor) {
+                  setNfcNotice(t("nfcUnsupported"));
+                  return;
+                }
+                try {
+                  const ndef = new NDEFReaderCtor();
+                  await ndef.write({
+                    records: [{ recordType: "url", data: nfcUrl }],
+                  });
+                  setNfcNotice(t("nfcSuccess"));
+                } catch {
+                  setNfcNotice(t("nfcWriteError"));
+                }
+              };
+
+              return (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-slate-500">{t("frontFace")}</p>
+                      <Cr80CardFront
+                        card={cr80Data}
+                        statusLabel={statusLabel}
+                        cardNumberLabel={t("colCardNumber")}
+                        expiryLabel={t("colExpiryDate")}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-slate-500">{t("backFace")}</p>
+                      <Cr80CardBack card={cr80Data} />
+                    </div>
+                  </div>
+
+                  {nfcNotice && (
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-bold text-emerald-800 text-center">
+                      {nfcNotice}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyNfc}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{t("copyNfcLink")}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleWriteNfc}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer"
+                      >
+                        <Wifi className="w-3.5 h-3.5 rotate-90" />
+                        <span>{t("writeNfc")}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void exportCr80Card300Dpi(cr80Data)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>{t("export300Dpi")}</span>
+                      </button>
+                      <a
+                        href={`/${locale}/membership-card/print/${previewCard.memberId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs font-bold cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>{t("openPrintPage")}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}

@@ -3934,7 +3934,19 @@
     "actionFailed": "The operation could not be completed. Please try again.",
     "loadFailed": "Unable to load membership cards data.",
     "internalVerifyTitle": "Internal membership card verification",
-    "internalVerifySubtitle": "Enter the card number or QR token to verify its validity internally before the public launch — available to staff only."
+    "internalVerifySubtitle": "Enter the card number or QR token to verify its validity internally before the public launch — available to staff only.",
+    "frontFace": "Front Face",
+    "backFace": "Back Face",
+    "export300Dpi": "Export 300 DPI",
+    "copyNfcLink": "Copy NFC Link",
+    "nfcCopied": "NFC link copied",
+    "writeNfc": "Write to NFC Card",
+    "nfcSuccess": "Verification link written to NFC card",
+    "nfcUnsupported": "Web NFC is not supported on this browser/device (available on Chrome for Android)",
+    "nfcWriteError": "Failed to write NFC card — hold card steady and retry",
+    "printModeCr80": "CR80 Card (85.6×54mm)",
+    "printModeA4": "A4 Sheet",
+    "openPrintPage": "Isolated Print (Duplex)"
   },
   "verifyCard": {
     "backHome": "Back to Home",

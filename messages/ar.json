@@ -3934,7 +3934,19 @@
     "actionFailed": "تعذر تنفيذ العملية. حاول مرة أخرى.",
     "loadFailed": "تعذر تحميل بيانات البطاقات.",
     "internalVerifyTitle": "التحقق الداخلي من بطاقات العضوية",
-    "internalVerifySubtitle": "أدخل رقم البطاقة أو رمز QR للتحقق من صلاحيتها داخلياً قبل الإطلاق العام — متاح لطاقم الإدارة فقط."
+    "internalVerifySubtitle": "أدخل رقم البطاقة أو رمز QR للتحقق من صلاحيتها داخلياً قبل الإطلاق العام — متاح لطاقم الإدارة فقط.",
+    "frontFace": "الوجه الأمامي",
+    "backFace": "الوجه الخلفي",
+    "export300Dpi": "تصدير 300 DPI للطباعة",
+    "copyNfcLink": "نسخ رابط NFC",
+    "nfcCopied": "تم نسخ رابط NFC",
+    "writeNfc": "كتابة على بطاقة NFC",
+    "nfcSuccess": "تمت كتابة رابط التحقق على بطاقة NFC بنجاح",
+    "nfcUnsupported": "المتصفح أو الجهاز لا يدعم Web NFC (متاح على Chrome لأجهزة Android)",
+    "nfcWriteError": "تعذّر الكتابة على بطاقة NFC — قرّب البطاقة وحاول مجدداً",
+    "printModeCr80": "مقاس البطاقة CR80 (85.6×54 مم)",
+    "printModeA4": "ورقة A4",
+    "openPrintPage": "طباعة معزولة (وجهين)"
   },
   "verifyCard": {
     "backHome": "العودة إلى الرئيسية",

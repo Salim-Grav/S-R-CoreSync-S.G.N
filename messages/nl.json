@@ -3934,7 +3934,19 @@
     "actionFailed": "De actie kon niet worden voltooid. Probeer het opnieuw.",
     "loadFailed": "Kan de gegevens van de lidmaatschapspassen niet laden.",
     "internalVerifyTitle": "Interne verificatie van lidmaatschapspassen",
-    "internalVerifySubtitle": "Voer het kaartnummer of QR-token in om de geldigheid intern te controleren vóór de publieke lancering — alleen voor medewerkers."
+    "internalVerifySubtitle": "Voer het kaartnummer of QR-token in om de geldigheid intern te controleren vóór de publieke lancering — alleen voor medewerkers.",
+    "frontFace": "Voorkant",
+    "backFace": "Achterkant",
+    "export300Dpi": "Exporteer 300 DPI",
+    "copyNfcLink": "Kopieer NFC-link",
+    "nfcCopied": "NFC-link gekopieerd",
+    "writeNfc": "Schrijf naar NFC-kaart",
+    "nfcSuccess": "Verificatielink naar NFC-kaart geschreven",
+    "nfcUnsupported": "Web NFC wordt niet ondersteund op dit apparaat (beschikbaar op Chrome voor Android)",
+    "nfcWriteError": "Schrijven naar NFC mislukt — houd de kaart dichtbij en probeer opnieuw",
+    "printModeCr80": "CR80 Kaart (85.6×54mm)",
+    "printModeA4": "A4-vel",
+    "openPrintPage": "Geïsoleerd Printen (Dubbelzijdig)"
   },
   "verifyCard": {
     "backHome": "Terug naar Home",
