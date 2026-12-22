@@ -140,3 +140,6 @@ npm run db:deploy        # ترحيلات الإنتاج والـseed — منف
 * **المنصة الحية (Vercel)**: `https://sgn-drab.vercel.app` (يتم النشر التلقائي فور رفع التعديلات على فرع `main`).
 
 <!-- trigger-deploy: 1794619405523 -->
+
+---
+Platform engineered and maintained by **S&R CoreSync** — [https://sr-coresync.com/](https://sr-coresync.com/)

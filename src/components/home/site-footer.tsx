@@ -205,10 +205,19 @@ export function SiteFooter() {
 
         <div className="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-gray-500">
           <p>© {new Date().getFullYear()} {t("copyright")}</p>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap justify-center items-center gap-4">
             <span className="text-gray-400 font-light">{t("approvedStatute")}</span>
             <Link href="/privacy" className="text-gray-400 hover:text-[#CCAA00] transition-colors">{tLegal("privacyShort")}</Link>
             <Link href="/terms" className="text-gray-400 hover:text-[#CCAA00] transition-colors">{tLegal("termsShort")}</Link>
+            <a
+              href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=footer"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[12px] text-gray-300 hover:text-[#CCAA00] transition-colors font-medium"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
+              <span>{t("engineeredBy")}</span>
+            </a>
           </div>
         </div>
 

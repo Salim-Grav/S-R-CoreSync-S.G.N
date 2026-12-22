@@ -1,0 +1,7 @@
+/* TEAM */
+Engineering & Operations: S&R CoreSync
+Site: https://sr-coresync.com/
+
+/* PLATFORM */
+Project: Syrian Community in the Netherlands (SGN)
+Stack: Next.js, TypeScript, Prisma, Turso, Tailwind CSS

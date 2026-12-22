@@ -108,6 +108,18 @@ export default async function PublicMemberVerifyPage({
             </div>
           )}
         </div>
+
+        <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
+          Platform engineered by{" "}
+          <a
+            href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=verify"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-medium"
+          >
+            S&amp;R CoreSync
+          </a>
+        </p>
       </div>
     </div>
   );
