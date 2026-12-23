@@ -166,21 +166,22 @@ export async function processArticleMedia(
 }
 
 /**
- * رفع صورة إلى Vercel Blob تحت مسار news/ مع إضافة لاحقة عشوائية لتجنب التصادم.
- * يعيد الرابط الدائم العام للصورة.
+ * حفظ صورة محلياً تحت مسار public/uploads/news/ مع إضافة لاحقة عشوائية لتجنب التصادم.
+ * يعيد المسار العام للصورة.
  */
 export async function uploadImageToBlob(
   buffer: Buffer,
   fileName: string,
-  contentType = "image/jpeg"
+  _contentType = "image/jpeg"
 ): Promise<string> {
-  const { put } = await import("@vercel/blob")
-  const blob = await put(`news/${fileName}`, buffer, {
-    access: "public",
-    allowOverwrite: true,
-    contentType,
-    addRandomSuffix: true,
-  })
-  return blob.url
+  const fs = await import("fs")
+  const path = await import("path")
+  const crypto = await import("crypto")
+  const dir = path.join(process.cwd(), "public", "uploads", "news")
+  fs.mkdirSync(dir, { recursive: true })
+  const suffix = crypto.randomBytes(4).toString("hex")
+  const safeName = `${suffix}-${fileName.replace(/[^a-zA-Z0-9._-]/g, "_")}`
+  fs.writeFileSync(path.join(dir, safeName), buffer)
+  return `/uploads/news/${safeName}`
 }
 
