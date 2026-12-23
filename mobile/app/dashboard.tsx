@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../constants/colors";
 import { getStats } from "../lib/stats";
+import { getPendingAlerts } from "../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../lib/i18n-context";
 import { formatMobileDigits } from "../lib/prayers";
@@ -12,18 +13,24 @@ export default function DashboardScreen() {
   const { t, locale, isRTL } = useI18n();
   const { width } = useWindowDimensions();
   const [stats, setStats] = useState<any>(null);
+  const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAlertsList, setShowAlertsList] = useState(false);
 
   useEffect(() => {
-    loadStats();
+    loadData();
   }, []);
 
-  async function loadStats() {
+  async function loadData() {
     try {
       setRefreshing(true);
-      const data = await getStats();
-      setStats(data);
+      const [statsData, alertsData] = await Promise.all([
+        getStats().catch(() => null),
+        getPendingAlerts().catch(() => []),
+      ]);
+      setStats(statsData);
+      setAlerts(Array.isArray(alertsData) ? alertsData : alertsData?.items || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -68,7 +75,7 @@ export default function DashboardScreen() {
               {t("dashboard.execHeader")}
             </Text>
           </View>
-          <TouchableOpacity onPress={loadStats} disabled={refreshing}>
+          <TouchableOpacity onPress={loadData} disabled={refreshing}>
             <Ionicons name="reload" size={16} color="#c8a84e" />
           </TouchableOpacity>
         </View>
@@ -114,6 +121,78 @@ export default function DashboardScreen() {
             </View>
           </View>
         ))}
+      </View>
+
+      {/* Pending Alerts Card */}
+      <View style={{ backgroundColor: COLORS.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: COLORS.border, gap: 12 }}>
+        <TouchableOpacity
+          onPress={() => setShowAlertsList(!showAlertsList)}
+          style={{ flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between", alignItems: "center" }}
+        >
+          <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 8 }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#f59e0b15", justifyContent: "center", alignItems: "center" }}>
+              <Ionicons name="notifications-outline" size={18} color="#f59e0b" />
+            </View>
+            <View>
+              <Text style={{ fontSize: 15, fontWeight: "bold", color: COLORS.text, textAlign: isRTL ? "right" : "left" }}>
+                {t("dashboardV2.pendingAlerts")}
+              </Text>
+              <Text style={{ fontSize: 11, color: COLORS.textSecondary, textAlign: isRTL ? "right" : "left" }}>
+                {formatDigits(alerts.length)} {t("dashboard.overviewStats.volunteers") || "عناصر معلقة"}
+              </Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
+            <View style={{ backgroundColor: "#f59e0b20", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 }}>
+              <Text style={{ fontSize: 12, fontWeight: "bold", color: "#d97706" }}>
+                {formatDigits(alerts.length)}
+              </Text>
+            </View>
+            <Ionicons name={showAlertsList ? "chevron-up" : "chevron-down"} size={16} color={COLORS.textSecondary} />
+          </View>
+        </TouchableOpacity>
+
+        {showAlertsList && (
+          <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 12 }}>
+            {alerts.length === 0 ? (
+              <Text style={{ fontSize: 13, color: COLORS.textSecondary, textAlign: "center", paddingVertical: 8 }}>
+                لا توجد تنبيهات معلقة حالياً
+              </Text>
+            ) : (
+              alerts.slice(0, 5).map((item: any, idx: number) => (
+                <View
+                  key={item.id || idx}
+                  style={{
+                    flexDirection: isRTL ? "row-reverse" : "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    backgroundColor: COLORS.background,
+                    padding: 10,
+                    borderRadius: 12,
+                  }}
+                >
+                  <View style={{ gap: 2, flex: 1 }}>
+                    <Text style={{ fontSize: 13, fontWeight: "bold", color: COLORS.text, textAlign: isRTL ? "right" : "left" }} numberOfLines={1}>
+                      {item.title || item.name || "طلب جديد"}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: COLORS.textSecondary, textAlign: isRTL ? "right" : "left" }}>
+                      {item.type === "member" ? t("dashboardV2.newMember") : item.type === "volunteer" ? t("dashboardV2.newVolunteer") : (item.subtitle || item.category || "")}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (item.type === "member" || item.url?.includes("members")) router.push("/dashboard");
+                      else if (item.url) router.push(item.url);
+                    }}
+                    style={{ backgroundColor: COLORS.primary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}
+                  >
+                    <Text style={{ fontSize: 11, color: "#fff", fontWeight: "bold" }}>عرض</Text>
+                  </TouchableOpacity>
+                </View>
+              ))
+            )}
+          </View>
+        )}
       </View>
 
       <TouchableOpacity
