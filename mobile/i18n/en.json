@@ -2895,5 +2895,10 @@
     "changesRequested": "Changes Requested",
     "published": "Published",
     "failed": "Failed"
+  },
+  "dashboardV2": {
+    "pendingAlerts": "Pending Alerts",
+    "newMember": "New Membership Application",
+    "newVolunteer": "New Volunteer Application"
   }
 }
