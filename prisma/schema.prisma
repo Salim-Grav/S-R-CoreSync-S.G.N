@@ -94,6 +94,8 @@ model User {
   techReviewedRequests VolunteerRequest[] @relation("VolunteerRequestTechReviewer")
   boardReviewedRequests VolunteerRequest[] @relation("VolunteerRequestBoardReviewer")
   createdVolunteerRequests VolunteerRequest[] @relation("VolunteerRequestCreatedUser")
+  socialPosts            SocialPost[]
+  approvedSocialPosts    SocialPost[]         @relation("SocialPostApprover")
 
   @@index([departmentId])
   @@index([roleLevel, status])
