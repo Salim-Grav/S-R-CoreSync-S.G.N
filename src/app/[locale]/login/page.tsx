@@ -150,7 +150,7 @@ export default function LoginPage() {
               {callbackUrl && callbackUrl !== "/dashboard/v2" && (
                 <div className="bg-blue-50 border border-blue-200 text-blue-700 p-3 rounded-xl text-sm flex items-center gap-2 mt-4">
                   <span className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
-                  <span>{t("login.callbackNotice")}</span>
+                  <span>{t("callbackNotice")}</span>
                 </div>
               )}
             </div>
