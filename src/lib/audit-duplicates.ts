@@ -41,11 +41,20 @@ function isGenericImage(image: string | null | undefined): boolean {
 
 /** يقرأ قاعدة الإنتاج فقط — لا يكتب أي شيء. */
 export async function runDuplicateAudit(): Promise<AuditReport> {
-  const url = process.env.TURSO_DATABASE_URL?.trim().replace(/^["']|["']$/g, "");
+  const tursoUrl = process.env.TURSO_DATABASE_URL?.trim().replace(/^["']|["']$/g, "");
   const authToken = process.env.TURSO_AUTH_TOKEN?.trim().replace(/^["']|["']$/g, "");
-  if (!url || !authToken) throw new Error("TURSO_DATABASE_URL / TURSO_AUTH_TOKEN غير مضبوطين"); // i18n-ignore — تقرير إداري داخلي
+  const localUrl = process.env.DATABASE_URL?.trim().replace(/^["']|["']$/g, "");
 
-  const client = createClient({ url, authToken });
+  const client =
+    tursoUrl && authToken
+      ? createClient({ url: tursoUrl, authToken })
+      : localUrl
+        ? createClient({ url: localUrl })
+        : null;
+
+  if (!client) {
+    throw new Error("DATABASE_URL أو TURSO_DATABASE_URL غير مضبوطين"); // i18n-ignore — تقرير إداري داخلي
+  }
   try {
     const result = await client.execute(
       "SELECT id, title, slug, locale, tags, image, source FROM Post"
