@@ -68,7 +68,7 @@ jobs:
             # 504 يعني أن الدالة قطعت قبل أن تنهي الترجمة — نعيد المحاولة بعد تهدئة.
             for attempt in 1 2 3; do
               code=$(curl -sS -o "/tmp/sync-$src.json" -w "%{http_code}" --max-time 75 \
-                -X POST "https://sgn-drab.vercel.app/api/sync" \
+                -X POST "https://www.sy-nl.com/api/sync" \
                 -H "Content-Type: application/json" \
                 -H "Cache-Control: no-cache" \
                 -H "x-cron-secret: $CRON_SECRET" \
@@ -128,7 +128,7 @@ jobs:
             exit 0
           fi
           code=$(curl -sS -o /tmp/sgn-community-translations.json -w "%{http_code}" --max-time 90 \
-            -X POST "https://sgn-drab.vercel.app/api/cron/translate-community" \
+            -X POST "https:///api/cron/translate-community" \
             -H "Content-Type: application/json" \
             -H "x-cron-secret: $CRON_SECRET" \
             -d '{"limit":4,"timeBudgetMs":40000}') || code=000
@@ -156,7 +156,7 @@ jobs:
             exit 0
           fi
           code=$(curl -sS -o /tmp/sgn-task-reminders.json -w "%{http_code}" --max-time 60 \
-            -X POST "https://sgn-drab.vercel.app/api/cron/tasks" \
+            -X POST "https:///api/cron/tasks" \
             -H "Content-Type: application/json" \
             -H "x-cron-secret: $CRON_SECRET" \
             -d '{}') || code=000
@@ -192,11 +192,11 @@ jobs:
           fi
 
           # التحقق من أن الدومين المستخدم هو الدومين الحي المعتمد
-          AUDIT_URL="https://sgn-drab.vercel.app/api/cron/audit"
-          ALLOWED_DOMAINS="www.sy-nl.com sgn-drab.vercel.app"
+          AUDIT_URL="[https://www.sy-nl.com/api/cron/audit](https://www.sy-nl.com/api/cron/audit)"
+          ALLOWED_DOMAINS="www.sy-nl.com https://www.sy-nl.com"
           CURRENT_DOMAIN=$(echo "$AUDIT_URL" | sed 's|https://||' | sed 's|http://||' | cut -d/ -f1)
           if ! echo " $ALLOWED_DOMAINS " | grep -q " $CURRENT_DOMAIN "; then
-            echo "::error::الدومين غير معتمد: $CURRENT_DOMAIN (المسموح: www.sy-nl.com أو sgn-drab.vercel.app)"
+            echo "::error::الدومين غير معتمد: $CURRENT_DOMAIN (المسموح: www.sy-nl.com أو )"
             exit 1
           fi
 
