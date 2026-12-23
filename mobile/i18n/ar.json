@@ -2895,5 +2895,10 @@
     "changesRequested": "تم طلب تعديلات",
     "published": "منشور",
     "failed": "فشل"
+  },
+  "dashboardV2": {
+    "pendingAlerts": "التنبيهات المعلّقة",
+    "newMember": "طلب انتساب جديد",
+    "newVolunteer": "طلب تطوع جديد"
   }
 }

@@ -34,13 +34,13 @@ export async function apiFetch(
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
-    const res = await fetch(`${API_URL}${path}`, { 
-      ...options, 
+    const res = await fetch(`${API_URL}${path}`, {
+      ...options,
       headers,
-      signal: controller.signal 
+      signal: controller.signal
     });
     clearTimeout(timeoutId);
-    
+
     const data = await res.json();
     if (!res.ok) {
       const err: any = new Error(data.error || "Request failed");
@@ -85,6 +85,10 @@ export async function register(name: string, email: string, password: string): P
 
 export async function logout() {
   await removeToken();
+}
+
+export async function getPendingAlerts(): Promise<any> {
+  return apiFetch("/api/dashboard/pending-alerts");
 }
 
 const API_BASE = API_URL.replace(/\/api$/, "");
