@@ -2899,6 +2899,22 @@
   "dashboardV2": {
     "pendingAlerts": "Pending Alerts",
     "newMember": "New Membership Application",
-    "newVolunteer": "New Volunteer Application"
+    "newVolunteer": "New Volunteer Application",
+    "memberDetail": {
+      "title": "Member Details",
+      "accept": "Accept Member",
+      "reject": "Reject Request",
+      "notes": "Admin Notes",
+      "notFound": "Member Not Found",
+      "updatedSuccessfully": "Member status updated successfully"
+    },
+    "volunteerDetail": {
+      "title": "Volunteer Details",
+      "accept": "Accept Volunteer",
+      "reject": "Reject Request",
+      "notes": "Admin Notes",
+      "notFound": "Volunteer Not Found",
+      "updatedSuccessfully": "Volunteer status updated successfully"
+    }
   }
 }

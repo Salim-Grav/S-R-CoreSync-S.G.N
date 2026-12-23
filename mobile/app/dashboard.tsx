@@ -181,12 +181,17 @@ export default function DashboardScreen() {
                   </View>
                   <TouchableOpacity
                     onPress={() => {
-                      if (item.type === "member" || item.url?.includes("members")) router.push("/dashboard");
-                      else if (item.url) router.push(item.url);
+                      if (item.type === "member") {
+                        router.push(`/member-detail?id=${item.id}`);
+                      } else if (item.type === "volunteer") {
+                        router.push(`/volunteer-detail?id=${item.id}`);
+                      } else if (item.url) {
+                        router.push(item.url);
+                      }
                     }}
                     style={{ backgroundColor: COLORS.primary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}
                   >
-                    <Text style={{ fontSize: 11, color: "#fff", fontWeight: "bold" }}>عرض</Text>
+                    <Text style={{ fontSize: 11, color: "#fff", fontWeight: "bold" }}>{t("common.view")}</Text>
                   </TouchableOpacity>
                 </View>
               ))

@@ -190,17 +190,35 @@ jobs:
             echo "::error::CRON_SECRET غير متوفر في أسرار المستودع"
             exit 1
           fi
-          curl -fsS -X POST \
-            -H "x-cron-secret: $CRON_SECRET" \
-            "https://sgn-drab.vercel.app/api/cron/audit" -o /tmp/sgn-audit.json
-          jq -r '.report' /tmp/sgn-audit.json >> "$GITHUB_STEP_SUMMARY"
-          problems=$(jq -r '.problems' /tmp/sgn-audit.json)
-          emailed=$(jq -r '.emailed' /tmp/sgn-audit.json)
-          echo "problems=$problems emailed=$emailed"
-          if [ "$emailed" != "true" ]; then
-            echo "::warning::لم يُرسل البريد — تحقق من SMTP_* على Vercel"
-          fi
-          if [ "$problems" != "0" ]; then
-            echo "::error::تدقيق التكرار: $problems مشكلة تحتاج مراجعة"
+
+          # التحقق من أن الدومين المستخدم هو الدومين الحي المعتمد
+          AUDIT_URL="https://sgn-drab.vercel.app/api/cron/audit"
+          ALLOWED_DOMAINS="www.sy-nl.com sgn-drab.vercel.app"
+          CURRENT_DOMAIN=$(echo "$AUDIT_URL" | sed 's|https://||' | sed 's|http://||' | cut -d/ -f1)
+          if ! echo " $ALLOWED_DOMAINS " | grep -q " $CURRENT_DOMAIN "; then
+            echo "::error::الدومين غير معتمد: $CURRENT_DOMAIN (المسموح: www.sy-nl.com أو sgn-drab.vercel.app)"
             exit 1
+          fi
+
+          code=$(curl -sS -o /tmp/sgn-audit.json -w "%{http_code}" --max-time 60 \
+            -X POST "$AUDIT_URL" \
+            -H "x-cron-secret: $CRON_SECRET") || code=000
+
+          if [ "$code" = "402" ]; then
+            echo "::warning::تدقيق التكرار: السيرفر أعاد HTTP 402 (الدفع مطلوب / خطة غير مفعّلة) — تم تخطي الفشل"
+          elif [ "$code" != "200" ]; then
+            echo "::error::تدقيق التكرار: HTTP $code"
+            exit 1
+          else
+            jq -r '.report' /tmp/sgn-audit.json >> "$GITHUB_STEP_SUMMARY"
+            problems=$(jq -r '.problems' /tmp/sgn-audit.json)
+            emailed=$(jq -r '.emailed' /tmp/sgn-audit.json)
+            echo "problems=$problems emailed=$emailed"
+            if [ "$emailed" != "true" ]; then
+              echo "::warning::لم يُرسل البريد — تحقق من SMTP_* على Vercel"
+            fi
+            if [ "$problems" != "0" ]; then
+              echo "::error::تدقيق التكرار: $problems مشكلة تحتاج مراجعة"
+              exit 1
+            fi
           fi

@@ -2899,6 +2899,22 @@
   "dashboardV2": {
     "pendingAlerts": "In afwachting zijnde waarschuwingen",
     "newMember": "Nieuwe lidmaatschapsaanvraag",
-    "newVolunteer": "Nieuwe vrijwilligersaanvraag"
+    "newVolunteer": "Nieuwe vrijwilligersaanvraag",
+    "memberDetail": {
+      "title": "Lid Details",
+      "accept": "Lid Accepteren",
+      "reject": "Verzoek Afwijzen",
+      "notes": "Beheerdersnotities",
+      "notFound": "Lid Niet Gevonden",
+      "updatedSuccessfully": "Lidstatus bijgewerkt"
+    },
+    "volunteerDetail": {
+      "title": "Vrijwilliger Details",
+      "accept": "Vrijwilliger Accepteren",
+      "reject": "Verzoek Afwijzen",
+      "notes": "Beheerdersnotities",
+      "notFound": "Vrijwilliger Niet Gevonden",
+      "updatedSuccessfully": "Vrijwilligerstatus bijgewerkt"
+    }
   }
 }

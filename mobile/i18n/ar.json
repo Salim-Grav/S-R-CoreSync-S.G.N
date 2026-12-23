@@ -2899,6 +2899,22 @@
   "dashboardV2": {
     "pendingAlerts": "التنبيهات المعلّقة",
     "newMember": "طلب انتساب جديد",
-    "newVolunteer": "طلب تطوع جديد"
+    "newVolunteer": "طلب تطوع جديد",
+    "memberDetail": {
+      "title": "تفاصيل العضو",
+      "accept": "قبول العضو",
+      "reject": "رفض الطلب",
+      "notes": "ملاحظات الإدارة",
+      "notFound": "لم يتم العثور على العضو",
+      "updatedSuccessfully": "تم تحديث حالة العضو بنجاح"
+    },
+    "volunteerDetail": {
+      "title": "تفاصيل المتطوع",
+      "accept": "قبول المتطوع",
+      "reject": "رفض الطلب",
+      "notes": "ملاحظات الإدارة",
+      "notFound": "لم يتم العثور على المتطوع",
+      "updatedSuccessfully": "تم تحديث حالة المتطوع بنجاح"
+    }
   }
 }
