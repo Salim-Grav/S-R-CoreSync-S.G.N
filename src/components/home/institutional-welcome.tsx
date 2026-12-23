@@ -64,12 +64,12 @@ export function InstitutionalWelcome() {
               {t("institutional.mission")}
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row gap-3 pt-1 w-full sm:w-auto">
               {/* Primary CTA: Join Community (auth-gated) */}
               <button
                 onClick={handleJoinClick}
                 disabled={!mounted}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{t("institutional.joinCommunity")}</span>
@@ -78,7 +78,7 @@ export function InstitutionalWelcome() {
               <button
                 onClick={handleVolunteerClick}
                 disabled={!mounted}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <HeartHandshake className="w-4 h-4" />
                 <span>{t("institutional.volunteerWithUs")}</span>
@@ -86,7 +86,7 @@ export function InstitutionalWelcome() {
               {/* Demoted: About Us (ghost/link) */}
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
               >
                 <span>{t("institutional.aboutUs")}</span>
                 {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
@@ -94,7 +94,7 @@ export function InstitutionalWelcome() {
               {/* Demoted: Contact Us (ghost/link) */}
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
               >
                 <span>{t("institutional.contactUs")}</span>
               </Link>

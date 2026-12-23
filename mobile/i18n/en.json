@@ -114,7 +114,8 @@
     "noAccount": "Don't have an account? Create one",
     "success": "Login successful",
     "error": "Login failed",
-    "validation": "Please enter email and password"
+    "validation": "Please enter email and password",
+    "callbackNotice": "Please log in or create an account first to complete the membership / volunteer request"
   },
   "register": {
     "title": "Create New Account",

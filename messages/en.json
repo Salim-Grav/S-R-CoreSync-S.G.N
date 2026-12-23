@@ -344,6 +344,7 @@
     "signupError": "An error occurred",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
+    "callbackNotice": "Please log in or create an account first to complete the membership / volunteer request",
     "logout": "Logout",
     "joinTitle": "Join the Syrian Community",
     "joinDesc": "Be part of our growing community and participate in building a better future",

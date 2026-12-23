@@ -61,24 +61,28 @@ export default function LoginPage() {
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
 
+  // قراءة callbackUrl من query params للعودة بعد تسجيل الدخول الناجح
+  const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl") || "/dashboard/v2";
+
   const onSubmit = async (data: any) => {
     setAuthError("");
     const res = await signIn("credentials", {
       email: data.email,
       password: data.password,
       redirect: false,
+      callbackUrl,
     });
     if (res?.error) {
       setAuthError(t("loginError"));
     } else {
-      router.push("/dashboard/v2");
+      router.push(callbackUrl);
     }
   };
 
   const handleSocialLogin = async (provider: string) => {
     setSocialLoading(provider);
-    const callbackUrl = `${window.location.origin}/${locale}/dashboard`;
-    await signIn(provider, { callbackUrl });
+    const socialCallbackUrl = `${window.location.origin}/${locale}${callbackUrl.startsWith("/") ? callbackUrl : "/" + callbackUrl}`;
+    await signIn(provider, { callbackUrl: socialCallbackUrl });
   };
 
   return (
@@ -143,6 +147,12 @@ export default function LoginPage() {
             <div className="mb-8">
               <h1 className="text-2xl font-bold text-gray-900">{t("login")}</h1>
               <p className="text-gray-500 text-sm mt-1">{t("loginDesc")}</p>
+              {callbackUrl && callbackUrl !== "/dashboard/v2" && (
+                <div className="bg-blue-50 border border-blue-200 text-blue-700 p-3 rounded-xl text-sm flex items-center gap-2 mt-4">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
+                  <span>{t("login.callbackNotice")}</span>
+                </div>
+              )}
             </div>
 
             {/* أزرار الدخول الاجتماعي */}

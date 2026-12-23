@@ -114,7 +114,8 @@
     "noAccount": "Nog geen account? Maak er een aan",
     "success": "Inloggen gelukt",
     "error": "Inloggen mislukt",
-    "validation": "Voer e-mail en wachtwoord in"
+    "validation": "Voer e-mail en wachtwoord in",
+    "callbackNotice": "Log in eerst of maak een account aan om het lidmaatschaps- / vrijwilligersverzoek te voltooien"
   },
   "register": {
     "title": "Nieuw Account Aanmaken",

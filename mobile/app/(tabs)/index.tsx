@@ -50,7 +50,7 @@ export default function HomeScreen() {
     if (isLoggedIn) {
       router.push("/join");
     } else {
-      router.push("/login");
+      router.push("/login?callbackUrl=/join");
     }
   };
 
@@ -58,7 +58,7 @@ export default function HomeScreen() {
     if (isLoggedIn) {
       router.push("/volunteer");
     } else {
-      router.push("/login");
+      router.push("/login?callbackUrl=/volunteer");
     }
   };
 
@@ -166,13 +166,12 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* Auth-gated CTA Buttons */}
+      {/* Auth-gated CTA Buttons — عمودي على الموبايل، أفقي على الشاشات الكبيرة */}
       {isLoggedIn !== null && (
-        <View style={{ paddingHorizontal: 16, paddingVertical: 8, gap: 10, flexDirection: isRTL ? "row-reverse" : "row" }}>
+        <View style={{ paddingHorizontal: 16, paddingVertical: 8, gap: 10 }}>
           <TouchableOpacity
             onPress={handleJoinPress}
             style={{
-              flex: 1,
               backgroundColor: COLORS.primary,
               borderRadius: 12,
               paddingVertical: 12,
@@ -190,7 +189,6 @@ export default function HomeScreen() {
           <TouchableOpacity
             onPress={handleVolunteerPress}
             style={{
-              flex: 1,
               backgroundColor: "transparent",
               borderWidth: 2,
               borderColor: COLORS.primary,
