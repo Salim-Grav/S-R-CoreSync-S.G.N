@@ -1,5 +1,4 @@
-﻿import crypto from "crypto"
-import { logger } from "@/lib/logger"
+﻿import { logger } from "@/lib/logger"
 
 function ensureAbsolute(url: string, baseUrl: string): string {
   if (url.startsWith("http://") || url.startsWith("https://")) return url
@@ -30,55 +29,6 @@ async function downloadFile(url: string): Promise<{ buffer: Buffer; contentType:
   }
 }
 
-/**
- * تخزين دائم للصورة بدل الاعتماد على الـ hotlink.
- *
- * الأولوية:
- *  1) Vercel Blob إن توفّر `BLOB_READ_WRITE_TOKEN` (هو الحل الصحيح على Vercel:
- *     نظام الملفات للقراءة فقط، و`public/` لا يُكتب بعد النشر).
- *  2) وإلا نُعيد الرابط الخارجي كما هو (السلوك القديم) — الصور تُخدم عبر
- *     `/api/media` الذي يخزّنها WebP في كاش Vercel.
- *
- * لا نكتب ملفات محلية إطلاقاً: التطوير هنا يقرأ ويكتب على Turso (نفس قاعدة
- * الإنتاج)، فمسار محلي مثل `/uploads/sync/x.jpg` سيكون مكسوراً في الإنتاج.
- */
-async function storeImage(
-  buffer: Buffer,
-  contentType: string | null,
-  sourceUrl: string
-): Promise<string | null> {
-  const token = process.env.BLOB_READ_WRITE_TOKEN
-  if (!token) return null
-  try {
-    const { put } = await import("@vercel/blob")
-    const ext = getExtension(sourceUrl, contentType ?? undefined)
-    const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 20)
-    const blob = await put(`sync/${hash}.${ext}`, buffer, {
-      access: "public",
-    allowOverwrite: true,
-      contentType: contentType ?? undefined,
-      addRandomSuffix: false,
-      token,
-    })
-    return blob.url
-  } catch (err) {
-    logger.warn(
-      "Sync",
-      `Blob upload failed, keeping external URL: ${err instanceof Error ? err.message : String(err)}`
-    )
-    return null
-  }
-}
-
-function getExtension(url: string, contentType?: string): string {
-  const ext = url.split(".").pop()?.split("?")[0]?.toLowerCase()
-  if (ext && ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext)) return ext
-  if (contentType?.includes("jpeg")) return "jpg"
-  if (contentType?.includes("png")) return "png"
-  if (contentType?.includes("gif")) return "gif"
-  if (contentType?.includes("webp")) return "webp"
-  return "jpg"
-}
 
 export async function downloadMedia(
   url: string,
@@ -141,9 +91,7 @@ export async function downloadMedia(
     return null
   }
 
-  // تخزين دائم في Vercel Blob إن كان مضبوطاً؛ وإلا نُعيد الرابط الخارجي كما هو.
-  const stored = await storeImage(buffer, contentType, absoluteUrl)
-  return stored ?? absoluteUrl
+  return absoluteUrl
 }
 
 export function extractIframeUrl(iframeHtml: string): string | null {
