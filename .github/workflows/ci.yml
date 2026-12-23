@@ -1,9 +1,9 @@
-# ============================================================
-# 🔄 سير العمل الموحّد للتحقق من الجودة (CI)
+﻿# ============================================================
+# ًں”„ ط³ظٹط± ط§ظ„ط¹ظ…ظ„ ط§ظ„ظ…ظˆط­ظ‘ط¯ ظ„ظ„طھط­ظ‚ظ‚ ظ…ظ† ط§ظ„ط¬ظˆط¯ط© (CI)
 # ------------------------------------------------------------
-# ملاحظة: النشر إلى الإنتاج يتم تلقائياً عبر تكامل Vercel مع Git
-# (كل push إلى main يُطلق نشراً جديداً على رابط الزبون).
-# هذا السير مسؤول فقط عن التحقق: الأنواع، ESLint، i18n، الاختبارات، والبناء.
+# ظ…ظ„ط§ط­ط¸ط©: ط§ظ„ظ†ط´ط± ط¥ظ„ظ‰ ط§ظ„ط¥ظ†طھط§ط¬ ظٹطھظ… طھظ„ظ‚ط§ط¦ظٹط§ظ‹ ط¹ط¨ط± طھظƒط§ظ…ظ„ Vercel ظ…ط¹ Git
+# (ظƒظ„ push ط¥ظ„ظ‰ main ظٹظڈط·ظ„ظ‚ ظ†ط´ط±ط§ظ‹ ط¬ط¯ظٹط¯ط§ظ‹ ط¹ظ„ظ‰ ط±ط§ط¨ط· ط§ظ„ط²ط¨ظˆظ†).
+# ظ‡ط°ط§ ط§ظ„ط³ظٹط± ظ…ط³ط¤ظˆظ„ ظپظ‚ط· ط¹ظ† ط§ظ„طھط­ظ‚ظ‚: ط§ظ„ط£ظ†ظˆط§ط¹طŒ ESLintطŒ i18nطŒ ط§ظ„ط§ط®طھط¨ط§ط±ط§طھطŒ ظˆط§ظ„ط¨ظ†ط§ط،.
 # ============================================================
 name: CI
 
@@ -13,11 +13,11 @@ on:
   pull_request:
     branches: [main, develop]
 
-# أقل صلاحيات ممكنة (قراءة المستودع فقط)
+# ط£ظ‚ظ„ طµظ„ط§ط­ظٹط§طھ ظ…ظ…ظƒظ†ط© (ظ‚ط±ط§ط،ط© ط§ظ„ظ…ط³طھظˆط¯ط¹ ظپظ‚ط·)
 permissions:
   contents: read
 
-# إلغاء التشغيلات القديمة عند دفع جديد على نفس الفرع
+# ط¥ظ„ط؛ط§ط، ط§ظ„طھط´ط؛ظٹظ„ط§طھ ط§ظ„ظ‚ط¯ظٹظ…ط© ط¹ظ†ط¯ ط¯ظپط¹ ط¬ط¯ظٹط¯ ط¹ظ„ظ‰ ظ†ظپط³ ط§ظ„ظپط±ط¹
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -30,69 +30,69 @@ env:
   NEXT_PUBLIC_APP_URL: "http://localhost:3000"
 
 jobs:
-  # ── ١) التحقق من الجودة: الأنواع + ESLint + i18n + الاختبارات ──
+  # â”€â”€ ظ،) ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† ط§ظ„ط¬ظˆط¯ط©: ط§ظ„ط£ظ†ظˆط§ط¹ + ESLint + i18n + ط§ظ„ط§ط®طھط¨ط§ط±ط§طھ â”€â”€
   quality:
-    name: Typecheck • Lint • i18n • Tests
+    name: Typecheck â€¢ Lint â€¢ i18n â€¢ Tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
-      - name: جلب الكود
+      - name: ط¬ظ„ط¨ ط§ظ„ظƒظˆط¯
         uses: actions/checkout@v4
 
-      - name: تهيئة Node.js
+      - name: طھظ‡ظٹط¦ط© Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: تثبيت الحزم
+      - name: طھط«ط¨ظٹطھ ط§ظ„ط­ط²ظ…
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
 
-      - name: توليد Prisma Client
+      - name: طھظˆظ„ظٹط¯ Prisma Client
         run: npx prisma generate
 
-      - name: فحص الأنواع (TypeScript)
+      - name: ظپط­طµ ط§ظ„ط£ظ†ظˆط§ط¹ (TypeScript)
         run: npm run typecheck
 
-      - name: فحص ESLint
+      - name: ظپط­طµ ESLint
         run: npm run lint
 
-      - name: فحص النصوص العربية المباشرة (i18n)
+      - name: ظپط­طµ ط§ظ„ظ†طµظˆطµ ط§ظ„ط¹ط±ط¨ظٹط© ط§ظ„ظ…ط¨ط§ط´ط±ط© (i18n)
         run: npm run i18n:check
 
-      - name: تهيئة قاعدة بيانات الاختبار
-        # ملاحظة: Prisma v7 أزال الخيار --skip-generate
+      - name: طھظ‡ظٹط¦ط© ظ‚ط§ط¹ط¯ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط§ط®طھط¨ط§ط±
+        # ظ…ظ„ط§ط­ط¸ط©: Prisma v7 ط£ط²ط§ظ„ ط§ظ„ط®ظٹط§ط± --skip-generate
         run: npx prisma db push --accept-data-loss
 
-      - name: اختبارات الوحدة (Vitest)
+      - name: ط§ط®طھط¨ط§ط±ط§طھ ط§ظ„ظˆط­ط¯ط© (Vitest)
         run: npm run test:run
 
-  # ── ١ب) تدقيق التكرار في قاعدة الإنتاج عند كل دفع ──
-  # يمرّ عبر /api/cron/audit على Vercel: أسرار Turso موجودة هناك، وفي GitHub
-  # لا يوجد سوى CRON_SECRET (نفس سرّ المزامنة). لا يكتب في قاعدة البيانات.
+  # â”€â”€ ظ،ط¨) طھط¯ظ‚ظٹظ‚ ط§ظ„طھظƒط±ط§ط± ظپظٹ ظ‚ط§ط¹ط¯ط© ط§ظ„ط¥ظ†طھط§ط¬ ط¹ظ†ط¯ ظƒظ„ ط¯ظپط¹ â”€â”€
+  # ظٹظ…ط±ظ‘ ط¹ط¨ط± /api/cron/audit ط¹ظ„ظ‰ Vercel: ط£ط³ط±ط§ط± Turso ظ…ظˆط¬ظˆط¯ط© ظ‡ظ†ط§ظƒطŒ ظˆظپظٹ GitHub
+  # ظ„ط§ ظٹظˆط¬ط¯ ط³ظˆظ‰ CRON_SECRET (ظ†ظپط³ ط³ط±ظ‘ ط§ظ„ظ…ط²ط§ظ…ظ†ط©). ظ„ط§ ظٹظƒطھط¨ ظپظٹ ظ‚ط§ط¹ط¯ط© ط§ظ„ط¨ظٹط§ظ†ط§طھ.
   dedup-audit:
-    name: تدقيق التكرار (Production)
+    name: طھط¯ظ‚ظٹظ‚ ط§ظ„طھظƒط±ط§ط± (Production)
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: تدقيق الهويات والصور
+      - name: طھط¯ظ‚ظٹظ‚ ط§ظ„ظ‡ظˆظٹط§طھ ظˆط§ظ„طµظˆط±
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "::notice::CRON_SECRET غير متوفر — تم تخطي التدقيق"
+            echo "::notice::CRON_SECRET ط؛ظٹط± ظ…طھظˆظپط± â€” طھظ… طھط®ط·ظٹ ط§ظ„طھط¯ظ‚ظٹظ‚"
             exit 0
           fi
 
-          # التحقق من أن الدومين المستخدم هو الدومين الحي المعتمد
-          AUDIT_URL="https://sgn-drab.vercel.app/api/cron/audit"
-          ALLOWED_DOMAINS="www.sy-nl.com sgn-drab.vercel.app"
+          # ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† ط£ظ† ط§ظ„ط¯ظˆظ…ظٹظ† ط§ظ„ظ…ط³طھط®ط¯ظ… ظ‡ظˆ ط§ظ„ط¯ظˆظ…ظٹظ† ط§ظ„ط­ظٹ ط§ظ„ظ…ط¹طھظ…ط¯
+          AUDIT_URL="https://www.sy-nl.com/api/cron/audit"
+          ALLOWED_DOMAINS="www.sy-nl.com"
           CURRENT_DOMAIN=$(echo "$AUDIT_URL" | sed 's|https://||' | sed 's|http://||' | cut -d/ -f1)
           if ! echo " $ALLOWED_DOMAINS " | grep -q " $CURRENT_DOMAIN "; then
-            echo "::error::الدومين غير معتمد: $CURRENT_DOMAIN (المسموح: www.sy-nl.com أو sgn-drab.vercel.app)"
+            echo "::error::ط§ظ„ط¯ظˆظ…ظٹظ† ط؛ظٹط± ظ…ط¹طھظ…ط¯: $CURRENT_DOMAIN (ط§ظ„ظ…ط³ظ…ظˆط­: www.sy-nl.com ط£ظˆ sgn-drab.vercel.app)"
             exit 1
           fi
 
@@ -101,21 +101,21 @@ jobs:
             -H "x-cron-secret: $CRON_SECRET") || code=000
 
           if [ "$code" = "402" ]; then
-            echo "::warning::تدقيق التكرار: السيرفر أعاد HTTP 402 (الدفع مطلوب / خطة غير مفعّلة) — تم تخطي الفشل"
+            echo "::warning::طھط¯ظ‚ظٹظ‚ ط§ظ„طھظƒط±ط§ط±: ط§ظ„ط³ظٹط±ظپط± ط£ط¹ط§ط¯ HTTP 402 (ط§ظ„ط¯ظپط¹ ظ…ط·ظ„ظˆط¨ / ط®ط·ط© ط؛ظٹط± ظ…ظپط¹ظ‘ظ„ط©) â€” طھظ… طھط®ط·ظٹ ط§ظ„ظپط´ظ„"
           elif [ "$code" != "200" ]; then
-            echo "::error::تدقيق التكرار: HTTP $code"
+            echo "::error::طھط¯ظ‚ظٹظ‚ ط§ظ„طھظƒط±ط§ط±: HTTP $code"
             exit 1
           else
             problems=$(jq -r '.problems' /tmp/sgn-audit.json)
-            echo "نتائج التدقيق: problems=$problems"
+            echo "ظ†طھط§ط¦ط¬ ط§ظ„طھط¯ظ‚ظٹظ‚: problems=$problems"
             if [ "$problems" != "0" ]; then
               jq -r '.report' /tmp/sgn-audit.json
-              echo "::error::تدقيق التكرار: $problems مشكلة تحتاج مراجعة"
+              echo "::error::طھط¯ظ‚ظٹظ‚ ط§ظ„طھظƒط±ط§ط±: $problems ظ…ط´ظƒظ„ط© طھط­طھط§ط¬ ظ…ط±ط§ط¬ط¹ط©"
               exit 1
             fi
           fi
 
-  # ── ٢) اختبارات E2E (Playwright) ──
+  # â”€â”€ ظ¢) ط§ط®طھط¨ط§ط±ط§طھ E2E (Playwright) â”€â”€
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-24.04
@@ -130,32 +130,32 @@ jobs:
       PLAYWRIGHT_BASE_URL: "http://localhost:3000"
 
     steps:
-      - name: جلب الكود
+      - name: ط¬ظ„ط¨ ط§ظ„ظƒظˆط¯
         uses: actions/checkout@v4
 
-      - name: تهيئة Node.js
+      - name: طھظ‡ظٹط¦ط© Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: تثبيت الحزم
+      - name: طھط«ط¨ظٹطھ ط§ظ„ط­ط²ظ…
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
 
-      - name: توليد Prisma Client
+      - name: طھظˆظ„ظٹط¯ Prisma Client
         run: npx prisma generate
 
-      - name: تهيئة قاعدة بيانات الاختبار
+      - name: طھظ‡ظٹط¦ط© ظ‚ط§ط¹ط¯ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط§ط®طھط¨ط§ط±
         run: npx prisma db push --accept-data-loss
 
-      - name: تثبيت متصفحات Playwright
+      - name: طھط«ط¨ظٹطھ ظ…طھطµظپط­ط§طھ Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: اختبارات E2E
+      - name: ط§ط®طھط¨ط§ط±ط§طھ E2E
         run: npm run test:e2e
 
-      - name: رفع تقرير Playwright (عند الفشل)
+      - name: ط±ظپط¹ طھظ‚ط±ظٹط± Playwright (ط¹ظ†ط¯ ط§ظ„ظپط´ظ„)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -163,7 +163,7 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # ── ٣) بناء الإنتاج ──
+  # â”€â”€ ظ£) ط¨ظ†ط§ط، ط§ظ„ط¥ظ†طھط§ط¬ â”€â”€
   build:
     name: Production Build
     runs-on: ubuntu-latest
@@ -171,21 +171,21 @@ jobs:
     needs: quality
 
     steps:
-      - name: جلب الكود
+      - name: ط¬ظ„ط¨ ط§ظ„ظƒظˆط¯
         uses: actions/checkout@v4
 
-      - name: تهيئة Node.js
+      - name: طھظ‡ظٹط¦ط© Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: تثبيت الحزم
+      - name: طھط«ط¨ظٹطھ ط§ظ„ط­ط²ظ…
         run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps --force
 
-      - name: توليد Prisma Client
+      - name: طھظˆظ„ظٹط¯ Prisma Client
         run: npx prisma generate
 
-      - name: بناء المشروع
+      - name: ط¨ظ†ط§ط، ط§ظ„ظ…ط´ط±ظˆط¹
         run: npm run build
