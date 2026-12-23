@@ -84,7 +84,9 @@
     "quickInburgering": "Inburgering",
     "quickMap": "Map",
     "quickMarkt": "Furniture market",
-    "syriaNews": "Syria News"
+    "syriaNews": "Syria News",
+    "joinCommunity": "Join Community",
+    "volunteerWithUs": "Volunteer with Us"
   },
   "favorites": {
     "empty": "No favorite articles",

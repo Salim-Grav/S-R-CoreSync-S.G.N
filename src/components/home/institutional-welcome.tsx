@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { HeartHandshake, Target, Users2, ArrowLeft } from "lucide-react";
+import { Link, useRouter } from "@/i18n/routing";
+import { HeartHandshake, Target, Users2, ArrowLeft, ArrowRight, LogIn } from "lucide-react";
 
 /**
  * بطاقة ترحيب مؤسسية — تعرّف برسالة SGN وأهدافها بشكل رصين.
@@ -11,6 +13,31 @@ export function InstitutionalWelcome() {
   const t = useTranslations("home");
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isLoggedIn = !!session?.user;
+
+  const handleJoinClick = () => {
+    if (isLoggedIn) {
+      router.push(`/${locale}/join`);
+    } else {
+      router.push(`/login?callbackUrl=/${locale}/join`);
+    }
+  };
+
+  const handleVolunteerClick = () => {
+    if (isLoggedIn) {
+      router.push(`/${locale}/volunteer`);
+    } else {
+      router.push(`/login?callbackUrl=/${locale}/volunteer`);
+    }
+  };
 
   return (
     <section
@@ -38,16 +65,36 @@ export function InstitutionalWelcome() {
             </p>
 
             <div className="flex flex-wrap gap-3 pt-1">
+              {/* Primary CTA: Join Community (auth-gated) */}
+              <button
+                onClick={handleJoinClick}
+                disabled={!mounted}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>{t("institutional.joinCommunity")}</span>
+              </button>
+              {/* Secondary CTA: Volunteer (auth-gated, outlined) */}
+              <button
+                onClick={handleVolunteerClick}
+                disabled={!mounted}
+                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <HeartHandshake className="w-4 h-4" />
+                <span>{t("institutional.volunteerWithUs")}</span>
+              </button>
+              {/* Demoted: About Us (ghost/link) */}
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
               >
                 <span>{t("institutional.aboutUs")}</span>
-                {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4 rotate-180" />}
+                {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
               </Link>
+              {/* Demoted: Contact Us (ghost/link) */}
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-400 text-sm font-medium hover:text-[#1a5632] dark:hover:text-[#c8a84e] transition-colors"
               >
                 <span>{t("institutional.contactUs")}</span>
               </Link>

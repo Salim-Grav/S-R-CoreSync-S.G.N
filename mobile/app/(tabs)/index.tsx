@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../../constants/colors";
 import { getNews } from "../../lib/news";
-import { apiFetch, getImageUrl } from "../../lib/api";
+import { apiFetch, getImageUrl, getToken } from "../../lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../../lib/i18n-context";
 import { formatDate } from "../../lib/date";
@@ -27,14 +27,40 @@ export default function HomeScreen() {
     source: string;
     items: { id: string; title: string; url?: string | null; slug?: string | null; external?: boolean }[];
   } | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     apiFetch(`/breaking-ticker?locale=${locale}`)
       .then((res) => {
         if (res && typeof res.enabled === "boolean") setTicker(res);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [locale]);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const token = await getToken();
+      if (mounted) setIsLoggedIn(!!token);
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  const handleJoinPress = () => {
+    if (isLoggedIn) {
+      router.push("/join");
+    } else {
+      router.push("/login");
+    }
+  };
+
+  const handleVolunteerPress = () => {
+    if (isLoggedIn) {
+      router.push("/volunteer");
+    } else {
+      router.push("/login");
+    }
+  };
 
   const categories = [
     { key: "all", apiValue: "" },
@@ -137,6 +163,50 @@ export default function HomeScreen() {
               </TouchableOpacity>
             ))}
           </ScrollView>
+        </View>
+      )}
+
+      {/* Auth-gated CTA Buttons */}
+      {isLoggedIn !== null && (
+        <View style={{ paddingHorizontal: 16, paddingVertical: 8, gap: 10, flexDirection: isRTL ? "row-reverse" : "row" }}>
+          <TouchableOpacity
+            onPress={handleJoinPress}
+            style={{
+              flex: 1,
+              backgroundColor: COLORS.primary,
+              borderRadius: 12,
+              paddingVertical: 12,
+              alignItems: "center",
+              flexDirection: isRTL ? "row-reverse" : "row",
+              justifyContent: "center",
+              gap: 6,
+            }}
+          >
+            <Ionicons name="log-in" size={18} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 14 }}>
+              {t("home.joinCommunity")}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleVolunteerPress}
+            style={{
+              flex: 1,
+              backgroundColor: "transparent",
+              borderWidth: 2,
+              borderColor: COLORS.primary,
+              borderRadius: 12,
+              paddingVertical: 10,
+              alignItems: "center",
+              flexDirection: isRTL ? "row-reverse" : "row",
+              justifyContent: "center",
+              gap: 6,
+            }}
+          >
+            <Ionicons name="heart" size={18} color={COLORS.primary} />
+            <Text style={{ color: COLORS.primary, fontWeight: "bold", fontSize: 14 }}>
+              {t("home.volunteerWithUs")}
+            </Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -301,10 +371,10 @@ export default function HomeScreen() {
                 {scope === ""
                   ? t("newsClassification.allScopes")
                   : scope === "community"
-                  ? t("newsClassification.communityOnly")
-                  : scope === "syria"
-                  ? t("nav.syriaNews")
-                  : t("newsClassification.partnerGeneral")}
+                    ? t("newsClassification.communityOnly")
+                    : scope === "syria"
+                      ? t("nav.syriaNews")
+                      : t("newsClassification.partnerGeneral")}
               </Text>
             </TouchableOpacity>
           );
