@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
@@ -15,11 +14,6 @@ export function InstitutionalWelcome() {
   const isRtl = locale === "ar";
   const router = useRouter();
   const { data: session } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const isLoggedIn = !!session?.user;
 
@@ -68,8 +62,7 @@ export function InstitutionalWelcome() {
               {/* Primary CTA: Join Community (auth-gated) */}
               <button
                 onClick={handleJoinClick}
-                disabled={!mounted}
-                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-[#1a5632] hover:bg-[#0f3d23] text-white text-sm font-bold rounded-xl transition-colors"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{t("institutional.joinCommunity")}</span>
@@ -77,8 +70,7 @@ export function InstitutionalWelcome() {
               {/* Secondary CTA: Volunteer (auth-gated, outlined) */}
               <button
                 onClick={handleVolunteerClick}
-                disabled={!mounted}
-                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 border border-[#1a5632]/30 dark:border-[#c8a84e]/40 text-[#1a5632] dark:text-[#c8a84e] text-sm font-bold rounded-xl hover:bg-[#1a5632]/10 transition-colors"
               >
                 <HeartHandshake className="w-4 h-4" />
                 <span>{t("institutional.volunteerWithUs")}</span>
@@ -127,3 +119,4 @@ export function InstitutionalWelcome() {
     </section>
   );
 }
+

@@ -61,7 +61,7 @@ export const SGN_ORGANIZATION_INFO = {
   postcodeCity: "2517 AE Den Haag",
   country: "Nederland",
   phone: "+31 6 24798887",
-  contactEmail: "info@sy-nl.org",
+  contactEmail: "info@sy-nl.com",
   website: "www.sy-nl.org",
   officialWebsite: SITE_URL,
   kvkNumber: "96718943",
@@ -293,3 +293,4 @@ export const BOARD_OFFICERS = [
   { name: "فاتن رحال", titleAr: "رئيسة مكتب شؤون المرأة والأسرة", titleNl: "Hoofd Vrouwen- en Gezinszaken" },
   { name: "عمر النويلاتي", titleAr: "مسؤول النشاطات والفعاليات", titleNl: "Coördinator Activiteiten & Evenementen" },
 ];
+

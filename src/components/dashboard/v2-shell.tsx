@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { NotificationBell } from "@/components/notification-bell";
 import {
-  BarChart3, Briefcase, Calendar, CheckSquare, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
+  BarChart3, Bell, Briefcase, Calendar, CheckSquare, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Target, UserCog, Users,
   Wallet, X,
@@ -105,12 +105,13 @@ export function V2Shell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [pendingMembersCount, setPendingMembersCount] = useState(0);
+  const [pendingAlerts, setPendingAlerts] = useState<{ pendingMembersCount: number; pendingMembers: Array<{ id: string; nameAr: string; createdAt: string }>; pendingVolunteersCount: number; pendingVolunteers: Array<{ id: string; nameAr: string; createdAt: string }> } | null>(null);
+  const [alertsOpen, setAlertsOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/member/count", { cache: "no-store" })
+    fetch("/api/dashboard/pending-alerts", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data) => setPendingMembersCount(Number(data?.pendingCount || 0)))
+      .then((data) => setPendingAlerts(data))
       .catch(() => { });
   }, []);
 
@@ -196,9 +197,9 @@ export function V2Shell({
                   >
                     <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
                     <span className="truncate">{t(`nav.${item.key}`)}</span>
-                    {item.key === "members" && pendingMembersCount > 0 && (
+                    {item.key === "members" && pendingAlerts && pendingAlerts.pendingMembersCount > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                        {pendingMembersCount}
+                        {pendingAlerts.pendingMembersCount}
                       </span>
                     )}
                   </Link>
@@ -294,6 +295,34 @@ export function V2Shell({
               <span className="text-[#1a5632]">{section}</span>
             </div>
             <div className="flex items-center gap-3">
+              <div className="relative">
+                <button
+                  onClick={() => setAlertsOpen(!alertsOpen)}
+                  className="relative p-2 rounded-xl hover:bg-white/10 transition-colors"
+                >
+                  <Bell size={18} className="text-[#1a5632]" />
+                  {pendingAlerts && (pendingAlerts.pendingMembersCount + pendingAlerts.pendingVolunteersCount) > 0 && (
+                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                      {pendingAlerts.pendingMembersCount + pendingAlerts.pendingVolunteersCount}
+                    </span>
+                  )}
+                </button>
+                {alertsOpen && pendingAlerts && (
+                  <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-2">
+                    <p className="text-xs font-bold p-2 border-b">{t("pendingAlerts")}</p>
+                    {pendingAlerts.pendingMembers.map(m => (
+                      <Link key={m.id} href={`/dashboard/v2/members/${m.id}`} className="block p-2 text-xs hover:bg-slate-50 rounded">
+                        {t("newMember")}: {m.nameAr}
+                      </Link>
+                    ))}
+                    {pendingAlerts.pendingVolunteers.map(v => (
+                      <Link key={v.id} href={`/dashboard/v2/volunteers/${v.id}`} className="block p-2 text-xs hover:bg-slate-50 rounded">
+                        {t("newVolunteer")}: {v.nameAr}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               <NotificationBell />
               <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
                 {formattedDate}
@@ -385,3 +414,4 @@ export function V2Shell({
     </div>
   );
 }
+

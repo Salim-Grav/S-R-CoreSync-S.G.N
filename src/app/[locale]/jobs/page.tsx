@@ -3,9 +3,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { useLocale } from "next-intl";
 import Link from "next/link";
-import { 
-  Briefcase, Search, MapPin, Building2, Clock, Euro, Sparkles, 
-  Filter, CheckCircle2, ArrowRight, ArrowLeft, FileText, Send, 
+import {
+  Briefcase, Search, MapPin, Building2, Clock, Euro, Sparkles,
+  Filter, CheckCircle2, ArrowRight, ArrowLeft, FileText, Send,
   ExternalLink, UserCheck, ShieldCheck, PlusCircle, X, ChevronRight,
   GraduationCap, Utensils, Wrench, Laptop, HeartPulse, Truck, Zap, User
 } from "lucide-react";
@@ -297,8 +297,8 @@ export default function JobsHubPage() {
                 {isAr
                   ? "منصة التوظيف والتدريب المهني للجالية السورية"
                   : isNl
-                  ? "Vacatures & Stages voor de Syrische Gemeenschap in NL"
-                  : "Jobs & Internships Hub for Syrian Community in NL"}
+                    ? "Vacatures & Stages voor de Syrische Gemeenschap in NL"
+                    : "Jobs & Internships Hub for Syrian Community in NL"}
               </span>
             </div>
 
@@ -310,8 +310,8 @@ export default function JobsHubPage() {
               {isAr
                 ? "بوابة تربط الكفاءات وأصحاب المهن والشباب السوريين بأصحاب الشركات والمطاعم والمؤسسات الهولندية. قدم مباشرة، أو استخدم صانع السيرة الذاتية لإنشاء CV متوافق مع معايير هولندا."
                 : isNl
-                ? "Verbindt werkzoekenden en vakmensen met werkgevers in heel Nederland. Solliciteer direct of bouw een professioneel Nederlands CV."
-                : "Connecting talent and professionals with leading employers across the Netherlands. Apply easily or craft your Dutch-standard CV."}
+                  ? "Verbindt werkzoekenden en vakmensen met werkgevers in heel Nederland. Solliciteer direct of bouw een professioneel Nederlands CV."
+                  : "Connecting talent and professionals with leading employers across the Netherlands. Apply easily or craft your Dutch-standard CV."}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -347,7 +347,7 @@ export default function JobsHubPage() {
                   {isAr ? `مرحباً ${savedCv.fullName}، ميزة التقديم الفوري بنقرة واحدة مفعلة!` : isNl ? `Welkom ${savedCv.fullName}, 1-klik solliciteren is actief!` : `Welcome ${savedCv.fullName}, 1-click apply is active!`}
                 </h4>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  {isAr 
+                  {isAr
                     ? `سيرتك الذاتية (${savedCv.jobTitle} - ${savedCv.drivingLicense}) جاهزة ومربوطة بحسابك.`
                     : `Uw CV (${savedCv.jobTitle}) is gekoppeld en klaar voor directe verzending.`}
                 </p>
@@ -373,9 +373,8 @@ export default function JobsHubPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isAr ? "ابحث عن مسمى وظيفي، مهارة، شركة..." : isNl ? "Zoek op functietitel, vaardigheid..." : "Search by job title, skill..."}
-                className={`w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                  isAr ? "pr-10 pl-3" : "pl-10 pr-3"
-                }`}
+                className={`w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${isAr ? "pr-10 pl-3" : "pl-10 pr-3"
+                  }`}
               />
             </div>
 
@@ -574,11 +573,11 @@ export default function JobsHubPage() {
                         </button>
                       </div>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {isAr 
+                        {isAr
                           ? "تم العثور على سيرتك الذاتية من SGN، اضغط على الزر أعلاه لإرسال التقديم بنقرة واحدة."
-                          : isNl 
-                          ? "Uw SGN CV is gereed. Klik hierboven om direct met 1 klik te solliciteren."
-                          : "Your SGN CV is ready. Click above to apply instantly with 1 click."}
+                          : isNl
+                            ? "Uw SGN CV is gereed. Klik hierboven om direct met 1 klik te solliciteren."
+                            : "Your SGN CV is ready. Click above to apply instantly with 1 click."}
                       </p>
                     </div>
                   )}
@@ -722,7 +721,7 @@ export default function JobsHubPage() {
                   : "Are you an employer in the Netherlands looking to hire talented candidates from our community? Get in touch with SGN administration."}
               </p>
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border text-xs text-slate-700 dark:text-slate-300 space-y-1 text-start">
-                <p><strong>{isAr ? "البريد المعتمد:" : "Official Email:"}</strong> jobs@sy-nl.org</p>
+                <p><strong>{isAr ? "البريد المعتمد:" : "Official Email:"}</strong> info@sy-nl.com</p>
                 <p><strong>{isAr ? "واتساب الإدارة:" : "WhatsApp Admin:"}</strong> +31 6 24 79 88 87</p>
               </div>
               <button

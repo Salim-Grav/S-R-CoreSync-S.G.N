@@ -214,7 +214,7 @@ function createDeterministicLegalDocument(params: any) {
         name: isAr ? "منظمة الجالية السورية في هولندا" : "De Syrische Gemeenschap in Nederland",
         address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag",
         kvk: "96718943",
-        email: "info@sy-nl.org",
+        email: "info@sy-nl.com",
         website: "www.sy-nl.org",
         representative: signatory.name,
         representativeTitle: isAr ? signatory.titleAr : signatory.titleNl,
@@ -377,7 +377,7 @@ function createDeterministicLegalDocument(params: any) {
       name: isAr ? "منظمة الجالية السورية في هولندا" : "De Syrische Gemeenschap in Nederland",
       address: "Laan van Meerdervoort 53-D, 2517 AE Den Haag",
       kvk: "96718943",
-      email: "info@sy-nl.org",
+      email: "info@sy-nl.com",
       website: "www.sy-nl.org",
       representative: signatory.name,
       representativeTitle: isAr ? signatory.titleAr : signatory.titleNl,
@@ -462,3 +462,4 @@ function createDeterministicLegalDocument(params: any) {
     },
   };
 }
+

@@ -11,7 +11,7 @@ async function notifyBoardChairByEmail(proposalTitle: string, unitName: string, 
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const chairEmail = process.env.BOARD_CHAIR_EMAIL || process.env.SMTP_USER || "info@sy-nl.org";
+  const chairEmail = process.env.BOARD_CHAIR_EMAIL || process.env.SMTP_USER || "info@sy-nl.com";
   if (!host || !user || !pass) return;
 
   try {
@@ -149,3 +149,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to create proposal" }, { status: 500 });
   }
 }
+

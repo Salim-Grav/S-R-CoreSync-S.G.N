@@ -217,7 +217,7 @@
     "sections": "Sections",
     "quickLinks": "Quick Links",
     "contactUs": "Contact Us",
-    "email": "info@sy-nl.org",
+    "email": "info@sy-nl.com",
     "location": "Netherlands",
     "copyright": "All rights reserved",
     "aboutTitle": "Syrian Community in the Netherlands",
@@ -322,7 +322,7 @@
       "error": "An error occurred while sending. Please try again."
     },
     "info": {
-      "email": "info@sy-nl.org",
+      "email": "info@sy-nl.com",
       "location": "Netherlands",
       "social": "Follow us on social media"
     }
@@ -1826,6 +1826,11 @@
   "activity": {
     "importExcel": "Import from Excel",
     "batchDelete": "Batch delete"
+  },
+  "dashboardV2": {
+    "pendingAlerts": "Pending Alerts",
+    "newMember": "New Membership Application",
+    "newVolunteer": "New Volunteer Application"
   },
   "ai": {
     "defaultSuggestPrompt": "Suggest tasks for the community",

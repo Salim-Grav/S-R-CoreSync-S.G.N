@@ -217,7 +217,7 @@
     "sections": "Rubrieken",
     "quickLinks": "Snelle Links",
     "contactUs": "Contacteer Ons",
-    "email": "info@sy-nl.org",
+    "email": "info@sy-nl.com",
     "location": "Nederland",
     "copyright": "Alle rechten voorbehouden",
     "aboutTitle": "Syrische Gemeenschap in Nederland",
@@ -322,7 +322,7 @@
       "error": "Er is een fout opgetreden bij het verzenden. Probeer het opnieuw."
     },
     "info": {
-      "email": "info@sy-nl.org",
+      "email": "info@sy-nl.com",
       "location": "Nederland",
       "social": "Volg ons op sociale media"
     }
@@ -1826,6 +1826,11 @@
   "activity": {
     "importExcel": "Importeren uit Excel",
     "batchDelete": "Batch verwijderen"
+  },
+  "dashboardV2": {
+    "pendingAlerts": "In afwachting zijnde waarschuwingen",
+    "newMember": "Nieuwe lidmaatschapsaanvraag",
+    "newVolunteer": "Nieuwe vrijwilligersaanvraag"
   },
   "ai": {
     "defaultSuggestPrompt": "Stel taken voor voor de gemeenschap",

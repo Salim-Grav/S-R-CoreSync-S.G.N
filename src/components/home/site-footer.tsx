@@ -160,8 +160,8 @@ export function SiteFooter() {
               </h4>
               <ul className="space-y-2.5 text-xs text-gray-300 w-full flex flex-col items-center">
                 <li className="flex items-center justify-between gap-3 bg-[#0B132B] hover:bg-black/40 py-2.5 px-4 rounded-xl border border-gray-800/80 hover:border-[#CCAA00]/40 w-full transition-all duration-300 group shadow-sm">
-                  <a href="mailto:info@sy-nl.org" className="font-mono text-xs text-gray-300 hover:text-white transition-colors truncate">
-                    info@sy-nl.org
+                  <a href="mailto:info@sy-nl.com" className="font-mono text-xs text-gray-300 hover:text-white transition-colors truncate">
+                    info@sy-nl.com
                   </a>
                   <div className="w-8 h-8 rounded-lg bg-[#1C2541] border border-gray-800 flex items-center justify-center text-[#CCAA00] group-hover:bg-[#CCAA00] group-hover:text-black group-hover:rotate-6 transition-all duration-300 flex-shrink-0">
                     <Mail className="w-4 h-4" />
@@ -225,3 +225,4 @@ export function SiteFooter() {
     </footer>
   );
 }
+

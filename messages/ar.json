@@ -217,7 +217,7 @@
     "sections": "الأقسام",
     "quickLinks": "روابط سريعة",
     "contactUs": "تواصل معنا",
-    "email": "info@sy-nl.org",
+    "email": "info@sy-nl.com",
     "location": "هولندا",
     "copyright": "جميع الحقوق محفوظة",
     "aboutTitle": "الجالية السورية في هولندا",
@@ -322,7 +322,7 @@
       "error": "حدث خطأ أثناء الإرسال. حاول مرة أخرى."
     },
     "info": {
-      "email": "info@sy-nl.org",
+      "email": "info@sy-nl.com",
       "location": "هولندا",
       "social": "تابعنا على وسائل التواصل"
     }
@@ -1826,6 +1826,11 @@
   "activity": {
     "importExcel": "استيراد من Excel",
     "batchDelete": "حذف مجمع"
+  },
+  "dashboardV2": {
+    "pendingAlerts": "التنبيهات المعلّقة",
+    "newMember": "طلب انتساب جديد",
+    "newVolunteer": "طلب تطوع جديد"
   },
   "ai": {
     "defaultSuggestPrompt": "اقترح مهاماً للجالية",
