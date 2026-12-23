@@ -1,4 +1,4 @@
-﻿import { logger } from "@/lib/logger"
+import { logger } from "@/lib/logger"
 
 function ensureAbsolute(url: string, baseUrl: string): string {
   if (url.startsWith("http://") || url.startsWith("https://")) return url
