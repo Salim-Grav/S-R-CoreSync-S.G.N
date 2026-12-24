@@ -6,6 +6,7 @@ import { LocaleSync } from "@/components/locale-sync";
 import { ChatWidget } from "@/components/chat-widget";
 import { NotificationToaster } from "@/components/notification-toaster";
 import { RouteProgress } from "@/components/route-progress";
+import { ScrollProgressBar } from "@/components/ui/scroll-progress";
 import AnnouncementBar from "@/components/announcement-bar";
 import { SITE_URL, siteUrl } from "@/lib/site";
 
@@ -58,6 +59,7 @@ export default async function LocaleLayout({ children }: { children: React.React
     <NextIntlClientProvider locale={locale}>
       <div data-locale={locale} className="contents">
         <RouteProgress />
+        <ScrollProgressBar />
         <LocaleSync />
         <AnnouncementBar />
         {children}

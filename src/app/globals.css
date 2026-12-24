@@ -299,3 +299,36 @@
     transform: none !important;
   }
 }
+
+/* Global Institutional Polish (Emerald + Gold) */
+::selection {
+  background-color: rgba(200, 168, 78, 0.28);
+  color: inherit;
+}
+
+.dark ::selection {
+  background-color: rgba(200, 168, 78, 0.35);
+  color: #f8fafc;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 168, 78, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 168, 78, 0.65);
+}

@@ -12,7 +12,6 @@ import { EventsAndOffices } from "@/components/home/events-and-offices";
 import { MediaCenter } from "@/components/home/media-center";
 import { HomeProvinceMap } from "@/components/home/home-province-map";
 import { CommunityStats } from "@/components/community-stats";
-import { ScrollProgressBar } from "@/components/ui/scroll-progress";
 import { TemplatesShowcase } from "@/components/home/templates-showcase";
 
 interface PostData {
@@ -108,7 +107,6 @@ export function HomePageClient({
 
   return (
     <div dir="auto" className="min-h-screen bg-background text-foreground">
-      <ScrollProgressBar />
       <TopBar />
       <SiteHeader />
       <BreakingNews excludeSlugs={gridSlugs} />
