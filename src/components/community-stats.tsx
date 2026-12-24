@@ -67,10 +67,10 @@ export function CommunityStats() {
   const [stats, setStats] = useState<StatsData>(defaultStats);
 
   const cards = [
-    { key: "posts" as const, icon: Newspaper, label: t('articles'), gradient: "from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700", lineColor: "bg-blue-500" },
-    { key: "users" as const, icon: Users, label: t('members'), gradient: "from-teal-500 to-emerald-600 dark:from-teal-600 dark:to-emerald-700", lineColor: "bg-teal-500" },
-    { key: "events" as const, icon: Calendar, label: t('events'), gradient: "from-orange-500 to-amber-600 dark:from-orange-600 dark:to-amber-700", lineColor: "bg-orange-500" },
-    { key: "totalViews" as const, icon: Eye, label: t('views'), gradient: "from-pink-500 to-purple-600 dark:from-pink-600 dark:to-purple-700", lineColor: "bg-pink-500" },
+    { key: "posts" as const, icon: Newspaper, label: t('articles'), gradient: "from-[#1a5632] to-emerald-700", lineColor: "bg-[#1a5632] dark:bg-[#c8a84e]" },
+    { key: "users" as const, icon: Users, label: t('members'), gradient: "from-[#c8a84e] to-amber-600", lineColor: "bg-[#c8a84e]" },
+    { key: "events" as const, icon: Calendar, label: t('events'), gradient: "from-emerald-700 to-[#1a5632]", lineColor: "bg-[#1a5632] dark:bg-emerald-500" },
+    { key: "totalViews" as const, icon: Eye, label: t('views'), gradient: "from-amber-600 to-[#c8a84e]", lineColor: "bg-[#c8a84e]" },
   ];
 
   useEffect(() => {
@@ -83,22 +83,22 @@ export function CommunityStats() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 md:py-16 my-8 rounded-3xl border border-gray-100 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/40 backdrop-blur-md shadow-sm">
+    <section className="relative overflow-hidden w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 md:py-16 my-8 rounded-3xl border border-[#1a5632]/15 dark:border-[#c8a84e]/20 bg-white/70 dark:bg-slate-950/60 backdrop-blur-md shadow-sm">
       {/* Decorative ambient background glows */}
-      <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-purple-500/5 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-80 h-80 bg-teal-500/5 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#c8a84e]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-80 h-80 bg-[#1a5632]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative flex flex-col items-center text-center mb-12">
         {/* Clean bold heading without underline */}
-        <h2 className="text-3xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-6">
+        <h2 className="text-3xl md:text-5xl font-black text-[#1a5632] dark:text-white tracking-tight mb-6">
           {t('title')}
         </h2>
 
-        {/* Badge: styled with pulsing dot to show live status */}
-        <div className="inline-flex items-center gap-2 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-xs font-semibold px-4 py-1.5 rounded-full border border-purple-100/80 dark:border-purple-900/30 shadow-sm">
+        {/* Badge: styled with pulsing gold dot to show live status */}
+        <div className="inline-flex items-center gap-2 bg-[#c8a84e]/12 dark:bg-[#c8a84e]/15 text-[#8a6d1f] dark:text-[#f3e4b2] text-xs font-semibold px-4 py-1.5 rounded-full border border-[#c8a84e]/35 shadow-sm">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c8a84e] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c8a84e]"></span>
           </span>
           <TrendingUp className="w-3.5 h-3.5" />
           {t('badge')}
@@ -112,7 +112,7 @@ export function CommunityStats() {
           return (
             <div 
               key={card.key} 
-              className="group relative bg-white dark:bg-gray-900/40 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100/80 dark:border-gray-800/60 overflow-hidden"
+              className="group relative bg-white dark:bg-slate-900/50 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-[#1a5632]/10 dark:border-[#c8a84e]/20 hover:border-[#c8a84e]/55 overflow-hidden"
             >
               {/* Subtle gradient glow on card hover */}
               <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300 pointer-events-none`} />
