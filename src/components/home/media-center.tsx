@@ -61,7 +61,7 @@ export function MediaCenter({ videos = [] }: { videos?: VideoItem[] }) {
   return (
     <section
       dir={isRtl ? "rtl" : "ltr"}
-      className="bg-[#0b132b] text-white py-12 sm:py-16 border-y border-white/5"
+      className="bg-[#07110b] text-white py-12 sm:py-16 border-y border-[#c8a84e]/20"
     >
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-5 border-b border-white/10">

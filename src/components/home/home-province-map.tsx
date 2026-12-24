@@ -59,14 +59,14 @@ export function HomeProvinceMap() {
       className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pb-16 mt-2"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100/80 dark:from-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl bg-gradient-to-br from-emerald-50/40 to-amber-50/30 dark:from-[#07110b] dark:to-slate-950 border border-[#1a5632]/15 dark:border-[#c8a84e]/25 p-5 sm:p-8 shadow-sm">
         {/* Section Header (replaces top banner from artwork) */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-4 py-1.5 rounded-full border border-emerald-200/60 dark:border-emerald-900/30 mb-3">
-            <MapPin className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 bg-[#c8a84e]/12 dark:bg-[#c8a84e]/15 text-[#8a6d1f] dark:text-[#f3e4b2] text-xs font-semibold px-4 py-1.5 rounded-full border border-[#c8a84e]/35 mb-3">
+            <MapPin className="w-3.5 h-3.5 text-[#c8a84e]" />
             <span>{tpm("liveDbStatsBadge")}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1a5632] dark:text-white tracking-tight">
             {tpm("headerTitle")}
           </h2>
           <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto">

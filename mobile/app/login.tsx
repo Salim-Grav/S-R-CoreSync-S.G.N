@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, ImageBackground } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { COLORS } from "../constants/colors";
@@ -33,8 +33,35 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: "center", padding: 24 }}>
-      <View style={{ backgroundColor: COLORS.card, borderRadius: 24, padding: 24, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5 }}>
+    <ImageBackground
+      source={require("../assets/hero-damascus.jpg")}
+      style={{ flex: 1, justifyContent: "center", padding: 24 }}
+      resizeMode="cover"
+    >
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(7, 17, 11, 0.78)",
+        }}
+      />
+      <View
+        style={{
+          backgroundColor: COLORS.card,
+          borderRadius: 24,
+          padding: 24,
+          borderWidth: 1,
+          borderColor: "rgba(200, 168, 78, 0.35)",
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.25,
+          shadowRadius: 16,
+          elevation: 8,
+        }}
+      >
         <Text style={{ fontSize: 24, fontWeight: "bold", color: COLORS.primary, textAlign: "center", marginBottom: 8 }}>
           {t("login.title")}
         </Text>
@@ -49,7 +76,7 @@ export default function LoginScreen() {
           placeholderTextColor={COLORS.textSecondary}
           keyboardType="email-address"
           autoCapitalize="none"
-          style={{ borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 14, marginBottom: 12, textAlign: isRTL ? "right" : "left" }}
+          style={{ borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 14, marginBottom: 12, textAlign: isRTL ? "right" : "left", color: COLORS.text }}
         />
 
         <TextInput
@@ -58,13 +85,13 @@ export default function LoginScreen() {
           placeholder={t("login.passwordPlaceholder")}
           placeholderTextColor={COLORS.textSecondary}
           secureTextEntry
-          style={{ borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 14, marginBottom: 24, textAlign: isRTL ? "right" : "left" }}
+          style={{ borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 14, marginBottom: 24, textAlign: isRTL ? "right" : "left", color: COLORS.text }}
         />
 
         <TouchableOpacity
           onPress={handleLogin}
           disabled={loading}
-          style={{ backgroundColor: COLORS.primary, borderRadius: 12, paddingVertical: 14, alignItems: "center" }}
+          style={{ backgroundColor: COLORS.primary, borderRadius: 12, paddingVertical: 14, alignItems: "center", borderWidth: 1, borderColor: "rgba(200, 168, 78, 0.4)" }}
         >
           {loading ? (
             <ActivityIndicator color="#fff" />
@@ -74,9 +101,9 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => router.push("/register")} style={{ marginTop: 16, alignItems: "center" }}>
-          <Text style={{ color: COLORS.primary, fontSize: 14 }}>{t("login.noAccount")}</Text>
+          <Text style={{ color: COLORS.accent, fontSize: 14, fontWeight: "600" }}>{t("login.noAccount")}</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </ImageBackground>
   );
 }

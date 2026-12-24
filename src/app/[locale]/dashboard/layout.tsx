@@ -18,11 +18,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (status === "loading" || !session) {
     return (
-      <div className="min-h-screen bg-[#f6f7f4] flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-[#1a5632] border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-[#f6f7f4] dark:bg-[#07110b] flex items-center justify-center">
+        <div className="animate-spin w-9 h-9 border-4 border-[#c8a84e] border-t-[#1a5632] rounded-full" />
       </div>
     );
   }
 
-  return <div className="min-h-screen bg-[#f6f7f4]">{children}</div>;
+  return <div className="min-h-screen bg-[#f6f7f4] dark:bg-[#07110b] transition-colors">{children}</div>;
 }

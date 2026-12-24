@@ -255,3 +255,80 @@
 .bg-repeating-lines {
   background-image: repeating-linear-gradient(135deg, transparent, transparent 2px, rgba(255, 255, 255, 0.1) 2px, rgba(255, 255, 255, 0.1) 4px);
 }
+
+/* Institutional Hero Animations */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slow-zoom {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.hero-anim-line {
+  opacity: 0;
+  animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-anim-d1 { animation-delay: 0.08s; }
+.hero-anim-d2 { animation-delay: 0.22s; }
+.hero-anim-d3 { animation-delay: 0.38s; }
+.hero-anim-d4 { animation-delay: 0.54s; }
+
+.animate-hero-zoom {
+  animation: hero-slow-zoom 22s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim-line,
+  .animate-hero-zoom {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Global Institutional Polish (Emerald + Gold) */
+::selection {
+  background-color: rgba(200, 168, 78, 0.28);
+  color: inherit;
+}
+
+.dark ::selection {
+  background-color: rgba(200, 168, 78, 0.35);
+  color: #f8fafc;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 168, 78, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 168, 78, 0.65);
+}

@@ -12,6 +12,7 @@ import { EventsAndOffices } from "@/components/home/events-and-offices";
 import { MediaCenter } from "@/components/home/media-center";
 import { HomeProvinceMap } from "@/components/home/home-province-map";
 import { CommunityStats } from "@/components/community-stats";
+import { TemplatesShowcase } from "@/components/home/templates-showcase";
 
 interface PostData {
   id: string;
@@ -115,6 +116,9 @@ export function HomePageClient({
 
       {/* 2) الجالية في أرقام — مباشرة تحت البطل */}
       <CommunityStats />
+
+      {/* 3) معرض القوالب المؤسسية الجاهزة مع تأثير Spotlight التفاعلي */}
+      <TemplatesShowcase />
 
       {/* 3) شبكة الأخبار غير المتماثلة (Jannah) — أخبار الجالية / هولندا / سوريا بلا أي تكرار */}
       <main className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-6">
