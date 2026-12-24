@@ -135,7 +135,7 @@ describe("POST /api/payments/webhook — دفعة مؤكَّدة", () => {
     const notifs = db.notification.createMany.mock.calls[0][0].data;
     expect(notifs[0].userId).toBe("admin1");
     expect(notifs[0].link).toBe("/dashboard/v2/finance");
-    expect(notifs[0].message).toContain("٤٩.٠٠");
+    expect(notifs[0].message).toContain("49.00");
   });
 
   it("donation paid → تبرّع مدفوع بالمبلغ الحقيقي من Mollie فقط", async () => {
