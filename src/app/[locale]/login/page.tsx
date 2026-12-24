@@ -87,32 +87,35 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex" dir={isRtl ? "rtl" : "ltr"}>
-      {/* الجانب الأيمن: الخلفية الزخرفية */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#0f3d23] via-[#1a5632] to-[#2d7a4a] flex-col items-center justify-center p-12 relative overflow-hidden">
-        {/* دوائر زخرفية */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-64 h-64 bg-white/5 rounded-full translate-x-1/2 translate-y-1/2" />
-        <div className="absolute top-1/2 left-1/2 w-32 h-32 bg-[#c8a84e]/20 rounded-full -translate-x-1/2 -translate-y-1/2" />
+      {/* الجانب الأيمن: الخلفية المعمارية السينمائية */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#07110b] flex-col items-center justify-center p-12 relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center animate-hero-zoom pointer-events-none"
+          style={{ backgroundImage: "url('/hero-damascus.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#07110b]/88 via-[#0d2e1a]/78 to-[#07110b]/85 pointer-events-none" />
+        <div className="absolute top-0 left-0 w-96 h-96 bg-[#c8a84e]/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
         <div className="relative z-10 text-center text-white">
-          <SgnLogo size={128} className="mx-auto mb-8" />
-          <div className="flex items-center gap-2 justify-center mb-4" dir={isRtl ? "rtl" : "ltr"}>
+          <SgnLogo size={128} className="hero-anim-line hero-anim-d1 mx-auto mb-8 drop-shadow-lg" />
+          <div className="hero-anim-line hero-anim-d2 flex items-center gap-2 justify-center mb-4" dir={isRtl ? "rtl" : "ltr"}>
             <FreeSyrianFlag className="w-9 h-6 flex-shrink-0 transition-transform hover:scale-105" />
             <h2 className="text-2xl sm:text-3xl font-bold text-white leading-none">{tSite("shortTitle")}</h2>
             <DutchFlag className="w-9 h-6 flex-shrink-0 transition-transform hover:scale-105" />
           </div>
-          <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-sm mx-auto">
+          <p className="hero-anim-line hero-anim-d3 text-white/80 text-base sm:text-lg leading-relaxed max-w-sm mx-auto">
             {t("loginBannerDesc")}
           </p>
-          <div className="mt-12 grid grid-cols-3 gap-6 text-center">
+          <div className="hero-anim-line hero-anim-d4 mt-12 grid grid-cols-3 gap-6 text-center">
             {[
               { num: "+5000", label: t("activeMembers") },
               { num: "+200", label: t("eventsCountLabel") },
               { num: "+100", label: t("volunteersCountLabel") },
             ].map((s) => (
-              <div key={s.label} className="bg-white/10 rounded-2xl p-4 border border-white/10">
+              <div key={s.label} className="bg-black/35 backdrop-blur-md rounded-2xl p-4 border border-[#c8a84e]/25 hover:border-[#c8a84e]/55 transition-colors">
                 <div className="text-2xl font-bold text-[#c8a84e]">{s.num}</div>
-                <div className="text-white/70 text-sm mt-1">{s.label}</div>
+                <div className="text-white/75 text-sm mt-1">{s.label}</div>
               </div>
             ))}
           </div>
