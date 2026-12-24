@@ -63,6 +63,15 @@ export default function DashboardV2Page() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
 
+  const [greetingKey, setGreetingKey] = useState<"greeting" | "greetingMorning" | "greetingAfternoon" | "greetingEvening">("greeting");
+
+  useEffect(() => {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) setGreetingKey("greetingMorning");
+    else if (h >= 12 && h < 18) setGreetingKey("greetingAfternoon");
+    else setGreetingKey("greetingEvening");
+  }, []);
+
   const [stats, setStats] = useState<Stats | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [loading, setLoading] = useState(true);
@@ -178,7 +187,7 @@ export default function DashboardV2Page() {
                 {t("officialDashboard")} · {t("communityName")}
               </p>
               <h1 className="text-2xl font-black tracking-tight sm:text-[32px]">
-                {t("greeting", { name: session?.user?.name ?? "" })}
+                {t(greetingKey, { name: session?.user?.name ?? "" })}
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65">{t("subtitle")}</p>
             </div>
