@@ -139,8 +139,8 @@ export async function GET(request: NextRequest) {
       };
       overallStatus = "degraded";
     }
-  } else if (process.env.NODE_ENV === "production" || process.env.VERCEL === "1") {
-    // Redis مطلوب في الإنتاج: غيابه لا يُخفى كحالة «ok» لأن الحدّ يصبح لكل نسخة وحدها.
+  } else if (process.env.VERCEL === "1") {
+    // Redis مطلوب على Vercel Serverless فقط؛ على سيرفر VPS واحد (Coolify) يكفي المخزن المحلي بالذاكرة.
     checks.redis = {
       status: "error",
       responseTime: 0,
