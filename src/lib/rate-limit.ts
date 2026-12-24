@@ -152,7 +152,8 @@ export function createSharedRateLimiter(options: SharedRateLimiterOptions): Shar
     try {
       const redis = await getRedis();
       if (redis) {
-        const count = (await redis.get<number>(redisKey(key))) ?? 0;
+        const raw = await (redis as { get: (k: string) => Promise<unknown> }).get(redisKey(key));
+        const count = Number(raw ?? 0) || 0;
         return Math.max(0, maxRequests - count);
       }
     } catch {
