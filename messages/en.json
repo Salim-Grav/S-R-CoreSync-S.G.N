@@ -1005,7 +1005,7 @@
     "emailConfirmFooter": "Together we build an integrated community that reflects our values and rich heritage",
     "adminEmailSubject": "New Membership Application from {name}",
     "adminEmailBody": "New Membership Application",
-    "activateTitle": "Activate your membership in one click",
+    "activateTitle": "Start fast registration with Google or Facebook",
     "activateBody": "Sign in with Facebook or Google and your basic details are filled in automatically — no new password needed.",
     "activateCta": "Continue with Facebook",
     "activateGoogleCta": "Continue with Google",
