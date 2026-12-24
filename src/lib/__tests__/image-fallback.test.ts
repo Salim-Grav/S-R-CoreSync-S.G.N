@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { PLACEHOLDER_IMG, resolveImage, getUniqueImageUrl, getPremiumPlaceholder, remoteMediaUrl } from "../image-fallback";
 
 describe("PLACEHOLDER_IMG", () => {
