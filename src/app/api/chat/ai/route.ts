@@ -7,7 +7,7 @@ import { applyGuardrails } from "@/lib/guardrails";
 import { logger } from "@/lib/logger";
 import { logAIUsage } from "@/lib/ai/usage";
 
-const chatLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat", failClosed: true });
+const chatLimiter = createSharedRateLimiter({ maxRequests: 30, windowMs: 60_000, name: "ai-chat", failClosed: false });
 
 export async function GET(req: Request) {
   const user = await getSessionUser(req);
