@@ -4237,5 +4237,20 @@
     "cooperationPlan": "Proposed Cooperation Plan",
     "submitBtn": "Submit Partnership Request",
     "successMsg": "Your organization registration has been received and will be reviewed shortly."
+  },
+  "templatesShowcase": {
+    "badge": "Unified Institutional Templates",
+    "title": "Institutional Templates Showcase",
+    "subtitle": "Standardized layouts sharing the emerald & gold identity for community and partner organizations.",
+    "open": "Preview section",
+    "item1Tag": "Template 01 — Overview",
+    "item1Title": "Organization Landing",
+    "item1Desc": "Mission, vision, impact counters, and upcoming events in a calm, trustworthy layout.",
+    "item2Tag": "Template 02 — Portal",
+    "item2Title": "Membership & Volunteers",
+    "item2Desc": "Member registration, committee assignments, and volunteer tracking.",
+    "item3Tag": "Template 03 — Governance",
+    "item3Title": "Reports & Transparency",
+    "item3Desc": "Archive annual reports, finances, and internal bylaws clearly for members and donors."
   }
 }
