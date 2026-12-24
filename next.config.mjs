@@ -42,7 +42,7 @@ const nextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 768, 1024, 1280, 1536],
+    deviceSizes: [640, 768, 1024, 1280, 1536, 1920, 2560, 3840],
     remotePatterns: [
       // صور الأخبار الخارجية: نسمح بأي نطاق عبر https أو http حتى لا يرفضها محسّن الصور
       {
