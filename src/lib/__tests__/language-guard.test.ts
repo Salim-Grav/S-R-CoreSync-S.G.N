@@ -45,10 +45,10 @@ describe("isPureLocaleText — قاعدة العزل اللغوي الصارم",
 });
 
 describe("formatLocalizedNumber — الأرقام حسب اللغة", () => {
-  it("uses Arabic-Indic digits (never Latin) for the ar locale", () => {
+  it("uses standard Arabic numerals (0-9) for the ar locale", () => {
     const out = formatLocalizedNumber(1234, "ar");
-    expect(ARABIC_INDIC.test(out)).toBe(true);
-    expect(LATIN_DIGIT.test(out)).toBe(false);
+    expect(LATIN_DIGIT.test(out)).toBe(true);
+    expect(ARABIC_INDIC.test(out)).toBe(false);
   });
 
   it("uses Latin digits (never Arabic-Indic) for en / nl", () => {
@@ -59,10 +59,10 @@ describe("formatLocalizedNumber — الأرقام حسب اللغة", () => {
     }
   });
 
-  it("keeps the ar output free of Latin digits for decimals too", () => {
+  it("keeps the ar output in standard Arabic numerals (0-9) for decimals too", () => {
     const out = formatLocalizedNumber("42.5", "ar");
-    expect(LATIN_DIGIT.test(out)).toBe(false);
-    expect(ARABIC_INDIC.test(out)).toBe(true);
+    expect(LATIN_DIGIT.test(out)).toBe(true);
+    expect(ARABIC_INDIC.test(out)).toBe(false);
   });
 
   it("returns the raw value for non-numeric input", () => {
@@ -76,15 +76,15 @@ describe("formatLocalizedNumber — الأرقام حسب اللغة", () => {
 });
 
 describe("formatLocalizedDigits — تحويل الأرقام حسب اللغة", () => {
-  it("converts Latin digits to Arabic-Indic for the ar locale", () => {
-    expect(formatLocalizedDigits("2026-11-23", "ar")).toBe("٢٠٢٦-١١-٢٣");
-    expect(formatLocalizedDigits(123, "ar")).toBe("١٢٣");
+  it("normalizes digits to standard Arabic numerals (0-9) for the ar locale", () => {
+    expect(formatLocalizedDigits("2026-11-23", "ar")).toBe("2026-11-23");
+    expect(formatLocalizedDigits(123, "ar")).toBe("123");
   });
 
   it("preserves non-digit characters (dates, currency) in ar", () => {
     const out = formatLocalizedDigits("15/10/2026", "ar");
-    expect(out).toBe("١٥/١٠/٢٠٢٦");
-    expect(LATIN_DIGIT.test(out)).toBe(false);
+    expect(out).toBe("15/10/2026");
+    expect(ARABIC_INDIC.test(out)).toBe(false);
   });
 
   it("converts Arabic-Indic digits back to Latin for en / nl", () => {
