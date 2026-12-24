@@ -639,7 +639,7 @@ export default function MembershipForm() {
                     <div className="grid grid-cols-2 gap-3">
                       <button type="button" onClick={() => { if (verifyMethod !== "whatsapp") { setVerifyMethod("whatsapp"); clearOtpVerification(); } }}
                         aria-pressed={verifyMethod === "whatsapp"}
-                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "whatsapp" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "whatsapp" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-stone-50 border-stone-200 text-slate-800 hover:border-emerald-300"}`}>
                         {verifyMethod === "whatsapp" && (
                           <span className="absolute top-2 end-2 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
                             <Check className="w-3 h-3" />
@@ -650,7 +650,7 @@ export default function MembershipForm() {
                       </button>
                       <button type="button" onClick={() => { if (verifyMethod !== "email") { setVerifyMethod("email"); clearOtpVerification(); } }}
                         aria-pressed={verifyMethod === "email"}
-                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "email" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-white border-slate-200 text-slate-800 hover:border-emerald-300"}`}>
+                        className={`relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 text-sm font-bold transition-all ${verifyMethod === "email" ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm" : "bg-stone-50 border-stone-200 text-slate-800 hover:border-emerald-300"}`}>
                         {verifyMethod === "email" && (
                           <span className="absolute top-2 end-2 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
                             <Check className="w-3 h-3" />
@@ -673,7 +673,7 @@ export default function MembershipForm() {
                   </div>
                 )}
                 <div className="flex gap-4">
-                  <button type="button" onClick={prevStep} disabled={otpSending} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">{t("prev")}</button>
+                  <button type="button" onClick={prevStep} disabled={otpSending} className="flex-1 bg-stone-100 text-slate-700 border-2 border-stone-200 font-bold py-5 rounded-2xl hover:bg-stone-200 transition disabled:opacity-50 disabled:cursor-not-allowed">{t("prev")}</button>
                   <button type="button" onClick={nextStep} disabled={otpSending} className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-900/20 disabled:opacity-50 disabled:transform-none disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     {otpSending ? <><Loader2 className="w-5 h-5 animate-spin" /> {t("next")}</> : t("next")}
                   </button>
@@ -718,7 +718,7 @@ export default function MembershipForm() {
                   )}
                 </div>
                 <div className="flex gap-4">
-                  <button type="button" onClick={prevStep} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition">{t("prev")}</button>
+                  <button type="button" onClick={prevStep} className="flex-1 bg-stone-100 text-slate-700 border-2 border-stone-200 font-bold py-5 rounded-2xl hover:bg-stone-200 transition">{t("prev")}</button>
                   <button type="button" onClick={nextStep} disabled={!otpVerified}
                     className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl shadow-xl transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:transform-none">
                     {t("next")}
@@ -745,7 +745,7 @@ export default function MembershipForm() {
                         )}
                       </div>
                       <textarea value={form[field]} onChange={e => updateField(field, e.target.value)}
-                        className="w-full p-4 text-sm bg-gray-50 border-2 border-transparent rounded-2xl h-24 resize-none transition-all focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        className="w-full p-4 text-sm bg-stone-50 text-slate-900 placeholder:text-slate-400 border-2 border-stone-200 rounded-2xl h-24 resize-none transition-all focus:border-emerald-700 focus:bg-white focus:outline-none"
                         placeholder={field === "expNl" ? t("expNlPlaceholder") : t("expOutsidePlaceholder")} />
                     </div>
                   ))}
@@ -760,7 +760,7 @@ export default function MembershipForm() {
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <button type="button" onClick={prevStep} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition">{t("prev")}</button>
+                  <button type="button" onClick={prevStep} className="flex-1 bg-stone-100 text-slate-700 border-2 border-stone-200 font-bold py-5 rounded-2xl hover:bg-stone-200 transition">{t("prev")}</button>
                   <button type="submit" disabled={status === "loading"}
                     className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl shadow-xl transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:transform-none flex items-center justify-center gap-2">
                     {status === "loading" ? <><Loader2 className="w-5 h-5 animate-spin" /> {t("submitting")}</> : t("submit")}
