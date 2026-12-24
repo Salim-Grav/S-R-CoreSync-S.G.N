@@ -82,11 +82,15 @@ export async function POST(req: Request) {
     const linkedUserId: string | null = session?.user?.id || null;
 
     // 1) التحقق من توكن إثبات الملكية الصادر عن /api/otp/verify دون استهلاكه بعد
-    const pendingVerification = await resolveOtpVerification({
-      token: body.verificationToken,
-      identifiers: [whatsappClean, memberEmailForDb],
-    });
-    if (!pendingVerification) {
+    // إذا كان المستخدم مسجّل دخول عبر جلسة موثّقة (Google/Facebook) وبريده مطابق، يُعفى من OTP المكرر.
+    const isSessionEmailVerified = Boolean(session?.user?.email && memberEmailForDb && session.user.email.trim().toLowerCase() === memberEmailForDb);
+    const pendingVerification = isSessionEmailVerified
+      ? null
+      : await resolveOtpVerification({
+          token: body.verificationToken,
+          identifiers: [whatsappClean, memberEmailForDb],
+        });
+    if (!isSessionEmailVerified && !pendingVerification) {
       return NextResponse.json({ error: t(req, "api.otpVerificationRequired") }, { status: 403 });
     }
 
@@ -105,6 +109,7 @@ export async function POST(req: Request) {
           select: { id: true },
         });
         const emailOwnershipVerified =
+          pendingVerification !== null &&
           pendingVerification.channel === "email" &&
           normalizeOtpIdentifier(pendingVerification.identifier) === normalizeOtpIdentifier(memberEmailForDb);
         if (existingUserByEmail && !emailOwnershipVerified) {
@@ -114,14 +119,19 @@ export async function POST(req: Request) {
     }
 
     // 3) استهلاك ذرّي للتوكن (مرة واحدة فقط، خلال 20 دقيقة) قبل أي كتابة
-    const consumed = await consumeOtpVerification(pendingVerification.id);
-    if (!consumed) {
-      return NextResponse.json({ error: t(req, "api.otpVerificationRequired") }, { status: 403 });
+    let verification: { identifier: string; channel: string };
+    if (isSessionEmailVerified && memberEmailForDb) {
+      verification = { identifier: memberEmailForDb, channel: "email" };
+    } else {
+      const consumed = pendingVerification ? await consumeOtpVerification(pendingVerification.id) : false;
+      if (!consumed || !pendingVerification) {
+        return NextResponse.json({ error: t(req, "api.otpVerificationRequired") }, { status: 403 });
+      }
+      verification = {
+        identifier: pendingVerification.identifier,
+        channel: pendingVerification.channel,
+      };
     }
-    const verification = {
-      identifier: pendingVerification.identifier,
-      channel: pendingVerification.channel,
-    };
 
     // تحديث حساب الجلسة (إن وُجد) — الهاتف يُحدَّث فقط إذا كانت قناته هي الموثّقة
     if (linkedUserId && provinceCode) {

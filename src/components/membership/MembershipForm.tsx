@@ -360,7 +360,10 @@ export default function MembershipForm() {
       setStatus("error"); setMsg(t("agreementRequired"));
       return;
     }
-    if (!otpToken) {
+    const sessionEmail = session?.user?.email?.trim().toLowerCase();
+    const formEmail = form.email?.trim().toLowerCase();
+    const isSessionVerified = Boolean(sessionEmail && formEmail && sessionEmail === formEmail);
+    if (!otpToken && !isSessionVerified) {
       setStatus("error"); setMsg(t(otpRequiredKey));
       return;
     }
