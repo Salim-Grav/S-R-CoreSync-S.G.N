@@ -47,6 +47,27 @@ const NL_PROVINCES = [
   "Overijssel", "Flevoland", "Groningen", "Friesland", "Drenthe", "Zeeland", "Limburg",
 ];
 
+const NL_CITIES_BY_PROVINCE: Record<string, string[]> = {
+  "Noord-Holland": ["Amsterdam", "Haarlem", "Zaanstad", "Alkmaar", "Hilversum", "Amstelveen", "Hoofddorp", "Hoorn", "Purmerend", "Den Helder"],
+  "Zuid-Holland": ["Rotterdam", "Den Haag", "Leiden", "Dordrecht", "Zoetermeer", "Delft", "Gouda", "Alphen aan den Rijn", "Schiedam", "Vlaardingen"],
+  "Utrecht": ["Utrecht", "Amersfoort", "Veenendaal", "Zeist", "Nieuwegein", "Woerden", "Houten", "Soest"],
+  "Noord-Brabant": ["Eindhoven", "Tilburg", "Breda", "'s-Hertogenbosch", "Helmond", "Roosendaal", "Oss", "Bergen op Zoom"],
+  "Gelderland": ["Nijmegen", "Arnhem", "Apeldoorn", "Ede", "Doetinchem", "Tiel", "Harderwijk", "Zutphen", "Wageningen"],
+  "Overijssel": ["Enschede", "Zwolle", "Deventer", "Almelo", "Hengelo", "Kampen"],
+  "Limburg": ["Maastricht", "Venlo", "Sittard-Geleen", "Heerlen", "Roermond", "Weert"],
+  "Friesland": ["Leeuwarden", "Drachten", "Sneek", "Heerenveen", "Harlingen"],
+  "Groningen": ["Groningen", "Veendam", "Stadskanaal", "Delfzijl", "Hoogezand"],
+  "Drenthe": ["Assen", "Emmen", "Hoogeveen", "Meppel", "Coevorden"],
+  "Flevoland": ["Almere", "Lelystad", "Dronten", "Emmeloord", "Zeewolde"],
+  "Zeeland": ["Middelburg", "Vlissingen", "Goes", "Terneuzen", "Zierikzee"],
+};
+
+const COMMON_PROFESSIONS = [
+  "مهندس برمجيات", "طبيب", "صيدلي", "ممرض", "معلم", "محاسب", "محامي", "مهندس مدني",
+  "مهندس كهرباء", "مترجم", "صحفي", "طاهٍ / شيف", "سائق", "نجار", "فني صيانة",
+  "مصمم غرافيك", "طالب", "صاحب عمل حر", "موظف إداري", "مساعد رعاية صحية",
+];
+
 function Logo() {
   return (
     <div className="flex justify-center mb-4">
@@ -578,6 +599,7 @@ export default function MembershipForm() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("nlProvincie")}</label>
+
                     <select value={form.nlProvincie} onChange={e => updateField("nlProvincie", e.target.value)} required className={selectClass} title={t("nlProvincie")}>
                       <option value="">{t("nlProvinciePlaceholder")}</option>
                       {NL_PROVINCES.map(p => <option key={p}>{p}</option>)}
@@ -585,7 +607,20 @@ export default function MembershipForm() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("nlCity")}</label>
-                    <input type="text" value={form.nlCity} onChange={e => updateField("nlCity", e.target.value)} required className={inputClass} placeholder={t("nlCityPlaceholder")} />
+                    <input
+                      type="text"
+                      list="nl-cities-list"
+                      value={form.nlCity}
+                      onChange={e => updateField("nlCity", e.target.value)}
+                      required
+                      className={inputClass}
+                      placeholder={t("nlCityPlaceholder")}
+                    />
+                    <datalist id="nl-cities-list">
+                      {(NL_CITIES_BY_PROVINCE[form.nlProvincie] || []).map((city) => (
+                        <option key={city} value={city} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
                 {isEnabled("educationLevel") && (
@@ -622,7 +657,19 @@ export default function MembershipForm() {
                     {isEnabled("profession") && (
                       <div className="space-y-2">
                         <label className="text-sm font-bold text-slate-700 mr-2">{t("profession")}</label>
-                        <input type="text" value={form.profession || ""} onChange={e => updateField("profession", e.target.value)} className={inputClass} placeholder={t("professionPlaceholder")} />
+                        <input
+                          type="text"
+                          list="professions-list"
+                          value={form.profession || ""}
+                          onChange={e => updateField("profession", e.target.value)}
+                          className={inputClass}
+                          placeholder={t("professionPlaceholder")}
+                        />
+                        <datalist id="professions-list">
+                          {COMMON_PROFESSIONS.map((prof) => (
+                            <option key={prof} value={prof} />
+                          ))}
+                        </datalist>
                       </div>
                     )}
                     {isEnabled("skills") && (
@@ -662,7 +709,7 @@ export default function MembershipForm() {
                     </div>
                   </div>
                 )}
-                {form.email && !form.whatsapp && (
+                {form.email && !form.whatsapp && !(session?.user?.email && session.user.email.trim().toLowerCase() === form.email.trim().toLowerCase()) && (
                   <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 text-sm text-amber-800">
                     {t("willVerifyByEmail")}
                   </div>
