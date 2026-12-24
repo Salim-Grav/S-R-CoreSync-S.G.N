@@ -41,11 +41,8 @@ export interface PrayerTimesResult {
   };
 }
 
-const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 export function toArabicDigits(str: string | number | null | undefined): string {
-  if (str === null || str === undefined) return "";
-  const s = String(str);
-  return s.replace(/[0-9]/g, (d) => ARABIC_DIGITS[parseInt(d, 10)] ?? d);
+  return toStandardNumbers(str);
 }
 
 /** Converts Eastern Arabic digits (٠-٩ / ۰-۹) to standard 0-9 digits for en/nl. */

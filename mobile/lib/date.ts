@@ -18,7 +18,7 @@ export function formatDate(
 
   let resolvedLocale = "en-US";
   if (locale === "ar") {
-    resolvedLocale = "ar-EG-u-nu-arab";
+    resolvedLocale = "ar-EG-u-nu-latn";
   } else if (locale === "nl") {
     resolvedLocale = "nl-NL";
   } else if (locale === "en") {
@@ -51,7 +51,7 @@ export function formatTime(
 
   let resolvedLocale = "en-US";
   if (locale === "ar") {
-    resolvedLocale = "ar-EG-u-nu-arab";
+    resolvedLocale = "ar-EG-u-nu-latn";
   } else if (locale === "nl") {
     resolvedLocale = "nl-NL";
   } else if (locale === "en") {
