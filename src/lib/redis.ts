@@ -1,14 +1,18 @@
-import { Redis } from "@upstash/redis";
+import { Redis as UpstashRedis } from "@upstash/redis";
+import IORedis from "ioredis";
 import { logger } from "@/lib/logger";
 
 /**
- * Redis client for caching and rate limiting
- * Using Upstash for serverless Redis
+ * Unified Redis client supporting:
+ * - Self-hosted Coolify Redis (`redis://` or `rediss://`) via ioredis
+ * - Upstash REST Redis (`https://`) via @upstash/redis
  */
 
-let redis: Redis | null = null;
+export type RedisClient = UpstashRedis | IORedis;
 
-/** عنوان Upstash REST — نقبل REDIS_URL (الموجود في المشروع) و UPSTASH_REDIS_REST_URL. */
+let redis: RedisClient | null = null;
+
+/** عنوان Redis — نقبل REDIS_URL (الموجود في المشروع) و UPSTASH_REDIS_REST_URL. */
 function redisUrl(): string | null {
   const url = (process.env.REDIS_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim();
   return url || null;
@@ -16,6 +20,10 @@ function redisUrl(): string | null {
 
 function redisToken(): string {
   return (process.env.REDIS_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
+}
+
+function isStandardRedisUrl(url: string): boolean {
+  return url.startsWith("redis://") || url.startsWith("rediss://");
 }
 
 /** هل تخزين Redis المشترك مضبوط بشكل صالح؟ */
@@ -33,7 +41,7 @@ export interface RedisConfigStatus {
 
 /**
  * يُفحص شكل الإعداد دون إنشاء اتصال أو كشف أي سرّ.
- * الإنتاج يجب أن يستخدم Upstash HTTPS؛ نسمح بـ http فقط لـ localhost أثناء التطوير.
+ * يدعم `redis://` و `rediss://` (Coolify/VPS الداخلي) و Upstash HTTPS.
  */
 export function getRedisConfigStatus(): RedisConfigStatus {
   const rawUrl = redisUrl();
@@ -42,6 +50,19 @@ export function getRedisConfigStatus(): RedisConfigStatus {
   const hasToken = Boolean(token);
 
   if (!rawUrl) return { configured: false, hasUrl, hasToken, validUrl: false, reason: "missing_url" };
+
+  if (isStandardRedisUrl(rawUrl)) {
+    try {
+      const parsed = new URL(rawUrl);
+      if (!parsed.hostname) {
+        return { configured: false, hasUrl, hasToken, validUrl: false, reason: "invalid_url" };
+      }
+      return { configured: true, hasUrl, hasToken: true, validUrl: true };
+    } catch {
+      return { configured: false, hasUrl, hasToken, validUrl: false, reason: "invalid_url" };
+    }
+  }
+
   if (!token) return { configured: false, hasUrl, hasToken, validUrl: true, reason: "missing_token" };
 
   try {
@@ -60,11 +81,11 @@ export function getRedisConfigStatus(): RedisConfigStatus {
   }
 }
 
-function getRedisClient(): Redis | null {
+function getRedisClient(): RedisClient | null {
   const status = getRedisConfigStatus();
   if (!status.configured) {
     logger.warn("Redis", `Redis not configured: ${status.reason || "unknown"}`);
-    if (status.hasUrl && !status.hasToken) {
+    if (status.hasUrl && !status.hasToken && !isStandardRedisUrl(redisUrl() || "")) {
       throw new Error("Redis URL is set but REDIS_TOKEN / UPSTASH_REDIS_REST_TOKEN is missing");
     }
     if (status.reason === "invalid_url" || status.reason === "insecure_url") {
@@ -77,7 +98,11 @@ function getRedisClient(): Redis | null {
   const token = redisToken();
 
   if (!redis) {
-    redis = new Redis({ url, token });
+    if (isStandardRedisUrl(url)) {
+      redis = new IORedis(url, { maxRetriesPerRequest: 2, lazyConnect: false });
+    } else {
+      redis = new UpstashRedis({ url, token });
+    }
   }
 
   return redis;
@@ -86,7 +111,7 @@ function getRedisClient(): Redis | null {
 /**
  * يصدّر العميل المشترك لبقية الخدمات (rate-limit، cache). يرجّع null إن لم يُضبط.
  */
-export function getSharedRedis(): Redis | null {
+export function getSharedRedis(): RedisClient | null {
   return getRedisClient();
 }
 
