@@ -11,7 +11,7 @@ const polishLimiter = createSharedRateLimiter({
   maxRequests: 20,
   windowMs: 60_000,
   name: "gemini-polish-text",
-  failClosed: true,
+  failClosed: false,
 });
 
 export async function POST(req: Request) {
@@ -42,6 +42,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ result });
   } catch (e: unknown) {
     logger.error("API/gemini/polish-text", "AI polish-text error:", e);
-    return NextResponse.json({ error: "AI processing failed" }, { status: 500 });
+    const msg = e instanceof Error ? e.message.slice(0, 140) : "unknown error";
+    return NextResponse.json({ error: `AI processing failed (${msg})` }, { status: 500 });
   }
 }
