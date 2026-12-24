@@ -191,7 +191,7 @@ export function getUniqueImageUrl(title?: string | null, category?: string | nul
   if (title) params.set("title", String(title).slice(0, 120));
   if (category) params.set("category", String(category).slice(0, 60));
   const query = params.toString();
-  return `/api/placeholder${query ? `?${query}` : ""}`;
+  return `/api/news/cover${query ? `?${query}` : ""}`;
 }
 
 /** Placeholder SVG خضراء بتصميم الجالية — تُستخدم كاحتياطي افتراضي ثابت */
