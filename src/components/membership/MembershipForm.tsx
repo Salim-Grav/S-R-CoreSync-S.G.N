@@ -639,6 +639,11 @@ export default function MembershipForm() {
                     {t("willVerifyByEmail")}
                   </div>
                 )}
+                {otpError && (
+                  <div role="alert" className="p-4 bg-red-50 rounded-2xl border border-red-200 text-sm font-bold text-red-700">
+                    {otpError}
+                  </div>
+                )}
                 <div className="flex gap-4">
                   <button type="button" onClick={prevStep} disabled={otpSending} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed">{t("prev")}</button>
                   <button type="button" onClick={nextStep} disabled={otpSending} className="flex-[2] bg-gradient-to-r from-emerald-800 to-emerald-900 text-white font-bold py-5 rounded-2xl transition-all transform hover:scale-[1.02] shadow-xl shadow-emerald-900/20 disabled:opacity-50 disabled:transform-none disabled:cursor-not-allowed flex items-center justify-center gap-2">
