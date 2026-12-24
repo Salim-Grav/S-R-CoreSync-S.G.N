@@ -19,6 +19,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const description = t(locale, "site.description");
 
   return {
+    id: "/",
     name,
     short_name: shortName,
     description,
@@ -26,23 +27,23 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#1a5632",
-    orientation: "portrait",
+    orientation: "any",
     lang: locale,
     dir: locale === "ar" ? "rtl" : "ltr",
     categories: ["news", "community", "culture"],
     screenshots: [
       {
-        src: "/logo.png",
+        src: "/icon-512.png",
         sizes: "512x512",
         type: "image/png",
         form_factor: "wide",
       },
     ],
     icons: [
-      { src: "/logo.png", sizes: "192x192", type: "image/png" },
-      { src: "/logo.png", sizes: "512x512", type: "image/png" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
       {
-        src: "/logo.png",
+        src: "/icon-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
