@@ -180,6 +180,21 @@ export async function POST(req: Request) {
         link: "/dashboard/v2/members",
       })),
     });
+    // إنشاء مهمة مراجعة تلقائية لمكتب العضوية (مهلة 48 ساعة)
+    try {
+      await prisma.task.create({
+        data: {
+          title: `${t(req, "api.newApplication")}: ${nameAr}`,
+          description: `${nameNl} — ${nlProvincie} / ${nlCity} — ${whatsappClean}`,
+          status: "todo",
+          priority: "medium",
+          dueDate: new Date(Date.now() + 48 * 60 * 60 * 1000),
+          createdBy: linkedUserId || admins[0]?.id || null,
+        },
+      });
+    } catch (taskErr) {
+      logger.warn("API/member", `Auto-task creation skipped: ${String(taskErr)}`);
+    }
     const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
     await sendAdminNotificationEmail(nameAr, nameNl, whatsappClean, originCity, locale);
     const memberEmail = memberEmailForDb || session?.user?.email || undefined;
