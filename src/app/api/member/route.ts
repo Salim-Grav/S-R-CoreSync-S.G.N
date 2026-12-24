@@ -82,8 +82,11 @@ export async function POST(req: Request) {
     const linkedUserId: string | null = session?.user?.id || null;
 
     // 1) التحقق من توكن إثبات الملكية الصادر عن /api/otp/verify دون استهلاكه بعد
-    // إذا كان المستخدم مسجّل دخول عبر جلسة موثّقة (Google/Facebook) وبريده مطابق، يُعفى من OTP المكرر.
-    const isSessionEmailVerified = Boolean(session?.user?.email && memberEmailForDb && session.user.email.trim().toLowerCase() === memberEmailForDb);
+    // إذا كان المستخدم مسجّل دخول عبر جلسة موثّقة (Google/Facebook) ولم يُرسل توكن OTP، يُعفى من التحقق المكرر.
+    const hasVerificationToken = typeof body.verificationToken === "string" && body.verificationToken.trim().length > 0;
+    const isSessionEmailVerified =
+      !hasVerificationToken &&
+      Boolean(session?.user?.email && memberEmailForDb && session.user.email.trim().toLowerCase() === memberEmailForDb);
     const pendingVerification = isSessionEmailVerified
       ? null
       : await resolveOtpVerification({
