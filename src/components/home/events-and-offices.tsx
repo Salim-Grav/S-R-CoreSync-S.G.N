@@ -72,13 +72,13 @@ export function EventsAndOffices() {
     <section className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-10" dir={isRtl ? "rtl" : "ltr"}>
       <div className="grid lg:grid-cols-2 gap-6">
         {/* الفعاليات القادمة */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <CalendarDays className="w-5 h-5 text-[#1a5632] dark:text-[#c8a84e]" />
+        <div className="bg-white dark:bg-slate-900 border border-[#1a5632]/15 dark:border-[#c8a84e]/20 hover:border-[#c8a84e]/45 transition-all duration-300 rounded-3xl p-6 shadow-sm hover:shadow-lg">
+          <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#1a5632]/10 dark:border-[#c8a84e]/15">
+            <h2 className="text-lg font-black text-[#1a5632] dark:text-white flex items-center gap-2">
+              <CalendarDays className="w-5 h-5 text-[#c8a84e]" />
               <span>{t("eventsSection.title")}</span>
             </h2>
-            <Link href="/events" className="text-xs font-bold text-[#1a5632] dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+            <Link href="/events" className="text-xs font-bold text-[#1a5632] dark:text-[#c8a84e] hover:underline inline-flex items-center gap-1">
               <span>{t("viewAll")}</span>
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5 rotate-180" />}
             </Link>
