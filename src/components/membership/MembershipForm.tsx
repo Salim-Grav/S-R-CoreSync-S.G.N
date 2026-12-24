@@ -77,7 +77,7 @@ export default function MembershipForm() {
   const [otpSending, setOtpSending] = useState(false);
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [otpError, setOtpError] = useState("");
-  const [verifyMethod, setVerifyMethod] = useState<"whatsapp" | "email">("whatsapp");
+  const [verifyMethod, setVerifyMethod] = useState<"whatsapp" | "email">("email");
   const [settings, setSettings] = useState<Record<string, boolean> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { data: session } = useSession();
