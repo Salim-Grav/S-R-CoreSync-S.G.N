@@ -171,6 +171,18 @@ export default function MembershipForm() {
       // At least one contact method for verification
       if (!form.whatsapp && !form.email) { setStatus("error"); setMsg(t("required")); return; }
       if (required.length) { setStatus("error"); setMsg(t("required")); return; }
+      // تخطي التحقق المكرر (OTP) لمن سجّل الدخول بـ Google/Facebook بنفس البريد الإلكتروني
+      const sessionEmail = session?.user?.email?.trim().toLowerCase();
+      const formEmail = form.email?.trim().toLowerCase();
+      if (sessionEmail && formEmail && sessionEmail === formEmail) {
+        setVerifyMethod("email");
+        setOtpVerified(true);
+        setStatus("idle");
+        setMsg("");
+        setStep(4);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       // Default verify method
       const method: "whatsapp" | "email" = verifyMethod === "email" && form.email ? "email" : (form.whatsapp ? "whatsapp" : (form.email ? "email" : "whatsapp"));
       setVerifyMethod(method);
