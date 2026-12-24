@@ -170,7 +170,7 @@ export async function POST(req: Request) {
     const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
     await sendAdminNotificationEmail(nameAr, nameNl, whatsappClean, originCity, locale);
     const memberEmail = memberEmailForDb || session?.user?.email || undefined;
-    if (memberEmail) await sendMemberConfirmationEmail(memberEmail, nameAr, locale);
+    if (memberEmail) await sendMemberConfirmationEmail(memberEmail, nameAr, locale, member.id);
     await sendMemberConfirmationWhatsApp(whatsappClean, nameAr, locale);
     await sendAdminNewMemberWhatsApp(nameAr, nameNl, originCity, nlProvincie, locale);
     await sendTelegramNotification(

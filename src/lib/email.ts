@@ -43,9 +43,18 @@ export async function sendPasswordResetEmail(email: string, token: string, local
   });
 }
 
-export async function sendMemberConfirmationEmail(email: string | undefined, nameAr: string, locale = 'ar') {
+export async function sendMemberConfirmationEmail(
+  email: string | undefined,
+  nameAr: string,
+  locale = 'ar',
+  memberId?: string
+) {
   if (!isConfigured() || !email) return;
   const senderName = fromName || t(locale, 'emailTemplates.senderName');
+  const cardUrl = `${SITE_URL}/${locale}/membership-card`;
+  const idBlock = memberId
+    ? `<p style="margin: 16px 0; padding: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; font-weight: bold; color: #065f46; text-align: center;">ID: ${memberId}</p>`
+    : '';
   await transporter.sendMail({
     from: `"${senderName}" <${fromAddr}>`,
     to: email,
@@ -55,6 +64,10 @@ export async function sendMemberConfirmationEmail(email: string | undefined, nam
         <img src="${SITE_URL}/logo.png" style="width: 48px; height: 48px;" />
         <h2 style="color: #1a5632;">${t(locale, 'emailTemplates.memberConfirmGreeting', { name: nameAr })}</h2>
         <p>${t(locale, 'emailTemplates.memberConfirmBody')}</p>
+        ${idBlock}
+        <p style="margin: 20px 0; text-align: center;">
+          <a href="${cardUrl}" style="display: inline-block; background: #1a5632; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">${cardUrl}</a>
+        </p>
         <p style="color: #6b7280; font-size: 12px; margin-top: 24px;">${t(locale, 'emailTemplates.memberConfirmFooter')}</p>
       </div>
     `,
