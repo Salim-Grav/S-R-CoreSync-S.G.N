@@ -397,8 +397,8 @@ export default function MembershipForm() {
     );
   }
 
-  const inputClass = "w-full p-4 text-sm bg-gray-50 border-2 border-transparent rounded-2xl transition-all focus:border-emerald-700 focus:bg-white focus:outline-none focus:shadow-lg focus:shadow-emerald-900/10";
-  const selectClass = "w-full p-4 text-sm bg-gray-50 border-2 border-transparent rounded-2xl transition-all focus:border-emerald-700 focus:bg-white focus:outline-none appearance-none";
+  const inputClass = "w-full p-4 text-sm bg-stone-50 text-slate-900 placeholder:text-slate-400 border-2 border-stone-200 rounded-2xl transition-all focus:border-emerald-700 focus:bg-white focus:outline-none focus:shadow-lg focus:shadow-emerald-900/10";
+  const selectClass = "w-full p-4 text-sm bg-stone-50 text-slate-900 border-2 border-stone-200 rounded-2xl transition-all focus:border-emerald-700 focus:bg-white focus:outline-none appearance-none";
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-stone-50 to-gray-100 py-12 px-4 ${isRtl ? "font-[Noto_Kufi_Arabic,sans-serif]" : ""}`} dir={isRtl ? "rtl" : "ltr"}>
@@ -492,16 +492,29 @@ export default function MembershipForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("nameAr")}</label>
-                    <input type="text" value={form.nameAr} onChange={e => updateField("nameAr", e.target.value)} required className={inputClass} placeholder={t("nameArPlaceholder")} />
+                    <input
+                      type="text"
+                      value={form.nameAr}
+                      onChange={e => updateField("nameAr", e.target.value)}
+                      onBlur={() => {
+                        if (isEnabled("transliterate") && form.nameAr.trim() && !form.nameNl.trim()) {
+                          void transliterateName();
+                        }
+                      }}
+                      required
+                      className={inputClass}
+                      placeholder={t("nameArPlaceholder")}
+                    />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("nameNl")}</label>
-                    <div className="relative">
+                    <div className="flex items-center gap-2">
                       <input type="text" value={form.nameNl} onChange={e => updateField("nameNl", e.target.value)} required className={inputClass} placeholder={t("nameNlPlaceholder")} dir="ltr" />
                       {isEnabled("transliterate") && (
                         <button type="button" onClick={transliterateName} disabled={translating}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 bg-violet-100 hover:bg-violet-200 text-violet-700 p-2 rounded-xl text-xs font-bold transition flex items-center gap-2"
-                          title={t("transliterateBtn")}>
+                          className="shrink-0 h-[54px] w-[54px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-200 rounded-2xl text-xs font-bold transition flex items-center justify-center"
+                          title={t("transliterateBtn")}
+                          aria-label={t("transliterateBtn")}>
                           {translating ? <Loader2 className="w-4 h-4 animate-spin" /> : <WandSparkles className="w-4 h-4" />}
                         </button>
                       )}
@@ -515,7 +528,7 @@ export default function MembershipForm() {
                     <label className="text-sm font-bold text-slate-700 mr-2">{t("gender")}</label>
                     <div className="flex gap-4">
                       {[t("male"), t("female")].map(g => (
-                        <label key={g} className={`flex-1 flex items-center justify-center p-4 rounded-2xl cursor-pointer border-2 transition ${form.gender === g ? "border-emerald-500 bg-emerald-50" : "border-transparent bg-gray-50 hover:border-emerald-200"
+                        <label key={g} className={`flex-1 flex items-center justify-center p-4 rounded-2xl cursor-pointer border-2 text-slate-900 font-semibold transition ${form.gender === g ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-stone-200 bg-stone-50 hover:border-emerald-300"
                           }`}>
                           <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={e => updateField("gender", e.target.value)} required className="ml-2 accent-emerald-700" />
                           {g}
