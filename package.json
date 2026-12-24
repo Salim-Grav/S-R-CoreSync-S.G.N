@@ -25,8 +25,6 @@
     "ship:fast": "node scripts/19-ship.mjs --no-build",
     "data:push": "node scripts/20-push-data.mjs",
     "data:push:force": "node scripts/20-push-data.mjs --force",
-    "db:turso:provision": "node node_modules/tsx/dist/cli.mjs scripts/11-provision-turso.ts",
-    "db:migrate:turso": "node node_modules/tsx/dist/cli.mjs scripts/10-migrate-to-turso.ts",
     "ai:embed": "node node_modules/tsx/dist/cli.mjs scripts/12-generate-embeddings.ts",
     "ai:summarize": "node node_modules/tsx/dist/cli.mjs scripts/13-summarize-posts.ts",
     "ai:backfill-translations": "node node_modules/tsx/dist/cli.mjs scripts/17-backfill-locale-translations.ts",
