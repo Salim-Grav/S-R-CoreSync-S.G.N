@@ -11,10 +11,10 @@ import { normalizeOtpIdentifier } from "@/lib/otp-verification";
 import { logger } from "@/lib/logger";
 
 // حماية من الإساءة: إرسال OTP مكلف (واتساب) — ٥ رسائل كل ١٠ دقائق لكل IP
-const otpLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send", failClosed: true });
+const otpLimiter = createSharedRateLimiter({ maxRequests: 5, windowMs: 10 * 60_000, name: "otp-send", failClosed: false });
 
 // حدّ لكل وجهة (بريد/جوال): ٣ رسائل كل ١٠ دقائق لنفس المستلم
-const otpDestLimiter = createSharedRateLimiter({ maxRequests: 3, windowMs: 10 * 60_000, name: "otp-send-dest", failClosed: true });
+const otpDestLimiter = createSharedRateLimiter({ maxRequests: 3, windowMs: 10 * 60_000, name: "otp-send-dest", failClosed: false });
 
 function tReq(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
