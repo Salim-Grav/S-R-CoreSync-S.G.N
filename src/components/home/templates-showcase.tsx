@@ -1,103 +1,37 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { LayoutTemplate, Users2, FileCheck2, ArrowLeft, ArrowRight } from "lucide-react";
 
-const TEMPLATES = {
-  ar: {
-    badge: "قوالب مؤسسية موحّدة",
-    title: "معرض القوالب المؤسسية الجاهزة",
-    subtitle: "نماذج موحّدة بنفس الهوية (الأخضر الزمردي والذهبي) للاستخدام عبر منصات الجالية والمنظمات.",
-    open: "معاينة القسم",
-    items: [
-      {
-        tag: "قالب 01 — رئيسية",
-        title: "واجهة المنظمة التعريفية",
-        desc: "عرض الرسالة، الرؤية، عدّادات الأثر، والفعاليات القادمة بتصميم هادئ وموثوق.",
-        href: "/about",
-        icon: LayoutTemplate,
-      },
-      {
-        tag: "قالب 02 — بوابة",
-        title: "العضوية والمتطوعين",
-        desc: "نماذج تسجيل الأعضاء، توزيع اللجان، ومتابعة المهام وساعات التطوع.",
-        href: "/join",
-        icon: Users2,
-      },
-      {
-        tag: "قالب 03 — حوكمة",
-        title: "التقارير والشفافية",
-        desc: "صفحة أرشفة التقارير السنوية والمالية واللوائح الداخلية بطريقة واضحة للممولين والأعضاء.",
-        href: "/regulations",
-        icon: FileCheck2,
-      },
-    ],
-  },
-  en: {
-    badge: "Unified Institutional Templates",
-    title: "Institutional Templates Showcase",
-    subtitle: "Standardized layouts sharing the emerald & gold identity for community and partner organizations.",
-    open: "Preview section",
-    items: [
-      {
-        tag: "Template 01 — Overview",
-        title: "Organization Landing",
-        desc: "Mission, vision, impact counters, and upcoming events in a calm, trustworthy layout.",
-        href: "/about",
-        icon: LayoutTemplate,
-      },
-      {
-        tag: "Template 02 — Portal",
-        title: "Membership & Volunteers",
-        desc: "Member registration, committee assignments, and volunteer tracking.",
-        href: "/join",
-        icon: Users2,
-      },
-      {
-        tag: "Template 03 — Governance",
-        title: "Reports & Transparency",
-        desc: "Archive annual reports, finances, and internal bylaws clearly for members and donors.",
-        href: "/regulations",
-        icon: FileCheck2,
-      },
-    ],
-  },
-  nl: {
-    badge: "Uniforme Sjabloonbibliotheek",
-    title: "Overzicht van Institutionele Sjablonen",
-    subtitle: "Standaardindelingen in dezelfde smaragdgroene en gouden huisstijl voor organisaties.",
-    open: "Bekijk sectie",
-    items: [
-      {
-        tag: "Sjabloon 01 — Overzicht",
-        title: "Organisatiepagina",
-        desc: "Missie, visie, impactcijfers en komende evenementen in een rustige, betrouwbare opzet.",
-        href: "/about",
-        icon: LayoutTemplate,
-      },
-      {
-        tag: "Sjabloon 02 — Portaal",
-        title: "Lidmaatschap & Vrijwilligers",
-        desc: "Registratie, commissiebeheer en het bijhouden van vrijwilligersuren.",
-        href: "/join",
-        icon: Users2,
-      },
-      {
-        tag: "Sjabloon 03 — Governance",
-        title: "Rapporten & Transparantie",
-        desc: "Jaarverslagen, financiën en statuten overzichtelijk voor leden en donateurs.",
-        href: "/regulations",
-        icon: FileCheck2,
-      },
-    ],
-  },
-};
-
 export function TemplatesShowcase() {
-  const locale = (useLocale() as "ar" | "en" | "nl") || "ar";
+  const t = useTranslations("templatesShowcase");
+  const locale = useLocale();
   const isRtl = locale === "ar";
-  const content = TEMPLATES[locale] || TEMPLATES.ar;
+
+  const items = [
+    {
+      tag: t("item1Tag"),
+      title: t("item1Title"),
+      desc: t("item1Desc"),
+      href: "/about",
+      icon: LayoutTemplate,
+    },
+    {
+      tag: t("item2Tag"),
+      title: t("item2Title"),
+      desc: t("item2Desc"),
+      href: "/join",
+      icon: Users2,
+    },
+    {
+      tag: t("item3Tag"),
+      title: t("item3Title"),
+      desc: t("item3Desc"),
+      href: "/regulations",
+      icon: FileCheck2,
+    },
+  ];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -112,18 +46,18 @@ export function TemplatesShowcase() {
     >
       <div className="mb-7 max-w-2xl">
         <span className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#c8a84e]/15 text-[#8a6d1f] dark:text-[#f3e4b2] border border-[#c8a84e]/35 mb-3">
-          {content.badge}
+          {t("badge")}
         </span>
         <h2 className="text-2xl sm:text-3xl font-black text-[#1a5632] dark:text-white tracking-tight">
-          {content.title}
+          {t("title")}
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
-          {content.subtitle}
+          {t("subtitle")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {content.items.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
@@ -160,7 +94,7 @@ export function TemplatesShowcase() {
                 </p>
 
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1a5632] dark:text-[#c8a84e]">
-                  <span>{content.open}</span>
+                  <span>{t("open")}</span>
                   {isRtl ? (
                     <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
                   ) : (

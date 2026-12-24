@@ -4237,5 +4237,20 @@
     "cooperationPlan": "Voorgesteld Samenwerkingsplan",
     "submitBtn": "Aanvraag Indienen",
     "successMsg": "Uw aanvraag is ontvangen en wordt binnenkort beoordeeld."
+  },
+  "templatesShowcase": {
+    "badge": "Uniforme Sjabloonbibliotheek",
+    "title": "Overzicht van Institutionele Sjablonen",
+    "subtitle": "Standaardindelingen in dezelfde smaragdgroene en gouden huisstijl voor organisaties.",
+    "open": "Bekijk sectie",
+    "item1Tag": "Sjabloon 01 — Overzicht",
+    "item1Title": "Organisatiepagina",
+    "item1Desc": "Missie, visie, impactcijfers en komende evenementen in een rustige, betrouwbare opzet.",
+    "item2Tag": "Sjabloon 02 — Portaal",
+    "item2Title": "Lidmaatschap & Vrijwilligers",
+    "item2Desc": "Registratie, commissiebeheer en het bijhouden van vrijwilligersuren.",
+    "item3Tag": "Sjabloon 03 — Governance",
+    "item3Title": "Rapporten & Transparantie",
+    "item3Desc": "Jaarverslagen, financiën en statuten overzichtelijk voor leden en donateurs."
   }
 }
