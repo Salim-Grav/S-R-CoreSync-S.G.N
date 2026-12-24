@@ -62,7 +62,7 @@ export default function LoginPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
 
   // قراءة callbackUrl من query params للعودة بعد تسجيل الدخول الناجح
-  const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl") || "/dashboard/v2";
+  const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl") || "/profile";
 
   const onSubmit = async (data: any) => {
     setAuthError("");

@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { V2Shell } from "@/components/dashboard/v2-shell";
@@ -57,7 +57,8 @@ function Spark({ values, color }: { values: number[]; color: string }) {
 }
 
 export default function DashboardV2Page() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const t = useTranslations("dashboardV2");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -73,6 +74,10 @@ export default function DashboardV2Page() {
     try {
       const [statsRes, healthRes] = await Promise.all([
         fetch("/api/dashboard/stats", { cache: "no-store" }).then((r) => {
+          if (r.status === 403) {
+            router.replace("/profile");
+            return null;
+          }
           if (!r.ok) throw new Error("stats");
           return r.json();
         }),
@@ -80,6 +85,7 @@ export default function DashboardV2Page() {
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
       ]);
+      if (!statsRes) return;
       setStats(statsRes);
       setHealth(healthRes);
     } catch {
@@ -90,9 +96,14 @@ export default function DashboardV2Page() {
   }
 
   useEffect(() => {
+    if (status === "loading") return;
+    if (status === "authenticated" && session?.user?.role !== "admin") {
+      router.replace("/profile");
+      return;
+    }
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale]);
+  }, [locale, status, session?.user?.role]);
 
   const pending = stats
     ? Object.entries(stats.membersByStatus)

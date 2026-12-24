@@ -120,7 +120,7 @@ export const authOptions = {
   trustHost: true,
   pages: {
     signIn: "/login",
-    newUser: "/dashboard/v2",
+    newUser: "/profile",
     error: "/login",
   },
   providers: [
