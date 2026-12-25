@@ -4269,5 +4269,19 @@
     "changesBtn": "Wijzigingen vragen",
     "rejectBtn": "Afwijzen",
     "actionFailed": "Actie mislukt"
+  },
+  "ndaPage": {
+    "title": "Geheimhoudings- en Gegevensbeschermingsovereenkomst (NDA)",
+    "subtitle": "Lees onderstaande voorwaarden zorgvuldig door en onderteken digitaal voordat u interne gegevens opent.",
+    "clause1": "Reikwijdte: U verplicht zich alle interne gegevens, actieplannen, ledenlijsten, documenten en inloggegevens vertrouwelijk te houden.",
+    "clause2": "Gegevensbescherming (AVG/GDPR): Het kopiëren, delen of opslaan van persoonsgegevens buiten officiële systemen is verboden.",
+    "clause3": "Goedkeuring vóór publicatie: Geen inhoud of initiatief mag namens de organisatie worden gepubliceerd zonder officiële goedkeuring.",
+    "clause4": "Verantwoordelijkheid: Toegang vervalt direct na beëindiging van de taak, terwijl geheimhouding van kracht blijft.",
+    "fullName": "Volledige naam",
+    "email": "Officieel e-mailadres",
+    "signBtn": "Ik ga akkoord & onderteken digitaal",
+    "signing": "Handtekening opslaan...",
+    "success": "Uw digitale handtekening is succesvol opgeslagen!",
+    "error": "Opslaan mislukt. Probeer het opnieuw."
   }
 }

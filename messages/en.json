@@ -4269,5 +4269,19 @@
     "changesBtn": "Request Changes",
     "rejectBtn": "Reject",
     "actionFailed": "Action failed"
+  },
+  "ndaPage": {
+    "title": "Non-Disclosure & Data Protection Agreement (NDA)",
+    "subtitle": "Please review the terms below carefully and sign electronically before accessing internal data.",
+    "clause1": "Scope: You agree to keep all internal data, action plans, member lists, documents, and credentials strictly confidential.",
+    "clause2": "Data Protection (GDPR/AVG): Copying, sharing, or storing member personal data outside official systems is strictly prohibited.",
+    "clause3": "Approval Before Publishing: No content or initiative may be published in the organization's name without official approval.",
+    "clause4": "Responsibility: Access stops immediately upon ending your role, while confidentiality obligations continue.",
+    "fullName": "Full Name",
+    "email": "Official Email",
+    "signBtn": "I Agree & Sign Electronically",
+    "signing": "Saving signature...",
+    "success": "Your electronic signature has been recorded successfully!",
+    "error": "Failed to save signature. Please try again."
   }
 }
