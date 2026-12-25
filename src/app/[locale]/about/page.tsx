@@ -1,31 +1,87 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import React from "react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, Target, Eye, MessageCircle, Heart, Users, Shield } from "lucide-react";
-import AboutUsBoard, { BoardMember } from "@/components/about-us-board";
+import AboutUsBoard, { type BoardMember } from "@/components/about-us-board";
+import { prisma } from "@/lib/db";
+import { normalizeBoardImagePath } from "@/lib/board-images";
 
-export default function AboutPage() {
-  const t = useTranslations("about");
-  const tDev = useTranslations("dev");
-  const [members, setMembers] = useState<BoardMember[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+export const revalidate = 300;
 
-  useEffect(() => {
-    fetch("/api/board")
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setMembers(data);
-        }
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch board members:", err);
-        setLoading(false);
-      });
-  }, []);
+interface DbBoardMember {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  image: string;
+  titleAr: string;
+  titleEn: string;
+  isFounder: boolean;
+  isLicensing: boolean;
+  committees: string;
+  bioPoints: string;
+  website: string | null;
+  kvkNumber: string;
+  category: string;
+  displayOrder: number;
+  createdAt: Date;
+}
+
+async function getPublicBoardMembers(): Promise<BoardMember[]> {
+  try {
+    const members = (await (prisma as any).boardMember.findMany({
+      orderBy: { createdAt: "asc" },
+    })) as DbBoardMember[];
+
+    const parsed = members.map((m) => {
+      let committees: string[] = [];
+      let bioPoints: string[] = [];
+      try {
+        committees = m.committees ? JSON.parse(m.committees) : [];
+      } catch {
+        committees = [];
+      }
+      try {
+        bioPoints = m.bioPoints ? JSON.parse(m.bioPoints) : [];
+      } catch {
+        bioPoints = [];
+      }
+      return {
+        id: m.id,
+        nameAr: m.nameAr,
+        nameEn: m.nameEn,
+        image: normalizeBoardImagePath(m.image),
+        titleAr: m.titleAr,
+        titleEn: m.titleEn,
+        isFounder: m.isFounder,
+        isLicensing: m.isLicensing,
+        committees,
+        bioPoints,
+        website: m.website,
+        kvkNumber: m.kvkNumber,
+        category: m.category || "current_board",
+        displayOrder: typeof m.displayOrder === "number" ? m.displayOrder : 1,
+      };
+    });
+
+    parsed.sort((a, b) => {
+      const catA = a.category === "honored_contributors" ? 1 : 0;
+      const catB = b.category === "honored_contributors" ? 1 : 0;
+      if (catA !== catB) return catA - catB;
+      return a.displayOrder - b.displayOrder;
+    });
+
+    return parsed as BoardMember[];
+  } catch {
+    return [];
+  }
+}
+
+export default async function AboutPage() {
+  const [t, tDev, members] = await Promise.all([
+    getTranslations("about"),
+    getTranslations("dev"),
+    getPublicBoardMembers(),
+  ]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -83,13 +139,9 @@ export default function AboutPage() {
           </div>
         </div>
       </div>
-      
+
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pb-8">
-        {loading ? (
-          <div className="text-center py-20 text-gray-500 font-medium">{t("boardLoading")}</div>
-        ) : (
-          <AboutUsBoard members={members} />
-        )}
+        <AboutUsBoard members={members} />
       </div>
 
       {/* Developer Promotion Banner */}
