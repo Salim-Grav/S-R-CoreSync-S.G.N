@@ -27,7 +27,7 @@ export default async function DashboardApprovalsPage() {
   }));
 
   return (
-    <V2Shell section="Approvals">
+    <V2Shell active="approvals" section="Approvals">
       <ApprovalsDashboard initialItems={initialItems} />
     </V2Shell>
   );
