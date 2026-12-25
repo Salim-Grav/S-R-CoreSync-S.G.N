@@ -7,11 +7,11 @@ export async function publishToFacebookPage({
   link: string;
   imageUrl?: string | null;
 }) {
-  const pageId = process.env.FB_PAGE_ID;
-  const pageToken = process.env.FB_PAGE_ACCESS_TOKEN;
+  const pageId = process.env.FACEBOOK_PAGE_ID;
+  const pageToken = process.env.FACEBOOK_PAGE_TOKEN;
 
   if (!pageId || !pageToken) {
-    throw new Error("بيانات ربط فيسبوك (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN) غير مضبوطة في Coolify"); // i18n-ignore
+    throw new Error("بيانات ربط فيسبوك (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN) غير مضبوطة في Coolify"); // i18n-ignore
   }
 
   // إذا وُجدت صورة، ننشر كصورة مع نص ورابط (أعلى تفاعلاً على فيسبوك)

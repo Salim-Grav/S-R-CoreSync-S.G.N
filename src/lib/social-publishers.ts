@@ -67,13 +67,30 @@ export async function publishToInstagram(
   payload: PlatformPublishPayload
 ): Promise<PlatformPublishResult> {
   const igUserId = process.env.IG_BUSINESS_ACCOUNT_ID;
-  const token = process.env.FB_PAGE_ACCESS_TOKEN;
+  const token = process.env.FACEBOOK_PAGE_TOKEN;
 
-  if (!igUserId || !token || !payload.imageUrl) {
+  if (!igUserId || !token) {
     return {
       platform: "instagram",
       status: "manual_ready",
-      error: "IG_BUSINESS_ACCOUNT_ID / FB_PAGE_ACCESS_TOKEN / square image required",
+      error: "IG_BUSINESS_ACCOUNT_ID / FACEBOOK_PAGE_TOKEN missing",
+    };
+  }
+
+  if (!payload.imageUrl) {
+    return {
+      platform: "instagram",
+      status: "manual_ready",
+      error: "Instagram requires an image URL",
+    };
+  }
+
+  // إنستغرام يشترط رابط صورة عام (https) وليس data:image/...;base64
+  if (payload.imageUrl.startsWith("data:")) {
+    return {
+      platform: "instagram",
+      status: "failed",
+      error: "Instagram requires a public https image URL, not data:image/...;base64. Upload the image first.",
     };
   }
 
