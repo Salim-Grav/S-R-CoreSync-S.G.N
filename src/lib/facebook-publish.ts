@@ -1,0 +1,38 @@
+export async function publishToFacebookPage({
+  message,
+  link,
+  imageUrl,
+}: {
+  message: string;
+  link: string;
+  imageUrl?: string | null;
+}) {
+  const pageId = process.env.FB_PAGE_ID;
+  const pageToken = process.env.FB_PAGE_ACCESS_TOKEN;
+
+  if (!pageId || !pageToken) {
+    throw new Error("بيانات ربط فيسبوك (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN) غير مضبوطة في Coolify"); // i18n-ignore
+  }
+
+  // إذا وُجدت صورة، ننشر كصورة مع نص ورابط (أعلى تفاعلاً على فيسبوك)
+  const endpoint = imageUrl
+    ? `https://graph.facebook.com/v21.0/${pageId}/photos`
+    : `https://graph.facebook.com/v21.0/${pageId}/feed`;
+
+  const body = imageUrl
+    ? { url: imageUrl, caption: `${message}\n\n${link}`, access_token: pageToken }
+    : { message, link, access_token: pageToken };
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error?.message || "فشل النشر على صفحة فيسبوك"); // i18n-ignore
+  }
+
+  return { facebookPostId: data.id || data.post_id };
+}
