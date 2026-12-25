@@ -36,6 +36,7 @@ type Post = {
   source?: string | null;
   createdAt: string;
   department?: { id: string; nameAr: string; nameNl: string; nameEn: string } | null;
+  publishTo?: string[] | null;
 };
 
 type Department = { id: string; nameAr: string; nameNl: string; nameEn: string };
@@ -138,7 +139,7 @@ export default function V2ContentPage() {
       bodyEn: post.bodyEn ?? "",
       featured: Boolean(post.featured),
       membersOnly: Boolean(post.membersOnly),
-      publishTo: [],
+      publishTo: post.publishTo ?? [],
     });
     setFormError("");
     setIdea(post.title);
@@ -588,7 +589,7 @@ export default function V2ContentPage() {
                 {tp("membersOnly")}
               </label>
             </div>
-            {editing === "new" && (
+            {editing && (
               <div className="rounded-xl border border-border bg-card p-3">
                 <p className="mb-3 text-xs font-bold text-muted-foreground">{tp("socialTitle")}</p>
                 <div className="grid gap-2 sm:grid-cols-3">

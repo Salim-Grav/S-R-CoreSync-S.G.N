@@ -14,12 +14,15 @@ export async function publishToFacebookPage({
     throw new Error("بيانات ربط فيسبوك (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN) غير مضبوطة في Coolify"); // i18n-ignore
   }
 
-  // إذا وُجدت صورة، ننشر كصورة مع نص ورابط (أعلى تفاعلاً على فيسبوك)
-  const endpoint = imageUrl
+  // تجاهل الصورة إذا كانت فارغة أو رابط بيانات (data:image/) لتفادي خطأ Graph API (#100)
+  const hasValidImage = Boolean(imageUrl) && !String(imageUrl).startsWith("data:image/");
+
+  // إذا وُجدت صورة صالحة، ننشر كصورة مع نص ورابط (أعلى تفاعلاً على فيسبوك)
+  const endpoint = hasValidImage
     ? `https://graph.facebook.com/v21.0/${pageId}/photos`
     : `https://graph.facebook.com/v21.0/${pageId}/feed`;
 
-  const body = imageUrl
+  const body = hasValidImage
     ? { url: imageUrl, caption: `${message}\n\n${link}`, access_token: pageToken }
     : { message, link, access_token: pageToken };
 
