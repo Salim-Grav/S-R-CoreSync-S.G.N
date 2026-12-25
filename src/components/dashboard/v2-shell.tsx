@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { NotificationBell } from "@/components/notification-bell";
 import {
-  BarChart3, Bell, Briefcase, Calendar, CheckSquare, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
+  BarChart3, Bell, Briefcase, Calendar, CheckSquare, ChevronDown, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Target, UserCog, Users,
   Wallet, X,
@@ -108,6 +108,15 @@ export function V2Shell({
   const [query, setQuery] = useState("");
   const [pendingAlerts, setPendingAlerts] = useState<{ pendingMembersCount: number; pendingMembers: Array<{ id: string; nameAr: string; createdAt: string }>; pendingVolunteersCount: number; pendingVolunteers: Array<{ id: string; nameAr: string; createdAt: string }> } | null>(null);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = { today: true };
+    const activeGroup = groups.find((g) => g.items.some((item) => item.href === active));
+    if (activeGroup) initial[activeGroup.key] = true;
+    return initial;
+  });
+
+  const toggleGroup = (key: string) =>
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
 
   useEffect(() => {
     fetch("/api/dashboard/pending-alerts", { cache: "no-store" })
@@ -176,39 +185,57 @@ export function V2Shell({
         <kbd className="rounded border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-white/70">⌘K</kbd>
       </button>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-        {groups.map((group) => (
-          <div key={group.key}>
-            <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#e2c77c]/70">
-              {t(`groups.${group.key}`)}
-            </p>
-            <div className="space-y-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = item.href === active;
-                return (
-                  <Link
-                    key={item.key}
-                    href={item.href as "/dashboard/v2"}
-                    onClick={onNavigate}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${isActive
-                      ? `bg-white/10 font-bold text-white ${isRtl ? "border-r-2 border-[#c8a84e]" : "border-l-2 border-[#c8a84e]"}`
-                      : "text-white/65 hover:bg-white/5 hover:text-white"
-                      }`}
-                  >
-                    <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
-                    <span className="truncate">{t(`nav.${item.key}`)}</span>
-                    {item.key === "members" && pendingAlerts && pendingAlerts.pendingMembersCount > 0 && (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                        {pendingAlerts.pendingMembersCount}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
+      <nav className="flex-1 space-y-3 overflow-y-auto px-4 py-6">
+        {groups.map((group) => {
+          const isOpen = !!openGroups[group.key];
+          return (
+            <div key={group.key}>
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.key)}
+                className="mb-1.5 flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#e2c77c]/80 hover:bg-white/5 transition-colors"
+              >
+                <span>{t(`groups.${group.key}`)}</span>
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              {isOpen && (
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = item.href === active;
+                    return (
+                      <Link
+                        key={item.key}
+                        href={item.href as "/dashboard/v2"}
+                        onClick={onNavigate}
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${isActive
+                          ? `bg-white/10 font-bold text-white ${isRtl ? "border-r-2 border-[#c8a84e]" : "border-l-2 border-[#c8a84e]"}`
+                          : "text-white/65 hover:bg-white/5 hover:text-white"
+                          }`}
+                      >
+                        <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
+                        <span className="truncate">{t(`nav.${item.key}`)}</span>
+                        {item.key === "members" && pendingAlerts && pendingAlerts.pendingMembersCount > 0 && (
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                            {pendingAlerts.pendingMembersCount}
+                          </span>
+                        )}
+                        {item.key === "volunteers" && pendingAlerts && pendingAlerts.pendingVolunteersCount > 0 && (
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold text-white">
+                            {pendingAlerts.pendingVolunteersCount}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="border-t border-white/10 p-4">
