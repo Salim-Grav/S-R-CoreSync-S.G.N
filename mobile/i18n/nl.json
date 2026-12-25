@@ -2918,6 +2918,14 @@
       "notes": "Beheerdersnotities",
       "notFound": "Vrijwilliger Niet Gevonden",
       "updatedSuccessfully": "Vrijwilligerstatus bijgewerkt"
+    },
+    "approvals": {
+      "title": "Goedkeuringen",
+      "subtitle": "Beoordeel actieplannen en berichten vóór publicatie en synchronisatie"
+    },
+    "slaMonitor": {
+      "title": "Termijnbewaking",
+      "note": "Werkplannen die de stemtermijn overschrijden en overgedane taken"
     }
   }
 }

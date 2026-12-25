@@ -2918,6 +2918,14 @@
       "notes": "Admin Notes",
       "notFound": "Volunteer Not Found",
       "updatedSuccessfully": "Volunteer status updated successfully"
+    },
+    "approvals": {
+      "title": "Approvals",
+      "subtitle": "Review action plans and posts before publishing and syncing"
+    },
+    "slaMonitor": {
+      "title": "Deadline Monitor",
+      "note": "Work plans past voting deadline and overdue tasks across offices"
     }
   }
 }
