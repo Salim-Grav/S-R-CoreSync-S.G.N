@@ -244,7 +244,7 @@ export default function V2ContentPage() {
         await v2Api("/api/pages", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editing.id, ...payload }),
+          body: JSON.stringify({ id: editing.id, ...payload, publishTo }),
         });
       }
       setEditing(null);

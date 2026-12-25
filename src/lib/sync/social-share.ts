@@ -48,17 +48,21 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
       const fbPageToken = process.env.FACEBOOK_PAGE_TOKEN;
 
       if (fbPageId && fbPageToken) {
+        console.log("[SocialShare] قبل publishToFacebookPage: المقال=", post.id, "الرابط=", postUrl, "الصورة=", imageUrl);
         const res = await publishToFacebookPage({
           message,
           link: postUrl,
           imageUrl: imageUrl || null,
         });
+        console.log("[SocialShare] بعد publishToFacebookPage: النتيجة=", JSON.stringify(res));
         logger.info("SocialShare", `تم النشر على صفحة فيسبوك بنجاح: ${res.facebookPostId}`);
       } else {
         logger.warn("SocialShare", "FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN غير مضبوطة، تخطي النشر على فيسبوك");
       }
     } catch (error) {
-      logger.error("SocialShare", "فشل النشر على فيسبوك:", error instanceof Error ? error.message : String(error));
+      const msg = error instanceof Error ? error.message : String(error);
+      console.log("[SocialShare] خطأ publishToFacebookPage: ", msg);
+      logger.error("SocialShare", "فشل النشر على فيسبوك:", msg);
     }
   }
 
@@ -74,11 +78,13 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
         } else if (imageUrl.startsWith("data:")) {
           logger.error("SocialShare", "إنستغرام يتطلب رابط صورة عام (https)، وليس رابط base64 (data:image/...;base64). يرفع الصورة أولاً.");
         } else {
+          console.log("[SocialShare] قبل publishToInstagram: المقال=", post.id, "الرابط=", postUrl, "الصورة=", imageUrl);
           const res = await publishToInstagram({
             message,
             link: postUrl,
             imageUrl,
           });
+          console.log("[SocialShare] بعد publishToInstagram: النتيجة=", JSON.stringify(res));
           if (res.status === "published") {
             logger.info("SocialShare", `تم النشر على إنستغرام بنجاح: ${res.externalId}`);
           } else {
@@ -89,7 +95,9 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
         logger.warn("SocialShare", "IG_BUSINESS_ACCOUNT_ID / FACEBOOK_PAGE_TOKEN غير مضبوطة، تخطي النشر على إنستغرام");
       }
     } catch (error) {
-      logger.error("SocialShare", "فشل النشر على إنستغرام:", error instanceof Error ? error.message : String(error));
+      const msg = error instanceof Error ? error.message : String(error);
+      console.log("[SocialShare] خطأ publishToInstagram: ", msg);
+      logger.error("SocialShare", "فشل النشر على إنستغرام:", msg);
     }
   }
 

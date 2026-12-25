@@ -156,7 +156,9 @@ export async function POST(req: Request) {
 
   if (isPublished) {
     if (publishTo && Array.isArray(publishTo) && publishTo.length > 0) {
+      console.log("[SocialShare] POST /api/pages: استدعاء triggerSocialShare للمنصات:", publishTo, "للمقال:", post.id, post.title);
       triggerSocialShare(post, publishTo);
+      console.log("[SocialShare] POST /api/pages: اكتمل استدعاء triggerSocialShare للمقال:", post.id);
     }
     createSystemNotification({
       type: "post",
@@ -265,7 +267,9 @@ export async function PATCH(req: Request) {
 
   if (newlyPublished) {
     if (publishTo && Array.isArray(publishTo) && publishTo.length > 0) {
+      console.log("[SocialShare] PATCH /api/pages: استدعاء triggerSocialShare للمنصات:", publishTo, "للمقال:", post.id, post.title);
       triggerSocialShare(post, publishTo);
+      console.log("[SocialShare] PATCH /api/pages: اكتمل استدعاء triggerSocialShare للمقال:", post.id);
     }
     createSystemNotification({
       type: "post",
