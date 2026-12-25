@@ -1,6 +1,6 @@
 /**
  * Converts Eastern Arabic-Indic (٠-٩) and Extended Arabic-Indic (۰-۹) digits
- * to standard Western digits (0-9) for non-Arabic locales (en/nl).
+ * to standard Western digits (0-9) for all locales (ar, en, nl).
  */
 export function toStandardNumbers(str: string | number | undefined | null): string {
   if (str === undefined || str === null) return "";

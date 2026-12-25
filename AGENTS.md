@@ -46,7 +46,9 @@
    - ممنوع منعاً باتاً ظهور أي كلمة، حرف، رقم، أو خط عربي.
 3. **القسم العربي (`/` أو `/ar`):**
    - أحرف عربية نقية فقط.
-   - أرقام عربية أصلية (`0, 1, 2, 3, 4...`) في كافة أرجاء الموقع (مواقيت الصلاة، التواريخ، إحصائيات الجالية، الخرائط، المقالات) — بناءً على قرار صاحب المشروع في 24 كانون الأول 2026.
+   - **أرقام قياسية غربية/لاتينية (`0-9`) في كافة اللغات (ar, nl, en) — MUST ALWAYS use standard Western/Latin digits (0-9) for ALL locales including Arabic (ar), Dutch (nl), and English (en). NEVER use Eastern Arabic-Indic numerals (٠-٩) or locales like ar-EG-u-nu-arab.**
+   - **Always append `-u-nu-latn` when formatting dates/numbers with an Arabic locale (e.g., `ar-EG-u-nu-latn` or `ar-NL-u-nu-latn`).**
+   - ممنوع منعاً باتاً استخدام الأرقام الهندية/الشرقية (٠-٩) أو locales مثل `ar-EG-u-nu-arab`.
    - خط `Almarai` العربي النقي.
    - ممنوع منعاً باتاً ظهور أي مقال هولندي أو إنجليزي غير مترجم.
 4. **تحذير للمطور / وكلاء الذكاء الاصطناعي:**

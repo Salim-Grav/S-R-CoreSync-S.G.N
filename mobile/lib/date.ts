@@ -3,7 +3,7 @@ import { toStandardNumbers } from "./prayers";
 /**
  * Formats a Date object or ISO date string into a localized format.
  *
- * For Arabic (ar), it forces Eastern Arabic numerals using "ar-EG-u-nu-arab".
+ * For Arabic (ar), it forces standard Western digits (0-9) using "ar-EG-u-nu-latn".
  * For Dutch (nl), it uses "nl-NL".
  * For English (en), it uses "en-US".
  */

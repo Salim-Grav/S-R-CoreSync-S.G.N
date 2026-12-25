@@ -45,7 +45,7 @@ export function toArabicDigits(str: string | number | null | undefined): string 
   return toStandardNumbers(str);
 }
 
-/** Converts Eastern Arabic digits (٠-٩ / ۰-۹) to standard 0-9 digits for en/nl. */
+/** Converts Eastern Arabic-Indic digits (٠-٩ / ۰-۹) to standard Western digits (0-9) for all locales (ar, en, nl). */
 export function toStandardNumbers(str: string | number | null | undefined): string {
   if (str === null || str === undefined) return "";
   return String(str)
@@ -53,7 +53,7 @@ export function toStandardNumbers(str: string | number | null | undefined): stri
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
 
-/** Applies Eastern Arabic digits in `ar`, and standard 0-9 digits in `en`/`nl`. */
+/** Applies standard 0-9 digits for all locales (ar, en, nl). Never uses Eastern Arabic-Indic numerals. */
 export function formatMobileDigits(str: string | number | null | undefined, locale: string): string {
   return locale === "ar" ? toArabicDigits(str) : toStandardNumbers(str);
 }
@@ -89,7 +89,7 @@ function calculateSunPosition(jd: number) {
 
 function getTimeForAngle(angle: number, lat: number, decl: number, isMorning: boolean) {
   const cosH = (Math.sin(d2r(angle)) - Math.sin(d2r(lat)) * Math.sin(d2r(decl))) /
-               (Math.cos(d2r(lat)) * Math.cos(d2r(decl)));
+    (Math.cos(d2r(lat)) * Math.cos(d2r(decl)));
   if (cosH > 1 || cosH < -1) return null;
   const H = r2d(Math.acos(cosH)) / 15;
   return isMorning ? -H : H;
@@ -108,7 +108,7 @@ function formatHours(hours: number): string {
 
 export function calculatePrayerTimes(cityId: string = "amsterdam", targetDate: Date = new Date(), locale: string = "ar"): PrayerTimesResult {
   const city = DUTCH_CITIES.find(c => c.id === cityId) || DUTCH_CITIES[0];
-  
+
   const amsStr = targetDate.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" });
   const amsDate = new Date(amsStr);
   const utcDate = new Date(targetDate.toISOString());

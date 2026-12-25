@@ -7,7 +7,7 @@ import { toStandardNumbers } from "@/lib/date";
 const EASTERN_DIGIT_RE = /[\u0660-\u0669\u06F0-\u06F9]/;
 
 /**
- * Walks text nodes under `root` and converts any leaked Eastern Arabic digits (٠-٩)
+ * Walks text nodes under `root` and converts any leaked Eastern Arabic-Indic digits (٠-٩)
  * to standard Western digits (0-9). Invoked for all locales since Arabic now
  * also uses Western digits (0-9) per the unified numbering standard.
  */
