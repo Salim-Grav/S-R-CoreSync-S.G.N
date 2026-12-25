@@ -57,14 +57,16 @@ export function TemplatesShowcase() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const Icon = item.icon;
+          const barWidth = idx === 0 ? "w-2/5 bg-[#c8a84e]" : idx === 1 ? "w-1/3 bg-[#1a5632] dark:bg-emerald-500" : "w-3/5 bg-[#c8a84e]";
+          const lineWidths = idx === 0 ? ["w-full", "w-3/4", "w-1/2"] : idx === 1 ? ["w-5/6", "w-3/5", "w-1/2"] : ["w-11/12", "w-4/5", "w-1/2"];
           return (
             <Link
               key={item.tag}
               href={item.href}
               onMouseMove={handleMouseMove}
-              className="group relative overflow-hidden rounded-3xl border border-[#1a5632]/15 dark:border-[#c8a84e]/25 bg-white dark:bg-slate-900/60 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-[#c8a84e]/60 transition-all duration-300"
+              className="group relative overflow-hidden rounded-3xl border border-[#1a5632]/15 dark:border-[#c8a84e]/25 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-[#c8a84e]/60 transition-all duration-300"
             >
               {/* Spotlight mouse hover glow */}
               <div
@@ -76,7 +78,20 @@ export function TemplatesShowcase() {
                 }}
               />
 
-              <div className="relative z-10">
+              {/* شريط المعاينة الشبكية أعلى كل بطاقة */}
+              <div
+                aria-hidden="true"
+                className="relative z-10 h-32 p-4 flex flex-col justify-between border-b border-[#1a5632]/10 dark:border-[#c8a84e]/15 bg-gradient-to-br from-[#1a5632]/10 via-[#0d2e1a]/5 to-[#c8a84e]/10 dark:from-[#0f291a] dark:via-[#0b1f14] dark:to-[#241f0d]"
+              >
+                <div className={`h-2 rounded-full opacity-80 ${barWidth}`} />
+                <div className="space-y-2">
+                  <span className={`block h-2.5 rounded-md bg-[#1a5632]/15 dark:bg-white/15 ${lineWidths[0]}`} />
+                  <span className={`block h-2.5 rounded-md bg-[#1a5632]/15 dark:bg-white/15 ${lineWidths[1]}`} />
+                  <span className={`block h-2.5 rounded-md bg-[#1a5632]/20 dark:bg-emerald-500/20 border border-[#1a5632]/40 dark:border-emerald-400/50 ${lineWidths[2]}`} />
+                </div>
+              </div>
+
+              <div className="relative z-10 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#c8a84e]/15 text-[#8a6d1f] dark:text-[#f3e4b2]">
                     {item.tag}
