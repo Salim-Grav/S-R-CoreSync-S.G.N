@@ -22,6 +22,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     key: "today",
     items: [
       { key: "overview", href: "/dashboard/v2", icon: LayoutDashboard },
+      { key: "approvals", href: "/dashboard/v2/approvals", icon: ClipboardList },
       { key: "organization", href: "/dashboard/v2/organization", icon: Network },
       { key: "aiHub", href: "/dashboard/v2#ai-assistant", icon: Sparkles },
       { key: "workPlans", href: "/dashboard/v2/work-plans", icon: Briefcase },

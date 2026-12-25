@@ -2556,12 +2556,13 @@
       "auditLogs": "Audit Logs",
       "organization": "Organizational Structure",
       "proposals": "Proposals & Plans",
-      "slaMonitor": "SLA Monitor"
+      "approvals": "Approvals",
+      "slaMonitor": "Deadline Monitor"
     },
     "slaMonitor": {
-      "title": "SLA Monitoring",
-      "note": "Work plans past voting SLA and overdue tasks across offices",
-      "votingSlaTitle": "Work Plans Past Voting SLA",
+      "title": "Deadline Monitor",
+      "note": "Work plans past voting deadline and overdue tasks across offices",
+      "votingSlaTitle": "Work Plans Past Voting Deadline",
       "votingSlaNote": "Plans in BOARD_VOTING status for more than 72 hours",
       "overdueTasksTitle": "Overdue Tasks Across Offices",
       "overdueTasksNote": "Tasks not done and past their due date",
