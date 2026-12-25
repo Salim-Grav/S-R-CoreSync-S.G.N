@@ -306,25 +306,25 @@ export default function V2ContentPage() {
           <button
             type="button"
             onClick={openNew}
-            className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-4 py-2.5 text-xs font-black text-[#8a6a1f] shadow-sm hover:bg-[#f5ecd6]"
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-black text-muted-foreground shadow-sm hover:bg-accent"
           >
             <Sparkles size={15} />
             {tp("aiNewDraft")}
           </button>
-          <div className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 shadow-sm">
-            <Search size={15} className="text-[#8a6a1f]" />
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
+            <Search size={15} className="text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tp("searchPlaceholder")}
-              className="w-40 bg-transparent text-xs outline-none"
+              className="w-40 bg-transparent text-xs outline-none text-foreground"
             />
           </div>
           <button
             onClick={() => void load()}
             title={t("retry")}
             aria-label={t("retry")}
-            className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#6f7a70] shadow-sm hover:bg-[#f5ecd6]"
+            className="rounded-xl border border-border bg-card p-2 text-muted-foreground shadow-sm hover:bg-accent"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           </button>
@@ -343,31 +343,31 @@ export default function V2ContentPage() {
               { key: "published", value: publishedCount },
               { key: "views", value: totalViews },
             ].map((item) => (
-              <div key={item.key} className="rounded-2xl border border-[#e6ddc9] bg-white p-5 shadow-sm">
-                <p className="text-xs font-bold text-[#6f7a70]">{tp(`stats.${item.key}`)}</p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-[#123b24]">
+              <div key={item.key} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <p className="text-xs font-bold text-muted-foreground">{tp(`stats.${item.key}`)}</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-foreground">
                   {formatLocalizedDigits(item.value.toLocaleString(), locale)}
                 </p>
               </div>
             ))}
           </div>
 
-          <V2Panel className="divide-y divide-[#f0ead9]">
+          <V2Panel className="divide-y divide-border">
             {visible.length === 0 ? (
-              <p className="py-10 text-center text-xs text-[#9aa399]">{tp("empty")}</p>
+              <p className="py-10 text-center text-xs text-muted-foreground">{tp("empty")}</p>
             ) : (
               visible.map((post) => (
                 <article key={post.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-sm font-bold leading-snug text-[#203026]">{post.title}</h2>
-                      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#8a958b]">
-                        <span className="flex items-center gap-1.5"><Eye size={13} className="text-[#8a6a1f]" />{formatLocalizedDigits((post.views ?? 0).toLocaleString(), locale)}</span>
+                      <h2 className="text-sm font-bold leading-snug text-foreground">{post.title}</h2>
+                      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
+                        <span className="flex items-center gap-1.5"><Eye size={13} className="text-muted-foreground" />{formatLocalizedDigits((post.views ?? 0).toLocaleString(), locale)}</span>
                         <span className="tabular-nums">{formatLocalizedDigits(post.createdAt.slice(0, 10), locale)}</span>
-                        {post.featured && <span className="flex items-center gap-1.5 font-bold text-[#8a6a1f]"><Star size={12} />{tp("featured")}</span>}
-                        {post.isPinned && <span className="flex items-center gap-1 font-bold text-[#1a5632]"><Pin size={12} />{tnc("pinnedBadge")}</span>}
+                        {post.featured && <span className="flex items-center gap-1.5 font-bold text-muted-foreground"><Star size={12} />{tp("featured")}</span>}
+                        {post.isPinned && <span className="flex items-center gap-1 font-bold text-primary"><Pin size={12} />{tnc("pinnedBadge")}</span>}
                         {post.newsCategory === "partner_general" && (
-                          <span className="rounded bg-[#f5ecd6] px-1.5 py-0.5 font-bold text-[#8a6a1f]">
+                          <span className="rounded bg-accent px-1.5 py-0.5 font-bold text-accent-foreground">
                             {post.sourceLabel || tnc("partnerGeneral")}
                           </span>
                         )}
@@ -386,7 +386,7 @@ export default function V2ContentPage() {
                       <button
                         disabled={busy}
                         onClick={() => void togglePublished(post)}
-                        className="rounded-lg border border-[#e6ddc9] px-3 py-1.5 text-[11px] font-black text-[#1a5632] hover:bg-[#f5ecd6] disabled:opacity-50"
+                        className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-black text-primary hover:bg-accent disabled:opacity-50"
                       >
                         {post.published ? tp("hide") : tOrg("fields.approvePublish")}
                       </button>
@@ -406,12 +406,12 @@ export default function V2ContentPage() {
           onClose={() => setEditing(null)}
         >
           <form onSubmit={(event) => void save(event)}>
-            <div className="mb-5 rounded-xl border border-[#e6ddc9] bg-[#fdfcf9] p-3">
-              <p className="mb-1 flex items-center gap-2 text-xs font-black text-[#1a5632]">
-                <Sparkles size={14} className="text-[#8a6a1f]" />
+            <div className="mb-5 rounded-xl border border-border bg-card p-3">
+              <p className="mb-1 flex items-center gap-2 text-xs font-black text-primary">
+                <Sparkles size={14} className="text-muted-foreground" />
                 {tp("aiTitle")}
               </p>
-              <p className="mb-3 text-[10px] leading-relaxed text-[#8a958b]">{tp("aiNote")}</p>
+              <p className="mb-3 text-[10px] leading-relaxed text-muted-foreground">{tp("aiNote")}</p>
               <div className="flex flex-wrap gap-2">
                 <textarea
                   rows={2}
@@ -425,37 +425,37 @@ export default function V2ContentPage() {
                   type="button"
                   disabled={aiBusy || !idea.trim()}
                   onClick={() => void suggestDraft()}
-                  className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-4 py-2 text-xs font-black text-[#1a5632] shadow-sm hover:bg-[#f5ecd6] disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-black text-primary shadow-sm hover:bg-accent disabled:opacity-50"
                 >
                   <Sparkles size={14} />
                   {aiBusy ? tp("aiBusy") : tp("aiSuggest")}
                 </button>
               </div>
-              <p className="mt-2 text-[10px] text-[#9aa399]">{tp("aiNoNumbersHint")}</p>
+              <p className="mt-2 text-[10px] text-muted-foreground">{tp("aiNoNumbersHint")}</p>
               {aiNotice && (
-                <p className="mt-3 rounded-lg border border-[#f2c9c4] bg-[#fbe9e7] px-3 py-2 text-[11px] font-bold text-[#b42318]">
+                <p className="mt-3 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-[11px] font-bold text-destructive">
                   {isPureLocaleText(aiNotice, locale) ? aiNotice : t("error")}
                 </p>
               )}
               {draft && (
-                <div className="mt-3 rounded-lg border border-[#d8e6d9] bg-white p-3">
-                  <p className="mb-2 text-[10px] font-black text-[#8a6a1f]">{tp("aiDraftNote")}</p>
-                  <p className="text-xs font-bold text-[#203026]">{draft.title}</p>
-                  <p className="mt-1 text-[11px] text-[#6f7a70]">{draft.excerpt}</p>
-                  <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[#8a958b]">{draft.content}</p>
-                  {draft.tags && <p className="mt-1 text-[10px] text-[#8a958b]">{draft.tags}</p>}
+                <div className="mt-3 rounded-lg border border-border bg-card p-3">
+                  <p className="mb-2 text-[10px] font-black text-primary">{tp("aiDraftNote")}</p>
+                  <p className="text-xs font-bold text-foreground">{draft.title}</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">{draft.excerpt}</p>
+                  <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-muted-foreground">{draft.content}</p>
+                  {draft.tags && <p className="mt-1 text-[10px] text-muted-foreground">{draft.tags}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={adoptDraft}
-                      className="rounded-lg bg-[#123b24] px-3 py-2 text-[11px] font-black text-white hover:bg-[#1a5632]"
+                      className="rounded-lg bg-primary px-3 py-2 text-[11px] font-black text-primary-foreground hover:bg-primary/90"
                     >
                       {tp("aiAdopt")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setDraft(null)}
-                      className="rounded-lg border border-[#e6ddc9] px-3 py-2 text-[11px] font-bold text-[#6f7a70] hover:bg-[#f5ecd6]"
+                      className="rounded-lg border border-border px-3 py-2 text-[11px] font-bold text-muted-foreground hover:bg-accent"
                     >
                       {t("cancel")}
                     </button>
@@ -526,7 +526,7 @@ export default function V2ContentPage() {
               <V2Field label={tp("tagsLabel")}>
                 <input value={form.tags} onChange={(e) => setField("tags", e.target.value)} className={v2InputClass} />
               </V2Field>
-              <label className="flex cursor-pointer items-end gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 text-xs font-black text-[#1a5632] hover:bg-[#f5ecd6]">
+              <label className="flex cursor-pointer items-end gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-black text-primary hover:bg-accent">
                 <Upload size={14} />
                 {tp("uploadImage")}
                 <input
@@ -560,45 +560,45 @@ export default function V2ContentPage() {
               </V2Field>
             </div>
             <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs font-black text-[#1a5632]">
+              <label className="flex items-center gap-2 text-xs font-black text-primary">
                 <input
                   type="checkbox"
                   checked={form.isPinned}
                   onChange={(e) => setField("isPinned", e.target.checked)}
-                  className="h-4 w-4 accent-[#1a5632]"
+                  className="h-4 w-4 accent-primary"
                 />
                 {tnc("pinNewsToggle")}
               </label>
-              <label className="flex items-center gap-2 text-xs font-black text-[#4d5a50]">
+              <label className="flex items-center gap-2 text-xs font-black text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={form.featured}
                   onChange={(e) => setField("featured", e.target.checked)}
-                  className="h-4 w-4 accent-[#1a5632]"
+                  className="h-4 w-4 accent-primary"
                 />
                 {tp("featured")}
               </label>
-              <label className="flex items-center gap-2 text-xs font-black text-[#4d5a50]">
+              <label className="flex items-center gap-2 text-xs font-black text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={form.membersOnly}
                   onChange={(e) => setField("membersOnly", e.target.checked)}
-                  className="h-4 w-4 accent-[#1a5632]"
+                  className="h-4 w-4 accent-primary"
                 />
                 {tp("membersOnly")}
               </label>
             </div>
             {editing === "new" && (
-              <div className="rounded-xl border border-[#f0ead9] bg-[#fdfcf9] p-3">
-                <p className="mb-3 text-xs font-black text-[#4d5a50]">{tp("socialTitle")}</p>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <p className="mb-3 text-xs font-bold text-muted-foreground">{tp("socialTitle")}</p>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {SHARE_PLATFORMS.map((platform) => (
-                    <label key={platform} className="flex items-center gap-2 text-[11px] font-bold text-[#6f7a70]">
+                    <label key={platform} className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground">
                       <input
                         type="checkbox"
                         checked={form.publishTo.includes(platform)}
                         onChange={() => toggleShare(platform)}
-                        className="h-3.5 w-3.5 accent-[#1a5632]"
+                        className="h-3.5 w-3.5 accent-primary"
                       />
                       {tp(`share.${platform}`)}
                     </label>

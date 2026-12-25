@@ -32,44 +32,50 @@
 :root {
   --radius: 0.625rem;
   --background: #ffffff;
-  --foreground: #1a1a2e;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1a1a2e;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1a1a2e;
+  --popover-foreground: #0f172a;
   --primary: #1a5632;
   --primary-foreground: #ffffff;
   --secondary: #c8a84e;
-  --secondary-foreground: #1a1a2e;
-  --muted: #f5f0eb;
-  --muted-foreground: #6b7280;
-  --accent: #f5f0eb;
-  --accent-foreground: #1a1a2e;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
   --destructive: #dc2626;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
   --ring: #1a5632;
+  --font-size-base: 0.9375rem;
+  /* 15px */
+  --line-height-base: 1.6;
 }
 
 .dark {
   --background: #0f172a;
-  --foreground: #f8fafc;
+  --foreground: #f1f5f9;
   --card: #1e293b;
-  --card-foreground: #f8fafc;
+  --card-foreground: #f1f5f9;
   --popover: #1e293b;
-  --popover-foreground: #f8fafc;
+  --popover-foreground: #f1f5f9;
   --primary: #22c55e;
   --primary-foreground: #0f172a;
   --secondary: #c8a84e;
   --secondary-foreground: #0f172a;
-  --muted: #1e293b;
+  --muted: #334155;
   --muted-foreground: #94a3b8;
   --accent: #1e293b;
-  --accent-foreground: #f8fafc;
+  --accent-foreground: #f1f5f9;
   --destructive: #ef4444;
   --border: #334155;
   --input: #334155;
   --ring: #22c56e;
+  --font-size-base: 0.9375rem;
+  /* 15px */
+  --line-height-base: 1.6;
 
   /* Overrides for hardcoded colors in dark mode */
   &.bg-white,
@@ -143,6 +149,8 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
   }
 }
 
@@ -262,6 +270,7 @@
     opacity: 0;
     transform: translateY(18px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -272,6 +281,7 @@
   from {
     transform: scale(1.02);
   }
+
   to {
     transform: scale(1.08);
   }
@@ -282,16 +292,28 @@
   animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.hero-anim-d1 { animation-delay: 0.08s; }
-.hero-anim-d2 { animation-delay: 0.22s; }
-.hero-anim-d3 { animation-delay: 0.38s; }
-.hero-anim-d4 { animation-delay: 0.54s; }
+.hero-anim-d1 {
+  animation-delay: 0.08s;
+}
+
+.hero-anim-d2 {
+  animation-delay: 0.22s;
+}
+
+.hero-anim-d3 {
+  animation-delay: 0.38s;
+}
+
+.hero-anim-d4 {
+  animation-delay: 0.54s;
+}
 
 .animate-hero-zoom {
   animation: hero-slow-zoom 22s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-anim-line,
   .animate-hero-zoom {
     animation: none !important;
@@ -308,7 +330,7 @@
 
 .dark ::selection {
   background-color: rgba(200, 168, 78, 0.35);
-  color: #f8fafc;
+  color: #f1f5f9;
 }
 
 html {

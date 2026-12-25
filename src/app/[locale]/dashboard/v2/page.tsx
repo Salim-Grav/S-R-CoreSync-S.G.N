@@ -124,11 +124,11 @@ export default function DashboardV2Page() {
   // عدد الأعضاء من سجل الأعضاء نفسه، لا من عدد حسابات المستخدمين.
   const memberCount = stats ? Object.values(stats.membersByStatus).reduce((sum, count) => sum + count, 0) : 0;
   const kpis = [
-    { key: "members", value: memberCount, daily: stats?.membersByDay, color: "#1a5632", icon: Users, href: "/dashboard/v2/members" },
+    { key: "members", value: memberCount, daily: stats?.membersByDay, color: "var(--primary)", icon: Users, href: "/dashboard/v2/members" },
     // لا يوجد viewsByDay في الـ API — نعرض الرقم فقط بدل رسم اتجاه من بيانات التعليقات.
-    { key: "views", value: stats?.totalViews ?? 0, daily: undefined, color: "#b8892c", icon: ArrowUpRight, href: "/news" },
-    { key: "volunteers", value: stats?.volunteers ?? 0, daily: undefined, color: "#2f6b4f", icon: Users, href: "/dashboard/v2/volunteers" },
-    { key: "posts", value: stats?.posts ?? 0, daily: undefined, color: "#8a6a1f", icon: FileText, href: "/dashboard/v2/content" },
+    { key: "views", value: stats?.totalViews ?? 0, daily: undefined, color: "var(--secondary)", icon: ArrowUpRight, href: "/news" },
+    { key: "volunteers", value: stats?.volunteers ?? 0, daily: undefined, color: "var(--primary)", icon: Users, href: "/dashboard/v2/volunteers" },
+    { key: "posts", value: stats?.posts ?? 0, daily: undefined, color: "var(--secondary)", icon: FileText, href: "/dashboard/v2/content" },
   ];
 
   // المقالات معروضة أصلاً في نبض الجالية — لا نكررها في «يحتاج انتباهك».
@@ -153,53 +153,53 @@ export default function DashboardV2Page() {
           onClick={() => void load()}
           title={t("retry")}
           aria-label={t("retry")}
-          className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#6f7a70] shadow-sm hover:bg-[#f5ecd6]"
+          className="rounded-xl border border-border bg-card p-2 text-muted-foreground shadow-sm hover:bg-accent"
         >
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
         </button>
       </div>
 
       {error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-8 text-center text-sm font-bold text-red-700">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 px-6 py-8 text-center text-sm font-bold text-destructive">
           {t("error")}
           <button onClick={() => void load()} className="mr-2 underline">{t("retry")}</button>
         </div>
       ) : loading ? (
-        <div className="rounded-2xl border border-[#e6ddc9] bg-white px-6 py-12 text-center text-sm text-[#8a958b]">
+        <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
           {t("loading")}
         </div>
       ) : (
         <div className="space-y-8">
-          <section className="relative overflow-hidden rounded-[26px] bg-[#123b24] px-7 py-8 text-white shadow-[0_18px_40px_-18px_rgba(18,59,36,0.65)] sm:px-10 sm:py-10">
+          <section className="relative overflow-hidden rounded-[26px] bg-primary px-7 py-8 text-primary-foreground shadow-[0_18px_40px_-18px_rgba(18,59,36,0.65)] sm:px-10 sm:py-10">
             <div
               className="pointer-events-none absolute -left-16 -top-24 h-72 w-72 rounded-full opacity-25 blur-2xl"
-              style={{ background: "radial-gradient(circle, #c8a84e 0%, transparent 70%)" }}
+              style={{ background: "radial-gradient(circle, var(--secondary) 0%, transparent 70%)" }}
             />
             <div
               className="pointer-events-none absolute bottom-0 right-0 h-40 w-40 opacity-[0.07]"
               style={{
                 backgroundImage:
-                  "repeating-linear-gradient(45deg, #e2c77c 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, #e2c77c 0 1px, transparent 1px 14px)",
+                  "repeating-linear-gradient(45deg, var(--secondary) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, var(--secondary) 0 1px, transparent 1px 14px)",
               }}
             />
             <div className="relative">
-              <p className="mb-3 text-[10px] font-black uppercase tracking-[0.22em] text-[#e2c77c]">
+              <p className="mb-3 text-[10px] font-black uppercase tracking-[0.22em] text-secondary/80">
                 {t("officialDashboard")} · {t("communityName")}
               </p>
-              <h1 className="text-2xl font-black tracking-tight sm:text-[32px]">
+              <h1 className="text-2xl font-black tracking-tight sm:text-[32px] text-primary-foreground">
                 {t(greetingKey, { name: session?.user?.name ?? "" })}
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65">{t("subtitle")}</p>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/80">{t("subtitle")}</p>
             </div>
           </section>
 
           <section>
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-black tracking-tight">{t("tasksTitle")}</h2>
-                <p className="mt-1 text-xs text-[#8a958b]">{t("tasksNote")}</p>
+                <h2 className="text-lg font-black tracking-tight text-foreground">{t("tasksTitle")}</h2>
+                <p className="mt-1 text-xs text-muted-foreground">{t("tasksNote")}</p>
               </div>
-              <span className="rounded-full bg-[#eadfc8] px-3 py-1 text-[10px] font-black text-[#8a6a1f]">
+              <span className="rounded-full bg-accent px-3 py-1 text-[10px] font-black text-accent-foreground">
                 {formatLocalizedDigits(actions.length, locale)}
               </span>
             </div>
@@ -210,20 +210,20 @@ export default function DashboardV2Page() {
                   <Link
                     key={action.key}
                     href={action.href as "/dashboard/v2/members"}
-                    className="group relative overflow-hidden rounded-2xl border border-[#e6ddc9] bg-white p-5 shadow-[0_4px_16px_-8px_rgba(32,48,38,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#c8a84e] hover:shadow-[0_12px_24px_-12px_rgba(32,48,38,0.3)]"
+                    className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.1)] transition-all hover:-translate-y-0.5 hover:border-ring hover:shadow-[0_12px_24px_-12px_rgba(0,0,0,0.2)]"
                   >
-                    <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1a5632] to-[#c8a84e]" />
+                    <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-secondary" />
                     <div className="flex items-start justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f5ecd6] text-[#8a6a1f]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-primary">
                         <Icon size={20} />
                       </div>
-                      <ArrowUpRight size={16} className="text-[#c8a84e] opacity-50 transition-opacity group-hover:opacity-100" />
+                      <ArrowUpRight size={16} className="text-secondary opacity-50 transition-opacity group-hover:opacity-100" />
                     </div>
-                    <p className="mt-4 text-xs font-bold text-[#6f7a70]">{t(`task.${action.key}`)}</p>
-                    <p className="mt-1 text-3xl font-black tabular-nums tracking-tight text-[#123b24]">
+                    <p className="mt-4 text-xs font-bold text-muted-foreground">{t(`task.${action.key}`)}</p>
+                    <p className="mt-1 text-3xl font-black tabular-nums tracking-tight text-foreground">
                       {formatLocalizedDigits(action.value.toLocaleString(), locale)}
                     </p>
-                    <p className="mt-3 text-[11px] font-bold text-[#1a5632]">{t("view")}</p>
+                    <p className="mt-3 text-[11px] font-bold text-primary">{t("view")}</p>
                   </Link>
                 );
               })}
@@ -231,7 +231,7 @@ export default function DashboardV2Page() {
           </section>
 
           <section>
-            <h2 className="mb-4 text-lg font-black tracking-tight">{t("pulseTitle")}</h2>
+            <h2 className="mb-4 text-lg font-black tracking-tight text-foreground">{t("pulseTitle")}</h2>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {kpis.map((kpi) => {
                 const Icon = kpi.icon;
@@ -240,29 +240,29 @@ export default function DashboardV2Page() {
                   <Link
                     key={kpi.key}
                     href={kpi.href as "/dashboard/v2/members"}
-                    className="rounded-2xl border border-[#e6ddc9] bg-white p-5 shadow-[0_4px_16px_-8px_rgba(32,48,38,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#c8a84e]"
+                    className="rounded-2xl border border-border bg-card p-5 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.1)] transition-all hover:-translate-y-0.5 hover:border-ring"
                   >
                     <div className="flex items-center justify-between">
                       <div
                         className="flex h-9 w-9 items-center justify-center rounded-xl"
-                        style={{ backgroundColor: `${kpi.color}18`, color: kpi.color }}
+                        style={{ backgroundColor: "var(--accent)", color: kpi.color }}
                       >
                         <Icon size={17} />
                       </div>
                       <Spark values={last14(kpi.daily)} color={kpi.color} />
                     </div>
-                    <p className="mt-4 text-xs font-bold text-[#6f7a70]">{t(`kpi.${kpi.key}`)}</p>
-                    <p className="mt-1 text-2xl font-black tabular-nums tracking-tight text-[#123b24]">
+                    <p className="mt-4 text-xs font-bold text-muted-foreground">{t(`kpi.${kpi.key}`)}</p>
+                    <p className="mt-1 text-2xl font-black tabular-nums tracking-tight text-foreground">
                       {formatLocalizedDigits(kpi.value.toLocaleString(), locale)}
                     </p>
-                    <div className="mt-3 border-t border-[#f0ead9] pt-3">
+                    <div className="mt-3 border-t border-border pt-3">
                       {change === null ? (
-                        <span className="text-[11px] text-[#9aa399]">{t("noData")}</span>
+                        <span className="text-[11px] text-muted-foreground">{t("noData")}</span>
                       ) : (
-                        <span className={`text-[11px] font-black ${change >= 0 ? "text-[#1a5632]" : "text-[#b42318]"}`}>
+                        <span className={`text-[11px] font-black ${change >= 0 ? "text-primary" : "text-destructive"}`}>
                           {change > 0 ? "+" : ""}
                           {formatLocalizedDigits(change, locale)}{tCommon("percentSign")}
-                          <span className="mr-1 font-normal text-[#9aa399]">{t("trendNote")}</span>
+                          <span className="mr-1 font-normal text-muted-foreground">{t("trendNote")}</span>
                         </span>
                       )}
                     </div>
@@ -272,12 +272,12 @@ export default function DashboardV2Page() {
             </div>
           </section>
 
-          <section id="ai-assistant" className="rounded-2xl border border-[#e3d3ad] bg-[#fdfcf9] p-6 shadow-sm">
+          <section id="ai-assistant" className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="mb-2 flex items-center gap-2">
-              <Sparkles size={17} className="text-[#8a6a1f]" />
-              <h2 className="text-sm font-black">{t("aiHubTitle")}</h2>
+              <Sparkles size={17} className="text-muted-foreground" />
+              <h2 className="text-sm font-black text-foreground">{t("aiHubTitle")}</h2>
             </div>
-            <p className="mb-5 text-xs leading-relaxed text-[#8a958b]">{t("aiHubNote")}</p>
+            <p className="mb-5 text-xs leading-relaxed text-muted-foreground">{t("aiHubNote")}</p>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { key: "content", href: "/dashboard/v2/content", icon: FileText },
@@ -290,15 +290,15 @@ export default function DashboardV2Page() {
                   <Link
                     key={card.key}
                     href={card.href as "/dashboard/v2/content"}
-                    className="group rounded-xl border border-[#e6ddc9] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-[#c8a84e]"
+                    className="group rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-ring"
                   >
                     <div className="flex items-center justify-between">
-                      <Icon size={18} className="text-[#1a5632]" />
-                      <ArrowUpRight size={14} className="text-[#c8a84e] opacity-50 group-hover:opacity-100" />
+                      <Icon size={18} className="text-primary" />
+                      <ArrowUpRight size={14} className="text-secondary opacity-50 group-hover:opacity-100" />
                     </div>
-                    <p className="mt-3 text-xs font-black">{t(`aiHubCards.${card.key}.title`)}</p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#8a958b]">{t(`aiHubCards.${card.key}.note`)}</p>
-                    <p className="mt-3 text-[11px] font-bold text-[#1a5632]">{t("view")}</p>
+                    <p className="mt-3 text-xs font-black text-foreground">{t(`aiHubCards.${card.key}.title`)}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t(`aiHubCards.${card.key}.note`)}</p>
+                    <p className="mt-3 text-[11px] font-bold text-primary">{t("view")}</p>
                   </Link>
                 );
               })}
@@ -306,16 +306,16 @@ export default function DashboardV2Page() {
           </section>
 
           <section className="grid gap-5 lg:grid-cols-3">
-            <div className="rounded-2xl border border-[#e6ddc9] bg-white p-6 shadow-sm lg:col-span-2">
-              <h2 className="text-sm font-black">{t("activityTitle")}</h2>
-              <p className="mt-1 text-[11px] text-[#8a958b]">{t("activityNote")}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-[10px] font-bold text-[#6f7a70]">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm lg:col-span-2">
+              <h2 className="text-sm font-black text-foreground">{t("activityTitle")}</h2>
+              <p className="mt-1 text-[11px] text-muted-foreground">{t("activityNote")}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-[10px] font-bold text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#1a5632]" />
+                  <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
                   {t("legendUsers")}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#c8a84e]" />
+                  <span className="h-2.5 w-2.5 rounded-sm bg-secondary" />
                   {t("legendComments")}
                 </span>
               </div>
@@ -326,42 +326,42 @@ export default function DashboardV2Page() {
                     <div key={day.date} className="flex h-full flex-1 flex-col justify-end gap-2">
                       <div className="flex h-full items-end justify-center gap-1">
                         <div
-                          className="w-3 rounded-t-md bg-[#1a5632]"
+                          className="w-3 rounded-t-md bg-primary"
                           style={{ height: `${Math.max(4, (day.count / activityMax) * 100)}%` }}
                         />
                         <div
-                          className="w-3 rounded-t-md bg-[#c8a84e]"
+                          className="w-3 rounded-t-md bg-secondary"
                           style={{ height: `${Math.max(4, (second / activityMax) * 100)}%` }}
                         />
                       </div>
-                      <span className="text-center text-[9px] font-bold text-[#9aa399]">
+                      <span className="text-center text-[9px] font-bold text-muted-foreground">
                         {formatLocalizedDigits(day.date.slice(5), locale)}
                       </span>
                     </div>
                   );
                 })}
-                {activity.length === 0 && <div className="m-auto text-xs text-[#9aa399]">{t("noData")}</div>}
+                {activity.length === 0 && <div className="m-auto text-xs text-muted-foreground">{t("noData")}</div>}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#e6ddc9] bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-sm font-black">{t("systemTitle")}</h2>
-              <ul className="divide-y divide-[#f0ead9]">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+              <h2 className="mb-5 text-sm font-black text-foreground">{t("systemTitle")}</h2>
+              <ul className="divide-y divide-border">
                 <li className="flex items-center justify-between py-3 text-sm">
-                  <span className="flex items-center gap-2 text-[#6f7a70]"><Database size={15} className="text-[#8a6a1f]" />{t("database")}</span>
-                  <span className="font-black tabular-nums text-[#123b24]">
+                  <span className="flex items-center gap-2 text-muted-foreground"><Database size={15} className="text-primary" />{t("database")}</span>
+                  <span className="font-black tabular-nums text-foreground">
                     {db ? `${formatLocalizedDigits(db.responseTime, locale)} ${t("milliseconds")}` : t("noData")}
                   </span>
                 </li>
                 <li className="flex items-center justify-between py-3 text-sm">
-                  <span className="flex items-center gap-2 text-[#6f7a70]"><RefreshCw size={15} className="text-[#8a6a1f]" />{t("sync")}</span>
-                  <span className="font-black text-[#123b24]">
+                  <span className="flex items-center gap-2 text-muted-foreground"><RefreshCw size={15} className="text-primary" />{t("sync")}</span>
+                  <span className="font-black text-foreground">
                     {facebook ? (facebook.status === "ok" ? t("syncActive") : t("syncIdle")) : t("noData")}
                   </span>
                 </li>
                 <li className="flex items-center justify-between py-3 text-sm">
-                  <span className="flex items-center gap-2 text-[#6f7a70]"><Settings size={15} className="text-[#8a6a1f]" />{t("apiVersion")}</span>
-                  <span className="font-black tabular-nums text-[#123b24]">
+                  <span className="flex items-center gap-2 text-muted-foreground"><Settings size={15} className="text-primary" />{t("apiVersion")}</span>
+                  <span className="font-black tabular-nums text-foreground">
                     {health?.checks?.api?.version ? formatLocalizedDigits(health.checks.api.version, locale) : t("noData")}
                   </span>
                 </li>
