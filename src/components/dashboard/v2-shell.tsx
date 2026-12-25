@@ -80,7 +80,7 @@ const groups: { key: string; items: NavItem[] }[] = [
 function LogoBadge({ size }: { size: number }) {
   return (
     <div
-      className="relative shrink-0 overflow-hidden rounded-full border-2 border-[#c8a84e] bg-white shadow-lg shadow-black/20"
+      className="relative shrink-0 overflow-hidden rounded-full border-2 border-[#c8a84e] bg-white shadow-lg shadow-black/20 dark:bg-card dark:border-[#c8a84e]"
       style={{ width: size, height: size }}
     >
       <Image src="/logo.png" alt="SGN" fill sizes={`${size}px`} className="object-contain" priority />
@@ -155,7 +155,7 @@ export function V2Shell({
   // محتوى القائمة نفسه يُستخدم في الشريط الجانبي وفي درج الشاشات الصغيرة.
   const sidebarContent = (onNavigate?: () => void) => (
     <>
-      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-6">
+      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-6 dark:border-border">
         <LogoBadge size={44} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold tracking-tight">SGN</p>
@@ -166,7 +166,7 @@ export function V2Shell({
             type="button"
             onClick={onNavigate}
             aria-label={t("close")}
-            className="rounded-lg border border-white/15 p-1.5 text-white/60 hover:bg-white/10 hover:text-white"
+            className="rounded-lg border border-white/15 p-1.5 text-white/60 hover:bg-white/10 hover:text-white dark:border-border dark:text-foreground/60 dark:hover:bg-white/5"
           >
             <X size={16} />
           </button>
@@ -178,11 +178,11 @@ export function V2Shell({
           setPaletteOpen(true);
           onNavigate?.();
         }}
-        className={`mx-4 mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs text-white/60 ${isRtl ? "text-right" : "text-left"} hover:bg-white/10`}
+        className={`mx-4 mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs text-white/60 ${isRtl ? "text-right" : "text-left"} hover:bg-white/10 dark:border-border dark:bg-white/5 dark:text-foreground/60 dark:hover:bg-white/10`}
       >
         <Search size={15} />
         <span className="flex-1">{t("searchPlaceholder")}</span>
-        <kbd className="rounded border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-white/70">⌘K</kbd>
+        <kbd className="rounded border border-white/20 px-1.5 py-0.5 text-[9px] font-bold text-white/70 dark:border-border dark:text-foreground/70">⌘K</kbd>
       </button>
 
       <nav className="flex-1 space-y-3 overflow-y-auto px-4 py-6">
@@ -193,7 +193,7 @@ export function V2Shell({
               <button
                 type="button"
                 onClick={() => toggleGroup(group.key)}
-                className="mb-1.5 flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#e2c77c]/80 hover:bg-white/5 transition-colors"
+                className="mb-1.5 flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#e2c77c]/80 hover:bg-white/5 transition-colors dark:text-[#e2c77c]/80 dark:hover:bg-white/5"
               >
                 <span>{t(`groups.${group.key}`)}</span>
                 <ChevronDown
@@ -213,10 +213,10 @@ export function V2Shell({
                         onClick={onNavigate}
                         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${isActive
                           ? `bg-white/10 font-bold text-white ${isRtl ? "border-r-2 border-[#c8a84e]" : "border-l-2 border-[#c8a84e]"}`
-                          : "text-white/65 hover:bg-white/5 hover:text-white"
+                          : "text-white/65 hover:bg-white/5 hover:text-white dark:text-foreground/65 dark:hover:bg-white/5 dark:hover:text-foreground"
                           }`}
                       >
-                        <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45"} />
+                        <Icon size={17} className={isActive ? "text-[#e2c77c]" : "text-white/45 dark:text-foreground/45"} />
                         <span className="truncate">{t(`nav.${item.key}`)}</span>
                         {item.key === "members" && pendingAlerts && pendingAlerts.pendingMembersCount > 0 && (
                           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
@@ -238,20 +238,20 @@ export function V2Shell({
         })}
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5">
+      <div className="border-t border-white/10 p-4 dark:border-border">
+        <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 dark:bg-white/5">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e2c77c] text-xs font-black text-[#123b24]">
             {(session?.user?.name ?? t("guest")).slice(0, 1)}
           </div>
           <div className="min-w-0">
             <p className="truncate text-xs font-bold">{session?.user?.name ?? t("guest")}</p>
-            <p className="text-[10px] text-white/50">{t("adminRole")}</p>
+            <p className="text-[10px] text-white/50 dark:text-foreground/50">{t("adminRole")}</p>
           </div>
         </div>
         <Link
           href={`/${locale}`}
           onClick={onNavigate}
-          className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-[11px] font-bold text-white/70 hover:bg-white/5 hover:text-white"
+          className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-[11px] font-bold text-white/70 hover:bg-white/5 hover:text-white dark:border-border dark:text-foreground/70 dark:hover:bg-white/5 dark:hover:text-foreground"
         >
           <House size={13} />
           {t("backToHome")}
@@ -260,7 +260,7 @@ export function V2Shell({
           <button
             type="button"
             onClick={() => void signOut({ callbackUrl: "/login" })}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-[11px] font-bold text-white/70 hover:bg-white/5 hover:text-white"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-[11px] font-bold text-white/70 hover:bg-white/5 hover:text-white dark:border-border dark:text-foreground/70 dark:hover:bg-white/5 dark:hover:text-foreground"
           >
             <LogOut size={13} />
             {t("signOut")}
@@ -273,11 +273,11 @@ export function V2Shell({
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen w-full overflow-x-hidden bg-[#f7f4ed] font-sans text-[#203026] flex flex-col lg:flex-row"
+      className="min-h-screen w-full overflow-x-hidden bg-background text-foreground font-sans flex flex-col lg:flex-row"
     >
       {/* الشريط الجانبي: عمود ثابت فقط على lg:، مخفي على الموبايل (يُفتح كدرج عند الضغط على زر القائمة) */}
       <aside
-        className={`hidden lg:flex lg:w-64 lg:shrink-0 flex-col z-30 border-[#0b2a19] bg-[#123b24] text-white ${isRtl ? "border-l" : "border-r"}`}
+        className={`hidden lg:flex lg:w-64 lg:shrink-0 flex-col z-30 border-border bg-card text-foreground ${isRtl ? "border-l" : "border-r"}`}
       >
         {sidebarContent()}
       </aside>
@@ -285,12 +285,12 @@ export function V2Shell({
       {/* عمود المحتوى الرئيسي: يحتوي على الهيدر والمحتوى والفوتر بالترتيب العمودي (flex-col) */}
       <main className="flex flex-col flex-1 min-w-0 w-full">
         {/* الهيدر: يظهر على الموبايل فقط (lg:hidden) */}
-        <header className="w-full shrink-0 sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-[#e6ddc9] bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="w-full shrink-0 sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-border bg-popover/95 px-4 py-3 backdrop-blur lg:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <LogoBadge size={36} />
             <div className="min-w-0">
-              <p className="text-xs font-black">SGN</p>
-              <p className="truncate text-[10px] font-bold text-[#8a6a1f]">{section}</p>
+              <p className="text-xs font-black">{/* SGN */}</p>
+              <p className="truncate text-[10px] font-bold text-muted-foreground">{section}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -299,7 +299,7 @@ export function V2Shell({
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={t("searchPlaceholder")}
-              className="rounded-xl border border-[#e6ddc9] p-2 text-[#6f7a70] hover:bg-[#f5ecd6]"
+              className="rounded-xl border border-border p-2 text-muted-foreground hover:bg-accent"
             >
               <Search size={16} />
             </button>
@@ -307,7 +307,7 @@ export function V2Shell({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label={t("menu")}
-              className="rounded-xl border border-[#e6ddc9] bg-[#123b24] p-2 text-white hover:bg-[#1a5632]"
+              className="rounded-xl border border-border bg-card p-2 text-foreground hover:bg-primary"
             >
               <Menu size={16} />
             </button>
@@ -317,18 +317,18 @@ export function V2Shell({
         {/* المحتوى الرئيسي */}
         <div className="flex-1 w-full min-w-0 overflow-x-hidden px-4 py-7 sm:px-6 sm:py-9 lg:px-10 xl:px-14">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a958b]">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground">
               <span>{t("breadcrumbDashboard")}</span>
-              <span className="text-[#c8a84e]">/</span>
-              <span className="text-[#1a5632]">{section}</span>
+              <span className="text-secondary">/</span>
+              <span className="text-primary">{section}</span>
             </div>
             <div className="flex items-center gap-3">
               <div className="relative">
                 <button
                   onClick={() => setAlertsOpen(!alertsOpen)}
-                  className="relative p-2 rounded-xl hover:bg-white/10 transition-colors"
+                  className="relative p-2 rounded-xl hover:bg-accent transition-colors"
                 >
-                  <Bell size={18} className="text-[#1a5632]" />
+                  <Bell size={18} className="text-primary" />
                   {pendingAlerts && (pendingAlerts.pendingMembersCount + pendingAlerts.pendingVolunteersCount) > 0 && (
                     <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
                       {pendingAlerts.pendingMembersCount + pendingAlerts.pendingVolunteersCount}
@@ -336,15 +336,15 @@ export function V2Shell({
                   )}
                 </button>
                 {alertsOpen && pendingAlerts && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-2">
-                    <p className="text-xs font-bold p-2 border-b">{t("pendingAlerts")}</p>
+                  <div className="absolute right-0 mt-2 w-72 bg-popover border border-border rounded-xl shadow-lg z-50 p-2 text-foreground">
+                    <p className="text-xs font-bold p-2 border-b border-border">{t("pendingAlerts")}</p>
                     {pendingAlerts.pendingMembers.map(m => (
-                      <Link key={m.id} href={`/dashboard/v2/members/${m.id}`} className="block p-2 text-xs hover:bg-slate-50 rounded">
+                      <Link key={m.id} href={`/dashboard/v2/members/${m.id}`} className="block p-2 text-xs hover:bg-accent rounded">
                         {t("newMember")}: {m.nameAr}
                       </Link>
                     ))}
                     {pendingAlerts.pendingVolunteers.map(v => (
-                      <Link key={v.id} href={`/dashboard/v2/volunteers/${v.id}`} className="block p-2 text-xs hover:bg-slate-50 rounded">
+                      <Link key={v.id} href={`/dashboard/v2/volunteers/${v.id}`} className="block p-2 text-xs hover:bg-accent rounded">
                         {t("newVolunteer")}: {v.nameAr}
                       </Link>
                     ))}
@@ -352,7 +352,7 @@ export function V2Shell({
                 )}
               </div>
               <NotificationBell />
-              <span className="rounded-full border border-[#e3d3ad] bg-[#f5ecd6] px-3 py-1.5 text-[10px] font-black text-[#8a6a1f]">
+              <span className="rounded-full border border-border bg-accent px-3 py-1.5 text-[10px] font-black text-primary">
                 {formattedDate}
               </span>
             </div>
@@ -361,18 +361,18 @@ export function V2Shell({
         </div>
 
         {/* الفوتر */}
-        <footer className="w-full shrink-0 border-t border-[#e6ddc9] bg-white/80 px-4 py-2 text-[10px] font-bold text-[#6f7a70] flex items-center justify-between gap-3">
+        <footer className="w-full shrink-0 border-t border-border bg-popover/80 px-4 py-2 text-[10px] font-bold text-muted-foreground flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             <a
               href="https://sr-coresync.com/?utm_source=sgn_platform&utm_medium=dashboard-v2"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#1a5632] hover:text-[#0b2a19] underline underline-offset-2 transition-colors"
+              className="text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
             >
               S&R CoreSync
             </a>
-            <span className="text-[#8a958b]">· v2</span>
+            <span className="text-muted-foreground">· v2</span>
           </div>
         </footer>
       </main>
@@ -397,25 +397,25 @@ export function V2Shell({
           onClick={() => setPaletteOpen(false)}
         >
           <div
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e6ddc9] bg-white shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl text-foreground"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 border-b border-[#f0ead9] px-4 py-3">
-              <Search size={16} className="text-[#8a6a1f]" />
+            <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+              <Search size={16} className="text-primary" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchPlaceholder")}
-                className="flex-1 bg-transparent text-sm outline-none"
+                className="flex-1 bg-transparent text-sm outline-none text-foreground"
               />
-              <button onClick={() => setPaletteOpen(false)} className="text-[#8a958b] hover:text-[#123b24]" aria-label={t("close")}>
+              <button onClick={() => setPaletteOpen(false)} className="text-muted-foreground hover:text-primary" aria-label={t("close")}>
                 <X size={16} />
               </button>
             </div>
             <div className="max-h-80 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="p-4 text-center text-xs text-[#9aa399]">{t("noData")}</p>
+                <p className="p-4 text-center text-xs text-muted-foreground">{t("noData")}</p>
               ) : (
                 filtered.map((item) => {
                   const Icon = item.icon;
@@ -426,20 +426,19 @@ export function V2Shell({
                         setPaletteOpen(false);
                         router.push(item.href);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#4d5a50] hover:bg-[#f5ecd6] ${isRtl ? "text-right" : "text-left"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-foreground hover:bg-accent ${isRtl ? "text-right" : "text-left"}`}
                     >
-                      <Icon size={16} className="text-[#8a6a1f]" />
+                      <Icon size={16} className="text-primary" />
                       {t(`nav.${item.key}`)}
                     </button>
                   );
                 })
               )}
             </div>
-            <div className="border-t border-[#f0ead9] bg-[#faf7f0] px-4 py-2 text-[10px] text-[#9aa399]">{t("searchTitle")} · ESC</div>
+            <div className="border-t border-border bg-accent px-4 py-2 text-[10px] text-muted-foreground">{t("searchTitle")} · ESC</div>
           </div>
         </div>
       )}
     </div>
   );
 }
-
