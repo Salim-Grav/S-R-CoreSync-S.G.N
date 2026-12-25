@@ -1,6 +1,6 @@
 "use client"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { isOptimizableImageSrc } from "@/lib/image-allowlist"
 
 interface Props {
@@ -37,12 +37,21 @@ export default function SafeImage({
   sizes,
 }: Props) {
   const [imgSrc, setImgSrc] = useState(src)
+  const imgRef = useRef<HTMLImageElement | null>(null)
 
   // عند التنقل بين المقالات في نفس المسار يتغيّر src دون إعادة تركيب المكوّن،
   // فلا بد من مزامنته وإلا تظهر صورة المقال السابق.
   useEffect(() => {
     setImgSrc(src)
   }, [src])
+
+  // التقاط فشل تحميل الصورة إذا حدث قبل اكتمال Hydration
+  useEffect(() => {
+    const el = imgRef.current
+    if (el && el.complete && el.naturalWidth === 0 && imgSrc !== fallbackSrc) {
+      setImgSrc(fallbackSrc)
+    }
+  }, [imgSrc, fallbackSrc])
 
   const handleError = () => {
     if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc)
@@ -74,6 +83,7 @@ export default function SafeImage({
 
   return (
     <img
+      ref={imgRef}
       src={imgSrc}
       alt={alt}
       width={width}

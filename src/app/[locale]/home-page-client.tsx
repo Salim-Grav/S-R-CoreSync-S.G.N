@@ -70,6 +70,7 @@ export function HomePageClient({
   const toJannah = (list: PostData[]): JannahPost[] => {
     const out: JannahPost[] = [];
     for (const p of list) {
+      if (!p.image || !p.image.trim()) continue;
       if (seenIds.has(p.id)) continue;
       seenIds.add(p.id);
       out.push({

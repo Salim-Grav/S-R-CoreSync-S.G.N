@@ -92,7 +92,7 @@ function JannahNewsBlock({
 
       <div className="grid lg:grid-cols-12 gap-5">
         {/* البطاقة البارزة الكبيرة — يمين في RTL */}
-        <article className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
+        <article className="lg:col-span-7 bg-white dark:bg-slate-900 border border-[#1a5632]/15 dark:border-[#c8a84e]/25 hover:border-[#c8a84e]/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
           <Link href={leadHref} className="block relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
             <NewsImageFrame
               src={resolveImage(lead.image, lead.title, lead.category, "hero")}
