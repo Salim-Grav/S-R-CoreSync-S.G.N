@@ -1,11 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Facebook, Instagram, Youtube, Twitter, Siren } from "lucide-react";
 import { TikTok } from "@/components/tiktok-icon";
 import { useFeatureFlags } from "@/lib/use-feature-flags";
-import { toStandardNumbers } from "@/lib/date";
 import LanguageSwitcher from "@/components/language-switcher";
 
 const socials = [
@@ -18,25 +18,39 @@ const socials = [
 
 export function TopBar() {
   const t = useTranslations();
+  const locale = useLocale();
   const { isVisible } = useFeatureFlags();
+  const [liveDate, setLiveDate] = useState("");
+
+  useEffect(() => {
+    const intlLocale = locale === "ar" ? "ar-SY" : locale === "nl" ? "nl-NL" : "en-GB";
+    const formatted = new Intl.DateTimeFormat(intlLocale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date());
+    setLiveDate(formatted);
+  }, [locale]);
+
   return (
     <div className="relative z-[60] bg-[#1a1a2e] text-white text-xs block">
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
-        {/* البداية (يمين في العربية): التاريخ */}
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="whitespace-nowrap">{toStandardNumbers(t("site.date"))}</span>
+        {/* البداية (يمين في العربية): التاريخ الحي */}
+        <div className="flex items-center gap-3 shrink-0 min-h-[1rem]">
+          <span className="whitespace-nowrap" suppressHydrationWarning>
+            {liveDate}
+          </span>
         </div>
 
         {/* الوسط: روابط الخدمة المجانية المستقلة */}
         <div className="flex items-center gap-3 sm:gap-4 order-3 sm:order-2">
-          {isVisible("prayers") && (
-            <Link
-              href="/prayers"
-              className="hover:text-[#c8a84e] transition-colors whitespace-nowrap font-medium"
-            >
-              {t("nav.prayers")}
-            </Link>
-          )}
+          <Link
+            href="/prayers"
+            className="hover:text-[#c8a84e] transition-colors whitespace-nowrap font-medium"
+          >
+            {t("nav.prayers")}
+          </Link>
           {isVisible("emergency") && (
             <Link
               href="/emergency"

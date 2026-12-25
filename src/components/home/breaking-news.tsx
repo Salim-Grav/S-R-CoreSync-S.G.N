@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { Loader2, Radio } from "lucide-react";
 import { formatLocalizedDigits, localizeCategory } from "@/lib/language-guard";
+import { decodeHtmlEntities } from "@/lib/decode-html-entities";
 
 interface TickerItem {
   id: string;
@@ -18,16 +19,18 @@ interface TickerItem {
 interface BreakingNewsProps {
   /** أخبار ظاهرة بالفعل في أقسام الرئيسية — لا نكررها في الشريط */
   excludeSlugs?: string[];
+  /** عناصر ابتدائية قادمة من السيرفر لتجنب دوّارة التحميل */
+  initialItems?: TickerItem[];
 }
 
-export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
+export function BreakingNews({ excludeSlugs = [], initialItems = [] }: BreakingNewsProps) {
   const t = useTranslations();
   const locale = useLocale();
   const isRtl = locale === "ar";
-  const [items, setItems] = useState<TickerItem[]>([]);
+  const [items, setItems] = useState<TickerItem[]>(initialItems);
   const [source, setSource] = useState<"syria_tv" | "community" | "mixed" | "fallback" | "disabled">("community");
   const [enabled, setEnabled] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialItems.length === 0);
   const excludeKey = excludeSlugs.join(",");
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export function BreakingNews({ excludeSlugs = [] }: BreakingNewsProps) {
         <div className="flex-1 min-w-0 overflow-hidden relative h-full flex items-center">
           <div className="flex gap-8 sm:gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous">
             {[...items, ...items].map((item, index) => {
-              const label = formatLocalizedDigits(item.title, locale);
+              const label = formatLocalizedDigits(decodeHtmlEntities(item.title), locale);
               if (item.external && item.url) {
                 return (
                   <a

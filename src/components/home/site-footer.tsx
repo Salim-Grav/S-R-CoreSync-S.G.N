@@ -76,7 +76,7 @@ export function SiteFooter() {
             </div>
             <div className="pt-4 border-t border-gray-800 mt-4 w-full flex justify-center text-xs text-gray-400">
               <span className="flex items-center gap-1 font-mono hover:text-[#CCAA00] transition-colors">
-                <a href="https://www.sy-nl.org" target="_blank" rel="noopener noreferrer">www.sy-nl.org</a>
+                <a href="https://www.sy-nl.com" target="_blank" rel="noopener noreferrer">www.sy-nl.com</a>
               </span>
             </div>
           </div>
@@ -191,9 +191,7 @@ export function SiteFooter() {
               {isFeatureVisible("emergency") && (
                 <Link href="/emergency" className="bg-red-950/60 hover:bg-red-900 text-red-200 py-1.5 rounded-lg transition-colors border border-red-800/40 font-bold">{tNav("emergency") || "طوارئ SOS"}</Link>
               )}
-              {isFeatureVisible("prayers") && (
-                <Link href="/prayers" className="bg-[#0B132B] hover:bg-black py-1.5 rounded-lg text-[#CCAA00] transition-colors border border-gray-900/40">{tNav("prayers") || "مواقيت الصلاة"}</Link>
-              )}
+              <Link href="/prayers" className="bg-[#0B132B] hover:bg-black py-1.5 rounded-lg text-[#CCAA00] transition-colors border border-gray-900/40">{tNav("prayers") || "مواقيت الصلاة"}</Link>
               <Link href="/about" className="bg-[#0B132B] hover:bg-black py-1.5 rounded-lg text-gray-300 transition-colors border border-gray-900/40">{tNav("about")}</Link>
               <Link href="/regulations" className="bg-[#0B132B] hover:bg-black py-1.5 rounded-lg text-gray-300 transition-colors border border-gray-900/40">{tNav("regulations")}</Link>
               <Link href="/volunteer" className="bg-[#0B132B] hover:bg-black py-1.5 rounded-lg text-gray-300 transition-colors border border-gray-900/40">{tNav("volunteer")}</Link>
