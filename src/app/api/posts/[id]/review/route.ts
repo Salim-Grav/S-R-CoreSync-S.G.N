@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { publishToFacebookPage } from "@/lib/facebook-publish";
+import { notifyAdmins, notifyUser } from "@/lib/notify";
 
 export async function POST(
   req: Request,
@@ -26,6 +27,14 @@ export async function POST(
           published: false,
         },
       });
+      if (post.authorId) {
+        await notifyUser({
+          userId: post.authorId,
+          title: action === "REJECT" ? "تم رفض منشورك" : "مطلوب تعديل على منشورك", // i18n-ignore
+          message: post.title,
+          link: `/news/${post.slug || post.id}`,
+        });
+      }
       return NextResponse.json({ ok: true, post: updated });
     }
 
@@ -72,6 +81,24 @@ export async function POST(
         syncError,
       },
     });
+
+    if (post.authorId) {
+      await notifyUser({
+        userId: post.authorId,
+        title: "تم اعتماد ونشر منشورك", // i18n-ignore
+        message: post.title,
+        link: `/news/${post.slug || post.id}`,
+      });
+    }
+
+    if (syncError) {
+      await notifyAdmins({
+        title: "تعذّرت مزامنة منشور مع فيسبوك", // i18n-ignore
+        message: `${post.title} — ${syncError}`,
+        link: "/dashboard/v2/approvals",
+        push: false,
+      });
+    }
 
     return NextResponse.json({
       ok: true,
