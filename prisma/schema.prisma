@@ -1358,3 +1358,47 @@ model SocialPost {
   @@index([locale])
   @@map("social_posts")
 }
+
+
+// حالة خطط العمل والمنشورات (نظام الموافقات)
+enum ApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+model ApprovalRequest {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  type        String         // "ACTION_PLAN" | "MEDIA_POST" | "INITIATIVE"
+  status      ApprovalStatus @default(PENDING_APPROVAL)
+  submittedBy String         // معرّف العضو / المكتب
+  reviewedBy  String?        // معرّف رئيس المجلس (أبو وسيم)
+  reviewNote  String?
+  createdAt   DateTime       @default(now())
+  reviewedAt  DateTime?
+}
+
+// سجل توقيع اتفاقيات السرية (NDA)
+model NdaSignature {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  fullName  String
+  email     String
+  ipAddress String?
+  version   String   @default("1.0")
+  signedAt  DateTime @default(now())
+}
+
+// الشركاء والمصادر الإخبارية (NOS / NL News / المنظمة الدولية)
+model NewsPartner {
+  id         String  @id @default(cuid())
+  name       String  // مثال: "NL News" أو "NOS"
+  labelAr    String  // مثال: "بالتعاون مع المنظمة الدولية للصحافة والإعلام"
+  websiteUrl String
+  logoUrl    String?
+  isActive   Boolean @default(true)
+}
