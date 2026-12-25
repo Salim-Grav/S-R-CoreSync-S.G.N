@@ -178,8 +178,11 @@ export default async function ArticlePage({ params }: Props) {
 
           <div className="p-6 md:p-8 lg:p-10 w-full">
             <div className="flex items-center flex-wrap gap-2 mb-4">
-              <Link href={`/news/category/${post.category.replace(/\s+/g, "-")}`} className="bg-[#1a5632] text-white text-xs font-bold px-2.5 py-1 rounded hover:bg-[#0f3d23] transition-colors">{localizeCategory(post.category, locale)}</Link>
-              {post.tags?.split(",").map((t: string) => (
+              <Link href={`/news?category=${encodeURIComponent(post.category)}`} className="bg-[#1a5632] text-white text-xs font-bold px-2.5 py-1 rounded hover:bg-[#0f3d23] transition-colors">{localizeCategory(post.category, locale)}</Link>
+              {post.tags?.split(",").filter((t: string) => {
+                const clean = t.trim();
+                return clean.length > 0 && !clean.startsWith("__");
+              }).map((t: string) => (
                 <span key={t} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded">{t.trim()}</span>
               ))}
             </div>
