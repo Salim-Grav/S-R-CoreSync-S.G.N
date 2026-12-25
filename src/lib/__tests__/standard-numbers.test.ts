@@ -14,15 +14,16 @@ describe("toStandardNumbers — توحيد الأرقام للغات غير ال
     expect(toStandardNumbers(2026)).toBe("2026");
   });
 
-  it("keeps Eastern Arabic digits in Arabic dates/times while forcing 0-9 in en/nl", () => {
+  it("forces standard Western digits (0-9) in all locales including ar", () => {
     const sample = new Date("2026-12-13T12:30:00Z");
     const arDate = formatDate(sample, "ar");
     const enDate = formatDate(sample, "en");
     const nlDate = formatDate(sample, "nl");
 
-    expect(/[٠-٩]/.test(arDate)).toBe(true);
+    expect(/[٠-٩]/.test(arDate)).toBe(false);
     expect(/[٠-٩]/.test(enDate)).toBe(false);
     expect(/[٠-٩]/.test(nlDate)).toBe(false);
+    expect(/[0-9]/.test(arDate)).toBe(true);
     expect(/[0-9]/.test(enDate)).toBe(true);
     expect(/[0-9]/.test(nlDate)).toBe(true);
 
@@ -30,8 +31,11 @@ describe("toStandardNumbers — توحيد الأرقام للغات غير ال
     const enTime = formatTime(sample, "en");
     const nlTime = formatTime(sample, "nl");
 
-    expect(/[٠-٩]/.test(arTime)).toBe(true);
+    expect(/[٠-٩]/.test(arTime)).toBe(false);
     expect(/[٠-٩]/.test(enTime)).toBe(false);
     expect(/[٠-٩]/.test(nlTime)).toBe(false);
+    expect(/[0-9]/.test(arTime)).toBe(true);
+    expect(/[0-9]/.test(enTime)).toBe(true);
+    expect(/[0-9]/.test(nlTime)).toBe(true);
   });
 });

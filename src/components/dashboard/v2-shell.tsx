@@ -146,7 +146,7 @@ export function V2Shell({
     : allItems;
 
   const formattedDate = formatLocalizedDigits(
-    new Intl.DateTimeFormat(locale === "ar" ? "ar-SY" : locale === "nl" ? "nl-NL" : "en-GB", {
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-SY-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-GB", {
       weekday: "long", day: "numeric", month: "long", year: "numeric",
     }).format(new Date()),
     locale,

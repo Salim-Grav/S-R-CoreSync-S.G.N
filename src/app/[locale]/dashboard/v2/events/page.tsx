@@ -163,7 +163,7 @@ export default function V2EventsPage() {
 
   const formatDate = (value: string) =>
     formatLocalizedDigits(
-      new Intl.DateTimeFormat(locale === "ar" ? "ar-SY" : locale === "nl" ? "nl-NL" : "en-GB", {
+      new Intl.DateTimeFormat(locale === "ar" ? "ar-SY-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-GB", {
         day: "numeric", month: "long", year: "numeric",
       }).format(new Date(value)),
       locale,
@@ -187,9 +187,8 @@ export default function V2EventsPage() {
               <button
                 key={key}
                 onClick={() => { setTab(key); setOffset(0); }}
-                className={`rounded-lg px-3 py-1.5 text-[11px] font-black transition-colors ${
-                  tab === key ? "bg-[#123b24] text-white" : "text-[#6f7a70] hover:bg-[#f5ecd6]"
-                }`}
+                className={`rounded-lg px-3 py-1.5 text-[11px] font-black transition-colors ${tab === key ? "bg-[#123b24] text-white" : "text-[#6f7a70] hover:bg-[#f5ecd6]"
+                  }`}
               >
                 {tp(`tabs.${key}`)}
               </button>

@@ -128,73 +128,72 @@ export function ServiceQuotaBanner({
   const remainingText = formatLocalizedDigits(quota?.freeUsesRemaining ?? 0, locale);
   const expiryText = quota?.membershipExpiresAt
     ? formatLocalizedDigits(
-        new Date(quota.membershipExpiresAt).toLocaleDateString(
-          isAr ? "ar-EG" : locale === "nl" ? "nl-NL" : "en-GB"
-        ),
-        locale
-      )
+      new Date(quota.membershipExpiresAt).toLocaleDateString(
+        isAr ? "ar-EG-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-GB"
+      ),
+      locale
+    )
     : null;
 
   return (
     <>
       {!hideBadge && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-        {authenticated === false ? (
-          <Link
-            href={`/${locale}/login`}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            <span>{t("signInRequired")}</span>
-          </Link>
-        ) : quota?.unlimited ? (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-            <ShieldCheck className="w-4 h-4" />
-            <span>{t("badgeActiveMember")}</span>
-            {expiryText && (
-              <span className="opacity-80 font-semibold">
-                ({t("expiresAtLabel")}: {expiryText})
-              </span>
-            )}
-          </div>
-        ) : quota?.membershipType === "expired" ? (
-          <div className="inline-flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white">
-              <Crown className="w-3.5 h-3.5" />
-              {t("badgeExpired")}
-            </span>
+          {authenticated === false ? (
             <Link
-              href={`/${locale}/pricing`}
-              className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1"
+              href={`/${locale}/login`}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
             >
-              <Crown className="w-3.5 h-3.5" />
-              {t("upgradeNow")}
+              <Lock className="w-3.5 h-3.5" />
+              <span>{t("signInRequired")}</span>
             </Link>
-          </div>
-        ) : quota ? (
-          <>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {t("remainingLabel")}
-            </span>
-            <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
-                quota.freeUsesRemaining > 0 ? "bg-emerald-600" : "bg-rose-600"
-              }`}
-            >
-              {remainingText} {t("usesUnit")}
-            </span>
-            {quota.freeUsesRemaining <= 1 && (
-              <button
-                type="button"
-                onClick={onOpenModal}
-                className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+          ) : quota?.unlimited ? (
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <ShieldCheck className="w-4 h-4" />
+              <span>{t("badgeActiveMember")}</span>
+              {expiryText && (
+                <span className="opacity-80 font-semibold">
+                  ({t("expiresAtLabel")}: {expiryText})
+                </span>
+              )}
+            </div>
+          ) : quota?.membershipType === "expired" ? (
+            <div className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white">
+                <Crown className="w-3.5 h-3.5" />
+                {t("badgeExpired")}
+              </span>
+              <Link
+                href={`/${locale}/pricing`}
+                className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5" />
                 {t("upgradeNow")}
-              </button>
-            )}
-          </>
-        ) : null}
+              </Link>
+            </div>
+          ) : quota ? (
+            <>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {t("remainingLabel")}
+              </span>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black text-white ${quota.freeUsesRemaining > 0 ? "bg-emerald-600" : "bg-rose-600"
+                  }`}
+              >
+                {remainingText} {t("usesUnit")}
+              </span>
+              {quota.freeUsesRemaining <= 1 && (
+                <button
+                  type="button"
+                  onClick={onOpenModal}
+                  className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  {t("upgradeNow")}
+                </button>
+              )}
+            </>
+          ) : null}
         </div>
       )}
 
@@ -221,8 +220,8 @@ export function ServiceQuotaBanner({
               {authenticated === false
                 ? t("signInRequired")
                 : quota?.membershipType === "expired"
-                ? t("expiredTitle")
-                : t("limitReachedTitle")}
+                  ? t("expiredTitle")
+                  : t("limitReachedTitle")}
             </h3>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

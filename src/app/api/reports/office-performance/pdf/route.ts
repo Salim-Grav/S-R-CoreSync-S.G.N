@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
     doc.fontSize(10).font("Helvetica").fillColor("#333333");
     doc.text("التقرير الدوري لأداء المكتب", 50, 58, { align: "center" });
     doc.text(`المكتب: ${unitName}`, 50, 72, { align: "center" });
-    doc.text(`التاريخ: ${now.toLocaleDateString(locale === "ar" ? "ar-SA" : "nl-NL")}`, 50, 86, { align: "center" });
+    doc.text(`التاريخ: ${now.toLocaleDateString(locale === "ar" ? "ar-SA-u-nu-latn" : "nl-NL")}`, 50, 86, { align: "center" });
 
     // خط فاصل
     doc.lineWidth(0.5).moveTo(50, 100).lineTo(pageWidth - 50, 100).stroke("#1a5632");

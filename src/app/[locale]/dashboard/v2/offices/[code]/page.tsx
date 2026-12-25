@@ -348,7 +348,7 @@ export default function OfficeWorkspacePage() {
         );
     }
 
-    const dateLocale = locale === "ar" ? "ar-SA" : locale === "nl" ? "nl-NL" : "en-US";
+    const dateLocale = locale === "ar" ? "ar-SA-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-US";
 
     return (
         <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>

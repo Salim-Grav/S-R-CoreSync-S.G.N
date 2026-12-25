@@ -12,7 +12,7 @@ export function toStandardNumbers(str: string | number | undefined | null): stri
 /**
  * Formats a Date object or ISO date string into a localized format.
  *
- * For Arabic (ar), it forces Eastern Arabic numerals using "ar-EG-u-nu-arab".
+ * For Arabic (ar), it uses standard Western digits (0-9) via "ar-EG-u-nu-latn".
  * For Dutch (nl), it uses "nl-NL".
  * For English (en), it uses "en-US".
  */
@@ -27,7 +27,7 @@ export function formatDate(
 
   let resolvedLocale = "en-US";
   if (locale === "ar") {
-    resolvedLocale = "ar-EG-u-nu-arab";
+    resolvedLocale = "ar-EG-u-nu-latn";
   } else if (locale === "nl") {
     resolvedLocale = "nl-NL";
   } else if (locale === "en") {
@@ -37,7 +37,7 @@ export function formatDate(
   }
 
   const formatted = d.toLocaleDateString(resolvedLocale, options);
-  return locale === "ar" ? formatted : toStandardNumbers(formatted);
+  return toStandardNumbers(formatted);
 }
 
 /**
@@ -54,7 +54,7 @@ export function formatTime(
 
   let resolvedLocale = "en-US";
   if (locale === "ar") {
-    resolvedLocale = "ar-EG-u-nu-arab";
+    resolvedLocale = "ar-EG-u-nu-latn";
   } else if (locale === "nl") {
     resolvedLocale = "nl-NL";
   } else if (locale === "en") {
@@ -64,5 +64,5 @@ export function formatTime(
   }
 
   const formatted = d.toLocaleTimeString(resolvedLocale, options);
-  return locale === "ar" ? formatted : toStandardNumbers(formatted);
+  return toStandardNumbers(formatted);
 }

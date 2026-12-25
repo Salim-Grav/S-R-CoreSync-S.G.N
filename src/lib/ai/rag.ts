@@ -51,7 +51,7 @@ function extractKeywords(text: string): string[] {
 
 function formatDate(d: Date, locale: string): string {
   try {
-    return d.toLocaleDateString(locale === "ar" ? "ar-SA" : locale === "nl" ? "nl-NL" : "en-US", {
+    return d.toLocaleDateString(locale === "ar" ? "ar-SA-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",

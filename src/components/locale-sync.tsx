@@ -8,8 +8,8 @@ const EASTERN_DIGIT_RE = /[\u0660-\u0669\u06F0-\u06F9]/;
 
 /**
  * Walks text nodes under `root` and converts any leaked Eastern Arabic digits (٠-٩)
- * to standard Western digits (0-9). Invoked strictly outside the `ar` locale so
- * Arabic pages preserve Eastern Arabic numerals per AGENTS.md.
+ * to standard Western digits (0-9). Invoked for all locales since Arabic now
+ * also uses Western digits (0-9) per the unified numbering standard.
  */
 export function normalizeDomEasternDigits(root: Node): number {
   if (typeof document === "undefined" || !root) return 0;
@@ -41,7 +41,7 @@ export function LocaleSync() {
     document.documentElement.dir = dir;
     document.documentElement.lang = locale;
 
-    if (locale === "ar" || !document.body) {
+    if (!document.body) {
       return;
     }
 

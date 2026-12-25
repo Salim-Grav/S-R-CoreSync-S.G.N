@@ -74,7 +74,7 @@ export default async function LiveStreamsPage({ params }: Props) {
                   )}
                   {stream.status === 'scheduled' && stream.scheduledAt && (
                     <div className="absolute top-3 left-3 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                      {new Date(stream.scheduledAt).toLocaleDateString('ar-EG')}
+                      {new Date(stream.scheduledAt).toLocaleDateString('ar-EG-u-nu-latn')}
                     </div>
                   )}
                 </div>

@@ -3,9 +3,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocale } from "next-intl";
 import Link from "next/link";
-import { 
-  FileText, Sparkles, Download, Printer, Wand2, Plus, Trash2, 
-  Briefcase, GraduationCap, Globe, Mail, Phone, MapPin, 
+import {
+  FileText, Sparkles, Download, Printer, Wand2, Plus, Trash2,
+  Briefcase, GraduationCap, Globe, Mail, Phone, MapPin,
   CheckCircle2, User, ChevronRight, ArrowLeft, ArrowRight,
   Camera, Upload, X, Palette, Car, Calendar, Linkedin, Copy, Check
 } from "lucide-react";
@@ -128,7 +128,7 @@ export default function CVBuilderPage() {
       email: "m.ahmad@example.nl",
       phone: "+31 6 1234 5678",
       city: "روتردام، هولندا",
-      dateOfBirth: "١٥-٠٨-١٩٩٣",
+      dateOfBirth: "15-08-1993",
       nationality: "سوري (إقامة هولندية نظامية)",
       drivingLicense: "رخصة قيادة هولندية (Rijbewijs B)",
       linkedIn: "linkedin.com/in/mohamed-ahmad",
@@ -248,7 +248,7 @@ export default function CVBuilderPage() {
     setTimeout(() => {
       const job = targetJob.trim() || cv.jobTitle;
       const company = targetCompany.trim() || "het bedrijf";
-      const dateStr = new Date().toLocaleDateString(locale === "ar" ? "ar-EG" : "nl-NL", {
+      const dateStr = new Date().toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : "nl-NL", {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -402,8 +402,8 @@ ${cv.fullName}`;
                 {isAr
                   ? "صانع السيرة الذاتية ورسائل الدافع المتوافق مع سوق العمل الهولندي"
                   : isNl
-                  ? "Professionele Nederlandse CV & Sollicitatiebrief Bouwer"
-                  : "Dutch Standard CV & Cover Letter Generator"}
+                    ? "Professionele Nederlandse CV & Sollicitatiebrief Bouwer"
+                    : "Dutch Standard CV & Cover Letter Generator"}
               </span>
             </div>
 
@@ -415,8 +415,8 @@ ${cv.fullName}`;
               {isAr
                 ? "أضف صورتك الشخصية، اختر من بين أفضل موديلات الـ CV الهولندية المعتمدة، واحصل على رسالة دافع (Motivatiebrief) احترافية تفتح لك أبواب المقابلات الوظيفية."
                 : isNl
-                ? "Upload uw profielfoto, kies uit de beste moderne sjablonen en genereer direct een overtuigende sollicitatiebrief."
-                : "Attach your professional portrait, pick top-tier executive Dutch templates, and generate customized cover letters."}
+                  ? "Upload uw profielfoto, kies uit de beste moderne sjablonen en genereer direct een overtuigende sollicitatiebrief."
+                  : "Attach your professional portrait, pick top-tier executive Dutch templates, and generate customized cover letters."}
             </p>
           </div>
 
@@ -437,11 +437,10 @@ ${cv.fullName}`;
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 no-print">
           <button
             onClick={() => setActiveTab("form")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-              activeTab === "form"
-                ? "bg-[#1a5632] text-white shadow-sm"
-                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
-            }`}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${activeTab === "form"
+              ? "bg-[#1a5632] text-white shadow-sm"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
+              }`}
           >
             <FileText className="w-4 h-4" />
             <span>{isAr ? "بيانات وتصميم السيرة الذاتية (CV)" : isNl ? "CV Bewerken & Modellen" : "CV Details & Templates"}</span>
@@ -449,11 +448,10 @@ ${cv.fullName}`;
 
           <button
             onClick={() => setActiveTab("letter")}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-              activeTab === "letter"
-                ? "bg-[#1a5632] text-white shadow-sm"
-                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
-            }`}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${activeTab === "letter"
+              ? "bg-[#1a5632] text-white shadow-sm"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
+              }`}
           >
             <Wand2 className="w-4 h-4 text-[#c8a84e]" />
             <span>{isAr ? "صانع رسالة الدافع (Motivatiebrief)" : isNl ? "Sollicitatiebrief Bouwer" : "Cover Letter Generator"}</span>
@@ -482,11 +480,10 @@ ${cv.fullName}`;
                         key={tpl.id}
                         type="button"
                         onClick={() => setCv({ ...cv, template: tpl.id as TemplateType })}
-                        className={`p-2.5 rounded-xl border text-center font-bold text-[11px] transition-all cursor-pointer ${
-                          cv.template === tpl.id
-                            ? "bg-[#1a5632] text-white border-[#1a5632] shadow-sm"
-                            : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100"
-                        }`}
+                        className={`p-2.5 rounded-xl border text-center font-bold text-[11px] transition-all cursor-pointer ${cv.template === tpl.id
+                          ? "bg-[#1a5632] text-white border-[#1a5632] shadow-sm"
+                          : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100"
+                          }`}
                       >
                         {isAr ? tpl.nameAr : isNl ? tpl.nameNl : tpl.nameEn}
                       </button>
@@ -502,9 +499,8 @@ ${cv.fullName}`;
                           key={c.id}
                           type="button"
                           onClick={() => setCv({ ...cv, accentColor: c.hex })}
-                          className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
-                            cv.accentColor === c.hex ? "scale-125 border-slate-900 dark:border-white shadow-sm" : "border-transparent"
-                          }`}
+                          className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${cv.accentColor === c.hex ? "scale-125 border-slate-900 dark:border-white shadow-sm" : "border-transparent"
+                            }`}
                           style={{ backgroundColor: c.hex }}
                           title={c.label}
                         />
@@ -936,7 +932,7 @@ ${cv.fullName}`;
             {cv.template === "modern" && (
               <div className="grid grid-cols-12 gap-6 min-h-[750px]">
                 {/* Left Column Sidebar (4 cols) */}
-                <div 
+                <div
                   className="col-span-4 p-5 rounded-2xl text-white flex flex-col justify-between space-y-6"
                   style={{ backgroundColor: cv.accentColor }}
                 >

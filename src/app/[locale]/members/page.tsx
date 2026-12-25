@@ -169,7 +169,7 @@ export default function MembersDirectoryPage() {
                     </div>
                     <div className="flex items-center gap-2 text-gray-400">
                       <Calendar className="w-3 h-3 shrink-0" />
-                      <span>{t("memberSince")} {new Date(m.createdAt).toLocaleDateString(locale === "ar" ? "ar" : locale === "nl" ? "nl" : "en")}</span>
+                      <span>{t("memberSince")} {new Date(m.createdAt).toLocaleDateString(locale === "ar" ? "ar-EG-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-US")}</span>
                     </div>
                   </div>
                 </Link>

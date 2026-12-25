@@ -23,7 +23,7 @@ export function TopBar() {
   const [liveDate, setLiveDate] = useState("");
 
   useEffect(() => {
-    const intlLocale = locale === "ar" ? "ar-SY" : locale === "nl" ? "nl-NL" : "en-GB";
+    const intlLocale = locale === "ar" ? "ar-SY-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-GB";
     const formatted = new Intl.DateTimeFormat(intlLocale, {
       weekday: "long",
       day: "numeric",
