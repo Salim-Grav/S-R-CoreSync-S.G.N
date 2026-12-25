@@ -156,10 +156,14 @@ model Post {
   bodyNl         String?
   bodyEn         String?
   summary        String?
-  facebookPostId String?     // يُحفظ بعد نجاح المزامنة لمنع التكرار
-  syncedToFbAt   DateTime?   // وقت النشر على فيسبوك
-  syncError      String?     // حفظ رسالة الخطأ إن فشل النشر للمراجعة
-  createdAt      DateTime    @default(now())
+  facebookPostId    String?     // يُحفظ بعد نجاح المزامنة لمنع التكرار
+  syncedToFbAt      DateTime?   // وقت النشر على فيسبوك
+  syncError         String?     // حفظ رسالة الخطأ إن فشل النشر للمراجعة
+  telegramMessageId String?     // يُحفظ بعد نجاح النشر على تيليغرام
+  syncedToTgAt      DateTime?   // وقت النشر على تيليغرام
+  tgSyncError       String?     // رسالة خطأ تيليغرام إن وجدت
+  socialStatusJson  String?     // حالة بقية المنصات ومسارات الصور (JSON)
+  createdAt         DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
   comments       Comment[]
   favorites      Favorite[]
