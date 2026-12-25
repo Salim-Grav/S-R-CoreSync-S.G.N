@@ -4257,5 +4257,17 @@
     "badge": "In samenwerking met {source}",
     "excerptNotice": "Hier wordt alleen een fragment getoond met respect voor het auteursrecht van de bron.",
     "readOriginal": "Lees het volledige artikel bij de oorspronkelijke bron ↗"
+  },
+  "approvalsDashboard": {
+    "title": "Goedkeuringsdashboard",
+    "subtitle": "Beoordeel actieplannen en berichten vóór publicatie en Facebook-synchronisatie",
+    "empty": "Er wachten momenteel geen items op beoordeling.",
+    "submittedBy": "Ingediend door: {name}",
+    "notePlaceholder": "Beoordelingsnotitie (optioneel)...",
+    "approveBtn": "Goedkeuren + Publiceren + Facebook",
+    "processing": "Bezig...",
+    "changesBtn": "Wijzigingen vragen",
+    "rejectBtn": "Afwijzen",
+    "actionFailed": "Actie mislukt"
   }
 }

@@ -4257,5 +4257,17 @@
     "badge": "In cooperation with {source}",
     "excerptNotice": "Only an excerpt is displayed here to respect the original publisher's copyright.",
     "readOriginal": "Read the full article at the original source ↗"
+  },
+  "approvalsDashboard": {
+    "title": "Approvals & Review Dashboard",
+    "subtitle": "Review action plans and posts before publishing and syncing to Facebook",
+    "empty": "No items are waiting for review right now.",
+    "submittedBy": "Submitted by: {name}",
+    "notePlaceholder": "Review note (optional)...",
+    "approveBtn": "Approve + Publish + Sync Facebook",
+    "processing": "Processing...",
+    "changesBtn": "Request Changes",
+    "rejectBtn": "Reject",
+    "actionFailed": "Action failed"
   }
 }
