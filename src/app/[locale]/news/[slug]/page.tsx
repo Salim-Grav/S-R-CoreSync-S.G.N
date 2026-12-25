@@ -13,6 +13,7 @@ import { localizeAuthor, defaultAuthor } from "@/lib/author-name";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { ArticleContent } from "@/components/article-content";
+import { PartnerNewsNotice } from "@/components/news/partner-news-notice";
 import { resolveImage } from "@/lib/image-fallback";
 import SafeImage from "@/components/ui/safe-image";
 import NewsImageFrame from "@/components/ui/news-image-frame";
@@ -189,6 +190,11 @@ export default async function ArticlePage({ params }: Props) {
               <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{t('readTime', { minutes: formatLocalizedDigits(Math.max(1, Math.ceil(plainTextLength(post.content) / 800)), locale) })}</span>
               <span className="flex items-center gap-1.5"><Eye className="w-4 h-4" />{t('views', { count: formatLocalizedDigits(post.views || 0, locale) })}</span>
             </div>
+
+            <PartnerNewsNotice
+              source={post.source}
+              sourceUrl={"sourceUrl" in post && typeof post.sourceUrl === "string" ? post.sourceUrl : null}
+            />
 
             <ArticleContent
               originalTitle={post.title}
