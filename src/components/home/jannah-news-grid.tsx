@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { CalendarDays, MapPin, Pin, ArrowLeft } from "lucide-react";
@@ -65,17 +66,33 @@ function JannahNewsBlock({
   const tnc = useTranslations("newsClassification");
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || posts.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % posts.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [paused, posts.length]);
 
   if (!posts.length) return null;
 
   const style = BLOCK_STYLES[variant];
-  const [lead, ...rest] = posts;
-  const secondary = rest.slice(0, 4);
+  const currentIdx = activeIndex % posts.length;
+  const lead = posts[currentIdx];
+  const secondary = posts.filter((_, i) => i !== currentIdx).slice(0, 4);
   const leadHref = lead.slug ? `/news/${lead.slug}` : "/news";
   const leadSource = lead.sourceLabel || lead.source || "";
 
   return (
-    <section className="space-y-5" dir={isRtl ? "rtl" : "ltr"}>
+    <section
+      className="space-y-5"
+      dir={isRtl ? "rtl" : "ltr"}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       {/* رأس البلوك */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={`text-xl md:text-2xl font-black border-s-4 ps-3 ${style.accentClass}`}>
