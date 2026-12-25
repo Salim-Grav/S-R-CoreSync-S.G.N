@@ -20,6 +20,16 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [authError, setAuthError] = useState("");
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
+  const [liveStats, setLiveStats] = useState<{ users?: number; events?: number; volunteers?: number }>({});
+
+  useEffect(() => {
+    fetch("/api/stats")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && typeof data === "object") setLiveStats(data);
+      })
+      .catch(() => {});
+  }, []);
 
   // NextAuth يعيد التوجيه إلى /login?error=... عند فشل الدخول الاجتماعي.
   // قراءة الرابط داخل useEffect تتجنّب متطلبات Suspense لـ useSearchParams.
@@ -109,9 +119,9 @@ export default function LoginPage() {
           </p>
           <div className="hero-anim-line hero-anim-d4 mt-12 grid grid-cols-3 gap-6 text-center">
             {[
-              { num: "+5000", label: t("activeMembers") },
-              { num: "+200", label: t("eventsCountLabel") },
-              { num: "+100", label: t("volunteersCountLabel") },
+              { num: typeof liveStats.users === "number" ? String(liveStats.users) : "—", label: t("activeMembers") },
+              { num: typeof liveStats.events === "number" ? String(liveStats.events) : "—", label: t("eventsCountLabel") },
+              { num: typeof liveStats.volunteers === "number" ? String(liveStats.volunteers) : "—", label: t("volunteersCountLabel") },
             ].map((s) => (
               <div key={s.label} className="bg-black/35 backdrop-blur-md rounded-2xl p-4 border border-[#c8a84e]/25 hover:border-[#c8a84e]/55 transition-colors">
                 <div className="text-2xl font-bold text-[#c8a84e]">{s.num}</div>

@@ -30,9 +30,16 @@ export default function GalleryPage() {
     setLoading(true);
     fetch(`/api/uploads?locale=${locale}&scope=community`)
       .then(r => r.json())
-      .then(data => { 
-        setImages(Array.isArray(data) ? data : []); 
-        setLoading(false); 
+      .then(data => {
+        const list = Array.isArray(data) ? data : [];
+        const seen = new Set<string>();
+        const unique = list.filter((item: GalleryImage) => {
+          if (!item?.url || seen.has(item.url)) return false;
+          seen.add(item.url);
+          return true;
+        });
+        setImages(unique);
+        setLoading(false);
       })
       .catch(() => setLoading(false));
   }, [locale]);
