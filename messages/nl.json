@@ -4252,5 +4252,10 @@
     "item3Tag": "Sjabloon 03 — Governance",
     "item3Title": "Rapporten & Transparantie",
     "item3Desc": "Jaarverslagen, financiën en statuten overzichtelijk voor leden en donateurs."
+  },
+  "partnerNews": {
+    "badge": "In samenwerking met {source}",
+    "excerptNotice": "Hier wordt alleen een fragment getoond met respect voor het auteursrecht van de bron.",
+    "readOriginal": "Lees het volledige artikel bij de oorspronkelijke bron ↗"
   }
 }

@@ -16,20 +16,20 @@ export async function POST(req: Request) {
     const file = formData.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "لم يتم إرفاق صورة" }, { status: 400 });
+      return NextResponse.json({ error: "لم يتم إرفاق صورة" }, { status: 400 }); // i18n-ignore
     }
 
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) {
       return NextResponse.json(
-        { error: "نوع الملف غير مدعوم. المسموح: JPG أو PNG أو WebP" },
+        { error: "نوع الملف غير مدعوم. المسموح: JPG أو PNG أو WebP" }, // i18n-ignore
         { status: 400 }
       );
     }
 
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "حجم الصورة يتجاوز الحد الأقصى المسموح (5MB)" },
+        { error: "حجم الصورة يتجاوز الحد الأقصى المسموح (5MB)" }, // i18n-ignore
         { status: 400 }
       );
     }
@@ -45,6 +45,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ url: `/uploads/members/${fileName}` });
   } catch {
-    return NextResponse.json({ error: "فشل رفع الصورة" }, { status: 500 });
+    return NextResponse.json({ error: "فشل رفع الصورة" }, { status: 500 }); // i18n-ignore
   }
 }

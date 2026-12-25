@@ -4252,5 +4252,10 @@
     "item3Tag": "Template 03 — Governance",
     "item3Title": "Reports & Transparency",
     "item3Desc": "Archive annual reports, finances, and internal bylaws clearly for members and donors."
+  },
+  "partnerNews": {
+    "badge": "In cooperation with {source}",
+    "excerptNotice": "Only an excerpt is displayed here to respect the original publisher's copyright.",
+    "readOriginal": "Read the full article at the original source ↗"
   }
 }

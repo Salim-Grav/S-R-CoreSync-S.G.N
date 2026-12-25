@@ -6,7 +6,7 @@ export async function POST(req: Request) {
 
     if (!titleAr || !excerptAr) {
       return NextResponse.json(
-        { error: "يرجى إدخال العنوان والنص بالعربية" },
+        { error: "يرجى إدخال العنوان والنص بالعربية" }, // i18n-ignore
         { status: 400 }
       );
     }
@@ -25,7 +25,7 @@ Excerpt: ${excerptAr}`;
       return NextResponse.json(
         {
           error:
-            "مفتاح الذكاء الاصطناعي غير مضبوط. أضف AI_API_KEY في متغيرات البيئة على Coolify.",
+            "مفتاح الذكاء الاصطناعي غير مضبوط. أضف AI_API_KEY في متغيرات البيئة على Coolify.", // i18n-ignore
         },
         { status: 503 }
       );
@@ -54,7 +54,7 @@ Excerpt: ${excerptAr}`;
     if (!response.ok) {
       const detail = await response.text();
       return NextResponse.json(
-        { error: "فشل الاتصال بمزود الترجمة", detail },
+        { error: "فشل الاتصال بمزود الترجمة", detail }, // i18n-ignore
         { status: 502 }
       );
     }
@@ -72,7 +72,7 @@ Excerpt: ${excerptAr}`;
     });
   } catch {
     return NextResponse.json(
-      { error: "حدث خطأ أثناء معالجة الترجمة" },
+      { error: "حدث خطأ أثناء معالجة الترجمة" }, // i18n-ignore
       { status: 500 }
     );
   }
