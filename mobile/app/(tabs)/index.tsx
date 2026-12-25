@@ -11,6 +11,7 @@ import { formatMobileDigits } from "../../lib/prayers";
 import { localizeAuthor } from "../../lib/author-name";
 import { categoryI18nKey } from "../../lib/category-name";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TemplatesShowcase } from "../../components/TemplatesShowcase";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -527,6 +528,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
           }
+          ListFooterComponent={<TemplatesShowcase />}
         />
       )}
       {/* Floating Action Button for Smart Chat */}
