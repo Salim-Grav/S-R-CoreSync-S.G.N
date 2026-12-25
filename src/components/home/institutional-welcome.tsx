@@ -109,9 +109,9 @@ export function InstitutionalWelcome() {
               <span className="w-10 h-10 rounded-xl bg-[#c8a84e]/15 text-[#c8a84e] flex items-center justify-center shrink-0">
                 <Target className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="text-sm font-black text-white">{t("institutional.goalsTitle")}</h3>
-                <p className="text-xs text-slate-200/85 mt-1 leading-relaxed">{t("institutional.goalsText")}</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-black text-white break-words">{t("institutional.goalsTitle")}</h3>
+                <p className="text-xs text-slate-200/85 mt-1 leading-relaxed break-words">{t("institutional.goalsText")}</p>
               </div>
             </div>
 
@@ -119,9 +119,9 @@ export function InstitutionalWelcome() {
               <span className="w-10 h-10 rounded-xl bg-[#c8a84e]/15 text-[#c8a84e] flex items-center justify-center shrink-0">
                 <Users2 className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="text-sm font-black text-white">{t("institutional.presenceTitle")}</h3>
-                <p className="text-xs text-slate-200/85 mt-1 leading-relaxed">{t("institutional.presenceText")}</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-black text-white break-words">{t("institutional.presenceTitle")}</h3>
+                <p className="text-xs text-slate-200/85 mt-1 leading-relaxed break-words">{t("institutional.presenceText")}</p>
               </div>
             </div>
           </div>
