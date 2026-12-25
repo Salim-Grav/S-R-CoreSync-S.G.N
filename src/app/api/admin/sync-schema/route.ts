@@ -7,6 +7,10 @@ const STATEMENTS = [
   `ALTER TABLE "Post" ADD COLUMN "facebookPostId" TEXT;`,
   `ALTER TABLE "Post" ADD COLUMN "syncedToFbAt" DATETIME;`,
   `ALTER TABLE "Post" ADD COLUMN "syncError" TEXT;`,
+  `ALTER TABLE "Post" ADD COLUMN "telegramMessageId" TEXT;`,
+  `ALTER TABLE "Post" ADD COLUMN "syncedToTgAt" DATETIME;`,
+  `ALTER TABLE "Post" ADD COLUMN "tgSyncError" TEXT;`,
+  `ALTER TABLE "Post" ADD COLUMN "socialStatusJson" TEXT;`,
 ];
 
 export async function POST() {
