@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
 export async function POST(req: Request) {
   try {
     const formData = await req.formData();
@@ -11,13 +19,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "لم يتم إرفاق صورة" }, { status: 400 });
     }
 
+    const ext = ALLOWED_TYPES[file.type];
+    if (!ext) {
+      return NextResponse.json(
+        { error: "نوع الملف غير مدعوم. المسموح: JPG أو PNG أو WebP" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json(
+        { error: "حجم الصورة يتجاوز الحد الأقصى المسموح (5MB)" },
+        { status: 400 }
+      );
+    }
+
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
     const uploadDir = path.join(process.cwd(), "public", "uploads", "members");
     await mkdir(uploadDir, { recursive: true });
 
-    const ext = file.name.split(".").pop() || "jpg";
     const fileName = `member-${Date.now()}.${ext}`;
     await writeFile(path.join(uploadDir, fileName), buffer);
 
