@@ -54,15 +54,27 @@ export default function SlaMonitorPage() {
         setLoading(true);
         setError(false);
         try {
-            const [statsRes, plansRes, tasksRes] = await Promise.all([
+            const [statsRes, plansRes, tasksRes] = await Promise.allSettled([
                 fetch("/api/sla-monitor/stats", { cache: "no-store" }),
                 fetch("/api/sla-monitor/voting-plans", { cache: "no-store" }),
                 fetch("/api/sla-monitor/overdue-tasks", { cache: "no-store" }),
             ]);
-            if (!statsRes.ok || !plansRes.ok || !tasksRes.ok) throw new Error("sla");
-            setStats(await statsRes.json());
-            setVotingPlans(await plansRes.json());
-            setOverdueTasks(await tasksRes.json());
+            let anyOk = false;
+            if (statsRes.status === "fulfilled" && statsRes.value.ok) {
+                setStats(await statsRes.value.json());
+                anyOk = true;
+            }
+            if (plansRes.status === "fulfilled" && plansRes.value.ok) {
+                const data = await plansRes.value.json();
+                setVotingPlans(Array.isArray(data) ? data : []);
+                anyOk = true;
+            }
+            if (tasksRes.status === "fulfilled" && tasksRes.value.ok) {
+                const data = await tasksRes.value.json();
+                setOverdueTasks(Array.isArray(data) ? data : []);
+                anyOk = true;
+            }
+            if (!anyOk) setError(true);
         } catch {
             setError(true);
         } finally {

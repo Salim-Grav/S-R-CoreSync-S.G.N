@@ -2556,10 +2556,11 @@
       "auditLogs": "Auditlogboek",
       "organization": "Organisatiestructuur",
       "proposals": "Werkplannen & Voorstellen",
-      "slaMonitor": "SLA Monitor"
+      "approvals": "Goedkeuringen",
+      "slaMonitor": "Termijnbewaking"
     },
     "slaMonitor": {
-      "title": "SLA Monitoring",
+      "title": "Termijnbewaking",
       "note": "Werkplannen die de stemtermijn overschrijden en overgedane taken over kantoren",
       "votingSlaTitle": "Werkplannen die de stemtermijn overschrijden",
       "votingSlaNote": "Plannen met status BOARD_VOTING langer dan 72 uur",
