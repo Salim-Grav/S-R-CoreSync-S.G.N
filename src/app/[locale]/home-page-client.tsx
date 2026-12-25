@@ -42,6 +42,7 @@ interface HomePageClientProps {
 }
 
 export function HomePageClient({
+  posts = [],
   communityPosts = [],
   syriaPosts = [],
   generalPosts = [],
@@ -95,6 +96,18 @@ export function HomePageClient({
 
   // شريط الأخبار العاجلة لا يعرض ما ظهر أصلاً في شبكة أخبار الجالية/هولندا/سوريا
   const gridSlugs = [...jannahCommunity, ...jannahNetherlands, ...jannahSyria].map((p) => p.slug);
+  const gridSlugSet = new Set(gridSlugs);
+  const initialTickerItems = posts
+    .filter((p) => p.slug && !gridSlugSet.has(p.slug))
+    .slice(0, 10)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      url: null,
+      slug: p.slug,
+      category: p.category,
+      external: false,
+    }));
 
   const videos = videoPosts.map((p) => ({
     title: p.title,
@@ -109,7 +122,7 @@ export function HomePageClient({
     <div dir="auto" className="min-h-screen bg-background text-foreground">
       <TopBar />
       <SiteHeader />
-      <BreakingNews excludeSlugs={gridSlugs} />
+      <BreakingNews excludeSlugs={gridSlugs} initialItems={initialTickerItems} />
 
       {/* 1) البطل الترحيبي المؤسسي — رسالة الجالية السورية في هولندا */}
       <InstitutionalWelcome />
