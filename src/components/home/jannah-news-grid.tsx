@@ -7,6 +7,7 @@ import { CalendarDays, MapPin, Pin, ArrowLeft } from "lucide-react";
 import { resolveImage } from "@/lib/image-fallback";
 import NewsImageFrame from "@/components/ui/news-image-frame";
 import { formatDate, toStandardNumbers } from "@/lib/date";
+import { decodeHtmlEntities } from "@/lib/decode-html-entities";
 import SafeImage from "@/components/ui/safe-image";
 
 export interface JannahPost {
@@ -153,13 +154,13 @@ function JannahNewsBlock({
                 href={leadHref}
                 className="hover:text-[#1a5632] dark:hover:text-emerald-400 transition-colors"
               >
-                {toStandardNumbers(lead.title)}
+                {toStandardNumbers(decodeHtmlEntities(lead.title))}
               </Link>
             </h3>
 
             {lead.excerpt && (
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
-                {toStandardNumbers(lead.excerpt.slice(0, 220))}
+                {toStandardNumbers(decodeHtmlEntities(lead.excerpt.slice(0, 220)))}
               </p>
             )}
 
