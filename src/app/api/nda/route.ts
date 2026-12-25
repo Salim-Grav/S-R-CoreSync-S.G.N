@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { notifyAdmins } from "@/lib/notify";
 
 export async function POST(req: Request) {
   try {
@@ -28,6 +29,13 @@ export async function POST(req: Request) {
       where: { userId },
       update: { fullName, email, ipAddress, signedAt: new Date() },
       create: { userId, fullName, email, ipAddress, version: "1.0" },
+    });
+
+    await notifyAdmins({
+      title: "توقيع جديد على اتفاقية السرية (NDA)", // i18n-ignore
+      message: `${fullName} (${email})`,
+      link: "/dashboard/v2/members",
+      push: false,
     });
 
     return NextResponse.json({ ok: true, signature: record });
