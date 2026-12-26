@@ -26,33 +26,33 @@ export function EmptyState({
 }) {
   const variantConfigs = {
     default: {
-      bg: "bg-gray-100 dark:bg-gray-800",
-      text: "text-gray-600 dark:text-gray-300",
-      border: "border-gray-200 dark:border-gray-700",
-      iconBg: "bg-gray-200 dark:bg-gray-700",
-      iconText: "text-gray-400",
+      bg: "bg-muted",
+      text: "text-muted-foreground",
+      border: "border-border",
+      iconBg: "bg-muted",
+      iconText: "text-muted-foreground",
     },
     error: {
-      bg: "bg-red-50 dark:bg-red-900/10",
-      text: "text-red-600 dark:text-red-400",
-      border: "border-red-200 dark:border-red-800",
-      iconBg: "bg-red-100 dark:bg-red-900/30",
-      iconText: "text-red-500 dark:text-red-400",
+      bg: "bg-destructive/10",
+      text: "text-destructive",
+      border: "border-destructive/40",
+      iconBg: "bg-destructive/10",
+      iconText: "text-destructive",
       icon: AlertCircle,
     },
     success: {
-      bg: "bg-emerald-50 dark:bg-emerald-900/10",
-      text: "text-emerald-600 dark:text-emerald-400",
-      border: "border-emerald-200 dark:border-emerald-800",
-      iconBg: "bg-emerald-100 dark:bg-emerald-900/30",
-      iconText: "text-emerald-500 dark:text-emerald-400",
+      bg: "bg-success/10",
+      text: "text-success",
+      border: "border-success/40",
+      iconBg: "bg-success/10",
+      iconText: "text-success",
     },
     warning: {
-      bg: "bg-amber-50 dark:bg-amber-900/10",
-      text: "text-amber-600 dark:text-amber-400",
-      border: "border-amber-200 dark:border-amber-800",
-      iconBg: "bg-amber-100 dark:bg-amber-900/30",
-      iconText: "text-amber-500 dark:text-amber-400",
+      bg: "bg-warning/10",
+      text: "text-warning",
+      border: "border-warning/40",
+      iconBg: "bg-warning/10",
+      iconText: "text-warning",
     },
   };
 
@@ -79,7 +79,7 @@ export function EmptyState({
       </div>
       <h3 className={cn("text-lg font-semibold", config.text)}>{title}</h3>
       {description && (
-        <p className={cn("text-sm text-muted-foreground dark:text-muted-foreground/80", config.text)}>{description}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       )}
       {action && (
         <Button
