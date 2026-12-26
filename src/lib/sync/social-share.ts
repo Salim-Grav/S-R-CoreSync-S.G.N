@@ -8,6 +8,7 @@ import { logger } from "@/lib/logger";
 import { publishToFacebookPage } from "@/lib/facebook-publish";
 import {
   publishToInstagram,
+  publishToTelegram,
   type PlatformPublishResult,
 } from "@/lib/social-publishers";
 
@@ -98,6 +99,35 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
       const msg = error instanceof Error ? error.message : String(error);
       console.log("[SocialShare] خطأ publishToInstagram: ", msg);
       logger.error("SocialShare", "فشل النشر على إنستغرام:", msg);
+    }
+  }
+
+  // 4. النشر المباشر على تيليجرام
+  if (platforms.includes("telegram")) {
+    try {
+      const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+      const tgChatId = process.env.TELEGRAM_CHAT_ID;
+
+      if (tgToken && tgChatId) {
+        console.log("[SocialShare] قبل publishToTelegram: المقال=", post.id, "الرابط=", postUrl, "الصورة=", imageUrl);
+        const res = await publishToTelegram({
+          message,
+          link: postUrl,
+          imageUrl: imageUrl || null,
+        });
+        console.log("[SocialShare] بعد publishToTelegram: النتيجة=", JSON.stringify(res));
+        if (res.status === "published") {
+          logger.info("SocialShare", `تم النشر على تيليجرام بنجاح: messageId=${res.externalId}`);
+        } else {
+          logger.error("SocialShare", `فشل النشر على تيليجرام: ${res.error}`);
+        }
+      } else {
+        logger.warn("SocialShare", "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID غير مضبوطة، تخطي النشر على تيليجرام");
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      console.log("[SocialShare] خطأ publishToTelegram: ", msg);
+      logger.error("SocialShare", "فشل النشر على تيليجرام:", msg);
     }
   }
 

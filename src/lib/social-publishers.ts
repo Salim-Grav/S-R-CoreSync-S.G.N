@@ -26,6 +26,8 @@ export async function publishToTelegram(
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
   if (!token || !chatId) {
+    const missing = !token ? "TELEGRAM_BOT_TOKEN" : "TELEGRAM_CHAT_ID";
+    console.log(`[SocialShare][Telegram] متغير البيئة مفقود: ${missing} — تخطي النشر على تيليجرام`);
     return {
       platform: "telegram",
       status: "manual_ready",
@@ -34,13 +36,16 @@ export async function publishToTelegram(
   }
 
   const caption = `${payload.message}\n\n${payload.link}`.trim().slice(0, 1024);
-  const endpoint = payload.imageUrl
+  const hasValidImage = Boolean(payload.imageUrl) && !String(payload.imageUrl).startsWith("data:image/");
+  const endpoint = hasValidImage
     ? `https://api.telegram.org/bot${token}/sendPhoto`
     : `https://api.telegram.org/bot${token}/sendMessage`;
 
-  const body = payload.imageUrl
+  const body = hasValidImage
     ? { chat_id: chatId, photo: payload.imageUrl, caption }
     : { chat_id: chatId, text: caption };
+
+  console.log(`[SocialShare][Telegram] إرسال طلب إلى ${endpoint} (الصورة=${hasValidImage ? "موجودة" : "مستبعدة"})`);
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -49,13 +54,16 @@ export async function publishToTelegram(
   });
   const data = await res.json();
   if (!res.ok || !data?.ok) {
+    const errorMsg = data?.description || "Telegram publish failed";
+    console.error(`[SocialShare][Telegram] فشل النشر على تيليجرام: ${errorMsg}`);
     return {
       platform: "telegram",
       status: "failed",
-      error: data?.description || "Telegram publish failed",
+      error: errorMsg,
     };
   }
 
+  console.log(`[SocialShare][Telegram] تم النشر بنجاح: messageId=${data.result?.message_id}`);
   return {
     platform: "telegram",
     status: "published",

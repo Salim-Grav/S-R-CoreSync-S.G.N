@@ -11,7 +11,9 @@ export async function publishToFacebookPage({
   const pageToken = process.env.FACEBOOK_PAGE_TOKEN;
 
   if (!pageId || !pageToken) {
-    throw new Error("بيانات ربط فيسبوك (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN) غير مضبوطة في Coolify"); // i18n-ignore
+    const missing = !pageId ? "FACEBOOK_PAGE_ID" : "FACEBOOK_PAGE_TOKEN";
+    console.error(`[SocialShare][Facebook] متغير البيئة مفقود: ${missing}`);
+    throw new Error(`بيانات ربط فيسبوك (${missing}) غير مضبوطة في Coolify`); // i18n-ignore
   }
 
   // تجاهل الصورة إذا كانت فارغة أو رابط بيانات (data:image/) لتفادي خطأ Graph API (#100)
@@ -26,6 +28,8 @@ export async function publishToFacebookPage({
     ? { url: imageUrl, caption: `${message}\n\n${link}`, access_token: pageToken }
     : { message, link, access_token: pageToken };
 
+  console.log(`[SocialShare][Facebook] إرسال طلب إلى ${endpoint} (الصورة=${hasValidImage ? "موجودة" : "مستبعدة"})`);
+
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -34,8 +38,12 @@ export async function publishToFacebookPage({
 
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.error?.message || "فشل النشر على صفحة فيسبوك"); // i18n-ignore
+    const errorMsg = data.error?.message || "فشل النشر على صفحة فيسبوك";
+    const errorCode = data.error?.code || data.error?.error_subcode || "غير معروف";
+    console.error(`[SocialShare][Facebook] فشل Graph API: كود=${errorCode}, الرسالة=${errorMsg}`);
+    throw new Error(`فشل النشر على صفحة فيسبوك (كود الخطأ: ${errorCode}): ${errorMsg}`); // i18n-ignore
   }
 
+  console.log(`[SocialShare][Facebook] تم النشر بنجاح: postId=${data.id || data.post_id}`);
   return { facebookPostId: data.id || data.post_id };
 }

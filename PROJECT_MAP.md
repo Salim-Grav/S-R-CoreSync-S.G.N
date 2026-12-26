@@ -63,6 +63,8 @@
 | `WHATSAPP_TOKEN` / `WHATSAPP_INSTANCE_ID` | فارغ | إرسال OTP عبر واتساب |
 | `ENCRYPTION_SECRET` | فارغ | تشفير الخزنة (Vault) |
 | `PARTNER_VERIFY_CODES` | فارغ | رموز تحقق الشركاء |
+| `TELEGRAM_BOT_TOKEN` | فارغ | توكن بوت تيليجرام للنشر الاجتماعي |
+| `TELEGRAM_CHAT_ID` | فارغ | معرف دردشة تيليجرام للنشر الاجتماعي |
 
 ### متغيرات إنتاج (Vercel فقط — لا تُرفع في `.env`)
 
