@@ -52,6 +52,11 @@
   --font-size-base: 0.9375rem;
   /* 15px */
   --line-height-base: 1.6;
+  /* مسافة إضافية بين السطور للنصوص العربية لتحسين readability */
+  --line-height-ar: 1.8;
+  /* لون ظل خفيف للبطاقات */
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
 }
 
 .dark {
@@ -151,6 +156,37 @@
     overflow-x: hidden;
     font-size: var(--font-size-base);
     line-height: var(--line-height-base);
+  }
+
+  /* تحسين قراءة النصوص العربية: مسافة أكبر بين السطور ومحاذاة يمين */
+  [dir="rtl"] body {
+    line-height: var(--line-height-ar);
+    text-align: right;
+  }
+
+  /* تحسين حالات التركيز للوصولية (focus-visible) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* تحسين مظهر التمرير (scrollbar) للعربية والإنجليزية */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(200, 168, 78, 0.35);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(200, 168, 78, 0.65);
   }
 }
 
@@ -320,6 +356,52 @@
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Improved card hover effects for articles and service cards */
+.card-hover {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border);
+}
+
+/* Focus ring for interactive buttons and links */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Improved line clamp for Arabic text truncation */
+[dir="rtl"] .line-clamp-2,
+[dir="rtl"] .line-clamp-3 {
+  text-align: right;
+}
+
+/* Back to top button - will be used by components */
+.back-to-top {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+[dir="rtl"] .back-to-top {
+  right: auto;
+  left: 1.5rem;
 }
 
 /* Global Institutional Polish (Emerald + Gold) */
