@@ -4007,7 +4007,8 @@
     "pinnedBadge": "Pinned",
     "newsCategoryLabel": "Feed Classification",
     "newsCategoryCommunity": "Official Community News (community)",
-    "newsCategoryPartner": "Partner & General News (partner_general)",
+    "newsCategoryCulture": "Culture (culture)",
+    "newsCategoryTech": "Tech (tech)",
     "sourceLabelInput": "Source Label (Optional)",
     "sourceLabelHint": "Optional attribution for partner news; never forced on community posts",
     "pinNewsToggle": "Pin to top of news feed",
@@ -4020,7 +4021,11 @@
     "readArticle": "Read Article",
     "syriaSectionTitle": "Syria News",
     "syriaBadge": "Syria",
-    "newsCategorySyria": "Syria news (syria)"
+    "newsCategorySyria": "Syria news (syria)",
+    "watermarkToggle": "Enable watermark (SGN logo)",
+    "aiTranslate": "Auto-translate (Arabic → Dutch, English)",
+    "aiTranslatedHint": "Auto-translated title and content to Dutch and English",
+    "mediaDeptLocked": "Media Office locked — department cannot be changed by unauthorized users"
   },
   "provinceMap": {
     "clickHint": "Hover or click any province to view registered community members",

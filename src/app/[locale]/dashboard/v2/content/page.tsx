@@ -49,11 +49,12 @@ type FormState = {
   title: string; excerpt: string; content: string; category: string;
   slug: string; image: string; tags: string; source: string;
   departmentId: string; status: string;
-  newsCategory: "community" | "syria" | "partner_general";
+  newsCategory: "community" | "culture" | "tech";
   isPinned: boolean;
   sourceLabel: string;
   titleNl: string; titleEn: string; bodyNl: string; bodyEn: string;
   featured: boolean; membersOnly: boolean; publishTo: string[];
+  watermark: boolean;
 };
 const emptyForm: FormState = {
   title: "", excerpt: "", content: "", category: "", slug: "", image: "", tags: "", source: "",
@@ -63,6 +64,7 @@ const emptyForm: FormState = {
   sourceLabel: "",
   titleNl: "", titleEn: "", bodyNl: "", bodyEn: "",
   featured: false, membersOnly: false, publishTo: [],
+  watermark: true,
 };
 
 export default function V2ContentPage() {
@@ -86,6 +88,7 @@ export default function V2ContentPage() {
   const [suggestionId, setSuggestionId] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiNotice, setAiNotice] = useState("");
+  const [isMediaLocked, setIsMediaLocked] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -93,10 +96,11 @@ export default function V2ContentPage() {
     try {
       const [postData, deptData] = await Promise.all([
         v2Api<Post[]>("/api/pages"),
-        v2Api<{ departments?: Department[] }>("/api/departments").catch(() => ({ departments: [] })),
+        v2Api<{ departments?: Department[]; canChangeDepartment?: boolean }>("/api/departments").catch(() => ({ departments: [], canChangeDepartment: false })),
       ]);
       setPosts(postData);
       setDepartments(deptData.departments ?? []);
+      setIsMediaLocked(!(deptData.canChangeDepartment ?? false));
     } catch {
       setError(true);
     } finally {
@@ -130,7 +134,7 @@ export default function V2ContentPage() {
       source: post.source ?? "",
       departmentId: post.departmentId ?? "",
       status: post.status ?? (post.published ? "published" : "draft"),
-      newsCategory: post.newsCategory === "partner_general" ? "partner_general" : (post.newsCategory === "syria" ? "syria" : "community"),
+      newsCategory: post.newsCategory === "culture" ? "culture" : (post.newsCategory === "tech" ? "tech" : "community"),
       isPinned: Boolean(post.isPinned),
       sourceLabel: post.sourceLabel ?? "",
       titleNl: post.titleNl ?? "",
@@ -140,6 +144,7 @@ export default function V2ContentPage() {
       featured: Boolean(post.featured),
       membersOnly: Boolean(post.membersOnly),
       publishTo: post.publishTo ?? [],
+      watermark: true,
     });
     setFormError("");
     setIdea(post.title);
@@ -223,6 +228,35 @@ export default function V2ContentPage() {
     setAiNotice(tp("aiAdoptedHint"));
   }
 
+  async function translatePost() {
+    if (!form.title.trim() || !form.content.trim()) return;
+    setAiBusy(true);
+    setAiNotice("");
+    try {
+      const result = await v2Api<{ titleNl?: string; titleEn?: string; bodyNl?: string; bodyEn?: string; slug?: string; category?: string; tags?: string }>("/api/ai/translate-post", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title,
+          content: form.content,
+          locale: "ar",
+        }),
+      });
+      if (result.titleNl !== undefined) setField("titleNl", result.titleNl);
+      if (result.titleEn !== undefined) setField("titleEn", result.titleEn);
+      if (result.bodyNl !== undefined) setField("bodyNl", result.bodyNl);
+      if (result.bodyEn !== undefined) setField("bodyEn", result.bodyEn);
+      if (result.slug !== undefined) setField("slug", result.slug);
+      if (result.category !== undefined) setField("category", result.category);
+      if (result.tags !== undefined) setField("tags", result.tags);
+      setAiNotice(tp("aiTranslatedHint"));
+    } catch (e) {
+      setAiNotice(e instanceof Error ? e.message : t("error"));
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (!form.title.trim() || !form.content.trim() || !editing) return;
@@ -230,10 +264,14 @@ export default function V2ContentPage() {
     setFormError("");
     try {
       const { publishTo, ...fields } = form;
+      const autoSlug = form.slug.trim() || form.title.trim().replace(/[^\w\s\u0600-\u06FF-]/g, "").replace(/\s+/g, "-").toLowerCase().slice(0, 80) || `post-${Date.now().toString(36)}`;
+      const autoCategory = form.category.trim() || tp("defaultCategory");
+      const autoTags = form.tags.trim() || "";
       const payload = {
         ...fields,
-        category: form.category || tp("defaultCategory"),
-        slug: form.slug.trim() || `post-${Date.now().toString(36)}`,
+        category: autoCategory,
+        slug: autoSlug,
+        tags: autoTags,
       };
       if (editing === "new") {
         await v2Api("/api/pages", {
@@ -474,14 +512,36 @@ export default function V2ContentPage() {
             <V2Field label={tp("fields.content")}>
               <textarea required rows={6} value={form.content} onChange={(e) => setField("content", e.target.value)} className={v2InputClass} />
             </V2Field>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={aiBusy || !form.content.trim()}
+                onClick={() => void translatePost()}
+                className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-black text-primary shadow-sm hover:bg-accent disabled:opacity-50"
+              >
+                <Sparkles size={14} />
+                {aiBusy ? tp("aiBusy") : tp("aiTranslate")}
+              </button>
+              {aiNotice && (
+                <p className="text-[10px] text-muted-foreground">{aiNotice}</p>
+              )}
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <V2Field label={tOrg("fields.department")}>
-                <select value={form.departmentId} onChange={(e) => setField("departmentId", e.target.value)} className={v2InputClass}>
+                <select
+                  value={form.departmentId}
+                  onChange={(e) => setField("departmentId", e.target.value)}
+                  className={v2InputClass}
+                  disabled={isMediaLocked}
+                >
                   <option value="">{tOrg("fields.unassignedDept")}</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>{locale === "nl" ? d.nameNl : locale === "en" ? d.nameEn : d.nameAr}</option>
                   ))}
                 </select>
+                {isMediaLocked && (
+                  <p className="text-[10px] text-muted-foreground">{tp("mediaDeptLocked")}</p>
+                )}
               </V2Field>
               <V2Field label={tOrg("fields.status")}>
                 <select value={form.status} onChange={(e) => setField("status", e.target.value)} className={v2InputClass}>
@@ -539,16 +599,27 @@ export default function V2ContentPage() {
                 />
               </label>
             </div>
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-2 text-xs font-black text-primary">
+                <input
+                  type="checkbox"
+                  checked={form.watermark}
+                  onChange={(e) => setField("watermark", e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                {tp("watermarkToggle")}
+              </label>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <V2Field label={tnc("newsCategoryLabel")}>
                 <select
                   value={form.newsCategory}
-                  onChange={(e) => setField("newsCategory", e.target.value === "partner_general" ? "partner_general" : (e.target.value === "syria" ? "syria" : "community"))}
+                  onChange={(e) => setField("newsCategory", e.target.value === "culture" ? "culture" : (e.target.value === "tech" ? "tech" : "community"))}
                   className={v2InputClass}
                 >
                   <option value="community">{tnc("newsCategoryCommunity")}</option>
-                  <option value="syria">{tnc("newsCategorySyria")}</option>
-                  <option value="partner_general">{tnc("newsCategoryPartner")}</option>
+                  <option value="culture">{tnc("newsCategoryCulture")}</option>
+                  <option value="tech">{tnc("newsCategoryTech")}</option>
                 </select>
               </V2Field>
               <V2Field label={tnc("sourceLabelInput")}>

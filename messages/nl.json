@@ -4007,7 +4007,8 @@
     "pinnedBadge": "Vastgezet",
     "newsCategoryLabel": "Nieuwscategorie",
     "newsCategoryCommunity": "Officieel gemeenschapsnieuws (community)",
-    "newsCategoryPartner": "Partner- & algemeen nieuws (partner_general)",
+    "newsCategoryCulture": "Cultuur (culture)",
+    "newsCategoryTech": "Techniek (tech)",
     "sourceLabelInput": "Bronlabel (Optioneel)",
     "sourceLabelHint": "Optioneel voor partnernieuws; nooit verplicht voor gemeenschapsnieuws",
     "pinNewsToggle": "Vastzetten bovenaan nieuwsoverzicht",
@@ -4020,7 +4021,11 @@
     "readArticle": "Lees artikel",
     "syriaSectionTitle": "Nieuws uit Syrië",
     "syriaBadge": "Syrië",
-    "newsCategorySyria": "Syrië-nieuws (syria)"
+    "newsCategorySyria": "Syrië-nieuws (syria)",
+    "watermarkToggle": "Schakel watermerk in (SGN-logo)",
+    "aiTranslate": "Automatische vertaling (Arabisch → Nederlands, Engels)",
+    "aiTranslatedHint": "Titel en inhoud automatisch vertaald naar Nederlands en Engels",
+    "mediaDeptLocked": "Mediakantoor vergrendeld — afdeling kan niet worden gewijzigd door niet-geautoriseerde gebruikers"
   },
   "provinceMap": {
     "clickHint": "Beweeg of klik op een provincie om het aantal geregistreerde leden te zien",

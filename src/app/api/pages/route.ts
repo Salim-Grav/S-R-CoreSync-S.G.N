@@ -5,7 +5,7 @@ import { getUserAuthContext } from "@/lib/server-permissions";
 import { getApiMessage } from "@/lib/api-messages";
 import { triggerSocialShare } from "@/lib/sync/social-share";
 import { createSystemNotification } from "@/lib/notifications/service";
-import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus } from "@/lib/org-rbac";
+import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus, CORE_DEPARTMENTS } from "@/lib/org-rbac";
 import { normalizePostNewsCategory, normalizeSourceLabel } from "@/lib/news-origin";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
@@ -74,18 +74,29 @@ export async function POST(req: Request) {
   } = body;
 
   const isApprover = ctx.isSystemOwner || ctx.roleLevel <= 1 || ctx.flags.canApprovePublish;
+  const canChangeDepartment = ctx.isSystemOwner || ctx.roleLevel <= 1;
+
+  // القسم الافتراضي: "المكتب الإعلامي" (dept_media) — يُمنع تغييره لغير المصرح لهم
+  const mediaDept = CORE_DEPARTMENTS.find((d) => d.slug === "media");
+  const resolvedDeptId = canChangeDepartment
+    ? (typeof departmentId === "string" && departmentId.trim() ? departmentId.trim() : (mediaDept?.id || ctx.departmentId))
+    : (mediaDept?.id || ctx.departmentId);
+
+  const isMediaDept = resolvedDeptId === mediaDept?.id;
+
+  // الحالة الافتراضية للمكتب الإعلامي: "pending_president_approval" ما لم يكن المستخدم أدمن/رئيس الجالية
   let finalStatus: PostWorkflowStatus = "draft";
   if (requestedStatus === "pending_review") {
     finalStatus = "pending_review";
+  } else if (requestedStatus === "pending_president_approval") {
+    finalStatus = "pending_president_approval";
   } else if (requestedStatus === "published") {
-    finalStatus = isApprover ? "published" : "pending_review";
+    finalStatus = isApprover ? "published" : (isMediaDept ? "pending_president_approval" : "pending_review");
+  } else if (isMediaDept && !requestedStatus) {
+    finalStatus = isApprover ? "published" : "pending_president_approval";
   }
 
   const isPublished = finalStatus === "published";
-  const resolvedDeptId =
-    ctx.isSystemOwner || ctx.roleLevel <= 1
-      ? (typeof departmentId === "string" && departmentId.trim() ? departmentId.trim() : ctx.departmentId)
-      : ctx.departmentId;
 
   const post = await prisma.post.create({
     data: {
@@ -194,6 +205,10 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Forbidden for another department" }, { status: 403 });
   }
 
+  const mediaDept = CORE_DEPARTMENTS.find((d) => d.slug === "media");
+  const isMediaDept = existing.departmentId === mediaDept?.id;
+  const canChangeDepartment = isTop;
+
   const wantsPublish = requestedStatus === "published" || published === true;
   const isApprover = isTop || ctx.flags.canApprovePublish;
   if (wantsPublish && !isApprover) {
@@ -214,7 +229,14 @@ export async function PATCH(req: Request) {
   if (titleEn !== undefined) data.titleEn = titleEn || null;
   if (bodyNl !== undefined) data.bodyNl = bodyNl || null;
   if (bodyEn !== undefined) data.bodyEn = bodyEn || null;
-  if (departmentId !== undefined && isTop) data.departmentId = departmentId || null;
+  if (departmentId !== undefined && canChangeDepartment) {
+    // المكتب الإعلامي مقفل: لا يُسمح بتغييره لغير المصرح لهم
+    if (isMediaDept && !canChangeDepartment) {
+      data.departmentId = existing.departmentId;
+    } else {
+      data.departmentId = departmentId || null;
+    }
+  }
 
   if (featured !== undefined && isApprover) {
     data.featured = Boolean(featured);
