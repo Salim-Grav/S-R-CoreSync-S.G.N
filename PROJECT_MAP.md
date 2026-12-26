@@ -58,7 +58,8 @@
 | `CRON_SECRET` | فارغ | حماية `/api/sync` |
 | `SGN_ADMIN_SECRET` | فارغ | حماية `/api/admin/*` |
 | `MOBILE_TOKEN_SECRET` | فارغ | توقيع توكن الموبايل |
-| `FACEBOOK_PAGE_TOKEN` | فارغ | توكن صفحة فيسبوك |
+| `FACEBOOK_PAGE_ID` | فارغ | معرف صفحة فيسبوك للنشر الاجتماعي |
+| `FACEBOOK_PAGE_TOKEN` | فارغ | توكن صفحة فيسبوك للنشر الاجتماعي |
 | `SMTP_*` | فارغ | بريد إعادة تعيين كلمة السر |
 | `WHATSAPP_TOKEN` / `WHATSAPP_INSTANCE_ID` | فارغ | إرسال OTP عبر واتساب |
 | `ENCRYPTION_SECRET` | فارغ | تشفير الخزنة (Vault) |
@@ -78,6 +79,8 @@
 | `SGN_ADMIN_SECRET` | مسارات `/api/admin/*` | إلزامي |
 | `MOBILE_TOKEN_SECRET` | توقيع توكن الموبايل | إلزامي |
 | `GROQ_API_KEY` + `AI_PROVIDER=groq` | ميزات AI | إلزامي |
+| `FACEBOOK_PAGE_ID` | معرف صفحة فيسبوك للنشر الاجتماعي | إلزامي للنشر على فيسبوك |
+| `FACEBOOK_PAGE_TOKEN` | توكن صفحة فيسبوك للنشر الاجتماعي | إلزامي للنشر على فيسبوك |
 | `FACEBOOK_*` | مزامنة فيسبوك | إلزامي للمزامنة |
 | `SMTP_*` | بريد إعادة تعيين كلمة السر | إلزامي للبريد |
 | `WHATSAPP_*` | إرسال OTP | إلزامي للواتساب |
@@ -207,6 +210,7 @@ SGN/
 | ORP-007 | إعادة مزامنة المصادر لاستبدال الصور الفارغة | مفتوح | AGENTS.md يذكر ٤٠٠ مقال بلا صورة | غير منجز | تشغيل المزامنة مرة أخرى |
 | ORP-008 | مولّد PDF عقد التطوع الهولندي (Vrijwilligersovereenkomst) | منجز | `src/lib/documents/volunteer-pdf-generator.ts` + إصلاح `één maand / 4 weken` في `templates.ts` | لا شيء | اختبار النوع والبناء |
 | ORP-009 | توقيع S&R CoreSync في تطبيق الموبايل | منجز | `mobile/app/(tabs)/profile.tsx` + `mobile/i18n/{ar,en,nl}.json` | لا شيء | اختبار النوع والبناء |
+| ORP-010 | النشر التلقائي على فيسبوك وتيليجرام | منجز | `src/lib/facebook-publish.ts` + `src/lib/social-publishers.ts` (`publishToTelegram`) + `src/lib/__tests__/social-publishers.test.ts` | لا شيء | تشغيل `npx tsc --noEmit` والاختبارات |
 
 ---
 
