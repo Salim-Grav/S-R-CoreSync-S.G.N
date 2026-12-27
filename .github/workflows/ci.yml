@@ -88,11 +88,11 @@ jobs:
           fi
 
           # ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† ط£ظ† ط§ظ„ط¯ظˆظ…ظٹظ† ط§ظ„ظ…ط³طھط®ط¯ظ… ظ‡ظˆ ط§ظ„ط¯ظˆظ…ظٹظ† ط§ظ„ط­ظٹ ط§ظ„ظ…ط¹طھظ…ط¯
-          AUDIT_URL="https://sgn-drab.vercel.app/api/cron/audit"
-          ALLOWED_DOMAINS="sgn-drab.vercel.app"
+          AUDIT_URL="https://www.sy-nl.com/api/cron/audit"
+          ALLOWED_DOMAINS="www.sy-nl.com"
           CURRENT_DOMAIN=$(echo "$AUDIT_URL" | sed 's|https://||' | sed 's|http://||' | cut -d/ -f1)
           if ! echo " $ALLOWED_DOMAINS " | grep -q " $CURRENT_DOMAIN "; then
-            echo "::error::ط§ظ„ط¯ظˆظ…ظٹظ† ط؛ظٹط± ظ…ط¹طھظ…ط¯: $CURRENT_DOMAIN (ط§ظ„ظ…ط³ظ…ظˆط­: sgn-drab.vercel.app)"
+            echo "::error::ط§ظ„ط¯ظˆظ…ظٹظ† ط؛ظٹط± ظ…ط¹طھظ…ط¯: $CURRENT_DOMAIN (ط§ظ„ظ…ط³ظ…ظˆط­: www.sy-nl.com ط£ظˆ sgn-drab.vercel.app)"
             exit 1
           fi
 
