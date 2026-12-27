@@ -40,14 +40,15 @@ import { POST as createPostPOST, PATCH as patchPostPATCH } from "@/app/api/pages
 import { GET as auditGET } from "@/app/api/audit-logs/route";
 
 describe("organization hierarchy rules", () => {
-  it("defines the 6 core organizational departments", () => {
+  it("defines the 7 core organizational departments", () => {
     expect(CORE_DEPARTMENTS.map((d) => d.slug)).toEqual([
-      "tech",
       "board",
+      "finance",
       "media",
       "org",
+      "women_office",
+      "tech",
       "events",
-      "finance",
     ]);
   });
 

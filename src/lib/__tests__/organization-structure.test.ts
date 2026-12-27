@@ -544,7 +544,7 @@ describe("GET /api/roles", () => {
     const res = await rolesGET(new NextRequest("http://localhost/api/roles"));
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.departments).toHaveLength(6);
+    expect(data.departments).toHaveLength(7);
     expect(data.organization.units).toHaveLength(11);
     expect(data.organization.positions).toHaveLength(5);
     expect(data.organization.positions.map((p: any) => p.labelAr)).toContain("منسق لجنة");
