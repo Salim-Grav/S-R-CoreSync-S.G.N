@@ -38,10 +38,10 @@ export async function publishToFacebookPage({
 
   const data = await res.json();
   if (!res.ok) {
-    const errorMsg = data.error?.message || "فشل النشر على صفحة فيسبوك";
-    const errorCode = data.error?.code || data.error?.error_subcode || "غير معروف";
-    console.error(`[SocialShare][Facebook] فشل Graph API: كود=${errorCode}, الرسالة=${errorMsg}`);
-    throw new Error(`فشل النشر على صفحة فيسبوك (كود الخطأ: ${errorCode}): ${errorMsg}`); // i18n-ignore
+    const errorMsg = data.error?.message || "Failed to publish to Facebook page";
+    const errorCode = data.error?.code || data.error?.error_subcode || "unknown";
+    console.error(`[SocialShare][Facebook] Graph API failed: code=${errorCode}, message=${errorMsg}`);
+    throw new Error(`Failed to publish to Facebook page (error code: ${errorCode}): ${errorMsg}`); // i18n-ignore
   }
 
   console.log(`[SocialShare][Facebook] تم النشر بنجاح: postId=${data.id || data.post_id}`);

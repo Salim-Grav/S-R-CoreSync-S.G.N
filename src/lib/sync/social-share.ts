@@ -56,14 +56,14 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
           imageUrl: imageUrl || null,
         });
         console.log("[SocialShare] بعد publishToFacebookPage: النتيجة=", JSON.stringify(res));
-        logger.info("SocialShare", `تم النشر على صفحة فيسبوك بنجاح: ${res.facebookPostId}`);
+        logger.info("SocialShare", `Published to Facebook page successfully: ${res.facebookPostId}`);
       } else {
-        logger.warn("SocialShare", "FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN غير مضبوطة، تخطي النشر على فيسبوك");
+        logger.warn("SocialShare", "FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN not set, skipping Facebook publish");
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      console.log("[SocialShare] خطأ publishToFacebookPage: ", msg);
-      logger.error("SocialShare", "فشل النشر على فيسبوك:", msg);
+      console.log("[SocialShare] Error publishToFacebookPage: ", msg);
+      logger.error("SocialShare", "Failed to publish to Facebook:", msg);
     }
   }
 
@@ -75,30 +75,30 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
 
       if (igUserId && fbPageToken) {
         if (!imageUrl) {
-          logger.error("SocialShare", "إنستغرام يتطلب صورة للنشر");
+          logger.error("SocialShare", "Instagram requires an image to publish");
         } else if (imageUrl.startsWith("data:")) {
-          logger.error("SocialShare", "إنستغرام يتطلب رابط صورة عام (https)، وليس رابط base64 (data:image/...;base64). يرفع الصورة أولاً.");
+          logger.error("SocialShare", "Instagram requires a public image URL (https), not a base64 data URL (data:image/...;base64). Upload the image first.");
         } else {
-          console.log("[SocialShare] قبل publishToInstagram: المقال=", post.id, "الرابط=", postUrl, "الصورة=", imageUrl);
+          console.log("[SocialShare] Before publishToInstagram: post=", post.id, "url=", postUrl, "image=", imageUrl);
           const res = await publishToInstagram({
             message,
             link: postUrl,
             imageUrl,
           });
-          console.log("[SocialShare] بعد publishToInstagram: النتيجة=", JSON.stringify(res));
+          console.log("[SocialShare] After publishToInstagram: result=", JSON.stringify(res));
           if (res.status === "published") {
-            logger.info("SocialShare", `تم النشر على إنستغرام بنجاح: ${res.externalId}`);
+            logger.info("SocialShare", `Published to Instagram successfully: ${res.externalId}`);
           } else {
-            logger.error("SocialShare", `فشل النشر على إنستغرام: ${res.error}`);
+            logger.error("SocialShare", `Failed to publish to Instagram: ${res.error}`);
           }
         }
       } else {
-        logger.warn("SocialShare", "IG_BUSINESS_ACCOUNT_ID / FACEBOOK_PAGE_TOKEN غير مضبوطة، تخطي النشر على إنستغرام");
+        logger.warn("SocialShare", "IG_BUSINESS_ACCOUNT_ID / FACEBOOK_PAGE_TOKEN not set, skipping Instagram publish");
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      console.log("[SocialShare] خطأ publishToInstagram: ", msg);
-      logger.error("SocialShare", "فشل النشر على إنستغرام:", msg);
+      console.log("[SocialShare] Error publishToInstagram: ", msg);
+      logger.error("SocialShare", "Failed to publish to Instagram:", msg);
     }
   }
 
@@ -117,17 +117,17 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
         });
         console.log("[SocialShare] بعد publishToTelegram: النتيجة=", JSON.stringify(res));
         if (res.status === "published") {
-          logger.info("SocialShare", `تم النشر على تيليجرام بنجاح: messageId=${res.externalId}`);
+          logger.info("SocialShare", `Published to Telegram successfully: messageId=${res.externalId}`);
         } else {
-          logger.error("SocialShare", `فشل النشر على تيليجرام: ${res.error}`);
+          logger.error("SocialShare", `Failed to publish to Telegram: ${res.error}`);
         }
       } else {
-        logger.warn("SocialShare", "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID غير مضبوطة، تخطي النشر على تيليجرام");
+        logger.warn("SocialShare", "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set, skipping Telegram publish");
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      console.log("[SocialShare] خطأ publishToTelegram: ", msg);
-      logger.error("SocialShare", "فشل النشر على تيليجرام:", msg);
+      console.log("[SocialShare] Error publishToTelegram: ", msg);
+      logger.error("SocialShare", "Failed to publish to Telegram:", msg);
     }
   }
 
@@ -163,6 +163,6 @@ export async function triggerSocialShare(post: PostData, platforms: string[]) {
       logger.error("SocialShare", "Failed to send Social Publish Webhook:", error instanceof Error ? error.message : String(error));
     }
   } else if (!process.env.FACEBOOK_PAGE_ID && !process.env.IG_BUSINESS_ACCOUNT_ID) {
-    logger.warn("SocialShare", "لا SOCIAL_PUBLISH_WEBHOOK_URL ولا FACEBOOK_PAGE_ID/IG_BUSINESS_ACCOUNT_ID مضبوطة. يتم تجاهل النشر الاجتماعي.");
+    logger.warn("SocialShare", "Neither SOCIAL_PUBLISH_WEBHOOK_URL nor FACEBOOK_PAGE_ID/IG_BUSINESS_ACCOUNT_ID set. Social publishing is skipped.");
   }
 }

@@ -110,7 +110,7 @@ export function EmptyStateWithRetry({
       title={title}
       description={description}
       action={{
-        label: "إعادة المحاولة",
+        label: "إعادة المحاولة", // i18n-ignore
         onClick: onRetry,
         icon: RefreshCw,
       }}
