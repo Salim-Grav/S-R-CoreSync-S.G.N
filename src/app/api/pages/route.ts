@@ -9,6 +9,8 @@ import { POST_WORKFLOW_STATUSES, type PostWorkflowStatus, CORE_DEPARTMENTS } fro
 import { normalizePostNewsCategory, normalizeSourceLabel } from "@/lib/news-origin";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
+import { appendKeyTag } from "@/lib/sync/source-key";
+import crypto from "crypto";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.("NEXT_LOCALE")?.value || "ar";
@@ -98,6 +100,12 @@ export async function POST(req: Request) {
 
   const isPublished = finalStatus === "published";
 
+  const resolvedSlug =
+    slug || title.trim().replace(/[^\w\s\u0600-\u06FF-]/g, "").replace(/\s+/g, "-").toLowerCase().slice(0, 80);
+
+  // توليد هوية ثابتة (__key) للمقالات المُنشأة يدوياً حتى لا يفشل تدقيق التكرار
+  const manualKey = crypto.createHash("sha256").update(resolvedSlug).digest("hex").slice(0, 24);
+
   const post = await prisma.post.create({
     data: {
       title,
@@ -105,7 +113,7 @@ export async function POST(req: Request) {
       excerpt: excerpt || null,
       image: image || null,
       category: category || t(req, "nav.communityNews"),
-      tags: tags || null,
+      tags: appendKeyTag(tags || null, `__manual:${manualKey}`),
       source: source || t(req, "site.title"),
       featured: isApprover ? Boolean(featured) : false,
       isPinned: isApprover ? Boolean(isPinned) : false,
@@ -121,7 +129,7 @@ export async function POST(req: Request) {
       titleEn: titleEn || null,
       bodyNl: bodyNl || null,
       bodyEn: bodyEn || null,
-      slug: slug || title.trim().replace(/[^\w\s\u0600-\u06FF-]/g, "").replace(/\s+/g, "-").toLowerCase().slice(0, 80),
+      slug: resolvedSlug,
       authorId: ctx.id,
     },
     include: {
