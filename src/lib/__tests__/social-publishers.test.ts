@@ -74,7 +74,7 @@ describe("نشر فيسبوك (publishToFacebookPage)", () => {
         const { publishToFacebookPage } = await import("@/lib/facebook-publish");
         await expect(
             publishToFacebookPage({ message: "نص", link: "https://example.com" })
-        ).rejects.toThrow(/كود الخطأ: 190/);
+        ).rejects.toThrow(/Failed to publish to Facebook page \(error code: 190\)/);
     });
 });
 

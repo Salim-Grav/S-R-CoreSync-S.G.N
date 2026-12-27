@@ -163,7 +163,7 @@ describe("workflow & RBAC API enforcement", () => {
     );
     expect(createRes.status).toBe(200);
     expect(vi.mocked((prisma as any).post.create).mock.calls[0][0].data.published).toBe(false);
-    expect(vi.mocked((prisma as any).post.create).mock.calls[0][0].data.status).toBe("pending_review");
+    expect(vi.mocked((prisma as any).post.create).mock.calls[0][0].data.status).toBe("pending_president_approval");
 
     vi.mocked((prisma as any).post.findUnique).mockResolvedValue({
       id: "p1",
