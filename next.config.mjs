@@ -8,7 +8,7 @@ const nextConfig = {
   // أو قاعدة البيانات كان يُنشر للإنتاج كما هو. الفحص الآن إلزامي (`npm run typecheck` نظيف).
   typescript: { ignoreBuildErrors: false },
   ...(process.env.BUILD_STANDALONE === "true" ? { output: "standalone" } : {}),
-  serverExternalPackages: [],
+  serverExternalPackages: ["libsql", "@libsql/client", "@libsql/linux-x64-musl"],
   transpilePackages: ["next-auth"],
   allowedDevOrigins: [
     "localhost",
