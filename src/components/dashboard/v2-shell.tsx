@@ -70,6 +70,7 @@ const groups: { key: string; items: NavItem[] }[] = [
       { key: "featureFlags", href: "/dashboard/v2/feature-flags", icon: SlidersHorizontal },
       { key: "mobileControl", href: "/dashboard/v2/mobile-control", icon: Smartphone },
       { key: "slaMonitor", href: "/dashboard/v2/sla-monitor", icon: Target },
+      { key: "weeklyReports", href: "/dashboard/v2/reports/weekly", icon: BarChart3 },
     ],
   },
   {

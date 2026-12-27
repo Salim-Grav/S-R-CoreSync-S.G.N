@@ -45,57 +45,58 @@ model Department {
 }
 
 model User {
-  id                String             @id @default(cuid())
-  name              String?
-  email             String?            @unique
-  emailVerified     DateTime?
-  image             String?
-  password          String?
-  role              String             @default("member")
-  departmentId      String?
-  roleLevel         Int                @default(3)
-  subRoleTitle      String             @default("عضو منتسب")
-  status              String             @default("active")
-  isSystemOwner       Boolean            @default(false)
-  provinceCode        String?
-  membershipNumber    String?            @unique
-  membershipType      String             @default("free_trial")
-  freeUsesCount       Int                @default(0)
-  membershipExpiresAt DateTime?
-  lastLoginAt         DateTime?
-  bio               String?
-  phone             String?
-  location          String?
-  website           String?
-  createdAt         DateTime           @default(now())
-  department        Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  permissions       UserPermission?
-  accounts          Account[]
-  courses           Course[]
-  courseEnrollments CourseEnrollment[]
-  favorites         Favorite[]
-  jobs              Job[]
-  jobApplications   JobApplication[]
-  liveStreams       LiveStream[]
-  members           Member?
-  posts             Post[]
-  approvedPosts     Post[]             @relation("PostApprover")
-  pushTokens        PushToken[]
-  serviceReviews    ServiceReview[]    @relation("UserReviews")
-  sessions          Session[]
-  workPlansCreated  WorkPlan[]
-  assignedTasks     Task[]             @relation("TaskAssignee")
-  createdTasks      Task[]             @relation("TaskAssigner")
-  unitAssignments   UnitAssignment[]
-  auditLogs         AuditLog[]
-  workPlanVotes     WorkPlanVote[]
-  serviceUsageLogs  ServiceUsageLog[]
-  volunteerRequests VolunteerRequest[]
-  techReviewedRequests VolunteerRequest[] @relation("VolunteerRequestTechReviewer")
-  boardReviewedRequests VolunteerRequest[] @relation("VolunteerRequestBoardReviewer")
-  createdVolunteerRequests VolunteerRequest[] @relation("VolunteerRequestCreatedUser")
-  socialPosts            SocialPost[]
-  approvedSocialPosts    SocialPost[]         @relation("SocialPostApprover")
+  id                       String                  @id @default(cuid())
+  name                     String?
+  email                    String?                 @unique
+  emailVerified            DateTime?
+  image                    String?
+  password                 String?
+  role                     String                  @default("member")
+  departmentId             String?
+  roleLevel                Int                     @default(3)
+  subRoleTitle             String                  @default("عضو منتسب")
+  status                   String                  @default("active")
+  isSystemOwner            Boolean                 @default(false)
+  provinceCode             String?
+  membershipNumber         String?                 @unique
+  membershipType           String                  @default("free_trial")
+  freeUsesCount            Int                     @default(0)
+  membershipExpiresAt      DateTime?
+  lastLoginAt              DateTime?
+  bio                      String?
+  phone                    String?
+  location                 String?
+  website                  String?
+  createdAt                DateTime                @default(now())
+  department               Department?             @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  permissions              UserPermission?
+  accounts                 Account[]
+  courses                  Course[]
+  courseEnrollments        CourseEnrollment[]
+  favorites                Favorite[]
+  jobs                     Job[]
+  jobApplications          JobApplication[]
+  liveStreams              LiveStream[]
+  members                  Member?
+  posts                    Post[]
+  approvedPosts            Post[]                  @relation("PostApprover")
+  pushTokens               PushToken[]
+  serviceReviews           ServiceReview[]         @relation("UserReviews")
+  sessions                 Session[]
+  workPlansCreated         WorkPlan[]
+  assignedTasks            Task[]                  @relation("TaskAssignee")
+  createdTasks             Task[]                  @relation("TaskAssigner")
+  unitAssignments          UnitAssignment[]
+  auditLogs                AuditLog[]
+  workPlanVotes            WorkPlanVote[]
+  serviceUsageLogs         ServiceUsageLog[]
+  volunteerRequests        VolunteerRequest[]
+  techReviewedRequests     VolunteerRequest[]      @relation("VolunteerRequestTechReviewer")
+  boardReviewedRequests    VolunteerRequest[]      @relation("VolunteerRequestBoardReviewer")
+  createdVolunteerRequests VolunteerRequest[]      @relation("VolunteerRequestCreatedUser")
+  socialPosts              SocialPost[]
+  approvedSocialPosts      SocialPost[]            @relation("SocialPostApprover")
+  notificationPreference   NotificationPreference?
 
   @@index([departmentId])
   @@index([roleLevel, status])
@@ -123,54 +124,55 @@ model VerificationToken {
 }
 
 model Post {
-  id             String      @id @default(cuid())
-  title          String
-  slug           String?     @unique
-  content        String
-  excerpt        String?
-  image          String?
-  videoId        String?
-  category       String      @default("أخبار الجالية")
-  tags           String?
-  source         String?     @default("الجالية السورية في هولندا")
-  featured       Boolean     @default(false)
-  views          Int         @default(0)
-  published      Boolean     @default(true)
-  status         String      @default("published")
-  publishedAt    DateTime?
-  membersOnly    Boolean     @default(false)
-  authorId       String?
-  departmentId   String?
-  newsCategory   String      @default("community")
-  isPinned       Boolean     @default(false)
-  sourceLabel    String?
-  approvedById   String?
-  province       String?
-  city           String?
-  relatedEventId String?
-  relatedTaskId  String?
-  sourceKey      String?
-  locale         String      @default("ar")
-  titleNl        String?
-  titleEn        String?
-  bodyNl         String?
-  bodyEn         String?
-  summary        String?
-  facebookPostId    String?     // يُحفظ بعد نجاح المزامنة لمنع التكرار
-  syncedToFbAt      DateTime?   // وقت النشر على فيسبوك
-  syncError         String?     // حفظ رسالة الخطأ إن فشل النشر للمراجعة
-  telegramMessageId String?     // يُحفظ بعد نجاح النشر على تيليغرام
-  syncedToTgAt      DateTime?   // وقت النشر على تيليغرام
-  tgSyncError       String?     // رسالة خطأ تيليغرام إن وجدت
-  socialStatusJson  String?     // حالة بقية المنصات ومسارات الصور (JSON)
+  id                String      @id @default(cuid())
+  title             String
+  slug              String?     @unique
+  content           String
+  excerpt           String?
+  image             String?
+  videoId           String?
+  category          String      @default("أخبار الجالية")
+  tags              String?
+  source            String?     @default("الجالية السورية في هولندا")
+  featured          Boolean     @default(false)
+  views             Int         @default(0)
+  published         Boolean     @default(true)
+  status            String      @default("published")
+  publishedAt       DateTime?
+  membersOnly       Boolean     @default(false)
+  authorId          String?
+  departmentId      String?
+  newsCategory      String      @default("community")
+  isPinned          Boolean     @default(false)
+  sourceLabel       String?
+  approvedById      String?
+  province          String?
+  city              String?
+  relatedEventId    String?
+  relatedTaskId     String?
+  sourceKey         String?
+  locale            String      @default("ar")
+  titleNl           String?
+  titleEn           String?
+  bodyNl            String?
+  bodyEn            String?
+  summary           String?
+  facebookPostId    String? // يُحفظ بعد نجاح المزامنة لمنع التكرار
+  syncedToFbAt      DateTime? // وقت النشر على فيسبوك
+  syncError         String? // حفظ رسالة الخطأ إن فشل النشر للمراجعة
+  telegramMessageId String? // يُحفظ بعد نجاح النشر على تيليغرام
+  syncedToTgAt      DateTime? // وقت النشر على تيليغرام
+  tgSyncError       String? // رسالة خطأ تيليغرام إن وجدت
+  socialStatusJson  String? // حالة بقية المنصات ومسارات الصور (JSON)
   createdAt         DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  comments       Comment[]
-  favorites      Favorite[]
-  author         User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  approvedBy     User?       @relation("PostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  updatedAt         DateTime    @updatedAt
+  comments          Comment[]
+  favorites         Favorite[]
+  author            User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  department        Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  approvedBy        User?       @relation("PostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
 
+  @@unique([sourceKey, locale])
   @@index([published, createdAt])
   @@index([category, published, createdAt])
   @@index([source, published])
@@ -178,7 +180,6 @@ model Post {
   @@index([locale, published, createdAt])
   @@index([departmentId, status])
   @@index([newsCategory, isPinned, published, createdAt])
-  @@unique([sourceKey, locale])
 }
 
 model LiveStream {
@@ -201,7 +202,7 @@ model LiveStream {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   chatMessages LiveChatMessage[]
-  author       User?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author       User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([status, scheduledAt])
   @@index([featured, status])
@@ -326,34 +327,34 @@ model JobApplication {
 }
 
 model WorkPlan {
-  id              String     @id @default(cuid())
-  departmentId    String
-  createdById     String
-  title           String
-  description     String?
-  startDate       DateTime?
-  endDate         DateTime?
+  id                String              @id @default(cuid())
+  departmentId      String
+  createdById       String
+  title             String
+  description       String?
+  startDate         DateTime?
+  endDate           DateTime?
   /// DRAFT | BOARD_VOTING | PENDING_CHAIR_APPROVAL | APPROVED | CHANGES_REQUESTED | REJECTED
-  status          String     @default("DRAFT")
+  status            String              @default("DRAFT")
   /// لحظة إرسال الخطة للتصويت من قبل مجلس الإدارة
-  submittedAt     DateTime?
+  submittedAt       DateTime?
   /// لحظة إغلاق التصويت
-  votingClosedAt  DateTime?
+  votingClosedAt    DateTime?
   /// لحظة اعتماد رئيس المجلس للخطة
-  chairApprovedAt DateTime?
+  chairApprovedAt   DateTime?
   /// معرف المستخدم الذي اعتمد الخطة (رئيس المجلس أو SUPER_ADMIN)
   chairApprovedById String?
   /// ملاحظات رئيس المجلس عند الاعتماد أو طلب التعديل أو الرفض
-  chairNotes      String?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  chairNotes        String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
   /// الوحدة التنظيمية التي تتبع لها الخطة (organizational_units) — إضافي اختياري
-  unitId          String?
-  department      Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  createdBy       User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  unit            OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
-  tasks           Task[]
-  votes           WorkPlanVote[]
+  unitId            String?
+  department        Department          @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy         User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  unit              OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tasks             Task[]
+  votes             WorkPlanVote[]
 
   @@index([departmentId, status])
   @@index([unitId, status])
@@ -362,16 +363,16 @@ model WorkPlan {
 }
 
 model WorkPlanVote {
-  id        String   @id @default(cuid())
-  workPlan  WorkPlan @relation(fields: [workPlanId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  workPlan   WorkPlan @relation(fields: [workPlanId], references: [id], onDelete: Cascade)
   workPlanId String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
   /// APPROVE | REJECT | ABSTAIN
-  vote      String
-  comment   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  vote       String
+  comment    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@unique([workPlanId, userId])
   @@index([workPlanId, vote])
@@ -379,39 +380,39 @@ model WorkPlanVote {
 }
 
 model Task {
-  id           String            @id @default(cuid())
-  planId       String?
-  title        String
-  description  String?
-  status       String            @default("todo")
-  priority     String            @default("medium")
-  assignedTo   String?
-  createdBy    String?
-  dueDate      DateTime?
+  id              String              @id @default(cuid())
+  planId          String?
+  title           String
+  description     String?
+  status          String              @default("todo")
+  priority        String              @default("medium")
+  assignedTo      String?
+  createdBy       String?
+  dueDate         DateTime?
   /// تاريخ بدء التنفيذ المخطط (اختياري) — يُستخدم لجدولة المهام وترتيبها
-  startDate    DateTime?
+  startDate       DateTime?
   /// تكرار المهمة: none | daily | weekly | biweekly | monthly
-  recurrence   String            @default("none")
+  recurrence      String              @default("none")
   /// آخر تاريخ يُسمح فيه بتوليد النسخة التالية من المهمة المتكررة
   recurrenceUntil DateTime?
   /// 0=بلا تذكير، 1=أُرسل تذكير اقتراب التسليم، 2=أُرسل تذكير التأخر
-  reminderLevel Int              @default(0)
+  reminderLevel   Int                 @default(0)
   /// لحظة إنجاز المهمة (تُملأ عند الانتقال إلى done وتُفرَّغ عند إعادة فتحها)
-  completedAt  DateTime?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  city         String?
-  province     String?
+  completedAt     DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  city            String?
+  province        String?
   /// الوحدة التنظيمية للمهمة (organizational_units)
-  unitId       String?
+  unitId          String?
   /// التعيين التنظيمي الموجَّه إليه التنفيذ (unit_assignments) — يتيح إسناد المهام للأعضاء والمتطوعين بلا حساب
-  assignmentId String?
-  plan         WorkPlan?         @relation(fields: [planId], references: [id], onDelete: Cascade)
-  assignee     User?             @relation("TaskAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
-  assigner     User?             @relation("TaskAssigner", fields: [createdBy], references: [id], onDelete: SetNull)
-  unit         OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
-  assignment   UnitAssignment?   @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
-  applications TaskApplication[]
+  assignmentId    String?
+  plan            WorkPlan?           @relation(fields: [planId], references: [id], onDelete: Cascade)
+  assignee        User?               @relation("TaskAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  assigner        User?               @relation("TaskAssigner", fields: [createdBy], references: [id], onDelete: SetNull)
+  unit            OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  assignment      UnitAssignment?     @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  applications    TaskApplication[]
 
   @@index([planId, status])
   @@index([assignedTo, status])
@@ -473,75 +474,75 @@ model Subscriber {
 }
 
 model Volunteer {
-  id           String   @id @default(cuid())
-  name         String
-  email        String
-  phone        String?
-  skills       String?
-  availability String?
-  message      String?
-  status       String   @default("new")
-  createdAt    DateTime @default(now())
+  id              String              @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  skills          String?
+  availability    String?
+  message         String?
+  status          String              @default("new")
+  createdAt       DateTime            @default(now())
   unitAssignments UnitAssignment[]
-  contracts    VolunteerContract[]
+  contracts       VolunteerContract[]
 
   @@index([status])
 }
 
 /// طلب تطوع يمر بدورة اعتماد ثنائية: مكتب الطلب → المكتب التقني → مجلس الإدارة
 model VolunteerRequest {
-  id            String   @id @default(cuid())
-  unitId        String
-  requestedById String
-  fullName      String
-  email         String
-  phone         String?
-  proposedRole  String
-  notes         String?
+  id                String    @id @default(cuid())
+  unitId            String
+  requestedById     String
+  fullName          String
+  email             String
+  phone             String?
+  proposedRole      String
+  notes             String?
   /// PENDING_TECH | PENDING_BOARD | APPROVED | REJECTED
-  status          String   @default("PENDING_TECH")
-  techReviewedById String?
-  techReviewedAt   DateTime?
-  techNotes        String?
+  status            String    @default("PENDING_TECH")
+  techReviewedById  String?
+  techReviewedAt    DateTime?
+  techNotes         String?
   boardReviewedById String?
   boardReviewedAt   DateTime?
   boardNotes        String?
   /// معرّف المستخدم الذي تم إنشاؤه/تفعيله عند الاعتماد التلقائي (اختياري)
-  createdUserId String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdUserId     String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
-  unit          OrganizationalUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  requestedBy   User             @relation(fields: [requestedById], references: [id], onDelete: Cascade)
-  techReviewer  User?            @relation("VolunteerRequestTechReviewer", fields: [techReviewedById], references: [id], onDelete: SetNull)
-  boardReviewer User?            @relation("VolunteerRequestBoardReviewer", fields: [boardReviewedById], references: [id], onDelete: SetNull)
-  createdUser   User?            @relation("VolunteerRequestCreatedUser", fields: [createdUserId], references: [id], onDelete: SetNull)
+  unit          OrganizationalUnit  @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  requestedBy   User                @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  techReviewer  User?               @relation("VolunteerRequestTechReviewer", fields: [techReviewedById], references: [id], onDelete: SetNull)
+  boardReviewer User?               @relation("VolunteerRequestBoardReviewer", fields: [boardReviewedById], references: [id], onDelete: SetNull)
+  createdUser   User?               @relation("VolunteerRequestCreatedUser", fields: [createdUserId], references: [id], onDelete: SetNull)
+  contracts     VolunteerContract[]
 
   @@index([unitId, status])
   @@index([status, createdAt])
   @@index([requestedById])
   @@index([createdUserId])
-  contracts VolunteerContract[]
 }
 
 /// عقد التطوع (Vrijwilligersovereenkomst) يُنشأ تلقائياً عند اعتماد طلب التطوع (Loop 3)
 model VolunteerContract {
-  id             String   @id @default(cuid())
+  id                 String    @id @default(cuid())
   volunteerRequestId String
-  volunteerId    String
+  volunteerId        String
   /// draft | generated | signed | downloaded
-  status         String   @default("draft")
-  contractType   String   @default("Vrijwilligersovereenkomst")
-  draftUrl       String?
-  qrCodeUrl      String?
-  signedUrl      String?
-  generatedAt    DateTime?
-  signedAt       DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  status             String    @default("draft")
+  contractType       String    @default("Vrijwilligersovereenkomst")
+  draftUrl           String?
+  qrCodeUrl          String?
+  signedUrl          String?
+  generatedAt        DateTime?
+  signedAt           DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   volunteerRequest VolunteerRequest @relation(fields: [volunteerRequestId], references: [id], onDelete: Cascade)
-  volunteer        Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  volunteer        Volunteer        @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
 
   @@unique([volunteerRequestId])
   @@index([volunteerId])
@@ -651,19 +652,19 @@ model PasswordResetToken {
 }
 
 model OtpCode {
-  id              String    @id @default(cuid())
-  identifier      String
-  code            String
-  expiresAt       DateTime
-  used            Boolean   @default(false)
-  createdAt       DateTime  @default(now())
+  id             String    @id @default(cuid())
+  identifier     String
+  code           String
+  expiresAt      DateTime
+  used           Boolean   @default(false)
+  createdAt      DateTime  @default(now())
   /// وقت نجاح التحقق من الرمز (يُصدر بعده توكن إثبات ملكية)
-  verifiedAt      DateTime?
+  verifiedAt     DateTime?
   /// SHA-256 لتوكن إثبات الملكية الصادر بعد التحقق (لا يُخزَّن التوكن الخام)
-  tokenHash       String?   @unique
-  tokenExpiresAt  DateTime?
+  tokenHash      String?   @unique
+  tokenExpiresAt DateTime?
   /// وقت استهلاك التوكن في تقديم الطلب (مرة واحدة فقط)
-  consumedAt      DateTime?
+  consumedAt     DateTime?
 
   @@index([identifier, code])
 }
@@ -763,31 +764,32 @@ model AuditLog {
 
 /// الوحدة التنظيمية (هيئة قيادية/رقابية أو مكتب تنفيذي) — 11 وحدة مبذورة عبر 0013
 model OrganizationalUnit {
-  id            String           @id @default(cuid())
-  code          String           @unique
+  id                String             @id @default(cuid())
+  code              String             @unique
   /// governing | executive
-  kind          String
-  nameAr        String
-  nameNl        String?
-  nameEn        String?
-  descriptionAr String
+  kind              String
+  nameAr            String
+  nameNl            String?
+  nameEn            String?
+  descriptionAr     String
   /// JSON array من أسماء اللجان الفرعية
-  subCommittees String           @default("[]")
-  icon          String?
-  displayOrder  Int              @default(1)
+  subCommittees     String             @default("[]")
+  icon              String?
+  displayOrder      Int                @default(1)
   /// المكتب الإرثي المرتبط (Department.id) لأجل خطط العمل
-  departmentId  String?
-  parentId      String?
+  departmentId      String?
+  parentId          String?
   /// JSON array من التبويبات الفرعية المعزولة داخل المكتب (مثل: ["secretariat","finance"])
-  subTabs       String           @default("[]")
-  isActive      Boolean          @default(true)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  assignments   UnitAssignment[]
-  workPlans     WorkPlan[]
-  tasks         Task[]
-  proposals     WorkProposal[]
+  subTabs           String             @default("[]")
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  assignments       UnitAssignment[]
+  workPlans         WorkPlan[]
+  tasks             Task[]
+  proposals         WorkProposal[]
   volunteerRequests VolunteerRequest[]
+  weeklyReports     WeeklyReport[]
 
   @@index([kind, displayOrder])
   @@map("organizational_units")
@@ -795,7 +797,7 @@ model OrganizationalUnit {
 
 /// تعيين شخص (مستخدم / عضو أو متقدم / متطوع) في وحدة تنظيمية بمنصب وصلاحيات تفصيلية
 model UnitAssignment {
-  id           String   @id @default(cuid())
+  id           String             @id @default(cuid())
   unitId       String
   /// user | member | volunteer
   targetType   String
@@ -806,16 +808,16 @@ model UnitAssignment {
   position     String
   title        String?
   /// JSON لصلاحيات الوحدة التفصيلية (UnitPermissionFlags)
-  permissions  String   @default("{}")
-  status       String   @default("active")
+  permissions  String             @default("{}")
+  status       String             @default("active")
   notes        String?
   assignedById String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
   unit         OrganizationalUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  member       Member?  @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  volunteer    Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  user         User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  member       Member?            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  volunteer    Volunteer?         @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   tasks        Task[]
 
   @@index([unitId, status])
@@ -967,34 +969,34 @@ model TaskApplication {
 }
 
 model BoardMember {
-  id          String   @id @default(uuid())
-  nameAr      String
-  nameEn      String
-  image       String
-  titleAr     String
-  titleEn     String
-  isFounder   Boolean  @default(true)
-  isLicensing Boolean  @default(false)
-  committees  String
-  bioPoints   String
-  website     String?  @default("https://www.sy-nl.org/")
-  kvkNumber   String   @default("96718943")
+  id           String    @id @default(uuid())
+  nameAr       String
+  nameEn       String
+  image        String
+  titleAr      String
+  titleEn      String
+  isFounder    Boolean   @default(true)
+  isLicensing  Boolean   @default(false)
+  committees   String
+  bioPoints    String
+  website      String?   @default("https://www.sy-nl.org/")
+  kvkNumber    String    @default("96718943")
   /// بيانات التواصل للدعوة المباشرة (لا تُعرض للعموم)
-  email       String?
-  phone       String?
+  email        String?
+  phone        String?
   /// حساب الموقع المرتبط بهذا العضو (User.id)
-  userId      String?
+  userId       String?
   /// الدور الذي يُمنح للحساب عند الربط: admin | moderator | contributor | member
-  role         String   @default("member")
-  category     String   @default("current_board")
-  displayOrder Int      @default(1)
+  role         String    @default("member")
+  category     String    @default("current_board")
+  displayOrder Int       @default(1)
   invitedAt    DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  @@map("board_members")
   @@unique([userId])
   @@index([category, displayOrder])
+  @@map("board_members")
 }
 
 model FAQ {
@@ -1029,7 +1031,7 @@ model MobileTranslation {
  * وقد يحمل قيمًا قديمة (data: URI / https) إلى أن يعالجها الترحيل 33-migrate-vault-encryption.
  */
 model MemberDocument {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   memberId  String
   title     String
   fileUrl   String
@@ -1037,10 +1039,10 @@ model MemberDocument {
   category  String?
   notes     String?
   analysis  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  status    String   @default("pending")
-  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  status    String     @default("pending")
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
   blob      VaultBlob?
 
   @@index([memberId])
@@ -1101,11 +1103,11 @@ model PartnerStore {
   nameAr       String
   nameNl       String
   nameEn       String
-  category     String   // supermarket, restaurant, auto, services, fashion, sweets, home
-  discount     Int      // نسبة الخصم 5-20
+  category     String // supermarket, restaurant, auto, services, fashion, sweets, home
+  discount     Int // نسبة الخصم 5-20
   city         String
   address      String
-  cashbackType String   // instant | cashback
+  cashbackType String // instant | cashback
   rating       Float    @default(0)
   reviewCount  Int      @default(0)
   isActive     Boolean  @default(true)
@@ -1131,7 +1133,7 @@ model BazaarItem {
   titleAr       String
   titleNl       String
   titleEn       String
-  category      String   // food, sweets, crafts, sewing, other
+  category      String // food, sweets, crafts, sewing, other
   producerName  String
   city          String
   province      String
@@ -1157,24 +1159,24 @@ model BazaarItem {
 
 /// موردو شبكة B2B والجملة
 model Supplier {
-  id           String   @id @default(cuid())
-  companyName  String
-  category     String   // food, equipment, packaging, meat, logistics, other
-  city         String
-  minOrder     String
-  description  String
-  kvk          String
-  verified     Boolean  @default(false)
-  contactEmail String?
-  contactPhone String?
+  id              String   @id @default(cuid())
+  companyName     String
+  category        String // food, equipment, packaging, meat, logistics, other
+  city            String
+  minOrder        String
+  description     String
+  kvk             String
+  verified        Boolean  @default(false)
+  contactEmail    String?
+  contactPhone    String?
   contactWhatsapp String?
-  website      String?
-  logo         String?
-  badge        String?
-  isActive     Boolean  @default(true)
-  isFeatured   Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  website         String?
+  logo            String?
+  badge           String?
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([category, isActive])
   @@index([city, isActive])
@@ -1183,23 +1185,23 @@ model Supplier {
 
 /// عروض التوفير الجماعي (طاقة، تأمين صحي، إنترنت)
 model CollectiveDeal {
-  id             String    @id @default(cuid())
-  titleAr        String
-  titleNl        String
-  titleEn        String
-  category       String    // energy, health, internet, insurance
-  provider       String
-  badgeAr        String?
-  badgeNl        String?
-  badgeEn        String?
-  avgSavingYear  Float
-  perksAr        String?
-  perksNl        String?
-  perksEn        String?
-  deadline       String?
-  isActive       Boolean   @default(true)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id            String   @id @default(cuid())
+  titleAr       String
+  titleNl       String
+  titleEn       String
+  category      String // energy, health, internet, insurance
+  provider      String
+  badgeAr       String?
+  badgeNl       String?
+  badgeEn       String?
+  avgSavingYear Float
+  perksAr       String?
+  perksNl       String?
+  perksEn       String?
+  deadline      String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([category, isActive])
 }
@@ -1207,12 +1209,12 @@ model CollectiveDeal {
 /// إعلانات سوق الجالية (أثاث مجاني، بيع رمزي، خدمات وحرفيين)
 model MarketplaceItem {
   id            String   @id @default(cuid())
-  type          String   // gratis | marketplace | service
+  type          String // gratis | marketplace | service
   titleAr       String
   titleNl       String
   titleEn       String
-  category      String   // furniture, appliances, craftsman, other
-  priceAr       String   // "مجاناً" أو "€ 75"
+  category      String // furniture, appliances, craftsman, other
+  priceAr       String // "مجاناً" أو "€ 75"
   priceNl       String
   isFree        Boolean  @default(false)
   city          String
@@ -1338,34 +1340,33 @@ model PartnerOrganization {
 
 /// منشور اجتماعي لدورة حوكمة النشر في مكتب الإعلام — مسودة ← اعتماد ← نشر
 model SocialPost {
-  id            String   @id @default(cuid()) @map("id")
-  title         String   @map("title")
-  content       String   @map("content")
-  imageUrl      String?  @map("image_url")
-  videoUrl      String?  @map("video_url")
+  id           String    @id @default(cuid()) @map("id")
+  title        String    @map("title")
+  content      String    @map("content")
+  imageUrl     String?   @map("image_url")
+  videoUrl     String?   @map("video_url")
   /// facebook | instagram | tiktok | x
-  platforms     String   @default("[]") @map("platforms") // JSON array
+  platforms    String    @default("[]") @map("platforms") // JSON array
   /// draft | pending_board_approval | approved | changes_requested | published | failed
-  status        String   @default("draft") @map("status")
-  authorId      String   @map("author_id")
-  approvedById  String?  @map("approved_by_id")
-  approvedAt    DateTime? @map("approved_at")
-  boardNote     String?  @map("board_note")
-  publishedAt   DateTime? @map("published_at")
-  publishedUrl  String?  @map("published_url")
-  locale        String   @default("ar") @map("locale")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  status       String    @default("draft") @map("status")
+  authorId     String    @map("author_id")
+  approvedById String?   @map("approved_by_id")
+  approvedAt   DateTime? @map("approved_at")
+  boardNote    String?   @map("board_note")
+  publishedAt  DateTime? @map("published_at")
+  publishedUrl String?   @map("published_url")
+  locale       String    @default("ar") @map("locale")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
-  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  approvedBy    User?    @relation("SocialPostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  author     User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  approvedBy User? @relation("SocialPostApprover", fields: [approvedById], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([authorId, createdAt])
   @@index([locale])
   @@map("social_posts")
 }
-
 
 // حالة خطط العمل والمنشورات (نظام الموافقات)
 enum ApprovalStatus {
@@ -1380,10 +1381,10 @@ model ApprovalRequest {
   id          String         @id @default(cuid())
   title       String
   description String
-  type        String         // "ACTION_PLAN" | "MEDIA_POST" | "INITIATIVE"
+  type        String // "ACTION_PLAN" | "MEDIA_POST" | "INITIATIVE"
   status      ApprovalStatus @default(PENDING_APPROVAL)
-  submittedBy String         // معرّف العضو / المكتب
-  reviewedBy  String?        // معرّف رئيس المجلس (أبو وسيم)
+  submittedBy String // معرّف العضو / المكتب
+  reviewedBy  String? // معرّف رئيس المجلس (أبو وسيم)
   reviewNote  String?
   createdAt   DateTime       @default(now())
   reviewedAt  DateTime?
@@ -1403,9 +1404,45 @@ model NdaSignature {
 // الشركاء والمصادر الإخبارية (NOS / NL News / المنظمة الدولية)
 model NewsPartner {
   id         String  @id @default(cuid())
-  name       String  // مثال: "NL News" أو "NOS"
-  labelAr    String  // مثال: "بالتعاون مع المنظمة الدولية للصحافة والإعلام"
+  name       String // مثال: "NL News" أو "NOS"
+  labelAr    String // مثال: "بالتعاون مع المنظمة الدولية للصحافة والإعلام"
   websiteUrl String
   logoUrl    String?
   isActive   Boolean @default(true)
+}
+
+/// تقرير أسبوعي تلقائي يُولد لكل مكتب أو للنظام ككل عبر Cron
+model WeeklyReport {
+  id            String   @id @default(cuid())
+  unitId        String?  @map("unit_id") // معرّف المكتب التنظيمي (اختياري للتقارير العامة)
+  title         String // عنوان التقرير (مثال: التقرير الأسبوعي لمكتب النشاطات - الأسبوع 52)
+  summary       String // ملخص تنفيذي أو نص توليد ذكي (AI Summary)
+  metricsJson   String   @default("{}") // إحصائيات JSON (المهام المنجزة، المهام المتأخرة، عدد الأعضاء، المقترحات)
+  status        String   @default("generated") // generated | reviewed | sent
+  generatedById String?  @map("generated_by_id") // معرّف النظام أو المسؤول الذي أنشأه
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  unit OrganizationalUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+
+  @@index([unitId, createdAt])
+  @@index([createdAt])
+  @@map("weekly_reports")
+}
+
+/// جدول تفضيلات الإشعارات للمستخدمين (لمنع الإزعاج وتحديد القنوات)
+model NotificationPreference {
+  id             String   @id @default(cuid())
+  userId         String   @unique @map("user_id")
+  pushEnabled    Boolean  @default(true) @map("push_enabled")
+  emailEnabled   Boolean  @default(false) @map("email_enabled")
+  taskAlerts     Boolean  @default(true) @map("task_alerts")
+  proposalAlerts Boolean  @default(true) @map("proposal_alerts")
+  reportAlerts   Boolean  @default(true) @map("report_alerts")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
 }

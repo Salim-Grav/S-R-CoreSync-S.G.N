@@ -143,6 +143,16 @@ export async function POST(req: NextRequest) {
 
     void notifyBoardChairByEmail(title, unit.nameAr, ctx.name || ctx.email || "Office Head");
 
+    // إشعار مجلس الإدارة عبر نظام الإشعارات الجديد
+    import("@/lib/notifications/service").then((n) =>
+      n.notifyBoardChairAboutProposal({
+        proposalId: proposal.id,
+        proposalTitle: title,
+        unitName: unit.nameAr,
+        authorName: ctx.name || ctx.email || "Office Head",
+      })
+    );
+
     return NextResponse.json({ ok: true, proposal }, { status: 201 });
   } catch (err) {
     logger.error("API/proposals", "POST error:", err);
