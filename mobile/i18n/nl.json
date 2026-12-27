@@ -1483,7 +1483,6 @@
       "noSummary": "Geen samenvatting",
       "systemReport": "Algemeen Systeemrapport",
       "system": "Systeem",
-      "metrics": "Prestatiemetrics",
       "columns": {
         "title": "Titel",
         "office": "Kantoor",
@@ -1499,6 +1498,7 @@
       "loading": "Laden...",
       "noReports": "Nog geen wekelijkse rapporten",
       "metrics": {
+        "title": "Prestatiemetrics",
         "totalReports": "Totaal Rapporten",
         "generated": "Gegenereerd",
         "reviewed": "Beoordeeld",

@@ -1483,7 +1483,6 @@
       "noSummary": "بدون ملخص",
       "systemReport": "تقرير نظام عام",
       "system": "النظام",
-      "metrics": "مقاييس الأداء",
       "columns": {
         "title": "العنوان",
         "office": "المكتب",
@@ -1499,6 +1498,7 @@
       "loading": "جاري التحميل...",
       "noReports": "لا توجد تقارير أسبوعية بعد",
       "metrics": {
+        "title": "مقاييس الأداء",
         "totalReports": "إجمالي التقارير",
         "generated": "تم الإنشاء",
         "reviewed": "تم المراجعة",

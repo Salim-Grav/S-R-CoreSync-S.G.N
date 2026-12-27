@@ -1483,7 +1483,6 @@
       "noSummary": "No summary",
       "systemReport": "General System Report",
       "system": "System",
-      "metrics": "Performance Metrics",
       "columns": {
         "title": "Title",
         "office": "Office",
@@ -1499,6 +1498,7 @@
       "loading": "Loading...",
       "noReports": "No weekly reports yet",
       "metrics": {
+        "title": "Performance Metrics",
         "totalReports": "Total Reports",
         "generated": "Generated",
         "reviewed": "Reviewed",
