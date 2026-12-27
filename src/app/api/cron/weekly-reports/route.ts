@@ -79,13 +79,13 @@ export async function POST(req: NextRequest) {
                     volunteers: { active: activeVolunteers },
                 });
 
-                const reportTitle = `التقرير الأسبوعي لمكتب "${unit.nameAr}" - الأسبوع ${weekStart.getFullYear()}-W${String(Math.ceil((weekStart.getDate() - weekStart.getDay() + 1) / 7)).padStart(2, '0')}`;
+                const reportTitle = `التقرير الأسبوعي لمكتب "${unit.nameAr}" - الأسبوع ${weekStart.getFullYear()}-W${String(Math.ceil((weekStart.getDate() - weekStart.getDay() + 1) / 7)).padStart(2, '0')}`; // i18n-ignore
 
                 const report = await prisma.weeklyReport.create({
                     data: {
                         unitId: unit.id,
                         title: reportTitle,
-                        summary: `تقرير أداء أسبوعي لمكتب "${unit.nameAr}" للفترة من ${weekStart.toLocaleDateString("ar-SY-u-nu-latn")} إلى ${weekEnd.toLocaleDateString("ar-SY-u-nu-latn")}.`,
+                        summary: `تقرير أداء أسبوعي لمكتب "${unit.nameAr}" للفترة من ${weekStart.toLocaleDateString("ar-SY-u-nu-latn")} إلى ${weekEnd.toLocaleDateString("ar-SY-u-nu-latn")}.`, // i18n-ignore
                         metricsJson,
                         status: "generated",
                         generatedById: null, // تم إنشاؤه تلقائياً بواسطة الكران
@@ -95,8 +95,8 @@ export async function POST(req: NextRequest) {
                 // إرسال إشعار لمديري المكتب
                 void notifyOfficeManagers({
                     unitId: unit.id,
-                    title: `تقرير أسبوعي جديد: ${reportTitle}`,
-                    message: `تم إنشاء التقرير الأسبوعي تلقائياً لمكتب "${unit.nameAr}".`,
+                    title: `تقرير أسبوعي جديد: ${reportTitle}`, // i18n-ignore
+                    message: `تم إنشاء التقرير الأسبوعي تلقائياً لمكتب "${unit.nameAr}".`, // i18n-ignore
                     link: `/dashboard/v2/reports/weekly`,
                     type: "report",
                 });

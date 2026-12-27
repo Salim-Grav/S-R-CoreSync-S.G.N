@@ -39,11 +39,11 @@ export default function WeeklyReportsPage() {
                     ? `/api/reports/weekly?unitId=${encodeURIComponent(unitFilter)}`
                     : "/api/reports/weekly";
                 const res = await fetch(url, { cache: "no-store" });
-                if (!res.ok) throw new Error("فشل في جلب التقارير");
+                if (!res.ok) throw new Error(t("reports.fetchError"));
                 const data = await res.json();
                 setReports(data.reports || []);
             } catch (err) {
-                setError(err instanceof Error ? err.message : "خطأ غير معروف");
+                setError(err instanceof Error ? err.message : t("reports.unknownError"));
             } finally {
                 setLoading(false);
             }
@@ -57,17 +57,17 @@ export default function WeeklyReportsPage() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    title: `التقرير الأسبوعي - ${new Date().toLocaleDateString("ar-SY-u-nu-latn")}`,
-                    summary: "تقرير أسبوعي تلقائي تم إنشاؤه عبر لوحة التحكم V2.",
+                    title: `التقرير الأسبوعي - ${new Date().toLocaleDateString("ar-SY-u-nu-latn")}`, // i18n-ignore
+                    summary: "تقرير أسبوعي تلقائي تم إنشاؤه عبر لوحة التحكم V2.", // i18n-ignore
                     metricsJson: "{}",
                     sendNotification: true,
                 }),
             });
-            if (!res.ok) throw new Error("فشل في إنشاء التقرير");
+            if (!res.ok) throw new Error(t("reports.createError"));
             const data = await res.json();
             setReports([data.report, ...reports]);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "فشل في إنشاء التقرير");
+            setError(err instanceof Error ? err.message : t("reports.createError"));
         }
     };
 
@@ -84,9 +84,9 @@ export default function WeeklyReportsPage() {
 
     const statusLabel = (status: string) => {
         switch (status) {
-            case "generated": return t("pages.reports.status.generated") || "تم الإنشاء";
-            case "reviewed": return t("pages.reports.status.reviewed") || "تم المراجعة";
-            case "sent": return t("pages.reports.status.sent") || "تم الإرسال";
+            case "generated": return t("reports.status.generated");
+            case "reviewed": return t("reports.status.reviewed");
+            case "sent": return t("reports.status.sent");
             default: return status;
         }
     };
@@ -101,12 +101,12 @@ export default function WeeklyReportsPage() {
     };
 
     return (
-        <V2Shell active="/dashboard/v2/reports/weekly" section={t("pages.reports.title") || "التقارير الأسبوعية"}>
+        <V2Shell active="/dashboard/v2/reports/weekly" section={t("reports.title")}>
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-bold text-foreground">{t("pages.reports.title") || "التقارير الأسبوعية"}</h1>
+                    <h1 className="text-xl font-bold text-foreground">{t("reports.title")}</h1>
                     <p className="text-sm text-muted-foreground">
-                        {t("pages.reports.subtitle") || "عرض وإنشاء التقارير الأسبوعية لأداء المكاتب التنظيمية"}
+                        {t("reports.subtitle")}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export default function WeeklyReportsPage() {
                         className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                     >
                         <FileText size={16} />
-                        {t("pages.reports.generate") || "إنشاء تقرير جديد"}
+                        {t("reports.generate")}
                     </button>
                     <button
                         onClick={handleRefresh}
@@ -138,18 +138,18 @@ export default function WeeklyReportsPage() {
             <div className="rounded-xl border border-border bg-white">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                     <h2 className="text-sm font-semibold text-foreground">
-                        {t("pages.reports.list") || "قائمة التقارير"}
+                        {t("reports.list")}
                     </h2>
                     <div className="flex items-center gap-2">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                            {t("pages.reports.filter") || "تصفية حسب المكتب"}
+                            {t("reports.filter")}
                         </span>
                         <select
                             value={unitFilter || ""}
                             onChange={(e) => setUnitFilter(e.target.value || null)}
                             className="rounded border border-border bg-background px-2 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                         >
-                            <option value="">{t("pages.reports.allUnits") || "جميع المكاتب"}</option>
+                            <option value="">{t("reports.allUnits")}</option>
                             {reports.map((r) => r.unit).filter(Boolean).map((u) => (
                                 <option key={u!.id} value={u!.id}>{u!.nameAr}</option>
                             ))}
@@ -162,19 +162,19 @@ export default function WeeklyReportsPage() {
                         <thead>
                             <tr className="border-b border-border bg-slate-50/50">
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                                    {t("pages.reports.columns.title") || "العنوان"}
+                                    {t("reports.columns.title")}
                                 </th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                                    {t("pages.reports.columns.office") || "المكتب"}
+                                    {t("reports.columns.office")}
                                 </th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                                    {t("pages.reports.columns.status") || "الحالة"}
+                                    {t("reports.columns.status")}
                                 </th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                                    {t("pages.reports.columns.date") || "التاريخ"}
+                                    {t("reports.columns.date")}
                                 </th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">
-                                    {t("pages.reports.columns.generatedBy") || "أنشأه"}
+                                    {t("reports.columns.generatedBy")}
                                 </th>
                             </tr>
                         </thead>
@@ -183,14 +183,14 @@ export default function WeeklyReportsPage() {
                                 <tr>
                                     <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                                         <Clock size={20} className="mr-2 animate-spin" />
-                                        {t("pages.reports.loading") || "جاري التحميل..."}
+                                        {t("reports.loading")}
                                     </td>
                                 </tr>
                             ) : reports.length === 0 ? (
                                 <tr>
                                     <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                                         <FileText size={24} className="mx-auto mb-2 opacity-50" />
-                                        <p>{t("pages.reports.noReports") || "لا توجد تقارير أسبوعية بعد"}</p>
+                                        <p>{t("reports.noReports")}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -199,7 +199,7 @@ export default function WeeklyReportsPage() {
                                         <td className="px-4 py-3">
                                             <div className="font-medium text-foreground">{report.title}</div>
                                             <div className="text-xs text-muted-foreground truncate max-w-xs">
-                                                {report.summary || t("pages.reports.noSummary") || "بدون ملخص"}
+                                                {report.summary || t("reports.noSummary")}
                                             </div>
                                         </td>
                                         <td className="px-4 py-3">
@@ -209,7 +209,7 @@ export default function WeeklyReportsPage() {
                                                     <span className="text-sm text-foreground">{report.unit.nameAr}</span>
                                                 </div>
                                             ) : (
-                                                <span className="text-sm text-muted-foreground">{t("pages.reports.systemReport") || "تقرير نظام عام"}</span>
+                                                <span className="text-sm text-muted-foreground">{t("reports.systemReport")}</span>
                                             )}
                                         </td>
                                         <td className="px-4 py-3">
@@ -227,7 +227,7 @@ export default function WeeklyReportsPage() {
                                             )}
                                         </td>
                                         <td className="px-4 py-3 text-sm text-foreground">
-                                            {report.generatedBy?.name || report.generatedBy?.email || t("pages.reports.system") || "النظام"}
+                                            {report.generatedBy?.name || report.generatedBy?.email || t("reports.system")}
                                         </td>
                                     </tr>
                                 ))
@@ -240,12 +240,12 @@ export default function WeeklyReportsPage() {
             <div className="mt-6 rounded-xl border border-border bg-white p-6">
                 <h3 className="text-sm font-semibold text-foreground mb-3">
                     <BarChart3 size={16} className="mr-2" />
-                    {t("pages.reports.metrics") || "مقاييس الأداء"}
+                    {t("reports.metrics")}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="rounded-xl border border-border p-4">
                         <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {t("pages.reports.metrics.totalReports") || "إجمالي التقارير"}
+                            {t("reports.metrics.totalReports")}
                         </div>
                         <div className="text-2xl font-bold text-foreground mt-1">
                             {formatLocalizedDigits(String(reports.length), locale)}
@@ -253,7 +253,7 @@ export default function WeeklyReportsPage() {
                     </div>
                     <div className="rounded-xl border border-border p-4">
                         <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {t("pages.reports.metrics.generated") || "تم الإنشاء"}
+                            {t("reports.metrics.generated")}
                         </div>
                         <div className="text-2xl font-bold text-blue-600 mt-1">
                             {formatLocalizedDigits(String(reports.filter((r) => r.status === "generated").length), locale)}
@@ -261,7 +261,7 @@ export default function WeeklyReportsPage() {
                     </div>
                     <div className="rounded-xl border border-border p-4">
                         <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {t("pages.reports.metrics.reviewed") || "تم المراجعة"}
+                            {t("reports.metrics.reviewed")}
                         </div>
                         <div className="text-2xl font-bold text-green-600 mt-1">
                             {formatLocalizedDigits(String(reports.filter((r) => r.status === "reviewed").length), locale)}
@@ -269,7 +269,7 @@ export default function WeeklyReportsPage() {
                     </div>
                     <div className="rounded-xl border border-border p-4">
                         <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {t("pages.reports.metrics.sent") || "تم الإرسال"}
+                            {t("reports.metrics.sent")}
                         </div>
                         <div className="text-2xl font-bold text-emerald-600 mt-1">
                             {formatLocalizedDigits(String(reports.filter((r) => r.status === "sent").length), locale)}

@@ -26,13 +26,13 @@ export async function createSystemNotification({
 
   // 1. Fallback defaults depending on type
   if (type === "event") {
-    finalTitle = "فعالية جديدة قادمة!";
+    finalTitle = "فعالية جديدة قادمة!"; // i18n-ignore
     finalMessage = title;
   } else if (type === "post") {
-    finalTitle = "خبر جديد من الجالية";
+    finalTitle = "خبر جديد من الجالية"; // i18n-ignore
     finalMessage = title;
   } else if (type === "survey") {
-    finalTitle = "استبيان رأي جديد مشارك";
+    finalTitle = "استبيان رأي جديد مشارك"; // i18n-ignore
     finalMessage = title;
   }
 

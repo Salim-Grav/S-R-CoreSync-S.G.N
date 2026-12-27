@@ -1925,6 +1925,41 @@
     },
     "tasksTitle": "Vraagt uw aandacht",
     "tasksNote": "Echte items uit platformgegevens, gesorteerd op belangrijkheid",
+    "reports": {
+      "title": "Wekelijkse Rapporten",
+      "subtitle": "Bekijk en maak wekelijkse prestatierapporten voor organisatorische kantoren",
+      "generate": "Nieuw Rapport Maken",
+      "list": "Rapportenlijst",
+      "filter": "Filter op Kantoor",
+      "allUnits": "Alle Kantoren",
+      "noSummary": "Geen samenvatting",
+      "systemReport": "Algemeen Systeemrapport",
+      "system": "Systeem",
+      "metrics": "Prestatiemetrics",
+      "columns": {
+        "title": "Titel",
+        "office": "Kantoor",
+        "status": "Status",
+        "date": "Datum",
+        "generatedBy": "Gegenereerd door"
+      },
+      "status": {
+        "generated": "Gegenereerd",
+        "reviewed": "Beoordeeld",
+        "sent": "Verzonden"
+      },
+      "loading": "Laden...",
+      "noReports": "Nog geen wekelijkse rapporten",
+      "metrics": {
+        "totalReports": "Totaal Rapporten",
+        "generated": "Gegenereerd",
+        "reviewed": "Beoordeeld",
+        "sent": "Verzonden"
+      },
+      "fetchError": "Ophalen van rapporten mislukt",
+      "unknownError": "Onbekende fout",
+      "createError": "Rapport aanmaken mislukt"
+    },
     "task": {
       "approvals": "Lidmaatschapsaanvragen wachtend",
       "messages": "Berichten en vragen",

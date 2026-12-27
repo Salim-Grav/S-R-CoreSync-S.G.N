@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
         }
 
         // إذا لم يُقدم عنوان، ننشئ عنوان افتراضي
-        const reportTitle = title || `التقرير الأسبوعي - ${new Date().toLocaleDateString("ar-SY-u-nu-latn")}`;
+        const reportTitle = title || `التقرير الأسبوعي - ${new Date().toLocaleDateString("ar-SY-u-nu-latn")}`; // i18n-ignore
 
         const report = await prisma.weeklyReport.create({
             data: {
@@ -122,8 +122,8 @@ export async function POST(req: NextRequest) {
             if (unit) {
                 void notifyOfficeManagers({
                     unitId,
-                    title: `تقرير أسبوعي جديد: ${reportTitle}`,
-                    message: summary || `تم إنشاء تقرير أسبوعي جديد لمكتب "${unit.nameAr}".`,
+                    title: `تقرير أسبوعي جديد: ${reportTitle}`, // i18n-ignore
+                    message: summary || `تم إنشاء تقرير أسبوعي جديد لمكتب "${unit.nameAr}".`, // i18n-ignore
                     link: `/dashboard/v2/reports/weekly`,
                     type: "report",
                 });
