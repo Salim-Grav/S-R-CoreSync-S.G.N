@@ -2519,7 +2519,9 @@
       "community": "الجالية",
       "system": "النظام",
       "finance": "المالية",
-      "operations": "العمليات"
+      "operations": "العمليات",
+      "offices": "المكاتب والإدارات",
+      "ownOffice": "مكتبي ومهماتي"
     },
     "nav": {
       "overview": "نظرة عامة",
@@ -2557,7 +2559,21 @@
       "organization": "الهيكل التنظيمي والمكاتب",
       "proposals": "خطط العمل والمقترحات",
       "approvals": "الموافقات والاعتماد",
-      "slaMonitor": "متابعة التأخير والمواعيد"
+      "slaMonitor": "متابعة التأخير والمواعيد",
+      "offices": "المكاتب والإدارات",
+      "offices-overview": "نظرة عامة على المكاتب",
+      "offices-permissions": "صلاحيات المكاتب",
+      "offices-plans": "خطط المكاتب",
+      "office-dept_board": "مكتب رئاسة مجلس الإدارة",
+      "office-dept_finance": "مكتب أمانة السر والمالية",
+      "office-dept_media": "مكتب الإعلام",
+      "office-dept_org": "مكتب العلاقات العامة",
+      "office-dept_org_women": "مكتب المرأة",
+      "office-dept_tech": "المكتب التقني",
+      "office-dept_events": "مكتب النشاطات والشباب",
+      "own-office-dashboard": "لوحة مكتبي",
+      "own-office-tasks": "مهام مكتبي",
+      "send-news-to-media": "إرسال خبر للإعلام"
     },
     "slaMonitor": {
       "title": "متابعة التأخير والمواعيد",

@@ -3,12 +3,13 @@ import { prisma } from "@/lib/db";
 export const DEFAULT_SUB_ROLE_TITLE = "عضو منتسب"; // i18n-ignore
 
 export const CORE_DEPARTMENTS = [
-  { id: "dept_tech", slug: "tech", nameAr: "الإدارة التقنية والنظام", nameNl: "Technisch Beheer", nameEn: "Technical Admin" }, // i18n-ignore
-  { id: "dept_board", slug: "board", nameAr: "الرئاسة والأمانة العامة", nameNl: "Bestuur & Secretariaat", nameEn: "Board & Secretariat" }, // i18n-ignore
-  { id: "dept_media", slug: "media", nameAr: "المكتب الإعلامي", nameNl: "Media Bureau", nameEn: "Media Office" }, // i18n-ignore
-  { id: "dept_org", slug: "org", nameAr: "مكتب نائب الرئيس والشؤون التنظيمية", nameNl: "Organisatorische Zaken", nameEn: "Organizational Affairs" }, // i18n-ignore
-  { id: "dept_events", slug: "events", nameAr: "مكتب الأنشطة والفعاليات", nameNl: "Activiteiten & Evenementen", nameEn: "Activities & Events" }, // i18n-ignore
-  { id: "dept_finance", slug: "finance", nameAr: "المكتب المالي والقانوني", nameNl: "Financiën & Juridisch", nameEn: "Finance & Legal" }, // i18n-ignore
+  { id: "dept_board", slug: "board", nameAr: "مكتب رئاسة مجلس الإدارة", nameNl: "Voorzitter Raad van Bestuur", nameEn: "Board Chair Office" }, // i18n-ignore
+  { id: "dept_finance", slug: "finance", nameAr: "مكتب أمانة السر والمالية", nameNl: "Secretariaat & Financiën", nameEn: "Secretariat & Finance Office" }, // i18n-ignore
+  { id: "dept_media", slug: "media", nameAr: "مكتب الإعلام", nameNl: "Mediabureau", nameEn: "Media Office" }, // i18n-ignore
+  { id: "dept_org", slug: "org", nameAr: "مكتب العلاقات العامة", nameNl: "Bureau Public Relations", nameEn: "Public Relations Office" }, // i18n-ignore
+  { id: "dept_org_women", slug: "women_office", nameAr: "مكتب المرأة", nameNl: "Vrouwenbureau", nameEn: "Women Office" }, // i18n-ignore
+  { id: "dept_tech", slug: "tech", nameAr: "المكتب التقني", nameNl: "Technologiebureau", nameEn: "Technical Office" }, // i18n-ignore
+  { id: "dept_events", slug: "events", nameAr: "مكتب النشاطات والشباب", nameNl: "Bureau Activiteiten & Jeugd", nameEn: "Activities & Youth Office" }, // i18n-ignore
 ] as const;
 
 export const ROLE_LEVELS = {

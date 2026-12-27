@@ -2519,7 +2519,9 @@
       "community": "Community",
       "system": "System",
       "finance": "Finance",
-      "operations": "Operations"
+      "operations": "Operations",
+      "offices": "Offices & Departments",
+      "ownOffice": "My Office & Tasks"
     },
     "nav": {
       "overview": "Overview",
@@ -2557,7 +2559,21 @@
       "organization": "Organizational Structure",
       "proposals": "Proposals & Plans",
       "approvals": "Approvals",
-      "slaMonitor": "Deadline Monitor"
+      "slaMonitor": "Deadline Monitor",
+      "offices": "Offices & Departments",
+      "offices-overview": "Offices Overview",
+      "offices-permissions": "Office Permissions",
+      "offices-plans": "Office Plans",
+      "office-dept_board": "Board Chair Office",
+      "office-dept_finance": "Secretariat & Finance Office",
+      "office-dept_media": "Media Office",
+      "office-dept_org": "Public Relations Office",
+      "office-dept_org_women": "Women Office",
+      "office-dept_tech": "Technical Office",
+      "office-dept_events": "Activities & Youth Office",
+      "own-office-dashboard": "My Office Dashboard",
+      "own-office-tasks": "My Office Tasks",
+      "send-news-to-media": "Send News to Media"
     },
     "slaMonitor": {
       "title": "Deadline Monitor",

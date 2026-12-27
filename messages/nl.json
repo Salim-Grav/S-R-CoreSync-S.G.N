@@ -2519,7 +2519,9 @@
       "community": "Gemeenschap",
       "system": "Systeem",
       "finance": "Financiën",
-      "operations": "Operaties"
+      "operations": "Operaties",
+      "offices": "Kantoren & Departments",
+      "ownOffice": "Mijn Kantoor & Taken"
     },
     "nav": {
       "overview": "Overzicht",
@@ -2557,7 +2559,21 @@
       "organization": "Organisatiestructuur",
       "proposals": "Werkplannen & Voorstellen",
       "approvals": "Goedkeuringen",
-      "slaMonitor": "Termijnbewaking"
+      "slaMonitor": "Termijnbewaking",
+      "offices": "Kantoren & Departments",
+      "offices-overview": "Kantoor Overzicht",
+      "offices-permissions": "Kantoor Machtigingen",
+      "offices-plans": "Kantoor Plannen",
+      "office-dept_board": "Voorzitter Raad van Bestuur",
+      "office-dept_finance": "Secretariaat & Financiën",
+      "office-dept_media": "Mediabureau",
+      "office-dept_org": "Bureau Public Relations",
+      "office-dept_org_women": "Vrouwenbureau",
+      "office-dept_tech": "Technologiebureau",
+      "office-dept_events": "Bureau Activiteiten & Jeugd",
+      "own-office-dashboard": "Mijn Kantoor Dashboard",
+      "own-office-tasks": "Mijn Kantoor Taken",
+      "send-news-to-media": "Stuur Nieuws naar Media"
     },
     "slaMonitor": {
       "title": "Termijnbewaking",

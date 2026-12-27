@@ -7,9 +7,10 @@ import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
+import { CORE_DEPARTMENTS } from "@/lib/org-rbac";
 import { NotificationBell } from "@/components/notification-bell";
 import {
-  BarChart3, Bell, Briefcase, Calendar, CheckSquare, ChevronDown, ClipboardList, CreditCard, Database, Facebook, FileText, History, House,
+  BarChart3, Bell, Briefcase, Calendar, CalendarHeart, CheckSquare, ChevronDown, ClipboardList, CreditCard, Cpu, Database, Facebook, FileText, Handshake, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Target, UserCog, Users,
   Wallet, X,
@@ -77,6 +78,16 @@ const groups: { key: string; items: NavItem[] }[] = [
   },
 ];
 
+const officeIconMap: Record<string, typeof Users> = {
+  dept_board: Landmark,
+  dept_finance: Wallet,
+  dept_media: ImageIcon,
+  dept_org: Handshake,
+  dept_org_women: Heart,
+  dept_tech: Cpu,
+  dept_events: CalendarHeart,
+};
+
 function LogoBadge({ size }: { size: number }) {
   return (
     <div
@@ -102,6 +113,43 @@ export function V2Shell({
   const t = useTranslations("dashboardV2");
   const locale = useLocale();
   const isRtl = locale === "ar";
+
+  const userRoleLevel = session?.user?.roleLevel ?? 3;
+  const userDepartmentId = session?.user?.departmentId ?? null;
+  const isSystemOwner = Boolean(session?.user?.isSystemOwner);
+  const isAdmin = userRoleLevel <= 1 || isSystemOwner;
+
+  // المكاتب السبعة الرسمية مع روابط لوحاتها ومهامها
+  const officeItems: NavItem[] = CORE_DEPARTMENTS.map((dept) => ({
+    key: `office-${dept.id}`,
+    href: `/dashboard/v2/offices/${dept.slug}`,
+    icon: officeIconMap[dept.id] ?? Users,
+  }));
+
+  // قسم "المكاتب والإدارات" للمشرفين (Admin / Leadership / System Owner)
+  const officesGroup: { key: string; items: NavItem[] } = {
+    key: "offices",
+    items: [
+      { key: "offices-overview", href: "/dashboard/v2/offices", icon: LayoutDashboard },
+      ...officeItems,
+      { key: "offices-permissions", href: "/dashboard/v2/offices/permissions", icon: Shield },
+      { key: "offices-plans", href: "/dashboard/v2/offices/plans", icon: Briefcase },
+    ],
+  };
+
+  // قسم "مكتبي ومهماتي" لمديري المكاتب غير المشرفين
+  const ownOfficeGroup: { key: string; items: NavItem[] } | null = isAdmin
+    ? null
+    : userDepartmentId
+      ? {
+        key: "own-office",
+        items: [
+          { key: "own-office-dashboard", href: `/dashboard/v2/offices/${userDepartmentId}`, icon: LayoutDashboard },
+          { key: "own-office-tasks", href: `/dashboard/v2/offices/${userDepartmentId}/tasks`, icon: CheckSquare },
+          { key: "send-news-to-media", href: "/dashboard/v2/media/send", icon: Mail },
+        ],
+      }
+      : null;
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -140,7 +188,13 @@ export function V2Shell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const allItems = groups.flatMap((g) => g.items);
+  const effectiveGroups = isAdmin
+    ? [groups[0], officesGroup, groups[1], groups[2], groups[3], groups[4]]
+    : ownOfficeGroup
+      ? [groups[0], ownOfficeGroup]
+      : [groups[0]];
+
+  const allItems = effectiveGroups.flatMap((g) => g.items);
   const filtered = query.trim()
     ? allItems.filter((item) => t(`nav.${item.key}`).toLowerCase().includes(query.trim().toLowerCase()))
     : allItems;
@@ -186,7 +240,7 @@ export function V2Shell({
       </button>
 
       <nav className="flex-1 space-y-3 overflow-y-auto px-4 py-6">
-        {groups.map((group) => {
+        {effectiveGroups.map((group) => {
           const isOpen = !!openGroups[group.key];
           return (
             <div key={group.key}>
