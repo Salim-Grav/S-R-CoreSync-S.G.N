@@ -2577,8 +2577,10 @@
       },
       "postStatuses": {
         "draft": "Draft",
-        "pending_review": "Pending Review",
-        "published": "Published"
+        "pending_media_review": "Under Media Review",
+        "pending_president_approval": "Awaiting President Approval",
+        "published": "Published",
+        "needs_revision": "Needs Revision"
       },
       "flags": {
         "canManageDepartmentMembers": "Manage department members",

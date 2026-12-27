@@ -2974,7 +2974,9 @@
         "aiAdopt": "تعبئة النموذج بالمسودة",
         "aiAdoptedHint": "المسودة الآن في النموذج. راجعها ثم اضغط حفظ لإنشاء المقال.",
         "aiNoNumbersHint": "لا يضيف الذكاء الاصطناعي أرقاماً؛ أضف أي أرقام حقيقية بنفسك.",
-        "aiNewDraft": "مسودة مقترحة"
+        "aiNewDraft": "مسودة مقترحة",
+        "aiTranslate": "ترجمة بالذكاء الاصطناعي",
+        "mediaDeptLocked": "المكتب الإعلامي مقفل — لا يمكن تغيير القسم"
       },
       "finance": {
         "title": "الشؤون المالية",
@@ -3898,8 +3900,10 @@
       },
       "postStatuses": {
         "draft": "مسودة",
-        "pending_review": "بانتظار الاعتماد",
-        "published": "منشور"
+        "pending_media_review": "قيد مراجعة الإعلام",
+        "pending_president_approval": "بانتظار موافقة الرئيس",
+        "published": "منشور",
+        "needs_revision": "يحتاج تعديل"
       },
       "flags": {
         "canManageDepartmentMembers": "إدارة أعضاء المكتب",

@@ -86,16 +86,23 @@ export async function POST(req: Request) {
 
   const isMediaDept = resolvedDeptId === mediaDept?.id;
 
-  // الحالة الافتراضية للمكتب الإعلامي: "pending_president_approval" ما لم يكن المستخدم أدمن/رئيس الجالية
+  // سير العمل الجديد (3 مراحل):
+  // 1. أي مكتب غير إعلامي ينشر منشور → "pending_media_review" (قيد مراجعة الإعلام)
+  // 2. مدير المكتب الإعلامي يعدل → "pending_president_approval" (بانتظار موافقة الرئيس)
+  // 3. رئيس مجلس الإدارة أو مدير المكتب التقني → "published" (اعتماد ونشر) أو "needs_revision" (يحتاج تعديل)
   let finalStatus: PostWorkflowStatus = "draft";
-  if (requestedStatus === "pending_review") {
-    finalStatus = "pending_review";
+  if (requestedStatus === "pending_media_review") {
+    finalStatus = "pending_media_review";
   } else if (requestedStatus === "pending_president_approval") {
     finalStatus = "pending_president_approval";
+  } else if (requestedStatus === "needs_revision") {
+    finalStatus = "needs_revision";
   } else if (requestedStatus === "published") {
-    finalStatus = isApprover ? "published" : (isMediaDept ? "pending_president_approval" : "pending_review");
+    finalStatus = isApprover ? "published" : (isMediaDept ? "pending_president_approval" : "pending_media_review");
   } else if (isMediaDept && !requestedStatus) {
     finalStatus = isApprover ? "published" : "pending_president_approval";
+  } else if (!isMediaDept && !requestedStatus) {
+    finalStatus = isApprover ? "published" : "pending_media_review";
   }
 
   const isPublished = finalStatus === "published";

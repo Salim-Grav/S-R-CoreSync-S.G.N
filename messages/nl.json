@@ -3898,8 +3898,10 @@
       },
       "postStatuses": {
         "draft": "Concept",
-        "pending_review": "Ter goedkeuring",
-        "published": "Gepubliceerd"
+        "pending_media_review": "In mediabeoordeling",
+        "pending_president_approval": "Wachtend op goedkeuring voorzitter",
+        "published": "Gepubliceerd",
+        "needs_revision": "Nodigt herziening"
       },
       "flags": {
         "canManageDepartmentMembers": "Afdelingsleden beheren",

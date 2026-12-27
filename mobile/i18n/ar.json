@@ -2577,8 +2577,10 @@
       },
       "postStatuses": {
         "draft": "مسودة",
-        "pending_review": "بانتظار الاعتماد",
-        "published": "منشور"
+        "pending_media_review": "قيد مراجعة الإعلام",
+        "pending_president_approval": "بانتظار موافقة الرئيس",
+        "published": "منشور",
+        "needs_revision": "يحتاج تعديل"
       },
       "flags": {
         "canManageDepartmentMembers": "إدارة أعضاء المكتب",
