@@ -19,6 +19,7 @@ const socials = [
 export function TopBar() {
   const t = useTranslations();
   const locale = useLocale();
+  const isRtl = locale === "ar";
   const { isVisible } = useFeatureFlags();
   const [liveDate, setLiveDate] = useState("");
 
@@ -34,7 +35,7 @@ export function TopBar() {
   }, [locale]);
 
   return (
-    <div className="relative z-[60] bg-[#1a1a2e] text-white text-xs block">
+    <div className="relative z-[60] bg-[#1a1a2e] text-white text-xs block" dir={isRtl ? "rtl" : "ltr"}>
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-2 sm:py-0 min-h-9 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center sm:justify-between">
         {/* البداية (يمين في العربية): التاريخ الحي */}
         <div className="flex items-center gap-3 shrink-0 min-h-[1rem]">

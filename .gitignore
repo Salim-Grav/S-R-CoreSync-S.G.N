@@ -16,6 +16,7 @@ Antigravity/
 *.db
 *.db-journal
 *.db.bak
+*.bak
 prisma/dev-check.db
 
 # Log and dump files

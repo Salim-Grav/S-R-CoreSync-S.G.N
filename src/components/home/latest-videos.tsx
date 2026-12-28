@@ -37,6 +37,7 @@ function extractVideoId(post: Post): string | null {
 function VideoCard({ item }: { item: Post }) {
   const t = useTranslations('latestVideos');
   const locale = useLocale();
+  const isRtl = locale === "ar";
   const [playing, setPlaying] = useState(false);
   const videoId = extractVideoId(item);
 
@@ -79,7 +80,7 @@ function VideoCard({ item }: { item: Post }) {
             <span className="absolute inset-0 bg-black/30 group-hover/btn:bg-black/20 transition-colors" />
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center shadow-lg transform group-hover/btn:scale-110 transition-transform">
-                <Play className="w-5 h-5 text-white ml-0.5" fill="currentColor" />
+                <Play className={`w-5 h-5 text-white ${isRtl ? "mr-0.5" : "ml-0.5"}`} fill="currentColor" />
               </span>
             </span>
           </button>
@@ -113,12 +114,14 @@ function VideoCard({ item }: { item: Post }) {
 
 export function LatestVideos({ posts }: { posts: Post[] }) {
   const t = useTranslations('latestVideos');
+  const locale = useLocale();
+  const isRtl = locale === "ar";
   const validPosts = posts.filter((p) => extractVideoId(p));
 
   if (!validPosts.length) return null;
 
   return (
-    <div className="mt-10 bg-white rounded-3xl border p-6 shadow-sm">
+    <div dir={isRtl ? "rtl" : "ltr"} className="mt-10 bg-white rounded-3xl border p-6 shadow-sm">
       <div className="flex items-center justify-between mb-6 pb-4 border-b">
         <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
           <Tv className="w-6 h-6 text-[#1a5632]" />
@@ -129,7 +132,7 @@ export function LatestVideos({ posts }: { posts: Post[] }) {
           className="text-sm text-[#1a5632] hover:underline flex items-center gap-1 font-medium"
         >
           <span>{t('viewAll')}</span>
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className={`w-4 h-4 ${isRtl ? "rtl:rotate-180" : ""}`} />
         </Link>
       </div>
 

@@ -75,7 +75,7 @@ export function BreakingNews({ excludeSlugs = [], initialItems = [] }: BreakingN
 
         {/* الشريط المتحرك التفاعلي (يتوقف عند التمرير بالماوس) */}
         <div className="flex-1 min-w-0 overflow-hidden relative h-full flex items-center">
-          <div className="flex gap-8 sm:gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous">
+          <div className={`flex ${isRtl ? "flex-row-reverse" : "flex-row"} gap-8 sm:gap-12 whitespace-nowrap cursor-pointer animate-marquee-continuous`}>
             {[...items, ...items].map((item, index) => {
               const label = formatLocalizedDigits(decodeHtmlEntities(item.title), locale);
               if (item.external && item.url) {
@@ -88,7 +88,7 @@ export function BreakingNews({ excludeSlugs = [], initialItems = [] }: BreakingN
                     className="flex items-center gap-3 text-sm font-semibold hover:text-red-200 transition-colors text-white"
                   >
                     <span>{label}</span>
-                    <span className="text-red-300 mx-2">•</span>
+                    <span className="text-red-300 mx-2" dir="ltr">•</span>
                   </a>
                 );
               }
@@ -105,7 +105,7 @@ export function BreakingNews({ excludeSlugs = [], initialItems = [] }: BreakingN
                       </span>
                     )}
                     <span>{label}</span>
-                    <span className="text-red-300 mx-2">•</span>
+                    <span className="text-red-300 mx-2" dir="ltr">•</span>
                   </Link>
                 );
               }
@@ -115,7 +115,7 @@ export function BreakingNews({ excludeSlugs = [], initialItems = [] }: BreakingN
                   className="flex items-center gap-3 text-sm font-semibold text-white"
                 >
                   <span>{label}</span>
-                  <span className="text-red-300 mx-2">•</span>
+                  <span className="text-red-300 mx-2" dir="ltr">•</span>
                 </span>
               );
             })}

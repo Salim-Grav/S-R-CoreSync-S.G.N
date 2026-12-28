@@ -14,8 +14,9 @@ interface Post { title: string; img: string | null; time: string; slug: string; 
 export function MoreNews({ posts }: { posts: Post[] }) {
   const t = useTranslations();
   const locale = useLocale();
+  const isRtl = locale === "ar";
   return (
-    <div className="mt-10">
+    <div dir={isRtl ? "rtl" : "ltr"} className="mt-10">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-xl font-bold text-gray-900">{t("home.moreNews")}</h3>
         <Link href="/news" className="text-sm text-[#1a5632] hover:underline">{t("home.viewAll")}</Link>
@@ -32,7 +33,7 @@ export function MoreNews({ posts }: { posts: Post[] }) {
                 {isVideo && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                     <span className="w-9 h-9 rounded-full bg-red-600 flex items-center justify-center shadow">
-                      <Play className="w-4 h-4 text-white ml-0.5" fill="currentColor" />
+                      <Play className={`w-4 h-4 text-white ${isRtl ? "mr-0.5" : "ml-0.5"}`} fill="currentColor" />
                     </span>
                   </span>
                 )}

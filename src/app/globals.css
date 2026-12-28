@@ -442,3 +442,88 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(200, 168, 78, 0.65);
 }
+
+/* ============================================================
+   RTL/UI Improvements for Arabic (ar) locale
+   ============================================================ */
+
+/* Improved line-height for Arabic text readability */
+[dir="rtl"] body {
+  line-height: var(--line-height-ar);
+}
+
+/* Text alignment for RTL content */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6 {
+  text-align: right;
+}
+
+/* Ensure LTR alignment for numbers and email/phone in RTL context */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select,
+[dir="rtl"] [dir="ltr"] {
+  text-align: left;
+  direction: ltr;
+}
+
+/* Reverse flex/grid layouts for RTL */
+[dir="rtl"] .flex-row-reverse,
+[dir="rtl"] .rtl\:flex-row-reverse {
+  flex-direction: row-reverse;
+}
+
+/* Mirror margins and padding for RTL */
+[dir="rtl"] .rtl\:mr-0 { margin-right: 0; }
+[dir="rtl"] .rtl\:ml-0 { margin-left: 0; }
+[dir="rtl"] .rtl\:pr-0 { padding-right: 0; }
+[dir="rtl"] .rtl\:pl-0 { padding-left: 0; }
+
+/* Arabic typography: slightly larger base font for readability */
+[dir="rtl"] {
+  font-size: var(--font-size-base);
+}
+
+/* Ensure Arabic section uses Almarai font */
+[dir="rtl"] body {
+  font-family: var(--font-almarai, var(--font-sans));
+}
+
+/* Fix icon mirroring for RTL (arrows, etc.) */
+[dir="rtl"] .rtl\:rotate-180 {
+  transform: rotate(180deg);
+}
+
+/* Card hover effects consistent across locales */
+.card-hover {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border);
+}
+
+/* Improved focus states for accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Selection color consistent with brand */
+::selection {
+  background-color: rgba(200, 168, 78, 0.28);
+  color: inherit;
+}
+
+.dark ::selection {
+  background-color: rgba(200, 168, 78, 0.35);
+  color: #f1f5f9;
+}

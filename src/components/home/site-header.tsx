@@ -636,7 +636,7 @@ export function SiteHeader() {
                       </div>
                       <span className="leading-snug">{t(item.key)}</span>
                       {item.badge && (
-                        <span className="px-1.5 py-0.2 bg-purple-600 text-white font-black rounded text-[8px] uppercase tracking-wider mr-auto rtl:mr-auto rtl:ml-0 ltr:ml-auto">
+                        <span className={`px-1.5 py-0.2 bg-purple-600 text-white font-black rounded text-[8px] uppercase tracking-wider ${isRtl ? "mr-auto" : "ml-auto"}`}>
                           {item.badge}
                         </span>
                       )}

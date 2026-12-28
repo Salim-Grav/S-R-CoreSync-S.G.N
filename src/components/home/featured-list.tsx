@@ -16,12 +16,13 @@ interface Post {
 export function FeaturedList({ posts }: { posts: Post[] }) {
   const t = useTranslations();
   const locale = useLocale();
+  const isRtl = locale === "ar";
   return (
-    <div>
+    <div dir={isRtl ? "rtl" : "ltr"}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-gray-900 text-sm">{t("home.featuredTitle")}</h3>
         <Link href="/news" className="text-sm text-[#1a5632] hover:underline flex items-center gap-1">
-          {t("home.viewAll")} <ArrowLeft className="w-3 h-3" />
+          {t("home.viewAll")} <ArrowLeft className={`w-3 h-3 ${isRtl ? "rtl:rotate-180" : ""}`} />
         </Link>
       </div>
       <div className="space-y-4">

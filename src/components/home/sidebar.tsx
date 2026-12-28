@@ -24,15 +24,16 @@ const followItems = [
 export function Sidebar({ latest }: { latest: Post[] }) {
   const t = useTranslations();
   const locale = useLocale();
+  const isRtl = locale === "ar";
 
   const statsItems = [
-    { key: "sidebar.stats.members", value: locale === "ar" ? "+٢,٥٠٠" : "+2,500" },
-    { key: "sidebar.stats.events", value: locale === "ar" ? "٤٨" : "48" },
-    { key: "sidebar.stats.volunteers", value: locale === "ar" ? "٣٢٠" : "320" },
-    { key: "sidebar.stats.years", value: locale === "ar" ? "٥" : "5" },
+    { key: "sidebar.stats.members", value: "+2,500" },
+    { key: "sidebar.stats.events", value: "48" },
+    { key: "sidebar.stats.volunteers", value: "320" },
+    { key: "sidebar.stats.years", value: "5" },
   ];
   return (
-    <aside className="space-y-6">
+    <aside className="space-y-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="bg-gradient-to-br from-[#1a5632] to-[#0f3d23] text-white rounded-2xl p-6 text-center">
         <Sparkles className="w-8 h-8 text-[#c8a84e] mx-auto mb-3" />
         <h3 className="font-bold text-lg mb-2">{t("sidebar.join.title")}</h3>

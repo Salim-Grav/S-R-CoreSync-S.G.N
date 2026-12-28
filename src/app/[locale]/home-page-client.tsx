@@ -118,8 +118,10 @@ export function HomePageClient({
     videoId: p.videoId || undefined,
   }));
 
+  const isRtl = locale === "ar";
+
   return (
-    <div dir="auto" className="min-h-screen bg-background text-foreground">
+    <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-background text-foreground">
       <TopBar />
       <SiteHeader />
       <BreakingNews excludeSlugs={gridSlugs} initialItems={initialTickerItems} />

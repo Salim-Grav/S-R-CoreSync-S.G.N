@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 
 // التصنيف المخزّن في Post مُعرَّف بالعربية في كل اللغات؛ نُرسله كبارامتر للفلترة،
@@ -25,8 +25,10 @@ const colors: Record<string, { c: string; b: string }> = {
 
 export function CategoryGrid() {
   const t = useTranslations();
+  const locale = useLocale();
+  const isRtl = locale === "ar";
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" dir={isRtl ? "rtl" : "ltr"}>
       {cats.map(({ key, category }) => {
         const style = colors[key];
         return (
