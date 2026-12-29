@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import * as XLSX from "xlsx";
 import { getApiMessage } from "@/lib/api-messages";
+import { isAdmin } from "@/lib/auth-helpers";
 
 function tReq(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -13,7 +14,7 @@ function tReq(req: Request, key: string) {
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
-  if (session?.user?.role !== "admin") {
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
     return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 403 });
   }
   const safeCell = (v: string | null | undefined) => {

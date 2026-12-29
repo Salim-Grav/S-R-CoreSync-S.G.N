@@ -9,6 +9,7 @@ import { getApiMessage } from "@/lib/api-messages";
 import { resolveMembershipUpdate } from "@/lib/membership";
 import { syncUserMembershipFromMember } from "@/lib/service-quota";
 import { syncMemberApproval } from "@/lib/member-activation";
+import { isAdmin } from "@/lib/auth-helpers";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -17,7 +18,7 @@ function t(req: Request, key: string) {
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "admin") {
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
     return NextResponse.json({ error: t(req, 'api.unauthorized') }, { status: 401 });
   }
   try {
@@ -70,11 +71,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       data: updateData,
     });
     if (status || nlProvincie !== undefined || nlCity !== undefined) {
-      await syncMemberApproval({ memberId: id, nextStatus: status ?? member.status }).catch(() => {});
+      await syncMemberApproval({ memberId: id, nextStatus: status ?? member.status }).catch(() => { });
       member = (await prisma.member.findUnique({ where: { id } })) ?? member;
     }
     if ((body.plan !== undefined || body.membershipExpiresAt !== undefined) && member.userId) {
-      await syncUserMembershipFromMember(member.userId, member).catch(() => {});
+      await syncUserMembershipFromMember(member.userId, member).catch(() => { });
     }
     const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
     if (status && ["accepted", "rejected"].includes(status)) {
@@ -93,7 +94,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "admin") {
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
     return NextResponse.json({ error: t(_, 'api.unauthorized') }, { status: 401 });
   }
   try {

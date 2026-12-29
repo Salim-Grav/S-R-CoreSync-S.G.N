@@ -77,6 +77,7 @@ export default function V2MembersPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [importOpen, setImportOpen] = useState(false);
@@ -119,18 +120,23 @@ export default function V2MembersPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
+    setErrorMessage("");
     try {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
       if (search) params.set("search", search);
       if (statusFilter !== "all") params.set("status", statusFilter);
       const res = await fetch(`/api/members?${params.toString()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("members");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || `HTTP ${res.status}`);
+      }
       const data: MembersResponse = await res.json();
       setMembers(data.members ?? []);
       setTotal(data.total ?? 0);
       setSelected([]);
-    } catch {
+    } catch (e: any) {
       setError(true);
+      setErrorMessage(e.message || t("error"));
     } finally {
       setLoading(false);
     }
@@ -149,8 +155,9 @@ export default function V2MembersPage() {
         body: JSON.stringify({ status }),
       });
       await load();
-    } catch {
+    } catch (e: any) {
       setError(true);
+      setErrorMessage(e.message || t("error"));
     } finally {
       setBusy(false);
     }
@@ -164,8 +171,9 @@ export default function V2MembersPage() {
       setMembers((prev) => prev.filter((m) => m.id !== member.id));
       setTotal((prev) => Math.max(0, prev - 1));
       setSelected((prev) => prev.filter((id) => id !== member.id));
-    } catch {
+    } catch (e: any) {
       setError(true);
+      setErrorMessage(e.message || t("error"));
     } finally {
       setBusy(false);
     }
@@ -183,8 +191,9 @@ export default function V2MembersPage() {
       });
       setNotice(tp("batchDone", { count: formatLocalizedDigits(count, locale) }));
       await load();
-    } catch {
+    } catch (e: any) {
       setError(true);
+      setErrorMessage(e.message || t("error"));
     } finally {
       setBusy(false);
     }
@@ -475,7 +484,7 @@ export default function V2MembersPage() {
       )}
 
       {error ? (
-        <V2Message text={t("error")} error />
+        <V2Message text={errorMessage || t("error")} error />
       ) : loading ? (
         <V2Message text={t("loading")} />
       ) : (

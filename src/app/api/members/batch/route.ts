@@ -8,12 +8,13 @@ import { sendMemberStatusWhatsApp } from "@/lib/whatsapp";
 import { getApiMessage } from "@/lib/api-messages";
 import { syncMemberApproval } from "@/lib/member-activation";
 import { invalidateProvinceStatsCache } from "@/lib/province-stats-cache";
+import { isAdmin } from "@/lib/auth-helpers";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
   const err = (key: string) => getApiMessage(locale, key);
-  if (!session?.user || session.user.role !== "admin") {
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
     return NextResponse.json({ error: err('api.unauthorized') }, { status: 401 });
   }
   try {
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
       const members = await prisma.member.findMany({ where: { id: { in: ids } } });
       await prisma.member.updateMany({ where: { id: { in: ids } }, data: { status, notes: notes || undefined } });
       for (const m of members) {
-        await syncMemberApproval({ memberId: m.id, nextStatus: status }).catch(() => {});
+        await syncMemberApproval({ memberId: m.id, nextStatus: status }).catch(() => { });
         await logActivity(m.id, `status->${status}`, notes || undefined, session.user.id);
         const email = m.email || (await prisma.user.findUnique({ where: { id: m.userId || "" } }))?.email;
         if (email) sendStatusChangeEmail(email, m.nameAr, status, m.id, notes);

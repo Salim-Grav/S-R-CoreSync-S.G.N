@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { getApiMessage } from "@/lib/api-messages";
+import { isAdmin } from "@/lib/auth-helpers";
 
 function t(req: Request, key: string) {
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
@@ -12,7 +13,7 @@ function t(req: Request, key: string) {
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "admin") {
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
     return NextResponse.json({ error: t(req, 'api.unauthorized') }, { status: 401 });
   }
   try {
