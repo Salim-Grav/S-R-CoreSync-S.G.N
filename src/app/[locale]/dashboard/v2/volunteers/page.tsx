@@ -102,7 +102,7 @@ export default function V2VolunteersPage() {
     <V2Shell active="/dashboard/v2/volunteers" section={t("breadcrumbVolunteers")}>
       <V2Intro title={tp("title")} note={tp("note")}>
         <div className="flex flex-wrap items-center gap-2">
-          <V2Pill tone="neutral">{tp("total")}: {formatLocalizedDigits(visible.length, locale)}</V2Pill>
+          <V2Pill tone="neutral">{tp("total")}: {formatLocalizedDigits(total, locale)}</V2Pill>
           <div className="flex items-center gap-2 rounded-xl border border-[#e6ddc9] bg-white px-3 py-2 shadow-sm">
             <Search size={15} className="text-[#8a6a1f]" />
             <input

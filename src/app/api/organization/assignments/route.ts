@@ -271,40 +271,43 @@ export async function POST(req: NextRequest) {
     if (e?.code === "P2002") {
       return NextResponse.json({ error: "This person is already assigned to this unit" }, { status: 409 });
     }
-    return NextResponse.json({ error: "Failed to create assignment" }, { status: 500 });
+    return NextResponse.json({ error: e?.message || "Failed to create assignment" }, { status: 400 });
   }
 
   let createdPlan: any = null;
   if (planTitle) {
     try {
-      const startDate = planInput?.startDate ? new Date(planInput.startDate) : null;
-      const endDate = planInput?.endDate ? new Date(planInput.endDate) : null;
+      const rawStart = typeof planInput?.startDate === "string" ? planInput.startDate.trim() : "";
+      const rawEnd = typeof planInput?.endDate === "string" ? planInput.endDate.trim() : "";
+      const startDate = rawStart ? new Date(rawStart) : null;
+      const endDate = rawEnd ? new Date(rawEnd) : null;
       createdPlan = await prisma.workPlan.create({
         data: {
           departmentId: unit.departmentId || ctx.departmentId || "dept_board",
           createdById: ctx.id,
           unitId: unit.id,
           title: planTitle,
-          description: typeof planInput?.description === "string" ? planInput.description.trim() || null : null,
+          description: typeof planInput?.description === "string" && planInput.description.trim() ? planInput.description.trim() : null,
           status: "active",
           startDate: startDate && !isNaN(startDate.getTime()) ? startDate : null,
           endDate: endDate && !isNaN(endDate.getTime()) ? endDate : null,
         },
       });
-    } catch {
-      return NextResponse.json({ error: "Failed to create work plan" }, { status: 500 });
+    } catch (e: any) {
+      return NextResponse.json({ error: e?.message || "Failed to create work plan" }, { status: 400 });
     }
   }
 
   let createdTask: any = null;
   if (taskTitle) {
     try {
-      const dueDate = taskInput?.dueDate ? new Date(taskInput.dueDate) : null;
+      const rawDue = typeof taskInput?.dueDate === "string" ? taskInput.dueDate.trim() : "";
+      const dueDate = rawDue ? new Date(rawDue) : null;
       const priority = ["low", "medium", "high"].includes(taskInput?.priority) ? taskInput.priority : "medium";
       createdTask = await prisma.task.create({
         data: {
           title: taskTitle,
-          description: typeof taskInput?.description === "string" ? taskInput.description.trim() || null : null,
+          description: typeof taskInput?.description === "string" && taskInput.description.trim() ? taskInput.description.trim() : null,
           priority,
           status: "todo",
           planId: createdPlan?.id || null,
@@ -328,8 +331,8 @@ export async function POST(req: NextRequest) {
           })
           .catch(() => { });
       }
-    } catch {
-      return NextResponse.json({ error: "Failed to create task" }, { status: 500 });
+    } catch (e: any) {
+      return NextResponse.json({ error: e?.message || "Failed to create task" }, { status: 400 });
     }
   }
 
