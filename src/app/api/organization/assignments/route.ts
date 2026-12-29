@@ -271,77 +271,89 @@ export async function POST(req: NextRequest) {
     if (e?.code === "P2002") {
       return NextResponse.json({ error: "This person is already assigned to this unit" }, { status: 409 });
     }
-    throw e;
+    return NextResponse.json({ error: "Failed to create assignment" }, { status: 500 });
   }
 
   let createdPlan: any = null;
   if (planTitle) {
-    const startDate = planInput?.startDate ? new Date(planInput.startDate) : null;
-    const endDate = planInput?.endDate ? new Date(planInput.endDate) : null;
-    createdPlan = await prisma.workPlan.create({
-      data: {
-        departmentId: unit.departmentId || ctx.departmentId || "dept_board",
-        createdById: ctx.id,
-        unitId: unit.id,
-        title: planTitle,
-        description: typeof planInput?.description === "string" ? planInput.description.trim() || null : null,
-        status: "active",
-        startDate: startDate && !isNaN(startDate.getTime()) ? startDate : null,
-        endDate: endDate && !isNaN(endDate.getTime()) ? endDate : null,
-      },
-    });
+    try {
+      const startDate = planInput?.startDate ? new Date(planInput.startDate) : null;
+      const endDate = planInput?.endDate ? new Date(planInput.endDate) : null;
+      createdPlan = await prisma.workPlan.create({
+        data: {
+          departmentId: unit.departmentId || ctx.departmentId || "dept_board",
+          createdById: ctx.id,
+          unitId: unit.id,
+          title: planTitle,
+          description: typeof planInput?.description === "string" ? planInput.description.trim() || null : null,
+          status: "active",
+          startDate: startDate && !isNaN(startDate.getTime()) ? startDate : null,
+          endDate: endDate && !isNaN(endDate.getTime()) ? endDate : null,
+        },
+      });
+    } catch {
+      return NextResponse.json({ error: "Failed to create work plan" }, { status: 500 });
+    }
   }
 
   let createdTask: any = null;
   if (taskTitle) {
-    const dueDate = taskInput?.dueDate ? new Date(taskInput.dueDate) : null;
-    const priority = ["low", "medium", "high"].includes(taskInput?.priority) ? taskInput.priority : "medium";
-    createdTask = await prisma.task.create({
-      data: {
-        title: taskTitle,
-        description: typeof taskInput?.description === "string" ? taskInput.description.trim() || null : null,
-        priority,
-        status: "todo",
-        planId: createdPlan?.id || null,
-        unitId: unit.id,
-        assignmentId: assignment.id,
-        assignedTo: userId,
-        createdBy: ctx.id,
-        dueDate: dueDate && !isNaN(dueDate.getTime()) ? dueDate : null,
-      },
-    });
-    if (userId) {
-      const locale = req.cookies?.get?.("NEXT_LOCALE")?.value || "ar";
-      await prisma.notification
-        .create({
-          data: {
-            userId,
-            title: getApiMessage(locale, "notification.newTask"),
-            message: getApiMessage(locale, "notification.newTaskMessage", { title: taskTitle }),
-            link: "/dashboard/v2/tasks",
-          },
-        })
-        .catch(() => {});
+    try {
+      const dueDate = taskInput?.dueDate ? new Date(taskInput.dueDate) : null;
+      const priority = ["low", "medium", "high"].includes(taskInput?.priority) ? taskInput.priority : "medium";
+      createdTask = await prisma.task.create({
+        data: {
+          title: taskTitle,
+          description: typeof taskInput?.description === "string" ? taskInput.description.trim() || null : null,
+          priority,
+          status: "todo",
+          planId: createdPlan?.id || null,
+          unitId: unit.id,
+          assignmentId: assignment.id,
+          assignedTo: userId,
+          createdBy: ctx.id,
+          dueDate: dueDate && !isNaN(dueDate.getTime()) ? dueDate : null,
+        },
+      });
+      if (userId) {
+        const locale = req.cookies?.get?.("NEXT_LOCALE")?.value || "ar";
+        await prisma.notification
+          .create({
+            data: {
+              userId,
+              title: getApiMessage(locale, "notification.newTask"),
+              message: getApiMessage(locale, "notification.newTaskMessage", { title: taskTitle }),
+              link: "/dashboard/v2/tasks",
+            },
+          })
+          .catch(() => { });
+      }
+    } catch {
+      return NextResponse.json({ error: "Failed to create task" }, { status: 500 });
     }
   }
 
-  await recordAuditLog({
-    userId: ctx.id,
-    action: "organization.assignment_create",
-    targetTable: "UnitAssignment",
-    targetId: assignment.id,
-    details: {
-      unitId,
-      unitCode: unit.code,
-      targetType,
-      targetId,
-      position,
-      permissions: flags,
-      taskId: createdTask?.id || null,
-      planId: createdPlan?.id || null,
-    },
-    req,
-  });
+  try {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "organization.assignment_create",
+      targetTable: "UnitAssignment",
+      targetId: assignment.id,
+      details: {
+        unitId,
+        unitCode: unit.code,
+        targetType,
+        targetId,
+        position,
+        permissions: flags,
+        taskId: createdTask?.id || null,
+        planId: createdPlan?.id || null,
+      },
+      req,
+    });
+  } catch {
+    // فشل تسجيل التدقيق لا يجب أن يفشل إنشاء التعيين
+  }
 
   const maps = await loadTargetMaps([assignment]);
   return NextResponse.json(
@@ -400,14 +412,18 @@ export async function PATCH(req: NextRequest) {
     include: { unit: UNIT_SELECT },
   });
 
-  await recordAuditLog({
-    userId: ctx.id,
-    action: "organization.assignment_update",
-    targetTable: "UnitAssignment",
-    targetId: id,
-    details: data,
-    req,
-  });
+  try {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "organization.assignment_update",
+      targetTable: "UnitAssignment",
+      targetId: id,
+      details: data,
+      req,
+    });
+  } catch {
+    // فشل تسجيل التدقيق لا يجب أن يفشل تحديث التعيين
+  }
 
   const maps = await loadTargetMaps([updated]);
   return NextResponse.json({ assignment: serializeAssignment(updated, maps) });
@@ -433,20 +449,24 @@ export async function DELETE(req: NextRequest) {
   }
 
   await prisma.unitAssignment.delete({ where: { id } });
-  await recordAuditLog({
-    userId: ctx.id,
-    action: "organization.assignment_delete",
-    targetTable: "UnitAssignment",
-    targetId: id,
-    details: {
-      unitId: existing.unitId,
-      unitCode: existing.unit?.code || null,
-      targetType: existing.targetType,
-      targetId: existing.targetId,
-      position: existing.position,
-    },
-    req,
-  });
+  try {
+    await recordAuditLog({
+      userId: ctx.id,
+      action: "organization.assignment_delete",
+      targetTable: "UnitAssignment",
+      targetId: id,
+      details: {
+        unitId: existing.unitId,
+        unitCode: existing.unit?.code || null,
+        targetType: existing.targetType,
+        targetId: existing.targetId,
+        position: existing.position,
+      },
+      req,
+    });
+  } catch {
+    // فشل تسجيل التدقيق لا يجب أن يفشل حذف التعيين
+  }
 
   return NextResponse.json({ success: true });
 }

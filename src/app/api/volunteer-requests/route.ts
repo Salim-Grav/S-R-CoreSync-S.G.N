@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { recordAuditLog } from "@/lib/audit";
 import { getApiMessage } from "@/lib/api-messages";
+import { isAdmin } from "@/lib/auth-helpers";
 import { getUserUnitAccess, canManageUnit, isOrganizationManager } from "@/lib/org-structure";
 
 function t(req: Request, key: string, vars?: Record<string, string>) {
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
     if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const access = await getUserUnitAccess(ctx.id);
-    const isTop = ctx.isSystemOwner || ctx.roleLevel <= 1;
+    const isTop = isAdmin(ctx.role, ctx.roleLevel);
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
