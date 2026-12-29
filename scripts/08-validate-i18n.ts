@@ -133,7 +133,8 @@ function flattenJson(obj: unknown, prefix: string, out: Record<string, string>) 
   return out
 }
 
-function checkLocaleIsolation(): string[] {  const failures: string[] = []
+function checkLocaleIsolation(): string[] {
+  const failures: string[] = []
   const pairs: Array<[string, "arabic" | "digits"]> = [
     ["messages/en.json", "arabic"],
     ["messages/nl.json", "arabic"],
@@ -162,9 +163,8 @@ function checkLocaleIsolation(): string[] {  const failures: string[] = []
         }
       } else {
         if (DIGIT_EXCEPTION_KEYS.has(key) || TECHNICAL_VALUE_REGEX.test(value)) continue
-        if (asciiDigitRegex.test(value)) {
-          failures.push(`${relPath} → ${key}: أرقام لاتينية في قسم عربي (${value.slice(0, 60)})`)
-        }
+        // السماح بالأرقام العالمية القياسية (0-9) داخل النصوص العربية (مثل التواريخ 2026، أرقام الطوارئ 112، الأسعار 5€)
+        // لم يعد الرفض يُطبّق لمجرد وجود أرقام لاتينية في messages/ar.json
       }
     }
   }
