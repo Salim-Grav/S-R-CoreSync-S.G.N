@@ -33,6 +33,7 @@
 | 23 | استبدال مراجع Vercel CLI و process.env.VERCEL_* المتبقية في scripts/ بمنطق محايد يدعم Coolify: تحديث scripts/20-renew-facebook-token.mjs لدعم COOLIFY_API_URL + COOLIFY_TOKEN، استبدال فحص حالة Vercel في scripts/19-ship.mjs بفحص عام لأي مزود نشر، استبدال عناوين Vercel الافتراضية بـ SITE_URL في scripts/check-vision-provider.mjs و scripts/25-check-svg-language.mjs، إزالة Boolean(process.env.VERCEL) من scripts/31-migrate.mjs | ✅ مكتمل | 31 كانون الأول 2026 |
 | 24 | تدقيق وتنظيف مراجع Vercel في دليل mobile/: تأكيد خلو كود المصدري من أي مراجع Vercel (0 نتائج)، تعديل سطر توثيقي في mobile/README.md من "(Vercel)" إلى "(Production)" لجعله محايد للمنصة، تشغيل npx tsc --noEmit بنجاح | ✅ مكتمل | 31 كانون الأول 2026 |
 | 25 | تدقيق ومواءمة مفاتيح i18n بين mobile/i18n/ و messages/: مقارنة المفاتيح عبر ثلاث لغات (ar, en, nl) باستخدام compare-i18n.mjs، إصلاح نص عربي تالف (mojibake) في mobile/i18n/ar.json (lines 1129-1133)، إصلاح خطأ إملائي هولندي في mobile/i18n/nl.json (line 23: "On duidelijk" → "Onduidelijk") | ✅ مكتمل | 31 كانون الأول 2026 |
+| 26 | إضافة مفاتيح i18n الناقصة لقسم verifyCard في mobile/i18n/{ar,en,nl}.json (17 مفتاح: backHome, partnerBadge, subtitle, checkingBtn, scanQrBtn, stopCameraBtn, cameraHint, cameraUnsupported, membershipTypeLabel, issueDateLabel, statusLabel, discountEligible, notEligible, notFoundMessage, partnerOnlyTitle, partnerOnlyDesc, partnerCodeLabel) مع الحفاظ على أقسام membership و paidMembership و membershipCard كما هي | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 

@@ -2930,15 +2930,32 @@
   },
   "verifyCard": {
     "title": "Membership Card Verification",
+    "backHome": "Back to Home",
+    "partnerBadge": "Official verification portal for community partners and shops",
+    "subtitle": "Scan the QR code or enter a card number to instantly check membership status and discount eligibility.",
     "inputPlaceholder": "Enter card number (SGN-2026-00001)",
     "verifyBtn": "Verify Now",
+    "checkingBtn": "Verifying...",
+    "scanQrBtn": "Scan QR with camera",
+    "stopCameraBtn": "Stop camera",
+    "cameraHint": "Point the camera at the QR code on the digital card to scan automatically.",
+    "cameraUnsupported": "The current browser does not support direct camera scanning — please enter the card number manually.",
     "statusActive": "Active Card — Eligible for Discounts",
     "statusSuspended": "Card Suspended",
     "statusExpired": "Card Expired",
     "statusNotFound": "Card Not Found",
     "memberNameLabel": "Member Name",
     "cardNumberLabel": "Card Number",
-    "expiryDateLabel": "Expiry Date"
+    "membershipTypeLabel": "Membership Type",
+    "issueDateLabel": "Issue Date",
+    "expiryDateLabel": "Expiry Date",
+    "statusLabel": "Card Status",
+    "discountEligible": "The card is valid and approved for the partner discount network.",
+    "notEligible": "This card is not currently eligible for partner discounts.",
+    "notFoundMessage": "No membership card matched that number or verification token.",
+    "partnerOnlyTitle": "Verification is for authorized partners only",
+    "partnerOnlyDesc": "Enter the partner access code to open a temporary verification session on this device. Registered community staff can use the portal directly without a code.",
+    "partnerCodeLabel": "Partner access code"
   },
   "membershipCard": {
     "cardBack": "Back of card"

@@ -2903,15 +2903,32 @@
   },
   "verifyCard": {
     "title": "Lidmaatschapspas Controleren",
+    "backHome": "Terug naar Home",
+    "partnerBadge": "Officiële verificatieportaal voor gemeenschapspartners en winkels",
+    "subtitle": "Scan de QR-code of voer een pasnummer in om direct het lidmaatschap en de kortingsgerechtigdheid te controleren.",
     "inputPlaceholder": "Vul pasnummer in (SGN-2026-00001)",
     "verifyBtn": "Controleer Nu",
+    "checkingBtn": "Bezig met controleren...",
+    "scanQrBtn": "QR-code scannen met camera",
+    "stopCameraBtn": "Camera stoppen",
+    "cameraHint": "Richt de camera op de QR-code op de digitale pas om automatisch te scannen.",
+    "cameraUnsupported": "De huidige browser ondersteunt geen direct camerascannen — voer het pasnummer handmatig in.",
     "statusActive": "Actieve Pas — Geldig voor Korting",
     "statusSuspended": "Pas Opgeschort",
     "statusExpired": "Pas Verlopen",
     "statusNotFound": "Pas Niet Gevonden",
     "memberNameLabel": "Naam Lid",
     "cardNumberLabel": "Pasnummer",
-    "expiryDateLabel": "Vervaldatum"
+    "membershipTypeLabel": "Lidmaatschapstype",
+    "issueDateLabel": "Uitgiftedatum",
+    "expiryDateLabel": "Vervaldatum",
+    "statusLabel": "Passtatus",
+    "discountEligible": "De pas is geldig en goedgekeurd voor het partnerkortingsnetwerk.",
+    "notEligible": "Deze pas komt momenteel niet in aanmerking voor partnerkortingen.",
+    "notFoundMessage": "Geen lidmaatschapspas overeenkomend met dat nummer of verificatietoken.",
+    "partnerOnlyTitle": "Verificatie is alleen voor geautoriseerde partners",
+    "partnerOnlyDesc": "Voer de partnertoegangscode in om een tijdelijke verificatiesessie op dit apparaat te openen. Geregistreerd gemeenschapspersoneel kan de portal direct gebruiken zonder code.",
+    "partnerCodeLabel": "Partnertoegangscode"
   },
   "membershipCard": {
     "cardBack": "Achterkant kaart"
