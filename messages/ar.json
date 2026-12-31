@@ -3025,7 +3025,14 @@
         "removedNotice": "تمت إزالة التعيين",
         "subTabs": "العلامات الفرعية",
         "conferences_exhibitions": "المؤتمرات والمعارض",
-        "relief": "الإغاثة"
+        "relief": "الإغاثة",
+        "validation": {
+          "unitRequired": "اختر الوحدة التنظيمية أولاً",
+          "personRequired": "اختر الشخص أولاً",
+          "positionRequired": "اختر المنصب أولاً",
+          "invalidPosition": "المنصب المختار غير صالح",
+          "taskDueRequired": "تاريخ التسليم مطلوب عند تحديد عنوان المهمة"
+        }
       },
       "offices": {
         "workPlanTitle": "خطة العمل",

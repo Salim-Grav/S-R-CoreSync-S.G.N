@@ -188,6 +188,7 @@ export default function V2OrganizationPage() {
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // نافذة التعيين
   const [modalOpen, setModalOpen] = useState(false);
@@ -320,20 +321,40 @@ export default function V2OrganizationPage() {
 
   async function submitAssignment(event: React.FormEvent) {
     event.preventDefault();
-    if (!form.unitId || !form.targetId || !form.positionKey) {
-      setFormError(tp("selectPersonFirst"));
+    setFormError("");
+    setNotice("");
+
+    // التحقق من صحة البيانات قبل الإرسال
+    if (!form.unitId) {
+      setFormError(tp("validation.unitRequired"));
+      return;
+    }
+    if (!form.targetId) {
+      setFormError(tp("validation.personRequired"));
+      return;
+    }
+    if (!form.positionKey) {
+      setFormError(tp("validation.positionRequired"));
       return;
     }
     const positionDef = positions.find((p) => p.key === form.positionKey);
+    if (!positionDef) {
+      setFormError(tp("validation.invalidPosition"));
+      return;
+    }
+    if (form.taskTitle.trim() && !form.taskDue) {
+      setFormError(tp("validation.taskDueRequired"));
+      return;
+    }
+
+    setSaving(true);
     setBusy(true);
-    setFormError("");
-    setNotice("");
     try {
       const payload: Record<string, unknown> = {
         unitId: form.unitId,
         targetType: form.targetType,
         targetId: form.targetId,
-        position: positionDef?.labelAr || positionLabel(form.positionKey),
+        position: positionDef.labelAr,
         title: form.title.trim() || undefined,
         notes: form.notes.trim() || undefined,
         permissions: isAuditSelected
@@ -363,6 +384,7 @@ export default function V2OrganizationPage() {
     } catch (err) {
       setFormError(err instanceof Error && err.message ? err.message : t("saveFailed"));
     } finally {
+      setSaving(false);
       setBusy(false);
     }
   }
@@ -842,7 +864,7 @@ export default function V2OrganizationPage() {
             <V2FormActions
               saveLabel={tp("saveAssignment")}
               cancelLabel={t("cancel")}
-              busy={busy}
+              busy={saving || busy}
               onCancel={() => setModalOpen(false)}
             />
           </form>

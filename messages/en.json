@@ -3024,6 +3024,13 @@
         "subTabs": "Sub-tabs",
         "conferences_exhibitions": "Conferences & Exhibitions",
         "relief": "Relief",
+        "validation": {
+          "unitRequired": "Select an organizational unit first",
+          "personRequired": "Select a person first",
+          "positionRequired": "Select a position first",
+          "invalidPosition": "The selected position is invalid",
+          "taskDueRequired": "Due date is required when a task title is specified"
+        },
         "offices": {
           "workPlanTitle": "Work Plan",
           "workPlanNote": "View and create work plans for this office only",
