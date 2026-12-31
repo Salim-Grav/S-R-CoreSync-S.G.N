@@ -10,11 +10,16 @@ import {
 } from "@/lib/feature-flags";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
+import { getApiMessage } from "@/lib/api-messages";
+
+function tReq(_req: Request, key: string) {
+  return getApiMessage("ar", key);
+}
 
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await requireAuthorize(session.user.id, "settings.manage"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
+    return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   try {
@@ -23,14 +28,14 @@ export async function GET() {
     return NextResponse.json({ flags }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     logger.error("API/admin/feature-flags", "GET error:", err);
-    return NextResponse.json({ error: "Failed to load feature flags" }, { status: 500 });
+    return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.internalError") }, { status: 500 });
   }
 }
 
 export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await requireAuthorize(session.user.id, "settings.manage"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
+    return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   try {
@@ -46,14 +51,14 @@ export async function PATCH(req: NextRequest) {
         : [];
 
     if (updates.length === 0) {
-      return NextResponse.json({ error: "Missing feature flag key" }, { status: 400 });
+      return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.missingFeatureFlagKey") }, { status: 400 });
     }
 
     for (const item of updates) {
       if (!item.key || typeof item.key !== "string") continue;
       const existing = await prisma.featureFlag.findUnique({ where: { key: item.key } });
       if (!existing) {
-        return NextResponse.json({ error: `Unknown feature flag: ${item.key}` }, { status: 404 });
+        return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.unknownFeatureFlag") }, { status: 404 });
       }
 
       const nextEnabled =
@@ -90,6 +95,6 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ ok: true, flags });
   } catch (err) {
     logger.error("API/admin/feature-flags", "PATCH error:", err);
-    return NextResponse.json({ error: "Failed to update feature flag" }, { status: 500 });
+    return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.internalError") }, { status: 500 });
   }
 }

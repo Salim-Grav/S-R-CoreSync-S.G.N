@@ -6,14 +6,21 @@ import { generateChat } from "@/lib/ai/provider";
 import { createSharedRateLimiter } from "@/lib/rate-limit";
 import { tooManyShared } from "@/lib/request-guard";
 import { logger } from "@/lib/logger";
+import { isAdmin } from "@/lib/auth-helpers";
+import { getApiMessage } from "@/lib/api-messages";
 
 // حدّ استهلاك الذكاء الاصطناعي لكل مستخدم
 const briefingLimiter = createSharedRateLimiter({ maxRequests: 10, windowMs: 60_000, name: "ai-briefing", failClosed: true });
 
+function tReq(req: Request, key: string) {
+  const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+  return getApiMessage(locale, key);
+}
+
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user?.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!session) return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
+  if (!session.user || !isAdmin(session.user.role, session.user.roleLevel)) return NextResponse.json({ error: tReq(req, 'api.forbidden') }, { status: 403 });
 
   const limited = await tooManyShared(briefingLimiter, String(session.user?.id || "anon"));
   if (limited) return limited;
@@ -150,8 +157,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user?.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!session) return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
+  if (!session.user || !isAdmin(session.user.role, session.user.roleLevel)) return NextResponse.json({ error: tReq(req, 'api.forbidden') }, { status: 403 });
 
   try {
     const body = await req.json();

@@ -2,22 +2,20 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isAdmin } from "@/lib/auth-helpers";
+import { getApiMessage } from "@/lib/api-messages";
+import { logger } from "@/lib/logger";
+
+function tReq(req: Request, key: string) {
+    const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+    return getApiMessage(locale, key);
+}
 
 export async function GET(req: Request) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        // التحقق من صلاحيات الإدارة (يمكن تعديل هذا المنطق حسب الحاجة)
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            select: { role: true },
-        });
-
-        if (!user || (user.role !== "admin" && user.role !== "moderator")) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
+            return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
         }
 
         const [pendingMembers, pendingVolunteers] = await Promise.all([
@@ -28,7 +26,7 @@ export async function GET(req: Request) {
                 select: { id: true, nameAr: true, createdAt: true },
             }),
             prisma.volunteerRequest.findMany({
-                where: { status: "PENDING_TECH" }, // أو PENDING_BOARD حسب سير العمل
+                where: { status: "PENDING_TECH" },
                 orderBy: { createdAt: "desc" },
                 take: 5,
                 select: { id: true, nameAr: true, createdAt: true },
@@ -44,8 +42,9 @@ export async function GET(req: Request) {
             pendingVolunteersCount,
             pendingVolunteers,
         });
-    } catch (error) {
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    } catch (error: any) {
+        logger.error("API/dashboard/pending-alerts", "Pending Alerts API Error:", error);
+        return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });
     }
 }
 

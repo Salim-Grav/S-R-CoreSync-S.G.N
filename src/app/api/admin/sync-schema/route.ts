@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { isAdmin } from "@/lib/auth-helpers";
+import { getApiMessage } from "@/lib/api-messages";
 
 const STATEMENTS = [
   `ALTER TABLE "Post" ADD COLUMN "facebookPostId" TEXT;`,
@@ -13,12 +15,15 @@ const STATEMENTS = [
   `ALTER TABLE "Post" ADD COLUMN "socialStatusJson" TEXT;`,
 ];
 
+function tReq(_req: Request, key: string) {
+  return getApiMessage("ar", key);
+}
+
 export async function POST() {
   try {
     const session = await getServerSession(authOptions);
-    const role = (session?.user as { role?: string } | undefined)?.role?.toLowerCase();
-    if (!session?.user || !["admin", "owner", "superadmin"].includes(role || "")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
+      return NextResponse.json({ error: tReq(new Request("http://localhost"), "api.unauthorized") }, { status: session?.user ? 403 : 401 });
     }
 
     const results: { sql: string; status: "added" | "already_exists" | "error"; detail?: string }[] = [];

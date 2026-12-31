@@ -5,6 +5,7 @@ import { requireAuthorize } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
+import { getApiMessage } from "@/lib/api-messages";
 import {
   defaultCardExpiryDate,
   formatWesternDate,
@@ -14,6 +15,10 @@ import {
   normalizeCardMembershipType,
   normalizeCardStatus,
 } from "@/lib/membership-cards";
+
+function tReq(_req: Request, key: string) {
+  return getApiMessage("ar", key);
+}
 
 function serializeCard(row: any, now: Date = new Date()) {
   const effectiveStatus = getEffectiveCardStatus(row, now);
@@ -36,7 +41,7 @@ function serializeCard(row: any, now: Date = new Date()) {
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.view"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
+    return NextResponse.json({ error: tReq(req, "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   try {
@@ -118,7 +123,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.manage"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
+    return NextResponse.json({ error: tReq(req, "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   try {
@@ -269,7 +274,7 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await requireAuthorize(session.user.id, "membership_cards.manage"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: session?.user ? 403 : 401 });
+    return NextResponse.json({ error: tReq(req, "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   try {

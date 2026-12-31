@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@libsql/client";
 import { verifyAdminSecret } from "@/lib/admin-secret";
+import { getApiMessage } from "@/lib/api-messages";
 
 export const dynamic = "force-dynamic";
+
+function tReq(_req: Request, key: string, vars?: Record<string, string>) {
+  return getApiMessage("ar", key, vars);
+}
 
 export async function GET(req: NextRequest) {
   const denied = verifyAdminSecret(req);
@@ -12,7 +17,7 @@ export async function GET(req: NextRequest) {
   const tursoToken = process.env.TURSO_AUTH_TOKEN?.trim();
 
   if (!tursoUrl || !tursoToken || tursoUrl.includes("mydb-user")) {
-    return NextResponse.json({ error: "Turso credentials not configured on server" }, { status: 400 });
+    return NextResponse.json({ error: tReq(req, "api.tursoNotConfigured") }, { status: 400 });
   }
 
   try {
@@ -32,9 +37,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       cleanedPosts: result.rowsAffected,
-      message: `Removed ${result.rowsAffected} generic images not related to their articles.`,
+      message: tReq(req, "api.imagesCleaned", { count: String(result.rowsAffected) }),
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || String(error) }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: tReq(req, "api.internalError") }, { status: 500 });
   }
 }

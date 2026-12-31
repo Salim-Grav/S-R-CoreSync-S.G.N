@@ -3,11 +3,18 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { authorize } from "@/lib/server-permissions";
 import { prisma } from "@/lib/db";
+import { getApiMessage } from "@/lib/api-messages";
+import { logger } from "@/lib/logger";
 
-export async function GET() {
+function tReq(req: Request, key: string) {
+  const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+  return getApiMessage(locale, key);
+}
+
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await authorize(session.user.id, "settings.view"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
   }
 
   try {
@@ -38,14 +45,15 @@ export async function GET() {
       }
     });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    logger.error("API/dashboard/mobile", "Mobile Settings API Error:", e);
+    return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !(await authorize(session.user.id, "settings.edit"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
   }
 
   try {
@@ -75,7 +83,7 @@ export async function POST(req: NextRequest) {
     if (action === "send_push") {
       const { title, body: msgBody, province, city } = push || {};
       if (!title || !msgBody) {
-        return NextResponse.json({ error: "Title and body are required" }, { status: 400 });
+        return NextResponse.json({ error: tReq(req, 'api.incompleteDataShort') }, { status: 400 });
       }
 
       // Filter users by province/city
@@ -127,8 +135,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, count: pushTokens.length, expoResponse: expoData });
     }
 
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    return NextResponse.json({ error: tReq(req, 'api.unknownAction') }, { status: 400 });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    logger.error("API/dashboard/mobile", "Mobile Settings API Error:", e);
+    return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });
   }
 }

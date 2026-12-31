@@ -1816,7 +1816,13 @@
     "otpIdentifierInvalid": "Invalid WhatsApp number or email format.",
     "otpVerificationRequired": "Verification is missing or has expired. Please verify the OTP code again.",
     "memberEmailAlreadyRegistered": "A membership application with this email already exists.",
-    "emailLinkedToAccount": "This email belongs to an existing account. Sign in first or use another email."
+    "emailLinkedToAccount": "This email belongs to an existing account. Sign in first or use another email.",
+    "forbidden": "Forbidden",
+    "invalidStatus": "Invalid status",
+    "missingFeatureFlagKey": "Missing feature flag key",
+    "unknownFeatureFlag": "Unknown feature flag",
+    "tursoNotConfigured": "Turso credentials not configured on server",
+    "imagesCleaned": "Removed {count} generic images not related to their articles."
   },
   "notification": {
     "newTask": "You have been assigned a new task",

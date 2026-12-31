@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isAdmin } from "@/lib/auth-helpers";
 import { logger } from "@/lib/logger";
 import { buildVaultFileResponse, readVaultFileContent } from "@/lib/vault";
+import { getApiMessage } from "@/lib/api-messages";
 
 /**
  * GET /api/admin/vault/[id]/file (S-02)
@@ -11,8 +13,8 @@ import { buildVaultFileResponse, readVaultFileContent } from "@/lib/vault";
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any)?.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
+    return NextResponse.json({ error: getApiMessage("ar", "api.unauthorized") }, { status: session?.user ? 403 : 401 });
   }
 
   const { id } = await params;
@@ -28,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       },
     });
     if (!doc) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json({ error: getApiMessage("ar", "api.notFound") }, { status: 404 });
     }
 
     const content = readVaultFileContent(doc);
@@ -36,7 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.redirect(content.url, 302);
     }
     if (content.kind === "missing") {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json({ error: getApiMessage("ar", "api.notFound") }, { status: 404 });
     }
 
     return buildVaultFileResponse({
@@ -47,6 +49,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     });
   } catch (e: unknown) {
     logger.error("API/admin/vault/[id]/file", "Read error:", e);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: getApiMessage("ar", "api.internalError") }, { status: 500 });
   }
 }

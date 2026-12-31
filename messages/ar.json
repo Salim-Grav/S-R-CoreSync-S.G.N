@@ -1816,7 +1816,13 @@
     "otpIdentifierInvalid": "رقم واتساب أو بريد إلكتروني غير صالح.",
     "otpVerificationRequired": "انتهت صلاحية التحقق أو لم يكتمل. يرجى إعادة التحقق من رمز OTP.",
     "memberEmailAlreadyRegistered": "يوجد طلب انتساب مسجّل بهذا البريد الإلكتروني مسبقاً.",
-    "emailLinkedToAccount": "هذا البريد مرتبط بحساب مسجّل. سجّل الدخول أولاً أو استخدم بريداً آخر."
+    "emailLinkedToAccount": "هذا البريد مرتبط بحساب مسجّل. سجّل الدخول أولاً أو استخدم بريداً آخر.",
+    "forbidden": "غير مسموح لك بهذه العملية",
+    "invalidStatus": "حالة غير صالحة",
+    "missingFeatureFlagKey": "مفتاح ميزة مفقود",
+    "unknownFeatureFlag": "ميزة غير معروفة",
+    "tursoNotConfigured": "بيانات اعتماد تورسو غير مضبوطة على السيرفر",
+    "imagesCleaned": "تمت إزالة {count} صورة عامة غير مرتبطة بالمقالات."
   },
   "notification": {
     "newTask": "تم تكليفك بمهمة جديدة",

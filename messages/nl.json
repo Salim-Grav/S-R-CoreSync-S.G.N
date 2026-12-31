@@ -1816,7 +1816,13 @@
     "otpIdentifierInvalid": "Ongeldig WhatsApp-nummer of e-mailadres.",
     "otpVerificationRequired": "Verificatie ontbreekt of is verlopen. Verifieer de OTP-code opnieuw.",
     "memberEmailAlreadyRegistered": "Er bestaat al een lidmaatschapsaanvraag met dit e-mailadres.",
-    "emailLinkedToAccount": "Dit e-mailadres hoort bij een bestaand account. Log eerst in of gebruik een ander e-mailadres."
+    "emailLinkedToAccount": "Dit e-mailadres hoort bij een bestaand account. Log eerst in of gebruik een ander e-mailadres.",
+    "forbidden": "Verboden",
+    "invalidStatus": "Ongeldige status",
+    "missingFeatureFlagKey": "Ontbrekende functievlag-sleutel",
+    "unknownFeatureFlag": "Onbekende functievlag",
+    "tursoNotConfigured": "Turso-inloggegevens niet geconfigureerd op server",
+    "imagesCleaned": "{count} algemene afbeeldingen verwijderd die niet gerelateerd zijn aan hun artikelen."
   },
   "notification": {
     "newTask": "U heeft een nieuwe taak toegewezen gekregen",

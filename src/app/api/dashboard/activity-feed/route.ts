@@ -2,13 +2,20 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { isAdmin } from "@/lib/auth-helpers";
+import { getApiMessage } from "@/lib/api-messages";
+import { logger } from "@/lib/logger";
 
-export async function GET() {
+function tReq(req: Request, key: string) {
+  const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+  return getApiMessage(locale, key);
+}
+
+export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    const role = (session?.user as { role?: string } | undefined)?.role?.toLowerCase();
-    if (!session?.user || !["admin", "owner", "superadmin"].includes(role || "")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
+      return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
     }
 
     const [notifications, ndaSignatures, recentMembers] = await Promise.all([
@@ -35,7 +42,7 @@ export async function GET() {
       recentMembers,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to load activity feed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    logger.error("API/dashboard/activity-feed", "Activity Feed API Error:", err);
+    return NextResponse.json({ error: tReq(req, 'api.internalError') }, { status: 500 });
   }
 }
