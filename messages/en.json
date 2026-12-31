@@ -1975,7 +1975,9 @@
     "task": {
       "approvals": "Membership requests pending",
       "messages": "Messages and inquiries",
-      "posts": "Published posts"
+      "posts": "Published posts",
+      "sync": "Sync",
+      "tasks": "Tasks"
     },
     "view": "Open details",
     "pulseTitle": "Community pulse",

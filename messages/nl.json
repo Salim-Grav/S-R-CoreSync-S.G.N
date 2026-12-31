@@ -1975,7 +1975,9 @@
     "task": {
       "approvals": "Lidmaatschapsaanvragen wachtend",
       "messages": "Berichten en vragen",
-      "posts": "Gepubliceerde berichten"
+      "posts": "Gepubliceerde berichten",
+      "sync": "Sync",
+      "tasks": "Taken"
     },
     "view": "Details openen",
     "pulseTitle": "Gemeenschap in beweging",

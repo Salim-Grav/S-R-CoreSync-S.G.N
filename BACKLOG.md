@@ -39,6 +39,7 @@
 | 29 | تدقيق استخدام مفاتيح communityMap و briefScanner و marktplaats في src/ (بما في ذلك لوحة التحكم V2) والتأكد من proper i18n/RTL rendering — جميع المراجع صحيحة، لا نصوص عربية صلبة، لا مراجع في لوحة التحكم V2، جميع الفحوصات نجحت | ✅ مكتمل | 31 كانون الأول 2026 |
 | 30 | تدقيق ومواءمة مفاتيح i18n لأقسام communityMap و briefScanner و marktplaats بين mobile/i18n/ و messages/ (ar, en, nl) — جميع المفاتيح موجودة ومتوافقة تماماً، لا مفاتيح ناقصة في mobile/i18n/، لا تعديلات مطلوبة على ملفات i18n، جميع الفحوصات نجحت (web + mobile typecheck) | ✅ مكتمل | 31 كانون الأول 2026 |
 | 31 | تدقيق واستبدال السلاسل الصلبة (hardcoded UI strings) في src/app/[locale]/marktplaats/page.tsx و src/app/[locale]/services/page.tsx بمفاتيح i18n — جميع النصوص تستخدم بالفعل مفاتيح t("...")/ts("...")/tsq("...")/tm("...") وموجودة في messages/{ar,en,nl}.json، لا تعديلات مطلوبة على الكود، جميع الفحوصات نجحت | ✅ مكتمل | 31 كانون الأول 2026 |
+| 43 | إصلاح مفاتيح i18n الناقصة في لوحة التحكم V2: `dashboardV2.task.sync` و `dashboardV2.task.tasks` في messages/{ar,en,nl}.json | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
