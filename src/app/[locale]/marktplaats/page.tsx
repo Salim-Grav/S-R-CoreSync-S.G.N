@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useLocale } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { 
-  ShoppingBag, Gift, Wrench, Search, MapPin, Tag, Plus, 
+import {
+  ShoppingBag, Gift, Wrench, Search, MapPin, Tag, Plus,
   Phone, MessageSquare, CheckCircle2, ShieldCheck,
   ArrowLeft, ArrowRight, X, Loader2, Image as ImageIcon, Trash2
 } from "lucide-react";
@@ -41,6 +41,7 @@ export default function MarktplaatsPage() {
   const isNl = locale === "nl";
   const dir = isAr ? "rtl" : "ltr";
 
+  const t = useTranslations("marktplaats");
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [selectedProvince, setSelectedProvince] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -81,7 +82,7 @@ export default function MarktplaatsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      alert(isAr ? "حجم الصورة يجب أن يكون أقل من ٥ ميجابايت" : "Image must be less than 5MB");
+      alert(t("imageSizeLimit"));
       return;
     }
     setImageUploading(true);
@@ -94,7 +95,7 @@ export default function MarktplaatsPage() {
       setImageUrl(data.url);
     } catch (err) {
       console.error("Image upload failed:", err);
-      alert(isAr ? "فشل رفع الصورة" : "Image upload failed");
+      alert(t("imageUploadFailed"));
     } finally {
       setImageUploading(false);
       e.target.value = "";
@@ -144,7 +145,7 @@ export default function MarktplaatsPage() {
       setImageUrl("");
       setAddSubmitted(true);
     } catch (err: any) {
-      alert(err?.message || "حدث خطأ أثناء نشر الإعلان");
+      alert(err?.message || t("postError"));
     } finally {
       setSubmitting(false);
     }
@@ -167,14 +168,14 @@ export default function MarktplaatsPage() {
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
           >
             {isAr ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
-            <span>{isAr ? "العودة إلى الخدمات" : isNl ? "Terug naar Diensten" : "Back to Services"}</span>
+            <span>{t("backToServices")}</span>
           </Link>
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#1a5632] hover:bg-[#0f3d23] text-white text-xs font-black shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>{isAr ? "أضف تبرعاً أو خدمة" : isNl ? "Plaats advertentie / dienst" : "Post Donation / Service"}</span>
+            <span>{t("postDonationService")}</span>
           </button>
         </div>
 
@@ -182,17 +183,13 @@ export default function MarktplaatsPage() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-full border border-emerald-500/20">
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{isAr ? "سوق التكافل وتبادل الأثاث والخدمات (SGN Marktplaats)" : isNl ? "SGN Marktplaats & Diensten" : "SGN Marketplace & Services"}</span>
+            <span>{t("heroTitle")}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            {isAr ? "التكافل بين أفراد الجالية في كل هولندا" : isNl ? "Samen delen, ruilen en helpen in heel Nederland" : "Sharing, Swapping & Mutual Help Across the Netherlands"}
+            {t("heroSubtitle")}
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm md:text-base max-w-2xl mx-auto">
-            {isAr 
-              ? "منصة آمنة للتبرع بالأثاث والأجهزة مجاناً للقادمين الجدد، البيع بأسعار رمزية، ودليل الحرفيين السوريين المعتمدين في هولندا."
-              : isNl
-              ? "Gratis meubels en apparaten voor statushouders, voordelige spullen en een gids van betrouwbare Syrische vakmensen in Nederland."
-              : "Free furniture & appliances for newcomers, low-cost community items, and directory of verified Syrian tradesmen in the Netherlands."}
+            {t("heroDescription")}
           </p>
         </div>
 
@@ -201,24 +198,23 @@ export default function MarktplaatsPage() {
           {/* Main Tabs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
             {[
-              { id: "all", ar: "الكل", nl: "Alles tonen", icon: ShoppingBag },
-              { id: "gratis", ar: "مجاناً للقادمين الجدد", nl: "Gratis donaties", icon: Gift },
-              { id: "marketplace", ar: "بيع بأسعار رمزية", nl: "Voordelig marktplaats", icon: Tag },
-              { id: "services", ar: "دليل الحرفيين والمستقلين", nl: "Vakmensen & Diensten", icon: Wrench },
+              { id: "all", label: t("tabAll"), icon: ShoppingBag },
+              { id: "gratis", label: t("tabGratis"), icon: Gift },
+              { id: "marketplace", label: t("tabMarketplace"), icon: Tag },
+              { id: "services", label: t("tabServices"), icon: Wrench },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === tab.id
-                      ? "bg-[#1a5632] text-white shadow-md"
-                      : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
-                  }`}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === tab.id
+                    ? "bg-[#1a5632] text-white shadow-md"
+                    : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                    }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span>{isAr ? tab.ar : tab.nl}</span>
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
@@ -232,7 +228,7 @@ export default function MarktplaatsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isAr ? "ابحث عن أثاث، غسالة، طاولة، كهربائي، دهان..." : "Zoek op meubels, witgoed, schilder, elektricien..."}
+                placeholder={t("searchPlaceholder")}
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 pr-10 rtl:pr-10 rtl:pl-4 ltr:pl-10 ltr:pr-4 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -243,7 +239,7 @@ export default function MarktplaatsPage() {
                 onChange={(e) => setSelectedProvince(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                <option value="all">{isAr ? "كافة المقاطعات الـ ١٢" : "Alle 12 provincies"}</option>
+                <option value="all">{t("allProvinces")}</option>
                 <option value="Utrecht">Utrecht (أوترخت)</option>
                 <option value="Zuid-Holland">Zuid-Holland (روتردام ولاهاي)</option>
                 <option value="Noord-Holland">Noord-Holland (أمستردام)</option>
@@ -264,7 +260,7 @@ export default function MarktplaatsPage() {
           <div className="text-center py-20 space-y-3">
             <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
             <p className="text-sm text-slate-500">
-              {isAr ? "لا توجد إعلانات مطابقة حالياً" : isNl ? "Geen advertenties gevonden" : "No listings found"}
+              {t("noListings")}
             </p>
           </div>
         ) : (
@@ -290,13 +286,12 @@ export default function MarktplaatsPage() {
                     )}
                     {/* Badge */}
                     <div className="absolute top-3 right-3 rtl:right-3 rtl:left-auto ltr:left-3 ltr:right-auto">
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-black shadow-md ${
-                        item.isFree
-                          ? "bg-emerald-600 text-white"
-                          : item.type === "service"
+                      <span className={`px-3 py-1 rounded-full text-[10px] font-black shadow-md ${item.isFree
+                        ? "bg-emerald-600 text-white"
+                        : item.type === "service"
                           ? "bg-indigo-600 text-white"
                           : "bg-slate-900 text-white"
-                      }`}>
+                        }`}>
                         {isAr ? item.priceAr : item.priceNl}
                       </span>
                     </div>
@@ -335,7 +330,7 @@ export default function MarktplaatsPage() {
                     className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-sm"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{isAr ? "محادثة واتساب" : "WhatsApp"}</span>
+                    <span>{t("whatsappChat")}</span>
                   </a>
                   <a
                     href={`tel:${item.sellerPhone}`}
@@ -360,7 +355,7 @@ export default function MarktplaatsPage() {
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                     <h3 className="text-base font-black text-slate-900 dark:text-white">
-                      {isAr ? "إضافة إعلان أو خدمة جديدة" : "Nieuwe advertentie plaatsen"}
+                      {t("addListingTitle")}
                     </h3>
                     <button
                       type="button"
@@ -374,14 +369,14 @@ export default function MarktplaatsPage() {
                   {/* Type */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                      {isAr ? "نوع الإعلان:" : "Type advertentie:"}
+                      {t("listingType")}
                     </label>
                     <select name="type" required defaultValue="gratis"
                       className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
                     >
-                      <option value="gratis">{isAr ? "تبرع مجاني (Gratis)" : "Gratis donatie"}</option>
-                      <option value="marketplace">{isAr ? "بيع بأسعار رمزية" : "Voordelige verkoop"}</option>
-                      <option value="service">{isAr ? "خدمة / حرفي" : "Dienst / Vakman"}</option>
+                      <option value="gratis">{t("typeGratis")}</option>
+                      <option value="marketplace">{t("typeMarketplace")}</option>
+                      <option value="service">{t("typeService")}</option>
                     </select>
                   </div>
 
@@ -389,18 +384,18 @@ export default function MarktplaatsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "العنوان بالعربية:" : "Titel (Arabisch):"}
+                        {t("titleArLabel")}
                       </label>
                       <input name="titleAr" type="text" required
-                        placeholder={isAr ? "طاولة طعام مجانية" : "Gratis eettafel"}
+                        placeholder={t("titleArPlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "العنوان بالهولندية:" : "Titel (Nederlands):"}
+                        {t("titleNlLabel")}
                       </label>
                       <input name="titleNl" type="text" required
-                        placeholder="Gratis eettafel"
+                        placeholder={t("titleNlPlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                     </div>
                   </div>
@@ -409,20 +404,20 @@ export default function MarktplaatsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "التصنيف:" : "Categorie:"}
+                        {t("categoryLabel")}
                       </label>
                       <select name="category" required defaultValue="furniture"
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
                       >
-                        <option value="furniture">{isAr ? "أثاث" : "Meubels"}</option>
-                        <option value="appliances">{isAr ? "أجهزة منزلية" : "Apparaten"}</option>
-                        <option value="craftsman">{isAr ? "حرفي / خدمة" : "Vakman / Dienst"}</option>
-                        <option value="other">{isAr ? "أخرى" : "Overig"}</option>
+                        <option value="furniture">{t("categoryFurniture")}</option>
+                        <option value="appliances">{t("categoryAppliances")}</option>
+                        <option value="craftsman">{t("categoryCraftsman")}</option>
+                        <option value="other">{t("categoryOther")}</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "المقاطعة:" : "Provincie:"}
+                        {t("provinceLabel")}
                       </label>
                       <select name="province" required defaultValue="Utrecht"
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white"
@@ -441,16 +436,16 @@ export default function MarktplaatsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "المدينة:" : "Stad:"}
+                        {t("cityLabel")}
                       </label>
-                      <input name="city" type="text" required placeholder="Amsterdam"
+                      <input name="city" type="text" required placeholder={t("cityPlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "السعر:" : "Prijs:"}
+                        {t("priceLabel")}
                       </label>
-                      <input name="priceAr" type="text" required placeholder="مجاناً"
+                      <input name="priceAr" type="text" required placeholder={t("priceArPlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                       <input name="priceNl" type="hidden" value="Gratis" />
                       <input name="isFree" type="hidden" value="true" />
@@ -461,16 +456,16 @@ export default function MarktplaatsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "اسم البائع:" : "Naam verkoper:"}
+                        {t("sellerNameLabel")}
                       </label>
-                      <input name="sellerName" type="text" required placeholder={isAr ? "أبو فلان" : "Naam"}
+                      <input name="sellerName" type="text" required placeholder={t("sellerNamePlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {isAr ? "الهاتف:" : "Telefoon:"}
+                        {t("phoneLabel")}
                       </label>
-                      <input name="sellerPhone" type="tel" required placeholder="+31 6 ..."
+                      <input name="sellerPhone" type="tel" required placeholder={t("phonePlaceholder")}
                         className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                     </div>
                   </div>
@@ -478,10 +473,10 @@ export default function MarktplaatsPage() {
                   {/* Description */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      {isAr ? "الوصف:" : "Omschrijving:"}
+                      {t("descriptionLabel")}
                     </label>
                     <textarea name="descriptionAr" rows={3} required
-                      placeholder={isAr ? "تفاصيل حالة الغرض والمقاسات..." : "Details over staat, afmetingen..."}
+                      placeholder={t("descriptionArPlaceholder")}
                       className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white" />
                   </div>
 
@@ -491,7 +486,7 @@ export default function MarktplaatsPage() {
                       onClick={() => setShowAddModal(false)}
                       className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
                     >
-                      {isAr ? "إلغاء" : "Annuleren"}
+                      {t("cancel")}
                     </button>
                     <button
                       type="submit"
@@ -499,7 +494,7 @@ export default function MarktplaatsPage() {
                       className="px-6 py-2.5 rounded-xl bg-[#1a5632] hover:bg-[#0f3d23] disabled:opacity-50 text-white font-black text-xs shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
                     >
                       {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      {submitting ? (isAr ? "جاري النشر..." : "Plaatsen...") : (isAr ? "نشر الإعلان الآن" : "Advertentie plaatsen")}
+                      {submitting ? t("publishing") : t("publish")}
                     </button>
                   </div>
                 </form>
@@ -509,10 +504,10 @@ export default function MarktplaatsPage() {
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    {isAr ? "تم نشر إعلانك بنجاح!" : "Advertentie succesvol geplaatst!"}
+                    {t("publishedTitle")}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    {isAr ? "أصبح الإعلان متاحاً الآن لكافة أبناء الجالية في هولندا." : "Uw advertentie is nu zichtbaar voor de gemeenschap."}
+                    {t("publishedDesc")}
                   </p>
                   <button
                     onClick={() => {
@@ -521,7 +516,7 @@ export default function MarktplaatsPage() {
                     }}
                     className="px-6 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold cursor-pointer"
                   >
-                    {isAr ? "إغلاق" : "Sluiten"}
+                    {t("close")}
                   </button>
                 </div>
               )}
