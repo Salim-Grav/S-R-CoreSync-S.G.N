@@ -4404,5 +4404,77 @@
     "signing": "Handtekening opslaan...",
     "success": "Uw digitale handtekening is succesvol opgeslagen!",
     "error": "Opslaan mislukt. Probeer het opnieuw."
+  },
+  "communityMap": {
+    "provinceAll": "Alle",
+    "searchPlaceholder": "Zoek centrum of stad...",
+    "openInMaps": "Open in kaart",
+    "callAction": "Bel",
+    "locationSgnHq": "Hoofdkantoor van de Syrische gemeenschap in Nederland (SGN)",
+    "locationDrAhmad": "Huisartspraktijk van dr. Ahmad (algemeen en consultatie)",
+    "locationDamas": "Supermarkt Damascus (partner van kortingnetwerk)",
+    "locationUtrecht": "Cultureel en sociaal centrum van Syrië",
+    "locationEindhoven": "Gegarandeerde vertalingen en consulten",
+    "categorySgnHq": "Hoofdkantoor & Servicekantoor",
+    "categoryDrAhmad": "Geregistreerde huisarts",
+    "categoryDamas": "Winkel met voedsel en brood",
+    "categoryUtrecht": "Cultureel en sociaal centrum",
+    "categoryEindhoven": "Juridische vertalingen en consulten",
+    "discountBadge": "10% korting voor kaarthouders"
+  },
+  "briefScanner": {
+    "alertPermissionTitle": "Toestemming",
+    "alertPermissionMessage": "Toegang tot de camera verlenen",
+    "alertErrorTitle": "Fout",
+    "alertErrorMessage": "Brief analyseren mislukt",
+    "alertNetworkTitle": "Netwerkfout",
+    "title": "Officieel berichtscanner",
+    "subtitle": "Maak een foto van je Belastingdienst-, Gemeente- of IND-brieven voor een onmiddellijke uitleg.",
+    "cameraAction": "Camera",
+    "galleryAction": "Galerij",
+    "samplesTitle": "Of probeer een voorbeeldbrief:",
+    "sampleCjib": "CJIB (verkeersregeloverschrijding)",
+    "sampleInd": "IND (verblijfstatusverlenging)",
+    "sampleBelastingdienst": "Belastingdienst (belastingen)",
+    "loadingText": "Brieven analyseren met AI...",
+    "metricAmount": "Aantal",
+    "metricDeadline": "Deadline",
+    "summaryTitle": "📌 Briefsamenvatting:",
+    "actionRequiredTitle": "✅ Actie nodig:",
+    "legalTipTitle": "⚖️ Wettelijke tip en bezwaar:"
+  },
+  "marktplaats": {
+    "subtitle": "Gratis meubels, huishoudelijke spullen en gemeenschapsuitwisseling voor nieuwkomers in Nederland.",
+    "searchPlaceholder": "Zoek meubels, wasmachine, bureau...",
+    "freeOnly": "Alleen gratis",
+    "freeBadge": "100% gratis",
+    "contactWhatsApp": "Contact via WhatsApp",
+    "whatsappMessage": "Hallo, ik ben geïnteresseerd in de advertentie in de community-app: {title} ({city})",
+    "items": {
+      "sofa": {
+        "title": "Comfortabele zitbankstel in zeer goede staat",
+        "category": "Meubels",
+        "condition": "Gebruikt, uitstekende staat",
+        "description": "Zitbankstel met 3 en 2 zitplaatsen, geschikt voor nieuwkomers, direct op te halen op de begane grond."
+      },
+      "desk": {
+        "title": "Houten studiebureau met draaistoel voor studenten",
+        "category": "Studie & kantoor",
+        "condition": "Zo goed als nieuw",
+        "description": "Bureau geschikt voor studenten of thuiswerken, stevig en zeer schoon."
+      },
+      "stroller": {
+        "title": "Kinderwagen en wieg in uitstekende staat",
+        "category": "Babybenodigdheden",
+        "condition": "Licht gebruikt",
+        "description": "Originele Nederlandse kinderwagen met verstelbare houten wieg, gratis voor een gezin in nood."
+      },
+      "washer": {
+        "title": "Bosch energiezuinige wasmachine A+++",
+        "category": "Huishoudelijke apparaten",
+        "condition": "Werkt perfect",
+        "description": "Wasmachine van 7 kg in uitstekende technische staat, symbolische prijs om een Syrisch gezin te steunen."
+      }
+    }
   }
 }

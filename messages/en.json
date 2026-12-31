@@ -4404,5 +4404,77 @@
     "signing": "Saving signature...",
     "success": "Your electronic signature has been recorded successfully!",
     "error": "Failed to save signature. Please try again."
+  },
+  "communityMap": {
+    "provinceAll": "All",
+    "searchPlaceholder": "Search center or city...",
+    "openInMaps": "Open in Maps",
+    "callAction": "Call",
+    "locationSgnHq": "Headquarters of the Syrian community in the Netherlands (SGN)",
+    "locationDrAhmad": "Dr. Ahmad's Clinic (general practice and consultations)",
+    "locationDamas": "Damascus Supermarket (discount network partner)",
+    "locationUtrecht": "House of Syria Cultural and Social Center",
+    "locationEindhoven": "Law Firm Translation & Consultations",
+    "categorySgnHq": "Headquarters & Service Office",
+    "categoryDrAhmad": "Certified General Practitioner",
+    "categoryDamas": "Food Market & Bakery",
+    "categoryUtrecht": "Cultural & Social Center",
+    "categoryEindhoven": "Legal Translation & Consultations",
+    "discountBadge": "10% discount for card holders"
+  },
+  "briefScanner": {
+    "alertPermissionTitle": "Permission Denied",
+    "alertPermissionMessage": "Camera access required",
+    "alertErrorTitle": "Error",
+    "alertErrorMessage": "Failed to parse letter",
+    "alertNetworkTitle": "Network Error",
+    "title": "Official Letter Scanner",
+    "subtitle": "Snap a photo of your Belastingdienst, Gemeente, or IND letters to get an instant explanation.",
+    "cameraAction": "Camera",
+    "galleryAction": "Gallery",
+    "samplesTitle": "Or test with a sample letter:",
+    "sampleCjib": "CJIB (traffic violation)",
+    "sampleInd": "IND (residence permit renewal)",
+    "sampleBelastingdienst": "Belastingdienst (taxes)",
+    "loadingText": "Analyzing letter with AI...",
+    "metricAmount": "Amount",
+    "metricDeadline": "Deadline",
+    "summaryTitle": "📌 Letter Summary:",
+    "actionRequiredTitle": "✅ Action Required:",
+    "legalTipTitle": "⚖️ Legal Tip & Objection:"
+  },
+  "marktplaats": {
+    "subtitle": "Free furniture, household items, and community exchange for newcomers in the Netherlands.",
+    "searchPlaceholder": "Search furniture, washer, desk...",
+    "freeOnly": "Free Only",
+    "freeBadge": "100% Free",
+    "contactWhatsApp": "Contact on WhatsApp",
+    "whatsappMessage": "Hello, I am interested in the listing posted in the community app: {title} ({city})",
+    "items": {
+      "sofa": {
+        "title": "Comfortable living room sofa set in very good condition",
+        "category": "Home furniture",
+        "condition": "Used, excellent condition",
+        "description": "3-seat and 2-seat sofa set suitable for newcomers, ready for immediate pickup from the ground floor."
+      },
+      "desk": {
+        "title": "Wooden study desk with swivel chair for students",
+        "category": "Study & offices",
+        "condition": "Like new",
+        "description": "Desk suitable for students or working from home, sturdy and very clean."
+      },
+      "stroller": {
+        "title": "Baby stroller and crib in excellent condition",
+        "category": "Baby essentials",
+        "condition": "Lightly used",
+        "description": "Original Dutch-brand baby stroller with adjustable wooden crib, free for a family in need."
+      },
+      "washer": {
+        "title": "Bosch energy-efficient washing machine A+++",
+        "category": "Home appliances",
+        "condition": "Works perfectly",
+        "description": "7 kg washing machine in excellent technical condition, symbolic price to support a Syrian family."
+      }
+    }
   }
 }
