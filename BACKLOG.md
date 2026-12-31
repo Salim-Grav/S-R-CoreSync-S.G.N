@@ -36,6 +36,7 @@
 | 26 | إضافة مفاتيح i18n الناقصة لقسم verifyCard في mobile/i18n/{ar,en,nl}.json (17 مفتاح: backHome, partnerBadge, subtitle, checkingBtn, scanQrBtn, stopCameraBtn, cameraHint, cameraUnsupported, membershipTypeLabel, issueDateLabel, statusLabel, discountEligible, notEligible, notFoundMessage, partnerOnlyTitle, partnerOnlyDesc, partnerCodeLabel) مع الحفاظ على أقسام membership و paidMembership و membershipCard كما هي | ✅ مكتمل | 31 كانون الأول 2026 |
 | 27 | تدقيق ومواءمة مفاتيح i18n لقسمي serviceQuota و pricingCheckout بين mobile/i18n/ و messages/ (ar, en, nl) — القسمان متطابقان تماماً، لا مفاتيح ناقصة، لا تعديلات مطلوبة | ✅ مكتمل | 31 كانون الأول 2026 |
 | 28 | تدقيق ومواءمة مفاتيح i18n لأقسام communityMap و briefScanner و marktplaats بين mobile/i18n/ و messages/ (ar, en, nl) — إضافة المفاتيح الناقصة إلى messages/{ar,en,nl}.json مع الحفاظ على القيم العربية والإنجليزية والهولندية الأصلية | ✅ مكتمل | 31 كانون الأول 2026 |
+| 29 | تدقيق استخدام مفاتيح communityMap و briefScanner و marktplaats في src/ (بما في ذلك لوحة التحكم V2) والتأكد من proper i18n/RTL rendering — جميع المراجع صحيحة، لا نصوص عربية صلبة، لا مراجع في لوحة التحكم V2، جميع الفحوصات نجحت | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
