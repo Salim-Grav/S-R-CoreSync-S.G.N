@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { SITE_URL } from "@/lib/site";
 import { buildRAGContext, type RAGResult } from "./rag";
 import { generateChat } from "./provider";
 
@@ -168,7 +169,7 @@ function isAllowedDocumentHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
   if (isPrivateOrLocalHost(h)) return false;
   if (h.endsWith(".public.blob.vercel-storage.com") || h.endsWith(".vercel-storage.com")) return true;
-  const appUrls = [process.env.NEXT_PUBLIC_APP_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]
+  const appUrls = [process.env.NEXT_PUBLIC_APP_URL, SITE_URL]
     .filter((v): v is string => Boolean(v));
   for (const raw of appUrls) {
     try {

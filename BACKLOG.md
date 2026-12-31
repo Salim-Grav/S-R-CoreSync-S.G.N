@@ -29,6 +29,7 @@
 | 19 | مزامنة ترحيلات SQL على قاعدة الاختبار المحلية (prisma/test.db): إضافة ملف 0019_post_telegram_message_id.sql لعمود telegramMessageId في جدول Post، حل مشكلة missing column في api-routes.test.ts | ✅ مكتمل | 31 كانون الأول 2026 |
 | 20 | تنظيف النطاق والانتقال من Vercel إلى Coolify و sy-nl.com: إزالة الروابط الصلبة (hardcoded) لـ sgn-drab.vercel.app واستبدالها بـ https://www.sy-nl.com، إزالة افتراضات VERCEL / VERCEL_ENV واستبدالها بـ NODE_ENV === "production"، إضافة sy-nl.com إلى next.config.mjs remotePatterns، تحديث docker-compose.yml لـ Coolify، تحديث mobile/constants/config.ts و mobile/scripts/set-env.ts | ✅ مكتمل | 31 كانون الأول 2026 |
 | 21 | تنظيف متغيرات البيئة للإنتاج على Coolify: تحديث .env.example بمتغيرات الإنتاج الإلزامية (NEXTAUTH_SECRET, ENCRYPTION_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, REDIS_URL, REDIS_TOKEN, CRON_SECRET, SGN_ADMIN_SECRET, MOBILE_TOKEN_SECRET, NEXT_PUBLIC_APP_URL, NEXTAUTH_URL) وتوثيق NEXT_PUBLIC_SITE_URL، نقل متغيرات Vercel الخاصة (VERCEL, VERCEL_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_TOKEN, BLOB_READ_WRITE_TOKEN) إلى قسم "سابق/خاص بـ Vercel" | ✅ مكتمل | 31 كانون الأول 2026 |
+| 22 | استبدال مراجع process.env.VERCEL_* المتبقية في src/lib/ai/chat.ts بـ SITE_URL من src/lib/site.ts (بديل محايد للمنصة Coolify) مع الحفاظ على دعم نطاقات Vercel Storage (.vercel-storage.com) | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
