@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits, hasArabicCharacters, isPureLocaleText } from "@/lib/language-guard";
 import { membershipState, isMembershipPlan } from "@/lib/membership";
+import { isAdmin } from "@/lib/auth-helpers";
 import { V2Shell } from "@/components/dashboard/v2-shell";
 import { V2Intro, V2Message, V2Panel, V2Pill } from "@/components/dashboard/v2-ui";
 import { V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, v2Api, v2InputClass } from "@/components/dashboard/v2-form";
 import {
-  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Trash2, Upload, X, Send,
+  Check, ChevronLeft, ChevronRight, Download, History, Mail, Pencil, RefreshCw, Search, Shield, Trash2, Upload, X, Send, Link,
 } from "lucide-react";
 import { InvitationDialog } from "@/components/dashboard/invitation-dialog";
 
@@ -31,6 +33,7 @@ type Member = {
   plan?: string | null;
   membershipExpiresAt?: string | null;
   user?: {
+    id?: string | null;
     membershipNumber?: string | null;
     provinceCode?: string | null;
     status?: string | null;
@@ -67,6 +70,7 @@ export default function V2MembersPage() {
   const tpPlan = useTranslations("paidMembership");
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const { data: session } = useSession();
 
   const [members, setMembers] = useState<Member[]>([]);
   const [total, setTotal] = useState(0);
@@ -108,6 +112,10 @@ export default function V2MembersPage() {
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState("");
   const [editDone, setEditDone] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportError, setExportError] = useState("");
+  const [exportDone, setExportDone] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -218,6 +226,40 @@ export default function V2MembersPage() {
       setImportError(e instanceof Error ? e.message : t("error"));
     } finally {
       setImportBusy(false);
+    }
+  }
+
+  async function exportCsv() {
+    if (!isAdmin(session?.user?.role, session?.user?.roleLevel)) {
+      setExportError(t("error"));
+      return;
+    }
+    setExportBusy(true);
+    setExportError("");
+    setExportDone("");
+    try {
+      const params = new URLSearchParams({ limit: "10000", offset: "0" });
+      if (search) params.set("search", search);
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      const res = await fetch(`/api/members/export-csv?${params.toString()}`, { cache: "no-store" });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || `HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `members-${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setExportDone(tp("exportDone"));
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : t("error"));
+    } finally {
+      setExportBusy(false);
     }
   }
 
@@ -438,15 +480,18 @@ export default function V2MembersPage() {
           >
             <History size={15} />
           </button>
-          <a
-            href="/api/members/export"
-            download
-            title={tp("export")}
-            aria-label={tp("export")}
-            className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#6f7a70] shadow-sm hover:bg-[#f5ecd6]"
-          >
-            <Download size={15} />
-          </a>
+          {session?.user && isAdmin(session.user.role, session.user.roleLevel) && (
+            <button
+              type="button"
+              onClick={() => void exportCsv()}
+              disabled={exportBusy}
+              title={tp("exportCsv")}
+              aria-label={tp("exportCsv")}
+              className="rounded-xl border border-[#e6ddc9] bg-white p-2 text-[#6f7a70] shadow-sm hover:bg-[#f5ecd6] disabled:opacity-50"
+            >
+              <Download size={15} />
+            </button>
+          )}
           <button
             type="button"
             onClick={openImport}
@@ -619,6 +664,17 @@ export default function V2MembersPage() {
                                 <Shield size={13} />
                                 {tp("identityReview")}
                               </button>
+                            )}
+                            {member.user?.id && (
+                              <a
+                                href={`/${locale}/dashboard/v2/volunteers`}
+                                title={tp("volunteerLink")}
+                                aria-label={tp("volunteerLink")}
+                                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e6ddc9] bg-[#fdfcf9] px-2.5 py-1.5 text-[11px] font-black text-[#8a6a1f] hover:bg-[#f5ecd6] disabled:opacity-50"
+                              >
+                                <Link size={13} />
+                                {tp("volunteerLink")}
+                              </a>
                             )}
                             <V2IconButton
                               label={tp("approve")}
