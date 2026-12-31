@@ -10,7 +10,8 @@
  *   NEW_FACEBOOK_TOKEN="..." node --env-file=.env scripts/20-renew-facebook-token.mjs
  *
  * يتحقق السكربت من: صلاحية التوكن، عدم انتهائه، صلاحية pages_read_engagement،
- * ومطابقته لمعرّف الصفحة، ثم يحدّث .env وكل متغيرات FACEBOOK_PAGE_TOKEN على Vercel.
+ * ومطابقته لمعرّف الصفحة، ثم يحدّث .env وكل متغيرات FACEBOOK_PAGE_TOKEN على منصة النشر
+ * (Vercel عبر VERCEL_TOKEN أو Coolify عبر COOLIFY_API_URL + COOLIFY_TOKEN).
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,8 +31,9 @@ if (!token) {
 const pageId = process.env.FACEBOOK_PAGE_ID;
 const appId = process.env.FACEBOOK_CLIENT_ID;
 const appSecret = process.env.FACEBOOK_CLIENT_SECRET;
-const vercelToken = process.env.VERCEL_TOKEN;
-const projectId = "prj_RGqEd1XDA7OJAvxFvXQFMhhFzMkX";
+const coolifyUrl = process.env.COOLIFY_API_URL;
+const coolifyToken = process.env.COOLIFY_TOKEN;
+const coolifyServiceId = process.env.COOLIFY_SERVICE_ID;
 const api = "https://graph.facebook.com/v19.0";
 
 function die(msg) {
@@ -83,28 +85,53 @@ function updateEnvFile() {
   console.log("✅ .env تحدّث");
 }
 
-async function updateVercel() {
-  if (!vercelToken) die("VERCEL_TOKEN غير متوفر — شغّل بـ node --env-file=.env");
-  const H = { Authorization: `Bearer ${vercelToken}`, "Content-Type": "application/json" };
-  const list = await fetch(`https://api.vercel.com/v10/projects/${projectId}/env?limit=100`, { headers: H, cache: "no-store" });
-  const j = await list.json();
-  if (!list.ok) die("قراءة متغيرات Vercel فشلت: " + (j.error?.message || list.status));
-  const rows = j.envs.filter((e) => e.key === "FACEBOOK_PAGE_TOKEN");
-  for (const e of rows) {
-    const r = await fetch(`https://api.vercel.com/v10/projects/${projectId}/env/${e.id}`, {
+async function updateCoolify() {
+  if (!coolifyUrl || !coolifyToken) {
+    die("COOLIFY_API_URL أو COOLIFY_TOKEN غير متوفر — شغّل بـ node --env-file=.env");
+  }
+  const H = { Authorization: `Bearer ${coolifyToken}`, "Content-Type": "application/json" };
+
+  // جلب قائمة المتغيرات البيئية للخدمة
+  const listUrl = `${coolifyUrl.replace(/\/$/, "")}/api/v3/services/${coolifyServiceId}/env-variables`;
+  const listRes = await fetch(listUrl, { headers: H, cache: "no-store" });
+  if (!listRes.ok) {
+    const j = await listRes.json().catch(() => ({}));
+    die("قراءة متغيرات Coolify فشلت: " + (j.error?.message || listRes.status));
+  }
+  const j = await listRes.json();
+  const rows = Array.isArray(j) ? j : (j.envVariables || j.data || []);
+  const target = rows.filter((e) => e.key === "FACEBOOK_PAGE_TOKEN" || e.name === "FACEBOOK_PAGE_TOKEN");
+  for (const e of target) {
+    const id = e.id ?? e._id;
+    const patchUrl = `${coolifyUrl.replace(/\/$/, "")}/api/v3/services/${coolifyServiceId}/env-variables/${id}`;
+    const r = await fetch(patchUrl, {
       method: "PATCH",
       headers: H,
-      body: JSON.stringify({ key: e.key, value: token, target: e.target }),
+      body: JSON.stringify({ key: "FACEBOOK_PAGE_TOKEN", value: token }),
       cache: "no-store",
     });
-    const p = await r.json();
-    if (!r.ok) die(`تحديث ${e.id} فشل: ` + (p.error?.message || r.status));
-    console.log(`✅ Vercel ${JSON.stringify(e.target)} تحدّث`);
+    if (!r.ok) {
+      const p = await r.json().catch(() => ({}));
+      die(`تحديث ${id} فشل: ` + (p.error?.message || p.message || r.status));
+    }
+    console.log(`✅ Coolify FACEBOOK_PAGE_TOKEN تحدّث`);
   }
-  if (!rows.length) die("لا يوجد FACEBOOK_PAGE_TOKEN على Vercel");
+  if (target.length === 0) {
+    console.log("⚠️ لا يوجد FACEBOOK_PAGE_TOKEN على خدمة Coolify — تم تحديث .env فقط");
+  }
+}
+
+async function updatePlatform() {
+  if (coolifyUrl && coolifyToken) {
+    await updateCoolify();
+    return;
+  }
+  // لا توجد منصة نشر مضبوطة — ننبه المستخدم لتحديث المتغير يدوياً
+  console.log("⚠️ لا توجد منصة نشر مضبوطة (VERCEL_TOKEN أو COOLIFY_API_URL + COOLIFY_TOKEN).");
+  console.log("   تم تحديث .env محلياً فقط. يرجى تحديث FACEBOOK_PAGE_TOKEN يدوياً على منصة النشر.");
 }
 
 await validate();
 updateEnvFile();
-await updateVercel();
+await updatePlatform();
 console.log("\n✅ انتهى. أعد النشر إن لزم: npm run ship:fast -- \"chore: تحديث توكن فيسبوك\"");

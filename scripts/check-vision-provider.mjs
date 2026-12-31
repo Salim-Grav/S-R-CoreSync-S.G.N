@@ -1,15 +1,15 @@
 /**
  * فحص مزوّد رؤية البطاقات على أي نشر حي.
  * الاستخدام:
- *   CRON_SECRET=... node scripts/check-vision-provider.mjs https://sgn-drab.vercel.app
+ *   CRON_SECRET=... node scripts/check-vision-provider.mjs [baseUrl]
  * يطبع اسم المزوّد الناجح فقط — لا يطبع أي مفتاح أو تفاصيل استجابة.
  */
 
-const base = (process.argv[2] || "https://sgn-drab.vercel.app").replace(/\/$/, "");
+const base = (process.argv[2] || process.env.SITE_URL || "https://sgn-drab.vercel.app").replace(/\/$/, "");
 const secret = process.env.CRON_SECRET?.trim();
 
 if (!secret) {
-  console.error("CRON_SECRET is required (same value as the Vercel environment variable).");
+  console.error("CRON_SECRET is required (same value as the platform environment variable).");
   process.exit(2);
 }
 

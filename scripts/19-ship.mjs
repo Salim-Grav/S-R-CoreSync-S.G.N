@@ -5,7 +5,7 @@
  * أمر واحد ينقل الشغل من المحلي إلى رابط الزبون بلا تخمين:
  *   1) فحوصات (i18n + typecheck + build)
  *   2) commit + push إلى main
- *   3) انتظار نجاح نشر Vercel فعلياً (حالة GitHub)
+ *   3) انتظار نجاح النشر فعلياً (حالة GitHub)
  *   4) نسخ بيانات SQLite المحلية إلى Turso عبر UPSERT
  *   5) فحص الرابط الحي (health + صفحات) بلا كاش
  *
@@ -18,13 +18,14 @@
  * لذلك نسخ dev.db متوقف افتراضياً ولا يُفعّل إلا بـ --with-data.
  *
  * لا أسرار داخل الكود: GITHUB_TOKEN اختياري (لتفادي حدّ GitHub API).
+ * رابط الموقع يُقرأ من متغير البيئة SITE_URL (الافتراضي: https://sgn-drab.vercel.app).
  */
 
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const REPO = "Salim-Grav/S-R-CoreSync-S.G.N";
-const SITE = "https://sgn-drab.vercel.app";
+const SITE = process.env.SITE_URL || "https://sgn-drab.vercel.app";
 const args = process.argv.slice(2);
 const flags = args.filter((a) => a.startsWith("--"));
 const noBuild = flags.includes("--no-build");
@@ -71,7 +72,7 @@ async function check(step, ok) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// فحص حالة Vercel يحتاج GitHub API. بدون توكن ينفد حد الزائرين (60/ساعة)
+// فحص حالة النشر يحتاج GitHub API. بدون توكن ينفد حد الزائرين (60/ساعة)
 // فيُرجِع 403 ويفشل الشحن مع أن النشر نجح فعلاً. نقرأ المتغيّر وحده من .env
 // (لا نحمّل بقية الأسرار ولا نعتمد على حزمة dotenv غير مُعلَنة).
 if (!process.env.GITHUB_TOKEN && existsSync(".env")) {
@@ -79,7 +80,7 @@ if (!process.env.GITHUB_TOKEN && existsSync(".env")) {
   if (line) process.env.GITHUB_TOKEN = line[1].trim().replace(/^["']|["']$/g, "");
 }
 
-async function waitForVercel(sha) {
+async function waitForDeploy(sha) {
   const headers = {
     Accept: "application/vnd.github+json",
     "User-Agent": "sgn-ship",
@@ -99,19 +100,20 @@ async function waitForVercel(sha) {
       continue;
     }
 
-    const vercel = (json.statuses || []).find((s) => s.context === "Vercel");
-    const state = vercel?.state || json.state;
+    // البحث عن أي حالة نشر ناجحة (Vercel، Coolify، أو أي مزود آخر)
+    const deploy = (json.statuses || []).find((s) => s.context && /vercel|coolify|deploy|production/i.test(s.context));
+    const state = deploy?.state || json.state;
     if (state === "success") {
-      console.log(`  ✅ Vercel: نشر مكتمل (${vercel?.updated_at || json.updated_at})`);
+      console.log(`  ✅ النشر مكتمل (${deploy?.updated_at || json.updated_at})`);
       return true;
     }
     if (state === "failure" || state === "error") {
-      fail("نشر Vercel", `${vercel?.description || ""}\n   ${vercel?.target_url || ""}`);
+      fail("النشر", `${deploy?.description || ""}\n   ${deploy?.target_url || ""}`);
     }
-    if (i % 4 === 0) console.log(`  ⏳ Vercel: ${state} — انتظار...`);
+    if (i % 4 === 0) console.log(`  ⏳ النشر: ${state} — انتظار...`);
     await sleep(15000);
   }
-  fail("نشر Vercel", "انتهت مهلة الانتظار (١٢ دقيقة). تحقق يدوياً من صفحة الكومِت.");
+  fail("النشر", "انتهت مهلة الانتظار (١٢ دقيقة). تحقق يدوياً من صفحة الكومِت.");
 }
 
 async function smokeTest(sha) {
@@ -160,7 +162,7 @@ async function main() {
   await check("i18n:check", (await npmScript("i18n:check")) === 0);
   await check("typecheck", (await npmScript("typecheck")) === 0);
   if (!noBuild) await check("build", (await npmScript("build")) === 0);
-  else console.log("  (تم تخطي build محلياً — CI وVercel سيبنيان المشروع)");
+  else console.log("  (تم تخطي build محلياً — CI ومنصة النشر سيبنيان المشروع)");
 
   // 2) الرفع
   console.log("\n── 2/5 الرفع إلى main");
@@ -176,8 +178,8 @@ async function main() {
   console.log(`  SHA: ${sha}`);
 
   // 3) انتظار النشر
-  console.log("\n── 3/5 انتظار نشر Vercel");
-  await waitForVercel(sha);
+  console.log("\n── 3/5 انتظار النشر");
+  await waitForDeploy(sha);
 
   // 4) نسخ البيانات (موقوف افتراضياً — Turso هو المصدر)
   console.log("\n── 4/5 نسخ البيانات إلى Turso (UPSERT)");

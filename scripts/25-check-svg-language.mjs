@@ -14,7 +14,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
 const require = createRequire(resolve(process.cwd(), "package.json"));
-const base = (process.argv[2] || "https://sgn-drab.vercel.app").replace(/\/$/, "");
+const base = (process.argv[2] || process.env.SITE_URL || "https://sgn-drab.vercel.app").replace(/\/$/, "");
 const arabic = /[\u0600-\u06FF]/;
 
 for (const line of readFileSync(resolve(process.cwd(), ".env"), "utf8").split(/\r?\n/)) {
@@ -26,12 +26,12 @@ for (const line of readFileSync(resolve(process.cwd(), ".env"), "utf8").split(/\
 
 function decodeEntities(value) {
   return value
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, '"')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&amp;/g, "&");
+    .replace(/&/g, "&");
 }
 
 /** يستخرج نص <text> فقط، لا وسوم SVG (font-family="system-ui" إلخ). */
@@ -48,7 +48,7 @@ function svgTextNodes(svg) {
 
 function svgsIn(html) {
   const out = [];
-  // encodeURIComponent لا يرمّز الأقواس، والـ SVG يحتوي url(#grad) — لا نقطع عند ')'.
+  // encodeURIComponent لا يرمّز الأقواس، والـ SVG يحتوي url(#grad) — لا نقطع عند ')'. 
   const pattern = /data:image\/svg\+xml;utf8,([^"'\s]+)/g;
   let match;
   while ((match = pattern.exec(html)) !== null) {
