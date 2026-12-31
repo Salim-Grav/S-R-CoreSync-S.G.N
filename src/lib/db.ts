@@ -22,7 +22,7 @@ function cleanEnv(value: string | undefined): string {
 function getPrismaInstance(): PrismaInstance {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
 
-  const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+  const isProd = process.env.NODE_ENV === "production";
   // Opt in to the production database from local dev with USE_TURSO=1 in .env.
   // Without it dev.db stays the dev source, which is what causes local/prod drift.
   const optIntoTurso = process.env.USE_TURSO === "1" || process.env.USE_TURSO === "true";
@@ -30,13 +30,13 @@ function getPrismaInstance(): PrismaInstance {
   const tursoToken = cleanEnv(process.env.TURSO_AUTH_TOKEN);
   const tursoUrl = rawTursoUrl && !/^[a-z]+:\/\//i.test(rawTursoUrl) ? `libsql://${rawTursoUrl}` : rawTursoUrl;
 
-  const useTurso = (isProd || optIntoTurso) && 
-    tursoUrl && 
-    tursoUrl !== "undefined" && 
-    !tursoUrl.includes("mydb-user") && 
-    tursoToken && 
+  const useTurso = (isProd || optIntoTurso) &&
+    tursoUrl &&
+    tursoUrl !== "undefined" &&
+    !tursoUrl.includes("mydb-user") &&
+    tursoToken &&
     tursoToken !== "undefined";
-  
+
   const localDbPath = path.resolve(process.cwd(), "prisma/dev.db");
   const localDbUrl = `file:${localDbPath}`;
 

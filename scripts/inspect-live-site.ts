@@ -1,14 +1,14 @@
 async function inspect() {
-  const res = await fetch("https://sgn-drab.vercel.app/");
+  const res = await fetch("https://www.sy-nl.com/");
   const html = await res.text();
   console.log("HTML length:", html.length);
-  
+
   // Check if our new components / links exist on the live site
   const hasEmergency = html.includes("/emergency");
   const hasPrayers = html.includes("/prayers");
   const hasInburgering = html.includes("/inburgering");
   const hasBriefScanner = html.includes("brief-scanner");
-  
+
   console.log("Has /emergency link:", hasEmergency);
   console.log("Has /prayers link:", hasPrayers);
   console.log("Has /inburgering link:", hasInburgering);

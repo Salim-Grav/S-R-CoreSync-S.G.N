@@ -6,7 +6,7 @@
 
 ## 🌐 روابط الاتصال بالخادم
 
-* **الخادم الحي المباشر (Production API)**: `https://sgn-drab.vercel.app/api`
+* **الخادم الحي المباشر (Production API)**: `https://www.sy-nl.com/api`
 * **الخادم المحلي للتطوير (Local Dev API)**: `http://localhost:3000/api`
 
 ---

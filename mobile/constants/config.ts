@@ -12,9 +12,9 @@
 // Production URLs — change these when your domain changes
 // ---------------------------------------------------------------------------
 
-const PRODUCTION_BASE_URL = "https://sgn-drab.vercel.app";
+const PRODUCTION_BASE_URL = "https://www.sy-nl.com";
 const PRODUCTION_API_URL = `${PRODUCTION_BASE_URL}/api`;
-const PRODUCTION_WS_URL = "wss://sgn-drab.vercel.app";
+const PRODUCTION_WS_URL = "wss://www.sy-nl.com";
 
 // ---------------------------------------------------------------------------
 // Detected environment

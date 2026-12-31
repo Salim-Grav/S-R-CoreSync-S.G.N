@@ -10,7 +10,7 @@
  * الآن في الإنتاج نأخذ رابط Vercel الرسمي تلقائياً (متغيّر يوفّره Vercel نفسه)،
  * ونرفض أي قيمة محلية (localhost / 127.0.0.1) مهما كان مصدرها.
  */
-const FALLBACK = "https://sgn-drab.vercel.app";
+const FALLBACK = "https://www.sy-nl.com";
 
 function isLocal(url: string): boolean {
   return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?$/i.test(url.trim());
@@ -21,19 +21,11 @@ function stripTrailingSlash(value: string): string {
 }
 
 function resolveSiteUrl(): string {
-  // 1) عنوان الإنتاج الرسمي الذي يوفّره Vercel تلقائياً (بلا بادئة https)
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercelProd) return `https://${stripTrailingSlash(vercelProd)}`;
-
-  // 2) متغيّرات أخرى يوفّرها Vercel (روابط النشر/المعاينة)
-  const vercelUrl = process.env.VERCEL_URL;
-  if (vercelUrl) return `https://${stripTrailingSlash(vercelUrl)}`;
-
-  // 3) قيمة يدوية — تُقبل فقط إن لم تكن محلية
+  // 1) قيمة يدوية من متغيّرات البيئة — تُقبل فقط إن لم تكن محلية
   const manual = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL;
   if (manual && !isLocal(manual)) return stripTrailingSlash(manual);
 
-  // 4) الافتراضي الإنتاجي
+  // 2) الافتراضي الإنتاجي للنطاق الرسمي
   return FALLBACK;
 }
 

@@ -19,9 +19,9 @@ async function main() {
   console.log(`======================================================\n`)
 
   const cronSecret = process.env.CRON_SECRET || "sgn-cron-secret-2026"
-  
+
   try {
-    const res = await fetch("https://sgn-drab.vercel.app/api/sync", {
+    const res = await fetch("https://www.sy-nl.com/api/sync", {
       method: "POST",
       headers: {
         "x-cron-secret": cronSecret,
@@ -29,29 +29,29 @@ async function main() {
       },
       body: JSON.stringify({})
     })
-    
+
     if (res.ok) {
-       const data = await res.json()
-       let totalNew = 0, totalSkipped = 0
-       
-       if (data.results) {
-         for (const r of data.results) {
-           totalNew += r.new
-           totalSkipped += r.skipped
-           const status = r.success ? "✅" : "❌"
-           console.log(` ${status} ${r.source}: مجلوب (${r.fetched}) | جديد (${r.new}) | موجود (${r.skipped})`)
-         }
-       }
-       
-       console.log(`\n🎉 اكتملت المزامنة بنجاح! تم إضافة ${totalNew} خبر جديد على الموقع الحي.`)
-       console.log(`📍 الأخبار الآن ظاهرة للعميل على: https://sgn-drab.vercel.app/news\n`)
+      const data = await res.json()
+      let totalNew = 0, totalSkipped = 0
+
+      if (data.results) {
+        for (const r of data.results) {
+          totalNew += r.new
+          totalSkipped += r.skipped
+          const status = r.success ? "✅" : "❌"
+          console.log(` ${status} ${r.source}: مجلوب (${r.fetched}) | جديد (${r.new}) | موجود (${r.skipped})`)
+        }
+      }
+
+      console.log(`\n🎉 اكتملت المزامنة بنجاح! تم إضافة ${totalNew} خبر جديد على الموقع الحي.`)
+      console.log(`📍 الأخبار الآن ظاهرة للعميل على: https://www.sy-nl.com/news\n`)
     } else {
-       console.error(`\n❌ فشل الاتصال بالموقع الحي. (الرمز: ${res.status})`)
-       console.error(`الرد من الخادم:`, await res.text())
-       console.log(`\n⚠️ ملاحظة: تأكد من إضافة المتغير CRON_SECRET بقيمة sgn-cron-secret-2026 في لوحة تحكم Vercel.`)
+      console.error(`\n❌ فشل الاتصال بالموقع الحي. (الرمز: ${res.status})`)
+      console.error(`الرد من الخادم:`, await res.text())
+      console.log(`\n⚠️ ملاحظة: تأكد من إضافة المتغير CRON_SECRET بقيمة sgn-cron-secret-2026 في لوحة تحكم السيرفر.`)
     }
-  } catch(err) {
-     console.error("\n❌ حدث خطأ غير متوقع أثناء الاتصال بالموقع:", err)
+  } catch (err) {
+    console.error("\n❌ حدث خطأ غير متوقع أثناء الاتصال بالموقع:", err)
   }
 }
 

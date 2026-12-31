@@ -235,7 +235,7 @@ export async function analyzeDocument(imageUrl: string, locale: string): Promise
       ? "Analyze this letter and explain it."
       : "من فضلك قم بتحليل وقراءة هذه الرسالة وشرح الإجراءات المطلوبة مني."; // i18n-ignore — server prompt
 
-  const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  const isProd = process.env.NODE_ENV === "production";
   let provider = process.env.AI_PROVIDER || (isProd ? (process.env.ANTHROPIC_API_KEY ? "anthropic" : "openai") : "ollama");
 
   // Fallback for providers that don't support vision

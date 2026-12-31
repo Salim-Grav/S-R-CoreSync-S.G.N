@@ -8,9 +8,9 @@
 
 | البيئة | الوصف | الرابط |
 |--------|-------|--------|
-| 🚀 **رابط العميل / التجربة الحية (Production)** | المنصة الحية المنشورة على Vercel مع قاعدة بيانات Turso السحابية | [https://sgn-drab.vercel.app](https://sgn-drab.vercel.app) |
+| 🚀 **رابط العميل / التجربة الحية (Production)** | المنصة الحية المنشورة على Coolify مع قاعدة بيانات Turso السحابية | [https://www.sy-nl.com](https://www.sy-nl.com) |
 | 🧪 **رابط التطوير والتجربة المحلي (Dev / Local)** | بيئة التطوير والتجربة المحلية (Next.js 16) | `http://localhost:3000` |
-| 📱 **رابط واجهة برمجة الموبايل (Mobile API Base)** | نقطة الربط لنسخة الموبايل الإنتاجية | `https://sgn-drab.vercel.app/api` |
+| 📱 **رابط واجهة برمجة الموبايل (Mobile API Base)** | نقطة الربط لنسخة الموبايل الإنتاجية | `https://www.sy-nl.com/api` |
 
 ---
 

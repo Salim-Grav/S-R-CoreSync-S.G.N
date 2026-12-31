@@ -5,7 +5,7 @@
  *
  * Usage:
  *   npx tsx scripts/set-env.ts dev   →  http://localhost:3000
- *   npx tsx scripts/set-env.ts prod  →  https://sgn-drab.vercel.app
+ *   npx tsx scripts/set-env.ts prod  →  https://www.sy-nl.com
  *
  * This overwrites the base URL in constants/config.ts
  * so the built APK/IPA connects to the correct server.
@@ -22,7 +22,7 @@ if (!mode || !["dev", "prod"].includes(mode)) {
   process.exit(1);
 }
 
-const PRODUCTION_URL = "https://sgn-drab.vercel.app";
+const PRODUCTION_URL = "https://www.sy-nl.com";
 const DEV_URL = "http://localhost:3000";
 
 let content = fs.readFileSync(CONFIG_PATH, "utf-8");

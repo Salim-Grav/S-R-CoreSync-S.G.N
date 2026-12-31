@@ -63,6 +63,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "**.sy-nl.com",
+      },
+      {
+        protocol: "https",
         hostname: "assets.zyrosite.com",
       },
       {

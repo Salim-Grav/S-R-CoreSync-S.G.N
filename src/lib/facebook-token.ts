@@ -28,7 +28,7 @@ export async function saveFacebookPageToken(pageAccessToken: string): Promise<vo
     create: { key: SETTING_KEY, value: encrypted },
   });
 
-  if (!process.env.VERCEL) {
+  if (process.env.NODE_ENV !== "production") {
     try {
       const envPath = path.join(process.cwd(), ".env");
       let envContent = fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf-8") : "";

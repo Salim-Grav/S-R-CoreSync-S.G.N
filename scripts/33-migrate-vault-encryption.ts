@@ -38,7 +38,7 @@ const target = getArg("target");
 const useTurso =
   target === "turso" ||
   (target !== "local" &&
-    (process.env.USE_TURSO === "1" || Boolean(process.env.VERCEL)) &&
+    (process.env.USE_TURSO === "1" || process.env.NODE_ENV === "production") &&
     Boolean(process.env.TURSO_DATABASE_URL) &&
     Boolean(process.env.TURSO_AUTH_TOKEN));
 

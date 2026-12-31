@@ -28,7 +28,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   // 1) لا تعمل على الإنتاج إطلاقاً
-  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+  if (process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
   }
 
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     for (const table of deleteOrder) {
       try {
         await turso.execute(`DELETE FROM "${table}"`);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     const insertOrder = [

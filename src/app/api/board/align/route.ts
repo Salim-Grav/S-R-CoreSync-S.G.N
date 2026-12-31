@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     });
 
     // 2. Also update local JSON file when writable (dev convenience)
-    if (!process.env.VERCEL) {
+    if (process.env.NODE_ENV !== "production") {
       try {
         const dir = path.dirname(mappingFilePath);
         if (!fs.existsSync(dir)) {

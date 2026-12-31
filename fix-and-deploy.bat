@@ -51,6 +51,6 @@ git push origin main
 echo.
 
 echo ==========================================
-echo Done! Check https://sgn-drab.vercel.app
+echo Done! Check https://www.sy-nl.com
 echo ==========================================
 pause

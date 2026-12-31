@@ -17,8 +17,8 @@
 | `CRON_SECRET` | سرّ Cron، 32 حرفًا على الأقل |
 | `SGN_ADMIN_SECRET` | سرّ الإدارة، 32 حرفًا على الأقل |
 | `MOBILE_TOKEN_SECRET` | سرّ توكن الموبايل، 32 حرفًا على الأقل |
-| `NEXT_PUBLIC_APP_URL` | `https://sgn-drab.vercel.app` |
-| `NEXTAUTH_URL` | `https://sgn-drab.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | `https://www.sy-nl.com` |
+| `NEXTAUTH_URL` | `https://www.sy-nl.com` |
 
 متغيّرات موصى بها:
 

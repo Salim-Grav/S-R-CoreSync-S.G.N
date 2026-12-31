@@ -220,7 +220,7 @@ export function InvitationDialog({ open, onClose, onSent }: InvitationDialogProp
                             value={form.link}
                             onChange={(e) => handleChange("link", e.target.value)}
                             className={v2InputClass}
-                            placeholder="https://sgn-drab.vercel.app/ar/join"
+                            placeholder="https://www.sy-nl.com/ar/join"
                         />
                     </V2Field>
                     <div className="mt-6 flex items-center justify-end gap-2">
