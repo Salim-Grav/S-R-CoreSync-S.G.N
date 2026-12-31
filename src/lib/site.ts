@@ -21,11 +21,11 @@ function stripTrailingSlash(value: string): string {
 }
 
 function resolveSiteUrl(): string {
-  // 1) قيمة يدوية من متغيّرات البيئة — تُقبل فقط إن لم تكن محلية
+  // 1) قيمة يدوية من متغيّرات البيئة — تُقبل فقط إن لم تكن محلية (نصق بين NEXT_PUBLIC_APP_URL و NEXT_PUBLIC_SITE_URL)
   const manual = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL;
   if (manual && !isLocal(manual)) return stripTrailingSlash(manual);
 
-  // 2) الافتراضي الإنتاجي للنطاق الرسمي
+  // 2) الافتراضي الإنتاجي للنطاق الرسمي (https://www.sy-nl.com)
   return FALLBACK;
 }
 
