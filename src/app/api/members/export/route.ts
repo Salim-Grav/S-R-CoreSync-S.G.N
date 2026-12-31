@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
   if (!session?.user || !isAdmin(session.user.role, session.user.roleLevel)) {
-    return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 403 });
+    return NextResponse.json({ error: tReq(req, 'api.unauthorized') }, { status: 401 });
   }
   const safeCell = (v: string | null | undefined) => {
     const s = v ?? "";

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
+import { isAdmin } from "@/lib/auth-helpers";
 import { getApiMessage } from "@/lib/api-messages";
 import { recordAuditLog } from "@/lib/audit";
 import {
@@ -170,6 +171,9 @@ export async function POST(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isAdmin(ctx.role, ctx.roleLevel)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const unitId = typeof body?.unitId === "string" ? body.unitId.trim() : "";
@@ -377,6 +381,9 @@ export async function PATCH(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isAdmin(ctx.role, ctx.roleLevel)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const id = typeof body?.id === "string" ? body.id.trim() : "";
@@ -437,6 +444,9 @@ export async function DELETE(req: NextRequest) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isAdmin(ctx.role, ctx.roleLevel)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const url = new URL(req.url);
   const body = await req.json().catch(() => ({}));

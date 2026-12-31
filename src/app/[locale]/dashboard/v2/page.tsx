@@ -106,13 +106,9 @@ export default function DashboardV2Page() {
 
   useEffect(() => {
     if (status === "loading") return;
-    if (status === "authenticated" && session?.user?.role !== "admin") {
-      router.replace("/profile");
-      return;
-    }
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, status, session?.user?.role]);
+  }, [locale, status]);
 
   const pending = stats
     ? Object.entries(stats.membersByStatus)
