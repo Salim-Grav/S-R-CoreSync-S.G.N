@@ -2363,7 +2363,9 @@
         "aiAdopt": "Formulier met het concept vullen",
         "aiAdoptedHint": "Het concept staat nu in het formulier. Controleer het en druk op Opslaan om het artikel te maken.",
         "aiNoNumbersHint": "De AI voegt geen cijfers toe; vul echte getallen zelf in.",
-        "aiNewDraft": "AI-concept"
+        "aiNewDraft": "AI-concept",
+        "exportCsv": "CSV exporteren",
+        "exportDone": "Export voltooid"
       },
       "finance": {
         "title": "Financiën",

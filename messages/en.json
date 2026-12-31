@@ -2363,7 +2363,9 @@
         "aiAdopt": "Fill the form with the draft",
         "aiAdoptedHint": "The draft is now in the form. Review it, then press Save to create the post.",
         "aiNoNumbersHint": "AI adds no numbers; add any real figures yourself.",
-        "aiNewDraft": "AI draft"
+        "aiNewDraft": "AI draft",
+        "exportCsv": "Export CSV",
+        "exportDone": "Export completed"
       },
       "finance": {
         "title": "Finance",

@@ -9,7 +9,7 @@ import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { Eye, Pencil, Pin, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Upload } from "lucide-react";
+import { Download, Eye, Pencil, Pin, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Upload } from "lucide-react";
 
 type Post = {
   id: string;
@@ -89,6 +89,21 @@ export default function V2ContentPage() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiNotice, setAiNotice] = useState("");
   const [isMediaLocked, setIsMediaLocked] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const url = new URL("/api/pages/export-csv", window.location.origin);
+      url.searchParams.set("status", "all");
+      if (query.trim()) url.searchParams.set("search", query.trim());
+      window.location.href = url.toString();
+      setExporting(false);
+    } catch {
+      setExporting(false);
+      alert(tp("exportDone"));
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -366,6 +381,17 @@ export default function V2ContentPage() {
             className="rounded-xl border border-border bg-card p-2 text-muted-foreground shadow-sm hover:bg-accent"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={exporting}
+            title={tp("exportCsv")}
+            aria-label={tp("exportCsv")}
+            className="rounded-xl border border-border bg-card p-2 text-muted-foreground shadow-sm hover:bg-accent disabled:opacity-50"
+          >
+            <Download size={15} />
+            {exporting ? "…" : ""}
           </button>
         </div>
       </V2Intro>

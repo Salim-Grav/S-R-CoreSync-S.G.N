@@ -108,9 +108,9 @@ export const CATEGORY_KEYWORDS: Record<string, string[]> = {
 
 export const DEFAULT_SOURCES: SyncSource[] = [
   {
-    name: "sy-nl.org",
+    name: "sy-nl.com",
     type: "webpage",
-    url: "https://www.sy-nl.org/nbdh-aljalyh",
+    url: "https://www.sy-nl.com/nbdh-aljalyh",
     enabled: true,
     translate: true,
     sourceLanguage: "ar",

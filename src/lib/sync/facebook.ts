@@ -97,7 +97,7 @@ function extractMediaHtml(post: FacebookPost, title: string): string {
   const isVideo = att.type?.includes("video")
   if (isVideo && att.media?.source) {
     mediaHtml += `<video controls src="${att.media.source}" poster="${att.media?.image?.src || post.full_picture || ''}" style="max-width:100%;border-radius:8px;margin:0 0 16px 0;"></video>\n`
-  } 
+  }
   else if (att.subattachments?.data) {
     const items = att.subattachments.data
     mediaHtml += `<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:8px;margin-bottom:16px;">\n`
@@ -109,7 +109,7 @@ function extractMediaHtml(post: FacebookPost, title: string): string {
       }
     }
     mediaHtml += `</div>\n`
-  } 
+  }
   else if (att.media?.image?.src || post.full_picture) {
     const src = att.media?.image?.src || post.full_picture
     mediaHtml += `<img src="${src}" alt="${title}" style="max-width:100%;height:auto;border-radius:8px;margin:0 0 16px 0;" />\n`
@@ -261,10 +261,7 @@ export async function extractFacebook(
       const MAX_PAGES = maxResults ? Math.min(Math.ceil(maxResults / 15) + 1, 20) : 20
 
       while (pageCount < MAX_PAGES) {
-        let response = await fetchPostsPage(pageId, token, after, sinceTimestamp, "posts")
-        if (pageCount === 0 && (!response.data || response.data.length === 0)) {
-          response = await fetchPostsPage(pageId, token, after, sinceTimestamp, "published_posts")
-        }
+        let response = await fetchPostsPage(pageId, token, after, sinceTimestamp, "published_posts")
         const posts = response.data || []
 
         if (posts.length === 0) break
@@ -276,9 +273,9 @@ export async function extractFacebook(
           const rawText = post.message || post.story || att?.title || att?.description || ""
           const hasMedia = Boolean(
             post.full_picture ||
-              att?.media?.image?.src ||
-              att?.media?.source ||
-              att?.subattachments?.data?.length
+            att?.media?.image?.src ||
+            att?.media?.source ||
+            att?.subattachments?.data?.length
           )
           // لا نسقط منشورات الصور والفيديو ذات النص القصير.
           if ((!rawText || rawText.trim().length < 5) && !hasMedia) continue
