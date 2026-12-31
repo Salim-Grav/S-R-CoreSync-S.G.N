@@ -7,9 +7,13 @@ vi.mock("@/lib/mobile-auth", () => ({
 vi.mock("@/lib/server-permissions", () => ({
   getUserAuthContext: vi.fn(),
 }));
-vi.mock("@/lib/auth-helpers", () => ({
-  requireAuthorize: vi.fn(),
-}));
+vi.mock("@/lib/auth-helpers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/auth-helpers")>();
+  return {
+    ...actual,
+    requireAuthorize: vi.fn(),
+  };
+});
 vi.mock("@/lib/audit", () => ({
   recordAuditLog: vi.fn(),
 }));
@@ -876,6 +880,7 @@ describe("POST /api/organization/assignments", () => {
 
   it("lets an office head with unit permission assign people to their own unit only", async () => {
     // رئيس المكتب الإعلامي: مستوى 3 بلا صلاحيات حساب، لكن تعيينه في وحدة media يمنحه canManageUnitMembers
+    vi.mocked(getUserAuthContext).mockResolvedValue(managerCtx() as any);
     setAccess([accessRow("unit_media", "media", "رئيس مكتب")]);
     prismaMock.organizationalUnit.findUnique.mockResolvedValue(mediaUnit);
     prismaMock.volunteer.findUnique.mockResolvedValue({ id: "v1" });
