@@ -43,28 +43,32 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const newStatus = decision === "approve" ? "PENDING_BOARD" : "REJECTED";
 
-    const request = await prisma.volunteerRequest.update({
-        where: { id },
-        data: {
-            status: newStatus,
-            techReviewedById: ctx.id,
-            techReviewedAt: new Date(),
-            techNotes,
-        },
-        include: {
-            unit: { select: { id: true, code: true, nameAr: true } },
-            requestedBy: { select: { id: true, name: true, email: true } },
-        },
-    });
+    try {
+        const request = await prisma.volunteerRequest.update({
+            where: { id },
+            data: {
+                status: newStatus,
+                techReviewedById: ctx.id,
+                techReviewedAt: new Date(),
+                techNotes,
+            },
+            include: {
+                unit: { select: { id: true, code: true, nameAr: true } },
+                requestedBy: { select: { id: true, name: true, email: true } },
+            },
+        });
 
-    await recordAuditLog({
-        userId: ctx.id,
-        action: `volunteer_request.tech_review_${decision}`,
-        targetTable: "VolunteerRequest",
-        targetId: request.id,
-        details: { status: newStatus, techNotes, unitId: existing.unitId },
-        req,
-    });
+        await recordAuditLog({
+            userId: ctx.id,
+            action: `volunteer_request.tech_review_${decision}`,
+            targetTable: "VolunteerRequest",
+            targetId: request.id,
+            details: { status: newStatus, techNotes, unitId: existing.unitId },
+            req,
+        });
 
-    return NextResponse.json({ request });
+        return NextResponse.json({ request });
+    } catch {
+        return NextResponse.json({ error: t(req, 'api.genericError') }, { status: 500 });
+    }
 }

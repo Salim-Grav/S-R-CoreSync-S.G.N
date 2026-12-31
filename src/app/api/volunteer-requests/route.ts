@@ -47,24 +47,28 @@ export async function GET(req: NextRequest) {
         where.unitId = unitId;
     }
 
-    const [requests, total] = await Promise.all([
-        prisma.volunteerRequest.findMany({
-            where,
-            orderBy: { createdAt: "desc" },
-            take: limit,
-            skip: offset,
-            include: {
-                unit: { select: { id: true, code: true, nameAr: true, nameNl: true, nameEn: true } },
-                requestedBy: { select: { id: true, name: true, email: true } },
-                techReviewer: { select: { id: true, name: true, email: true } },
-                boardReviewer: { select: { id: true, name: true, email: true } },
-                createdUser: { select: { id: true, name: true, email: true } },
-            },
-        }),
-        prisma.volunteerRequest.count({ where }),
-    ]);
+    try {
+        const [requests, total] = await Promise.all([
+            prisma.volunteerRequest.findMany({
+                where,
+                orderBy: { createdAt: "desc" },
+                take: limit,
+                skip: offset,
+                include: {
+                    unit: { select: { id: true, code: true, nameAr: true, nameNl: true, nameEn: true } },
+                    requestedBy: { select: { id: true, name: true, email: true } },
+                    techReviewer: { select: { id: true, name: true, email: true } },
+                    boardReviewer: { select: { id: true, name: true, email: true } },
+                    createdUser: { select: { id: true, name: true, email: true } },
+                },
+            }),
+            prisma.volunteerRequest.count({ where }),
+        ]);
 
-    return NextResponse.json({ requests, total, limit, offset });
+        return NextResponse.json({ requests, total, limit, offset });
+    } catch {
+        return NextResponse.json({ error: t(req, 'api.genericError') }, { status: 500 });
+    }
 }
 
 /**
@@ -106,49 +110,53 @@ export async function POST(req: NextRequest) {
         if (!unit) return NextResponse.json({ error: "Unit not found" }, { status: 404 });
     }
 
-    const request = await prisma.volunteerRequest.create({
-        data: {
-            unitId,
-            requestedById: ctx.id,
-            fullName,
-            email,
-            phone,
-            proposedRole,
-            notes,
-            status: "PENDING_TECH",
-        },
-        include: {
-            unit: { select: { id: true, code: true, nameAr: true } },
-            requestedBy: { select: { id: true, name: true, email: true } },
-        },
-    });
+    try {
+        const request = await prisma.volunteerRequest.create({
+            data: {
+                unitId,
+                requestedById: ctx.id,
+                fullName,
+                email,
+                phone,
+                proposedRole,
+                notes,
+                status: "PENDING_TECH",
+            },
+            include: {
+                unit: { select: { id: true, code: true, nameAr: true } },
+                requestedBy: { select: { id: true, name: true, email: true } },
+            },
+        });
 
-    await recordAuditLog({
-        userId: ctx.id,
-        action: "volunteer_request.create",
-        targetTable: "VolunteerRequest",
-        targetId: request.id,
-        details: { unitId, fullName, email, proposedRole, status: "PENDING_TECH" },
-        req,
-    });
+        await recordAuditLog({
+            userId: ctx.id,
+            action: "volunteer_request.create",
+            targetTable: "VolunteerRequest",
+            targetId: request.id,
+            details: { unitId, fullName, email, proposedRole, status: "PENDING_TECH" },
+            req,
+        });
 
-    // Loop 2: إشعار المكتب التقني عند طلب تطوع جديد (PENDING_TECH)
-    const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
-    const tLocal = (key: string, vars?: Record<string, string>) => getApiMessage(locale, key, vars);
-    const techUsers = await prisma.user.findMany({
-        where: { roleLevel: { lte: 1 } },
-        select: { id: true },
-    });
-    if (techUsers.length > 0) {
-        await prisma.notification.createMany({
-            data: techUsers.map((u) => ({
-                userId: u.id,
-                title: tLocal('notification.volunteerRequestNew'),
-                message: tLocal('notification.volunteerRequestNewMessage', { name: fullName, role: proposedRole }),
-                link: `/dashboard/v2/volunteer-requests/${request.id}`,
-            })),
-        }).catch(() => { });
+        // Loop 2: إشعار المكتب التقني عند طلب تطوع جديد (PENDING_TECH)
+        const locale = (req as any).cookies?.get?.('NEXT_LOCALE')?.value || 'ar';
+        const tLocal = (key: string, vars?: Record<string, string>) => getApiMessage(locale, key, vars);
+        const techUsers = await prisma.user.findMany({
+            where: { roleLevel: { lte: 1 } },
+            select: { id: true },
+        });
+        if (techUsers.length > 0) {
+            await prisma.notification.createMany({
+                data: techUsers.map((u) => ({
+                    userId: u.id,
+                    title: tLocal('notification.volunteerRequestNew'),
+                    message: tLocal('notification.volunteerRequestNewMessage', { name: fullName, role: proposedRole }),
+                    link: `/dashboard/v2/volunteer-requests/${request.id}`,
+                })),
+            }).catch(() => { });
+        }
+
+        return NextResponse.json({ request }, { status: 201 });
+    } catch {
+        return NextResponse.json({ error: t(req, 'api.genericError') }, { status: 500 });
     }
-
-    return NextResponse.json({ request }, { status: 201 });
 }
