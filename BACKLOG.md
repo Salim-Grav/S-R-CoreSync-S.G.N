@@ -37,6 +37,7 @@
 | 27 | تدقيق ومواءمة مفاتيح i18n لقسمي serviceQuota و pricingCheckout بين mobile/i18n/ و messages/ (ar, en, nl) — القسمان متطابقان تماماً، لا مفاتيح ناقصة، لا تعديلات مطلوبة | ✅ مكتمل | 31 كانون الأول 2026 |
 | 28 | تدقيق ومواءمة مفاتيح i18n لأقسام communityMap و briefScanner و marktplaats بين mobile/i18n/ و messages/ (ar, en, nl) — إضافة المفاتيح الناقصة إلى messages/{ar,en,nl}.json مع الحفاظ على القيم العربية والإنجليزية والهولندية الأصلية | ✅ مكتمل | 31 كانون الأول 2026 |
 | 29 | تدقيق استخدام مفاتيح communityMap و briefScanner و marktplaats في src/ (بما في ذلك لوحة التحكم V2) والتأكد من proper i18n/RTL rendering — جميع المراجع صحيحة، لا نصوص عربية صلبة، لا مراجع في لوحة التحكم V2، جميع الفحوصات نجحت | ✅ مكتمل | 31 كانون الأول 2026 |
+| 30 | تدقيق ومواءمة مفاتيح i18n لأقسام communityMap و briefScanner و marktplaats بين mobile/i18n/ و messages/ (ar, en, nl) — جميع المفاتيح موجودة ومتوافقة تماماً، لا مفاتيح ناقصة في mobile/i18n/، لا تعديلات مطلوبة على ملفات i18n، جميع الفحوصات نجحت (web + mobile typecheck) | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
