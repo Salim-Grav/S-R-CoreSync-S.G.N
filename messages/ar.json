@@ -2094,7 +2094,9 @@
           "cancel": "إلغاء",
           "nameRequired": "الاسم مطلوب",
           "placeholderName": "أدخل الاسم الكامل"
-        }
+        },
+        "lightMode": "الوضع الفاتح",
+        "darkMode": "الوضع الليلي"
       },
       "membershipOverview": {
         "title": "نظرة عامة على العضوية",

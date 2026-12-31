@@ -2094,7 +2094,9 @@
           "cancel": "Annuleren",
           "nameRequired": "Naam is verplicht",
           "placeholderName": "Volledige naam invoeren"
-        }
+        },
+        "lightMode": "Lichte Modus",
+        "darkMode": "Donkere Modus"
       },
       "membershipOverview": {
         "title": "Lidmaatschap overzicht",

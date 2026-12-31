@@ -9,11 +9,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { CORE_DEPARTMENTS } from "@/lib/org-rbac";
 import { NotificationBell } from "@/components/notification-bell";
+import { useTheme } from "next-themes";
 import {
   BarChart3, Bell, Briefcase, Calendar, CalendarHeart, CheckSquare, ChevronDown, ClipboardList, CreditCard, Cpu, Database, Facebook, FileText, Handshake, History, House,
   Folder, Heart, Image as ImageIcon, Landmark, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
-  MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Target, UserCog, Users,
-  Wallet, X,
+  MousePointerClick, Network, Printer, ScrollText, Search, Shield, SlidersHorizontal, Smartphone, Sparkles, Sun, Target, UserCog, Users,
+  Wallet, X, Moon,
 } from "lucide-react";
 
 type NavItem = { key: string; href: string; icon: typeof Users };
@@ -114,6 +115,7 @@ export function V2Shell({
   const t = useTranslations("dashboardV2");
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const { theme, setTheme } = useTheme();
 
   const userRoleLevel = session?.user?.roleLevel ?? 3;
   const userDepartmentId = session?.user?.departmentId ?? null;
@@ -127,7 +129,7 @@ export function V2Shell({
     icon: officeIconMap[dept.id] ?? Users,
   }));
 
-  // قسم "المكاتب والإدارات" للمشرفين (Admin / Leadership / System Owner)
+  // قسم "المكاتب والإدارات" للمشرفين فقط (Admin / Leadership / System Owner)
   const officesGroup: { key: string; items: NavItem[] } = {
     key: "offices",
     items: [
@@ -138,7 +140,7 @@ export function V2Shell({
     ],
   };
 
-  // قسم "مكتبي ومهماتي" لمديري المكاتب غير المشرفين
+  // قسم "مكتبي ومهماتي" لمديري المكاتب غير المشرفين (غير الأدمن)
   const ownOfficeGroup: { key: string; items: NavItem[] } | null = isAdmin
     ? null
     : userDepartmentId
@@ -189,6 +191,10 @@ export function V2Shell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // RBAC: تحديد المجموعات الظاهرة حسب الصلاحية
+  // الأدمن والقيادة والمالك النظامي يرون جميع الأقسام بما في ذلك المكاتب والنظام والمالية
+  // الأعضاء العاديون يرون فقط مجموعة "اليوم" (اليوم)
+  // مديري المكاتب غير المشرفين يرون "اليوم" + "مكتبي ومهماتي"
   const effectiveGroups = isAdmin
     ? [groups[0], officesGroup, groups[1], groups[2], groups[3], groups[4]]
     : ownOfficeGroup
@@ -357,6 +363,14 @@ export function V2Shell({
               className="rounded-xl border border-border p-2 text-muted-foreground hover:bg-accent"
             >
               <Search size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
+              className="rounded-xl border border-border p-2 text-muted-foreground hover:bg-accent"
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
             </button>
             <button
               type="button"

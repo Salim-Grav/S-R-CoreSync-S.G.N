@@ -2094,7 +2094,9 @@
           "cancel": "Cancel",
           "nameRequired": "Name is required",
           "placeholderName": "Enter full name"
-        }
+        },
+        "lightMode": "Light Mode",
+        "darkMode": "Dark Mode"
       },
       "membershipOverview": {
         "title": "Membership Overview",
