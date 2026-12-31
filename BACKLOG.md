@@ -26,6 +26,7 @@
 | 16 | مراجعة وجاهزية لوحة التحكم V2 والقسم 7: i18n، الجودة، ونشر Coolify | ✅ مكتمل | 31 كانون الأول 2026 |
 | 17 | تأمين صفحات /dashboard/v2/* ومسارات API الأعضاء والتنظيم: RBAC مركزي عبر isAdmin()، 401/403، try/catch | ✅ مكتمل | 31 كانون الأول 2026 |
 | 18 | إصلاح الروابط المكسورة وRTL وi18n في لوحة التحكم V2 (Phase 2): استبدال /api/members/email-broadcast بـ /api/members/whatsapp-broadcast، إزالة dir="ltr" من رسم النشاط، نقل نصوص التقرير الأسبوعي إلى مفاتيح ترجمة | ✅ مكتمل | 31 كانون الأول 2026 |
+| 19 | مزامنة ترحيلات SQL على قاعدة الاختبار المحلية (prisma/test.db): إضافة ملف 0019_post_telegram_message_id.sql لعمود telegramMessageId في جدول Post، حل مشكلة missing column في api-routes.test.ts | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
