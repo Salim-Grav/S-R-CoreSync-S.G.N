@@ -315,7 +315,7 @@ export default function DashboardV2Page() {
                   {t("legendComments")}
                 </span>
               </div>
-              <div className="mt-6 flex h-36 items-end justify-between gap-2" dir="ltr">
+              <div className="mt-6 flex h-36 items-end justify-between gap-2">
                 {activity.map((day, index) => {
                   const second = activityComments[index]?.count ?? 0;
                   return (

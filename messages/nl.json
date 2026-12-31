@@ -1968,7 +1968,9 @@
       },
       "fetchError": "Ophalen van rapporten mislukt",
       "unknownError": "Onbekende fout",
-      "createError": "Rapport aanmaken mislukt"
+      "createError": "Rapport aanmaken mislukt",
+      "weeklyReportTitle": "Wekelijks Rapport - {{date}}",
+      "weeklyReportSummary": "Geautomatiseerd wekelijks rapport gegenereerd via Dashboard V2."
     },
     "task": {
       "approvals": "Lidmaatschapsaanvragen wachtend",

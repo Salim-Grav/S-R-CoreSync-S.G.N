@@ -57,8 +57,12 @@ export default function WeeklyReportsPage() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    title: `التقرير الأسبوعي - ${new Date().toLocaleDateString("ar-SY-u-nu-latn")}`, // i18n-ignore
-                    summary: "تقرير أسبوعي تلقائي تم إنشاؤه عبر لوحة التحكم V2.", // i18n-ignore
+                    title: t("reports.weeklyReportTitle", {
+                        date: new Date().toLocaleDateString(
+                            locale === "ar" ? "ar-SY-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-GB"
+                        ),
+                    }),
+                    summary: t("reports.weeklyReportSummary"),
                     metricsJson: "{}",
                     sendNotification: true,
                 }),

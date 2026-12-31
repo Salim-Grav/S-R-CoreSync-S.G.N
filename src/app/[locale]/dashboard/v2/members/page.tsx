@@ -278,16 +278,15 @@ export default function V2MembersPage() {
   }
 
   async function sendBroadcast() {
-    if (!broadcastSubject.trim() || !broadcastMessage.trim()) return;
+    if (!broadcastMessage.trim()) return;
     setBroadcastBusy(true);
     setBroadcastNotice("");
     try {
-      const result = await v2Api<{ sent: number; total: number }>("/api/members/email-broadcast", {
+      const result = await v2Api<{ sent: number; total: number }>("/api/members/whatsapp-broadcast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: statusFilter === "all" ? "all" : statusFilter,
-          subject: broadcastSubject.trim(),
           message: broadcastMessage.trim(),
         }),
       });

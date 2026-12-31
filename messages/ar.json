@@ -1968,7 +1968,9 @@
       },
       "fetchError": "فشل في جلب التقارير",
       "unknownError": "خطأ غير معروف",
-      "createError": "فشل في إنشاء التقرير"
+      "createError": "فشل في إنشاء التقرير",
+      "weeklyReportTitle": "التقرير الأسبوعي - {{date}}",
+      "weeklyReportSummary": "تقرير أسبوعي تلقائي تم إنشاؤه عبر لوحة التحكم V2."
     },
     "task": {
       "approvals": "طلبات انتساب بانتظار المراجعة",

@@ -1968,7 +1968,9 @@
       },
       "fetchError": "Failed to fetch reports",
       "unknownError": "Unknown error",
-      "createError": "Failed to create report"
+      "createError": "Failed to create report",
+      "weeklyReportTitle": "Weekly Report - {{date}}",
+      "weeklyReportSummary": "Automated weekly report generated via Dashboard V2."
     },
     "task": {
       "approvals": "Membership requests pending",
