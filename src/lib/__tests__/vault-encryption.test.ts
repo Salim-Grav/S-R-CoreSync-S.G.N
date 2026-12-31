@@ -701,7 +701,7 @@ describe("مسارات مشرف الخزنة", () => {
       },
     ]);
 
-    const res = await adminVaultGET();
+    const res = await adminVaultGET(new Request("http://localhost/api/admin/vault"));
     expect(res.status).toBe(200);
     const json = await res.json();
     const args = prismaMock.memberDocument.findMany.mock.calls[0][0];
@@ -720,7 +720,7 @@ describe("مسارات مشرف الخزنة", () => {
 
   it("GET /api/admin/vault يرفض غير المشرف (401)", async () => {
     getServerSessionMock.mockResolvedValue({ user: { id: "u-1", role: "member" } });
-    expect((await adminVaultGET()).status).toBe(401);
+    expect((await adminVaultGET(new Request("http://localhost/api/admin/vault"))).status).toBe(401);
   });
 
   it("GET /api/admin/vault/[id]/file: غير المشرف 401، المشرف يستلم البايتات مفكوكة", async () => {

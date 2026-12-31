@@ -34,20 +34,20 @@ beforeEach(() => {
 
 describe("GET /api/admin/vault (admin only)", () => {
   it("returns 401 without a session", async () => {
-    const res = await vaultGET();
+    const res = await vaultGET(new Request("http://localhost/api/admin/vault"));
     expect(res.status).toBe(401);
   });
 
   it("returns 401 for a non-admin user", async () => {
     mockedSession.mockResolvedValue(session("member"));
-    const res = await vaultGET();
+    const res = await vaultGET(new Request("http://localhost/api/admin/vault"));
     expect(res.status).toBe(401);
   });
 
   it("returns the documents for an admin", async () => {
     mockedSession.mockResolvedValue(session("admin"));
     vi.mocked((prisma as any).memberDocument.findMany).mockResolvedValue([]);
-    const res = await vaultGET();
+    const res = await vaultGET(new Request("http://localhost/api/admin/vault"));
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(Array.isArray(data.documents)).toBe(true);
