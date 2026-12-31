@@ -24,7 +24,7 @@ npm install
   ```bash
   npm run set:dev
   ```
-* للربط مع السيرفر الحي المباشر (Vercel):
+* للربط مع السيرفر الحي المباشر (Production):
   ```bash
   npm run set:prod
   ```

@@ -31,6 +31,7 @@
 | 21 | تنظيف متغيرات البيئة للإنتاج على Coolify: تحديث .env.example بمتغيرات الإنتاج الإلزامية (NEXTAUTH_SECRET, ENCRYPTION_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, REDIS_URL, REDIS_TOKEN, CRON_SECRET, SGN_ADMIN_SECRET, MOBILE_TOKEN_SECRET, NEXT_PUBLIC_APP_URL, NEXTAUTH_URL) وتوثيق NEXT_PUBLIC_SITE_URL، نقل متغيرات Vercel الخاصة (VERCEL, VERCEL_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_TOKEN, BLOB_READ_WRITE_TOKEN) إلى قسم "سابق/خاص بـ Vercel" | ✅ مكتمل | 31 كانون الأول 2026 |
 | 22 | استبدال مراجع process.env.VERCEL_* المتبقية في src/lib/ai/chat.ts بـ SITE_URL من src/lib/site.ts (بديل محايد للمنصة Coolify) مع الحفاظ على دعم نطاقات Vercel Storage (.vercel-storage.com) | ✅ مكتمل | 31 كانون الأول 2026 |
 | 23 | استبدال مراجع Vercel CLI و process.env.VERCEL_* المتبقية في scripts/ بمنطق محايد يدعم Coolify: تحديث scripts/20-renew-facebook-token.mjs لدعم COOLIFY_API_URL + COOLIFY_TOKEN، استبدال فحص حالة Vercel في scripts/19-ship.mjs بفحص عام لأي مزود نشر، استبدال عناوين Vercel الافتراضية بـ SITE_URL في scripts/check-vision-provider.mjs و scripts/25-check-svg-language.mjs، إزالة Boolean(process.env.VERCEL) من scripts/31-migrate.mjs | ✅ مكتمل | 31 كانون الأول 2026 |
+| 24 | تدقيق وتنظيف مراجع Vercel في دليل mobile/: تأكيد خلو كود المصدري من أي مراجع Vercel (0 نتائج)، تعديل سطر توثيقي في mobile/README.md من "(Vercel)" إلى "(Production)" لجعله محايد للمنصة، تشغيل npx tsc --noEmit بنجاح | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
