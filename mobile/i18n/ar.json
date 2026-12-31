@@ -1126,11 +1126,11 @@
     "activateLinkedBody": "أكمل بياناتك لتفعيل عضويتك والحصول على رقم عضوية.",
     "activateAlreadyMember": "عضويتك مفعّلة بالفعل.",
     "activateLoginFailed": "تعذّر إكمال تسجيل الدخول. حاول مرة أخرى.",
-    "chooseVerifyMethod": "���� ����� ������",
-    "verifyViaWhatsapp": "��� ��������",
-    "verifyViaEmail": "��� ������ ����������",
-    "willVerifyByEmail": "���� ����� ��� ������ ��� ����� ����������.",
-    "otpDescEmail": "�� ����� ����� ��� ����� ����������:",
+    "chooseVerifyMethod": "اختر طريقة التحقق",
+    "verifyViaWhatsapp": "عبر واتساب",
+    "verifyViaEmail": "عبر البريد الإلكتروني",
+    "willVerifyByEmail": "سيتم التحقق عبر البريد الإلكتروني باستخدام رمز يُرسل إلى بريدك الإلكتروني.",
+    "otpDescEmail": "سيتم إرسال رمز التحقق إلى بريدك الإلكتروني:",
     "otpUseLatestCode": "استخدم أحدث رمز وصل إلى بريدك"
   },
   "announcement": {

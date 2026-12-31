@@ -20,7 +20,7 @@
     "identityOutcome": {
       "match": "Overeenkomend",
       "mismatch": "Niet overeenkomend",
-      "unclear": "On duidelijk"
+      "unclear": "Onduidelijk"
     },
     "identityConfidence": {
       "high": "Hoog",

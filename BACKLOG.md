@@ -32,6 +32,7 @@
 | 22 | استبدال مراجع process.env.VERCEL_* المتبقية في src/lib/ai/chat.ts بـ SITE_URL من src/lib/site.ts (بديل محايد للمنصة Coolify) مع الحفاظ على دعم نطاقات Vercel Storage (.vercel-storage.com) | ✅ مكتمل | 31 كانون الأول 2026 |
 | 23 | استبدال مراجع Vercel CLI و process.env.VERCEL_* المتبقية في scripts/ بمنطق محايد يدعم Coolify: تحديث scripts/20-renew-facebook-token.mjs لدعم COOLIFY_API_URL + COOLIFY_TOKEN، استبدال فحص حالة Vercel في scripts/19-ship.mjs بفحص عام لأي مزود نشر، استبدال عناوين Vercel الافتراضية بـ SITE_URL في scripts/check-vision-provider.mjs و scripts/25-check-svg-language.mjs، إزالة Boolean(process.env.VERCEL) من scripts/31-migrate.mjs | ✅ مكتمل | 31 كانون الأول 2026 |
 | 24 | تدقيق وتنظيف مراجع Vercel في دليل mobile/: تأكيد خلو كود المصدري من أي مراجع Vercel (0 نتائج)، تعديل سطر توثيقي في mobile/README.md من "(Vercel)" إلى "(Production)" لجعله محايد للمنصة، تشغيل npx tsc --noEmit بنجاح | ✅ مكتمل | 31 كانون الأول 2026 |
+| 25 | تدقيق ومواءمة مفاتيح i18n بين mobile/i18n/ و messages/: مقارنة المفاتيح عبر ثلاث لغات (ar, en, nl) باستخدام compare-i18n.mjs، إصلاح نص عربي تالف (mojibake) في mobile/i18n/ar.json (lines 1129-1133)، إصلاح خطأ إملائي هولندي في mobile/i18n/nl.json (line 23: "On duidelijk" → "Onduidelijk") | ✅ مكتمل | 31 كانون الأول 2026 |
 
 ---
 
