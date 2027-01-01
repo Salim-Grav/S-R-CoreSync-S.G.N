@@ -5,7 +5,7 @@ import { usePathname } from "@/i18n/routing";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ className }: { className?: string }) {
   const t = useTranslations('languageSwitcher');
   const locale = useLocale();
   const [open, setOpen] = useState(false);

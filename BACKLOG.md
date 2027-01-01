@@ -41,6 +41,7 @@
 | 31 | تدقيق واستبدال السلاسل الصلبة (hardcoded UI strings) في src/app/[locale]/marktplaats/page.tsx و src/app/[locale]/services/page.tsx بمفاتيح i18n — جميع النصوص تستخدم بالفعل مفاتيح t("...")/ts("...")/tsq("...")/tm("...") وموجودة في messages/{ar,en,nl}.json، لا تعديلات مطلوبة على الكود، جميع الفحوصات نجحت | ✅ مكتمل | 31 كانون الأول 2026 |
 | 43 | إصلاح مفاتيح i18n الناقصة في لوحة التحكم V2: `dashboardV2.task.sync` و `dashboardV2.task.tasks` في messages/{ar,en,nl}.json | ✅ مكتمل | 31 كانون الأول 2026 |
 | 44 | التحقق من مفاتيح i18n الديناميكية في بطاقات "يحتاج انتباهك" في لوحة التحكم V2 (`task.*`، `kpi.*`، `aiHubCards.*`) في messages/{ar,en,nl}.json — جميع المفاتيح موجودة ومترجمة، لا مفاتيح خام (raw/underscore)، جميع الفحوصات نجحت (test:run + typecheck + i18n:check) | ✅ مكتمل | 1 كانون الثاني 2027 |
+| 45 | إصلاح أخطاء UX/i18n/التوجيه في لوحة التحكم V2: إضافة أداة تبديل اللغة (ar/en/nl) في الرأس والشريط الجانبي، إصلاح مفاتيح i18n الناقصة (openOfficeWorkspace، officeNotFound، failedToLoadOffice)، إصلاح رابط "المكتب غير موجود" (404)، إصلاح روابط قائمة الإشعارات لاستخدام Link من @/i18n/routing، تمييز عنصر التنقل النشط للمسار الحالي، إنشاء صفحة المكاتب المفقودة (offices/page.tsx) | ✅ مكتمل | 1 كانون الثاني 2027 |
 
 ---
 

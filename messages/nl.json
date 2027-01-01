@@ -3041,7 +3041,8 @@
           "personRequired": "Selecteer eerst een persoon",
           "positionRequired": "Selecteer eerst een functie",
           "invalidPosition": "De geselecteerde functie is ongeldig",
-          "taskDueRequired": "Vervaldatum is verplicht wanneer een taaktitel is opgegeven"
+          "taskDueRequired": "Vervaldatum is verplicht wanneer een taaktitel is opgegeven",
+          "openOfficeWorkspace": "Open kantoorwerkruimte"
         },
         "offices": {
           "workPlanTitle": "Werkplan",
@@ -3128,7 +3129,9 @@
           "actionApprove": "Goedkeuren",
           "actionRequestChanges": "Wijzigingen aanvragen",
           "actionPublish": "Publiceren",
-          "actionFail": "Mislukt"
+          "actionFail": "Mislukt",
+          "officeNotFound": "Kantoor niet gevonden",
+          "failedToLoadOffice": "Kantoor laden mislukt"
         }
       },
       "reports": {

@@ -3041,7 +3041,8 @@
           "personRequired": "Select a person first",
           "positionRequired": "Select a position first",
           "invalidPosition": "The selected position is invalid",
-          "taskDueRequired": "Due date is required when a task title is specified"
+          "taskDueRequired": "Due date is required when a task title is specified",
+          "openOfficeWorkspace": "Open Office Workspace"
         },
         "offices": {
           "workPlanTitle": "Work Plan",
@@ -3128,7 +3129,9 @@
           "actionApprove": "Approve",
           "actionRequestChanges": "Request Changes",
           "actionPublish": "Publish",
-          "actionFail": "Fail"
+          "actionFail": "Fail",
+          "officeNotFound": "Office not found",
+          "failedToLoadOffice": "Failed to load office"
         }
       },
       "reports": {

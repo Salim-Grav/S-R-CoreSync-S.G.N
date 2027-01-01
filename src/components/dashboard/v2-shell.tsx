@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatLocalizedDigits } from "@/lib/language-guard";
 import { CORE_DEPARTMENTS } from "@/lib/org-rbac";
 import { NotificationBell } from "@/components/notification-bell";
+import LanguageSwitcher from "@/components/language-switcher";
 import { useTheme } from "next-themes";
 import {
   BarChart3, Bell, Briefcase, Calendar, CalendarHeart, CheckSquare, ChevronDown, ClipboardList, CreditCard, Cpu, Database, Facebook, FileText, Handshake, History, House,
@@ -222,6 +223,7 @@ export function V2Shell({
           <p className="truncate text-sm font-extrabold tracking-tight">SGN</p>
           <p className="text-[10px] font-bold text-[#e2c77c]">{t("communityName")}</p>
         </div>
+        <LanguageSwitcher className="ml-auto" />
         {onNavigate && (
           <button
             type="button"
@@ -356,6 +358,7 @@ export function V2Shell({
           </div>
           <div className="flex items-center gap-2">
             <NotificationBell />
+            <LanguageSwitcher />
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}

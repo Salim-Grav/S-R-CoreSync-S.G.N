@@ -3043,7 +3043,8 @@
           "personRequired": "اختر الشخص أولاً",
           "positionRequired": "اختر المنصب أولاً",
           "invalidPosition": "المنصب المختار غير صالح",
-          "taskDueRequired": "تاريخ التسليم مطلوب عند تحديد عنوان المهمة"
+          "taskDueRequired": "تاريخ التسليم مطلوب عند تحديد عنوان المهمة",
+          "openOfficeWorkspace": "افتح مساحة عمل المكتب"
         }
       },
       "offices": {
@@ -3131,7 +3132,9 @@
         "actionApprove": "اعتماد",
         "actionRequestChanges": "طلب تعديلات",
         "actionPublish": "نشر",
-        "actionFail": "فشل"
+        "actionFail": "فشل",
+        "officeNotFound": "المكتب غير موجود",
+        "failedToLoadOffice": "فشل تحميل المكتب"
       },
       "reports": {
         "title": "التقارير الأسبوعية",

@@ -3,6 +3,7 @@
 import { Bell, Sparkles, X, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { Link } from "@/i18n/routing";
 import { formatDate } from "@/lib/date";
 
 interface Notification {
@@ -29,7 +30,7 @@ export function NotificationBell() {
     fetch("/api/notifications")
       .then((r) => r.json())
       .then(setNotifications)
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -98,9 +99,8 @@ export function NotificationBell() {
 
       {open && (
         <div
-          className={`fixed left-4 right-4 top-16 sm:absolute sm:top-auto mt-2 sm:w-80 md:w-96 bg-card border border-border text-card-foreground rounded-2xl shadow-xl z-50 overflow-hidden max-h-[480px] flex flex-col ${
-            isRtl ? "sm:left-0 sm:right-auto" : "sm:right-0 sm:left-auto"
-          }`}
+          className={`fixed left-4 right-4 top-16 sm:absolute sm:top-auto mt-2 sm:w-80 md:w-96 bg-card border border-border text-card-foreground rounded-2xl shadow-xl z-50 overflow-hidden max-h-[480px] flex flex-col ${isRtl ? "sm:left-0 sm:right-auto" : "sm:right-0 sm:left-auto"
+            }`}
           dir="rtl"
         >
 
@@ -168,38 +168,66 @@ export function NotificationBell() {
 
             {/* Notifications List */}
             {notifications.map((n) => {
-              const ContentWrapper = n.link ? "a" : "div";
               const wrapperProps = n.link
-                ? { href: n.link, onClick: () => handleNotificationClick(n.id) }
+                ? { onClick: () => handleNotificationClick(n.id) }
                 : {};
 
               return (
-                <ContentWrapper
+                <div
                   key={n.id}
                   {...wrapperProps}
-                  className={`block p-3 border border-border rounded-xl transition-all ${
-                    !n.read
-                      ? "bg-emerald-50/30 dark:bg-emerald-950/10 border-emerald-100/50 dark:border-emerald-900/20 font-medium"
-                      : "hover:bg-muted/30"
-                  }`}
+                  className={`block p-3 border border-border rounded-xl transition-all ${!n.read
+                    ? "bg-emerald-50/30 dark:bg-emerald-950/10 border-emerald-100/50 dark:border-emerald-900/20 font-medium"
+                    : "hover:bg-muted/30"
+                    }`}
                 >
-                  <div className="flex justify-between items-start gap-2">
-                    <p className="text-xs text-foreground font-semibold text-right leading-tight">
-                      {n.title}
-                    </p>
-                    {!n.read && (
-                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full flex-shrink-0 mt-1" />
-                    )}
-                  </div>
-                  {n.message && (
-                    <p className="text-[11px] text-muted-foreground mt-1 text-right leading-normal">
-                      {n.message}
-                    </p>
+                  {n.link ? (
+                    <Link
+                      href={n.link}
+                      className="block h-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNotificationClick(n.id);
+                      }}
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <p className="text-xs text-foreground font-semibold text-right leading-tight">
+                          {n.title}
+                        </p>
+                        {!n.read && (
+                          <span className="w-1.5 h-1.5 bg-red-500 rounded-full flex-shrink-0 mt-1" />
+                        )}
+                      </div>
+                      {n.message && (
+                        <p className="text-[11px] text-muted-foreground mt-1 text-right leading-normal">
+                          {n.message}
+                        </p>
+                      )}
+                      <p className="text-[9px] text-muted-foreground/60 mt-1.5 text-right font-medium">
+                        {formatDate(n.createdAt, locale)}
+                      </p>
+                    </Link>
+                  ) : (
+                    <>
+                      <div className="flex justify-between items-start gap-2">
+                        <p className="text-xs text-foreground font-semibold text-right leading-tight">
+                          {n.title}
+                        </p>
+                        {!n.read && (
+                          <span className="w-1.5 h-1.5 bg-red-500 rounded-full flex-shrink-0 mt-1" />
+                        )}
+                      </div>
+                      {n.message && (
+                        <p className="text-[11px] text-muted-foreground mt-1 text-right leading-normal">
+                          {n.message}
+                        </p>
+                      )}
+                      <p className="text-[9px] text-muted-foreground/60 mt-1.5 text-right font-medium">
+                        {formatDate(n.createdAt, locale)}
+                      </p>
+                    </>
                   )}
-                  <p className="text-[9px] text-muted-foreground/60 mt-1.5 text-right font-medium">
-                    {formatDate(n.createdAt, locale)}
-                  </p>
-                </ContentWrapper>
+                </div>
               );
             })}
           </div>

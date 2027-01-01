@@ -216,12 +216,12 @@ export default function OfficeWorkspacePage() {
             const units: OfficeUnit[] = (data as any)?.units || [];
             const found = units.find((u) => u.code === code);
             if (!found) {
-                setError("Office not found");
+                setError(t("officeNotFound"));
                 return;
             }
             setOffice(found);
         } catch (err: any) {
-            setError(err.message || "Failed to load office");
+            setError(err.message || t("failedToLoadOffice"));
         } finally {
             setLoading(false);
         }
@@ -342,7 +342,7 @@ export default function OfficeWorkspacePage() {
 
     if (error || !office) {
         return (
-            <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>
+            <V2Shell active={`/dashboard/v2/offices/${code}`} section={t("breadcrumbOrganization")}>
                 <V2Message text={error || t("officeNotFound")} error={Boolean(error)} />
             </V2Shell>
         );
@@ -351,7 +351,7 @@ export default function OfficeWorkspacePage() {
     const dateLocale = locale === "ar" ? "ar-SA-u-nu-latn" : locale === "nl" ? "nl-NL" : "en-US";
 
     return (
-        <V2Shell active="/dashboard/v2/organization" section={t("breadcrumbOrganization")}>
+        <V2Shell active={`/dashboard/v2/offices/${code}`} section={t("breadcrumbOrganization")}>
             <V2Intro
                 title={unitTitle(office, locale)}
                 note={office.descriptionAr}
