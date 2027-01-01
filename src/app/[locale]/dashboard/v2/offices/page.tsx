@@ -35,7 +35,8 @@ const OFFICE_ICONS: Record<string, typeof LayoutDashboard> = {
 
 export default function OfficesPage() {
     const t = useTranslations("dashboardV2.pages.organization");
-    const tp = useTranslations("dashboardV2.pages.offices");
+    const tRoot = useTranslations("dashboardV2");
+    const tp = useTranslations("dashboardV2.pages.organization.offices");
     const locale = useLocale();
     const [offices, setOffices] = useState<OfficeUnit[]>([]);
     const [loading, setLoading] = useState(true);
@@ -66,14 +67,14 @@ export default function OfficesPage() {
 
     if (error) {
         return (
-            <V2Shell active="/dashboard/v2/offices" section={t("breadcrumbOrganization")}>
+            <V2Shell active="/dashboard/v2/offices" section={tRoot("breadcrumbOrganization")}>
                 <V2Message text={error} error />
             </V2Shell>
         );
     }
 
     return (
-        <V2Shell active="/dashboard/v2/offices" section={t("breadcrumbOrganization")}>
+        <V2Shell active="/dashboard/v2/offices" section={tRoot("breadcrumbOrganization")}>
             <V2Intro title={tp("openOfficeWorkspace")} note={t("note")}>
                 {loading ? (
                     <V2Message text={t("loading")} />

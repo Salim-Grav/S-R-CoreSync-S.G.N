@@ -513,7 +513,7 @@ export default function V2OrganizationPage() {
           className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1a5632] bg-[#1a5632] px-4 py-2 text-[11px] font-black text-white transition-colors hover:bg-[#123b24]"
         >
           <ExternalLink size={13} />
-          {tp("openOfficeWorkspace")}
+          {tp("offices.openOfficeWorkspace")}
         </a>
       </article>
     );
