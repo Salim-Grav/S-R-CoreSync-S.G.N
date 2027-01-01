@@ -43,6 +43,7 @@
 | 44 | التحقق من مفاتيح i18n الديناميكية في بطاقات "يحتاج انتباهك" في لوحة التحكم V2 (`task.*`، `kpi.*`، `aiHubCards.*`) في messages/{ar,en,nl}.json — جميع المفاتيح موجودة ومترجمة، لا مفاتيح خام (raw/underscore)، جميع الفحوصات نجحت (test:run + typecheck + i18n:check) | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 45 | إصلاح أخطاء UX/i18n/التوجيه في لوحة التحكم V2: إضافة أداة تبديل اللغة (ar/en/nl) في الرأس والشريط الجانبي، إصلاح مفاتيح i18n الناقصة (openOfficeWorkspace، officeNotFound، failedToLoadOffice)، إصلاح رابط "المكتب غير موجود" (404)، إصلاح روابط قائمة الإشعارات لاستخدام Link من @/i18n/routing، تمييز عنصر التنقل النشط للمسار الحالي، إنشاء صفحة المكاتب المفقودة (offices/page.tsx) | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 46 | إصلاح مفاتيح i18n الخام (raw) في `/dashboard/v2/organization` و `/dashboard/v2/offices`: تصحيح مسارات `openOfficeWorkspace` و `breadcrumbOrganization` لتطابق nesting الفعلي في messages/{ar,en,nl}.json، واستخدام مفتاح عنوان صفحة مناسب لـ offices بدلاً من `openOfficeWorkspace` | ✅ مكتمل | 1 كانون الثاني 2027 |
+| 47 | إصلاح nesting مفتاح `dashboardV2.pages.organization.offices.openOfficeWorkspace` في messages/ar.json: نقل `offices` ليكون ابنةً لـ `organization` (مثل en.json و nl.json)، وإضافة فاصلة بعد `"openOfficeWorkspace"`، وتعديل أقواس الإغلاق لـ `validation` و `organization` و `offices` لتصحيح raw key على `/ar/dashboard/v2/organization` و `/ar/dashboard/v2/offices` | ✅ مكتمل | 1 كانون الثاني 2027 |
 
 ---
 
