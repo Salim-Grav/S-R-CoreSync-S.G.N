@@ -45,6 +45,7 @@
 | 45 | إصلاح أخطاء UX/i18n/التوجيه في لوحة التحكم V2: إضافة أداة تبديل اللغة (ar/en/nl) في الرأس والشريط الجانبي، إصلاح مفاتيح i18n الناقصة (openOfficeWorkspace، officeNotFound، failedToLoadOffice)، إصلاح رابط "المكتب غير موجود" (404)، إصلاح روابط قائمة الإشعارات لاستخدام Link من @/i18n/routing، تمييز عنصر التنقل النشط للمسار الحالي، إنشاء صفحة المكاتب المفقودة (offices/page.tsx) | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 46 | إصلاح مفاتيح i18n الخام (raw) في `/dashboard/v2/organization` و `/dashboard/v2/offices`: تصحيح مسارات `openOfficeWorkspace` و `breadcrumbOrganization` لتطابق nesting الفعلي في messages/{ar,en,nl}.json، واستخدام مفتاح عنوان صفحة مناسب لـ offices بدلاً من `openOfficeWorkspace` | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 47 | إصلاح nesting مفتاح `dashboardV2.pages.organization.offices.openOfficeWorkspace` في messages/ar.json: نقل `offices` ليكون ابنةً لـ `organization` (مثل en.json و nl.json)، وإضافة فاصلة بعد `"openOfficeWorkspace"`، وتعديل أقواس الإغلاق لـ `validation` و `organization` و `offices` لتصحيح raw key على `/ar/dashboard/v2/organization` و `/ar/dashboard/v2/offices` | ✅ مكتمل | 1 كانون الثاني 2027 |
+| 49 | توثيق واجهة API في `docs/api/` (README، authentication، endpoints): استبدال رابط الإنتاج Vercel (`https://sgn-drab.vercel.app/api`) برابط Coolify (`https://www.sy-nl.com/api`)، وتعريب كلمة `covering` إلى `وتغطي` في المقدمة | ✅ مكتمل | 2 كانون الثاني 2027 |
 
 ---
 
@@ -67,7 +68,6 @@
 
 | # | المهمة | الوصف | القسم المتأثر |
 |---|--------|-------|-------------|
-| 5 | توثيق واجهة API في `docs/api/` | إضافة توثيق لجميع مسارات API مع أمثلة على الطلب والاستجابة | التوثيق |
 | 6 | إضافة اختبارات E2E لتدفق العضوية المدفوعة | اختبار شراء وتفعيل العضوية من خلال واجهة المستخدم | الاختبار / الموبايل |
 
 ### منخفضة الأولوية
