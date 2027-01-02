@@ -4579,5 +4579,15 @@
     "publishedTitle": "Listing Posted Successfully!",
     "publishedDesc": "Your listing is now visible to the entire community in the Netherlands.",
     "close": "Close"
+  },
+  "home": {
+    "seoTitle": "Syrian Community in the Netherlands - Home | SGN",
+    "seoDescription": "The official website of the Syrian community in the Netherlands - community news, events, services, and donations. Join us and support our community."
+  },
+  "eventsPage": {
+    "seoDescription": "Upcoming events for the Syrian community in the Netherlands. View events and register for community, cultural, and humanitarian events."
+  },
+  "donate": {
+    "seoDescription": "Donate to support the Syrian community in the Netherlands. Your contributions help support emergency cases, repatriation, and family assistance with full transparency."
   }
 }

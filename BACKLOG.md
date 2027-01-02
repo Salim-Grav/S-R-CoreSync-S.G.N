@@ -47,6 +47,7 @@
 | 47 | إصلاح nesting مفتاح `dashboardV2.pages.organization.offices.openOfficeWorkspace` في messages/ar.json: نقل `offices` ليكون ابنةً لـ `organization` (مثل en.json و nl.json)، وإضافة فاصلة بعد `"openOfficeWorkspace"`، وتعديل أقواس الإغلاق لـ `validation` و `organization` و `offices` لتصحيح raw key على `/ar/dashboard/v2/organization` و `/ar/dashboard/v2/offices` | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 49 | توثيق واجهة API في `docs/api/` (README، authentication، endpoints): استبدال رابط الإنتاج Vercel (`https://sgn-drab.vercel.app/api`) برابط Coolify (`https://www.sy-nl.com/api`)، وتعريب كلمة `covering` إلى `وتغطي` في المقدمة | ✅ مكتمل | 2 كانون الثاني 2027 |
 | 9 | إضافة تصدير البيانات إلى CSV/Excel (المهام والمالية) — أداة تصدير مشتركة (src/lib/export.ts)، مسارات API (CSV + XLSX)، أزرار واجهة المستخدم، UTF-8 BOM، RBAC، i18n للثلاث لغات | ✅ مكتمل | 2 كانون الثاني 2027 |
+| 11 | تحسين محركات البحث (SEO) للصفحات العامة (ar, en, nl) — إضافة generateMetadata للصفحة الرئيسية، عنا، الأحداث، التبرعات مع hreflang alternates، Open Graph، Twitter cards، JSON-LD Organization، ومفاتيح i18n في messages/{ar,en,nl}.json | ✅ مكتمل | 2 كانون الثاني 2027 |
 
 ---
 
@@ -77,8 +78,6 @@
 |---|--------|-------|-------------|
 | 9 | إضافة تصدير البيانات إلى CSV/Excel | إمكانية تصدير قائمة الأعضاء والمقالات والمهام | الويب |
 | 10 | إضافة إشعارات الدفع (Push Notifications) للويب | دعم إشعارات المتصفح للمقالات الجديدة | الويب |
-| 11 | تحسين محركات البحث (SEO) للصفحات العامة | إضافة علامات وصفية منظمة وبيانات منظمة | الويب |
-
 ---
 
 ## 🔄 المهام المتكررة (Recurring)

@@ -4579,5 +4579,15 @@
     "publishedTitle": "Advertentie succesvol geplaatst!",
     "publishedDesc": "Uw advertentie is nu zichtbaar voor de gemeenschap.",
     "close": "Sluiten"
+  },
+  "home": {
+    "seoTitle": "Syrische Gemeenschap in Nederland - Home | SGN",
+    "seoDescription": "De officiële website van de Syrische gemeenschap in Nederland - gemeenschapsnieuws, evenementen, diensten en donaties. Word lid en steun onze gemeenschap."
+  },
+  "eventsPage": {
+    "seoDescription": "Aankomende evenementen voor de Syrische gemeenschap in Nederland. Bekijk evenementen en meld je aan voor gemeenschappelijke, culturele en humanitaire evenementen."
+  },
+  "donate": {
+    "seoDescription": "Doneer om de Syrische gemeenschap in Nederland te steunen. Uw bijdragen helpen bij het ondersteunen van noodgevallen, repatriëring en gezinssteun met volledige transparantie."
   }
 }

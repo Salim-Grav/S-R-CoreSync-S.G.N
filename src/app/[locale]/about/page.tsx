@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
@@ -5,8 +6,43 @@ import { ArrowLeft, Target, Eye, MessageCircle, Heart, Users, Shield } from "luc
 import AboutUsBoard, { type BoardMember } from "@/components/about-us-board";
 import { prisma } from "@/lib/db";
 import { normalizeBoardImagePath } from "@/lib/board-images";
+import { SITE_URL, siteUrl } from "@/lib/site";
 
 export const revalidate = 300;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "about" });
+  const canonical = siteUrl("/about");
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: t("title"),
+    description: t("description"),
+    alternates: {
+      canonical,
+      languages: {
+        ar: siteUrl("/about"),
+        en: siteUrl("/en/about"),
+        nl: siteUrl("/nl/about"),
+        "x-default": siteUrl("/about"),
+      },
+    },
+    openGraph: {
+      type: "website",
+      title: t("title"),
+      description: t("description"),
+      url: canonical,
+      siteName: t("title"),
+      locale: locale === "ar" ? "ar_EG" : locale === "en" ? "en_US" : "nl_NL",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+    },
+  };
+}
 
 interface DbBoardMember {
   id: string;
