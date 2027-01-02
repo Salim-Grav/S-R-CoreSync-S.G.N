@@ -46,6 +46,7 @@
 | 46 | إصلاح مفاتيح i18n الخام (raw) في `/dashboard/v2/organization` و `/dashboard/v2/offices`: تصحيح مسارات `openOfficeWorkspace` و `breadcrumbOrganization` لتطابق nesting الفعلي في messages/{ar,en,nl}.json، واستخدام مفتاح عنوان صفحة مناسب لـ offices بدلاً من `openOfficeWorkspace` | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 47 | إصلاح nesting مفتاح `dashboardV2.pages.organization.offices.openOfficeWorkspace` في messages/ar.json: نقل `offices` ليكون ابنةً لـ `organization` (مثل en.json و nl.json)، وإضافة فاصلة بعد `"openOfficeWorkspace"`، وتعديل أقواس الإغلاق لـ `validation` و `organization` و `offices` لتصحيح raw key على `/ar/dashboard/v2/organization` و `/ar/dashboard/v2/offices` | ✅ مكتمل | 1 كانون الثاني 2027 |
 | 49 | توثيق واجهة API في `docs/api/` (README، authentication، endpoints): استبدال رابط الإنتاج Vercel (`https://sgn-drab.vercel.app/api`) برابط Coolify (`https://www.sy-nl.com/api`)، وتعريب كلمة `covering` إلى `وتغطي` في المقدمة | ✅ مكتمل | 2 كانون الثاني 2027 |
+| 9 | إضافة تصدير البيانات إلى CSV/Excel (المهام والمالية) — أداة تصدير مشتركة (src/lib/export.ts)، مسارات API (CSV + XLSX)، أزرار واجهة المستخدم، UTF-8 BOM، RBAC، i18n للثلاث لغات | ✅ مكتمل | 2 كانون الثاني 2027 |
 
 ---
 

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/mobile-auth";
 import { getUserAuthContext } from "@/lib/server-permissions";
 import { getApiMessage } from "@/lib/api-messages";
+import { generateCsv, buildCsvResponse } from "@/lib/export";
 import { canReadFinancialLogs, getUserUnitAccess } from "@/lib/org-structure";
 
 /** تصدير كل التبرعات كملف CSV — للقيادة/المالك، ولمالك الاطلاع المالي، ولجنة الرقابة الداخلية (قراءة فقط)، وبياناته من قاعدة البيانات. */
@@ -10,31 +11,46 @@ export async function GET(req: Request) {
   const sessionUser = await getSessionUser(req);
   const ctx = await getUserAuthContext(sessionUser?.id);
   if (!ctx) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: getApiMessage("ar", "api.unauthorized") }, { status: 401 });
   }
   const access = await getUserUnitAccess(ctx.id);
   if (!canReadFinancialLogs(ctx, access)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: getApiMessage("ar", "api.forbidden") }, { status: 403 });
   }
 
   const donations = await prisma.donation.findMany({ orderBy: { createdAt: "desc" } });
-  const cell = (value: unknown) => {
-    const raw = value == null ? "" : String(value);
-    const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-  const header = ["id", "name", "email", "phone", "amount", "currency", "paymentMethod", "status", "paidAt", "createdAt"];
-  const lines = [
-    header.join(","),
-    ...donations.map((d) =>
-      [
-        d.id, d.name, d.email, d.phone, d.amount, d.currency, d.paymentMethod,
-        d.status, d.paidAt?.toISOString() ?? "", d.createdAt.toISOString(),
-      ]
-        .map(cell)
-        .join(","),
-    ),
+
+  const headers = [
+    getApiMessage("ar", "export.number"),
+    getApiMessage("ar", "export.name"),
+    getApiMessage("ar", "export.email"),
+    getApiMessage("ar", "export.phone"),
+    getApiMessage("ar", "export.amount"),
+    getApiMessage("ar", "export.currency"),
+    getApiMessage("ar", "export.paymentMethod"),
+    getApiMessage("ar", "export.status"),
+    getApiMessage("ar", "export.paidAt"),
+    getApiMessage("ar", "export.createdAt"),
   ];
+
+  const rows = donations.map((d, i) => [
+    i + 1,
+    d.name,
+    d.email,
+    d.phone,
+    d.amount,
+    d.currency,
+    d.paymentMethod,
+    d.status,
+    d.paidAt ? new Date(d.paidAt).toISOString().slice(0, 10) : "",
+    new Date(d.createdAt).toISOString().slice(0, 10),
+  ]);
+
+  const csvContent = generateCsv({
+    fileName: `donations-${Date.now()}`,
+    headers,
+    rows,
+  });
 
   // تسجيل عملية التصدير المالية في سجل التدقيق
   const { recordAuditLog } = await import("@/lib/audit");
@@ -47,11 +63,5 @@ export async function GET(req: Request) {
     req,
   });
 
-  return new NextResponse(lines.join("\r\n"), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="donations.csv"',
-      "Cache-Control": "no-store",
-    },
-  });
+  return buildCsvResponse(csvContent, `donations-${Date.now()}`);
 }

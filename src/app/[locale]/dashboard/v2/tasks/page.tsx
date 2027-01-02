@@ -14,7 +14,7 @@ import {
   V2Dialog, V2Field, V2FormActions, V2FormError, V2IconButton, V2PrimaryButton,
   v2Api, v2InputClass,
 } from "@/components/dashboard/v2-form";
-import { ArrowLeft, ArrowRight, CheckSquare, Pencil, Plus, RefreshCw, Trash2, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckSquare, Download, Pencil, Plus, RefreshCw, Trash2, Users } from "lucide-react";
 
 type Task = {
   id: string;
@@ -361,6 +361,44 @@ export default function V2TasksPage() {
     }
   }
 
+  async function exportCsv() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/tasks/export-csv", { cache: "no-store" });
+      if (!res.ok) throw new Error("export");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tasks.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportXlsx() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/tasks/export", { cache: "no-store" });
+      if (!res.ok) throw new Error("export");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tasks.xlsx";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function move(task: Task, status: string) {
     setBusy(true);
     try {
@@ -397,6 +435,28 @@ export default function V2TasksPage() {
           <V2PrimaryButton label={tp("createTitle")} onClick={() => openNew()}>
             <Plus size={15} />
           </V2PrimaryButton>
+          <button
+            type="button"
+            onClick={() => void exportCsv()}
+            disabled={busy}
+            title={tp("exportCsv")}
+            aria-label={tp("exportCsv")}
+            className="flex items-center gap-1.5 rounded-xl border border-[#d8e6d9] bg-[#f1f8f1] px-3 py-2 text-[11px] font-black text-[#1a5632] hover:bg-[#e4f0e4] disabled:opacity-50"
+          >
+            <Download size={13} />
+            {tp("exportCsv")}
+          </button>
+          <button
+            type="button"
+            onClick={() => void exportXlsx()}
+            disabled={busy}
+            title={tp("exportXlsx")}
+            aria-label={tp("exportXlsx")}
+            className="flex items-center gap-1.5 rounded-xl border border-[#d8e6d9] bg-[#f1f8f1] px-3 py-2 text-[11px] font-black text-[#1a5632] hover:bg-[#e4f0e4] disabled:opacity-50"
+          >
+            <Download size={13} />
+            {tp("exportXlsx")}
+          </button>
           <button
             onClick={() => void load()}
             title={t("retry")}
@@ -497,8 +557,8 @@ export default function V2TasksPage() {
                 type="button"
                 onClick={() => setFilter(key)}
                 className={`rounded-full px-3 py-1.5 text-[11px] font-black transition-colors ${filter === key
-                    ? "bg-[#123b24] text-white"
-                    : "border border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
+                  ? "bg-[#123b24] text-white"
+                  : "border border-[#e6ddc9] bg-white text-[#6f7a70] hover:bg-[#f5ecd6]"
                   }`}
               >
                 {tp(`filters.${key}`)}
