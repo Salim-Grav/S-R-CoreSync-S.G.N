@@ -72,23 +72,11 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t("description"),
       images: [logo],
     },
+    icons: { icon: "/logo.png", apple: "/logo.png" },
     manifest: "/manifest.webmanifest",
     appleWebApp: { capable: true, statusBarStyle: "default", title: "SY-NL" },
   };
 }
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: "Syrian Community in the Netherlands", template: "%s" },
-  description: "Syrian Community in the Netherlands — Platform for Syrian expats in the Netherlands",
-  icons: { icon: "/logo.png", apple: "/logo.png" },
-  alternates: { canonical: SITE_URL },
-  robots: { index: true, follow: true },
-  manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "SY-NL" },
-  authors: [{ name: "Syrian Community in the Netherlands", url: SITE_URL }],
-  creator: "Syrian Community in the Netherlands",
-};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
